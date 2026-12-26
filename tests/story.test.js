@@ -7,7 +7,7 @@ test('all transitions point to existing scenes',()=>{
 test('both contacts lead to the end and preserve notes',()=>{
   for(const contact of [0,1]){
     let state=initialState();
-    for(const choice of [0,contact,0,0,0]) state=advance(state,choice);
+    for(const choice of [0,contact,0,0,0,0]) state=advance(state,choice);
     assert.equal(state.scene,'end');
     assert.ok(state.notes.length>=3);
   }

@@ -6,9 +6,12 @@ export const scenes = {
     {label:'Contatta la commissaria',next:'police',note:'La Questura ha ritrovato il telefono dello studioso.'},
     {label:'Chiedi a Virgilio',next:'guide',note:'Il Diavolino è legato alla leggenda del cavallo nero.'}
   ]},
-  police:{text:'Vanni: «Il telefono è stato repertato. Le immagini della strada non mostrano nessuno nell’istante della registrazione.»',actions:[{label:'Raggiungi il centro',next:'street'}]},
+  police:{text:'Vanni: «Il telefono è stato repertato. Le immagini della strada non mostrano nessuno nell’istante della registrazione.»',actions:[{label:'Esci sul piazzale',next:'plaza'}]},
   guide:{text:'Virgilio: «La leggenda parla di un cavallo nero. Osservi la fotografia quando arriva al palazzo.»',actions:[{label:'Raggiungi il centro',next:'street'}]},
-  street:{text:'Via degli Strozzi. La fotografia mostra una figura che ora non vedi. Il bordo della statua non coincide con quello dello scatto.',actions:[
+  plaza:{text:'Sul piazzale una fotografia stampata è fissata con del nastro a un palo. Ti ritrae mentre esci dalla stazione, pochi istanti fa. Sul retro, una data di vent’anni prima e un indirizzo: Palazzo Vecchietti.',actions:[
+    {label:'Stacca e gira la fotografia',next:'street',note:'Una stampa sul palo ritrae il mio arrivo. Sul retro: Palazzo Vecchietti e una data di vent’anni fa.'}
+  ]},
+  street:{text:'Via degli Strozzi. Al palazzo confronti la fotografia del fascicolo con il Diavolino. Il bordo della statua non coincide con quello dello scatto.',actions:[
     {label:'Confronta la fotografia',next:'gate',note:'La figura nella foto non coincide con la statua.'},
     {label:'Chiedi un indizio a Virgilio',next:'streetHint'}
   ]},
