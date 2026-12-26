@@ -44,3 +44,9 @@ Le fotografie fornite dal team mostrano binari con pensiline, atrio con paviment
 La nuova tavola studia luce, materiali e prospettiva dell'atrio. La disposizione di negozi, dipinti, segnaletica e persone è interpretata. Verificare misure e posizioni prima della modellazione. Le foto di riferimento non sono incluse nel repository.
 
 Il prompt ha richiesto una scena originale in prima persona con animazione tradizionale disegnata, fasce del pavimento, orologio, copertura vetrata, pendolari e luce mattutina, usando le cinque foto come riferimenti architettonici.
+
+## Direzione attuale
+
+La direzione scelta è il gotico per adulti, con fondali dipinti, chiaroscuro e proporzioni realistiche. La tavola seguente è un riferimento visivo, ancora da integrare nel gioco.
+
+![Atrio gotico](../public/concept/atrio-gotico-v1.jpg)
