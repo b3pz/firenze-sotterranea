@@ -27,3 +27,10 @@ La visuale 3D, il movimento libero, l'audio spaziale e l'inseguimento sono ancor
 ## Controlli della demo
 
 Tab e Invio per selezionare le azioni. Le scelte non richiedono mouse.
+
+## Progettazione aggiornata
+
+- [Percorso dei capitoli e puzzle](docs/percorso.md)
+- [Schede di ambienti, sprite e audio](docs/asset.md)
+
+La Bibbia contiene spoiler e una soluzione narrativa proposta. Il prototipo esistente resta una demo testuale.

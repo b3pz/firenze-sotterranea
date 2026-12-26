@@ -1,23 +1,34 @@
-# Bibbia del gioco
+# Firenze Sotterranea — Bibbia narrativa v1
+
+Documento per il team. Contiene tutti gli spoiler. Nomi, delitti, passaggi e istituzioni legate al mistero sono inventati. Le associazioni tra luoghi e cerchi sono scelte di adattamento.
 
 ## Premessa
 
-Una serie di sparizioni e omicidi richiama le pene dell'Inferno. I luoghi della superficie nascondono accessi a un dungeon immaginario. Le leggende fiorentine forniscono indizi, mai soluzioni automatiche.
+Firenze, novembre 2026. Due omicidi collegati a un archivio privato e la scomparsa dello storico Paolo Neri riportano alla luce un incendio del 2006, nel quale morirono due custodi di un deposito documentale. Il verbale attribuì tutto a un incidente. Neri aveva trovato una discordanza tra gli inventari.
+
+La commissaria Elena Vanni chiama Andrea Rinaldi, consulente investigativo esterno già autorizzato a collaborare sul caso. Andrea è figlio di Lucia Rinaldi, archivista morta nel 2011. Nel 2006 Lucia aveva segnalato una movimentazione irregolare dei documenti prima dell'incendio. La parentela viene dichiarata a Vanni all'inizio e resta agli atti.
 
 ## Personaggi
 
-- Investigatore esterno incaricato di collaborare con la Questura.
-- Commissaria Elena Vanni, referente per accesso ai fascicoli, verifiche e soccorso.
-- Virgilio, storico e guida collegato tramite auricolare. Offre suggerimenti graduati. Le sue conoscenze e motivazioni restano da definire.
+- Andrea Rinaldi, 38 anni. Osservatore, pratico, incline a dubitare delle proprie deduzioni. Il giocatore controlla i suoi movimenti e decide quali ipotesi annotare.
+- Elena Vanni, commissaria. Coordina verifiche, accessi autorizzati e interventi. Conserva copie delle prove inviate da Andrea. Non conosce automaticamente ciò che il giocatore non comunica.
+- Virgilio, nome di collegamento di Davide Serra, storico consulente della squadra. Interpreta iscrizioni e leggende via auricolare. Conosce Neri e sottovaluta inizialmente la sua ricerca. Può ammettere un errore e rinviare la verifica alla polizia.
+- Paolo Neri, storico scomparso, trattenuto nel deposito sotterraneo immaginario. Ha nascosto una copia dell'inventario nel suo taccuino.
+- Giulia Bellini e Marco Santi, archivisti adulti, vittime dei due omicidi. Avevano ritrovato documenti distinti sul deposito del 2006.
+- Leone Vieri, ex direttore del deposito. Ha autorizzato il trasferimento illecito dei documenti e falsificato il verbale dopo l'incendio. Nel presente uccide Bellini e Santi e trattiene Neri per ottenere la sua copia. Organizza il percorso dantesco per attribuire a Lucia la responsabilità del deposito clandestino e presentarsi come chi ha svelato la verità.
 
-## Direzione
+## Verità del mistero
 
-Esplorazione in prima persona, indizi fisici, taccuino, enigmi ambientali e fughe da presenze non sempre visibili. Shift accelera il passo consumando resistenza. La minaccia deve avere segnali leggibili anche senza audio.
+Nel 2006 Vieri spostò documenti per nascondere la propria appropriazione. Durante il deposito abusivo scoppiò l'incendio. Lucia conservò una copia della segnalazione e cercò di farla acquisire agli atti. Il verbale fu alterato da Vieri. Non è accertato che abbia provocato l'incendio.
 
-## Riferimenti narrativi
+Nel 2026 Neri confronta inventari e verbali. Bellini trova la segnalazione di Lucia, Santi trova il registro dei trasferimenti. Vieri li uccide per impedire la consegna delle copie e costringe Neri a cercare l'ultimo registro. Le scene richiamano pene dantesche e leggende locali per indirizzare i sospetti verso il passato di Lucia.
 
-Le pagine fotografate di Lo Struscio Fiorentino di Franco Ciarleglio hanno suggerito il Diavolino, la campana della Berta, la finestra murata, la Madonna senza volto, la Ruota degli Innocenti e la Colonna della Giustizia. Gli eventi del dungeon sono invenzioni originali. Verificare le fonti storiche prima di presentare dettagli come fatti.
+Vieri lascia al piazzale della stazione una fotografia d'archivio di Lucia, che indossa il cappotto poi ereditato da Andrea. Da lontano sembra una foto di Andrea appena arrivato. La data sul retro è del 2006. La provenienza emerge dal numero di catalogo sul bordo e dal registro delle fotografie. Vieri conosce l'arrivo di Andrea perché aveva ricevuto la convocazione quando era ancora responsabile dell'archivio consultato per il caso. Vanni verifica l'accesso al documento.
 
-## Da definire
+La nota di Neri «Non sto più seguendo la mappa. Seguo solo quello che manca» riguarda le voci sottratte all'inventario. I vuoti sulle mappe del dungeon riflettono scaffali e stanze assenti dai registri. La coincidenza tra spazio e documenti permette di trovare Neri e ricostruire la responsabilità di Vieri.
 
-Identità dell'autore dei delitti, motivo della discesa, relazione tra Virgilio e il mistero, sequenza dei cerchi e finali. Le associazioni dantesche sono proposte da verificare.
+## Finale
+
+Le prove essenziali sono il registro originale dei trasferimenti, la segnalazione di Lucia e il confronto tra verbale originale e copia alterata. Neri può confermare la provenienza. Vanni interviene dopo la trasmissione delle coordinate e mette in sicurezza il luogo.
+
+Se il giocatore ha raccolto tutte le prove, ricostruisce la falsificazione e salva Neri con il supporto della squadra. Se mancano elementi, Neri viene comunque cercato e soccorso, mentre l'indagine su Vieri resta aperta. Una scelta affrettata di accusare una persona produce una rettifica e una verifica aggiuntiva, senza bloccare la partita. Nessun finale attribuisce colpa alle vittime per le pene rappresentate.
