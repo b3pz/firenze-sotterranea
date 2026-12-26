@@ -1,4 +1,4 @@
-import {createDepthArt} from './depth-art.js';
+import {createPanorama} from './panorama.js';
 import {buildStation,peopleMesh} from './geometry.js';
 const vertex=`
 attribute vec3 pos;
@@ -87,32 +87,14 @@ export function createRenderer(canvas){
  gl.useProgram(prog);
  const attrs=['pos','norm','color','material'].map(n=>gl.getAttribLocation(prog,n));
  const eye=gl.getUniformLocation(prog,'eye'),angles=gl.getUniformLocation(prog,'angles'),aspect=gl.getUniformLocation(prog,'aspect');
- const stat=gl.createBuffer(),dyn=gl.createBuffer();
- const data=buildStation();
- gl.bindBuffer(gl.ARRAY_BUFFER,stat);gl.bufferData(gl.ARRAY_BUFFER,data,gl.STATIC_DRAW);
- const staticCount=data.length/10;
- let dynCount=0,lastPeople=-1;
- function bind(buf){
-  gl.bindBuffer(gl.ARRAY_BUFFER,buf);
-  for(let i=0;i<4;i++){gl.enableVertexAttribArray(attrs[i]);gl.vertexAttribPointer(attrs[i],i===3?1:3,gl.FLOAT,false,40,[0,12,24,36][i]);}
- }
- gl.enable(gl.DEPTH_TEST);
- const art=createDepthArt(gl);
+ const art=createPanorama(gl);
  return {
   draw(p,time){
    const ratio=Math.min(devicePixelRatio||1,1.6),w=Math.max(1,Math.floor(canvas.clientWidth*ratio)),h=Math.max(1,Math.floor(canvas.clientHeight*ratio));
    if(canvas.width!==w||canvas.height!==h){canvas.width=w;canvas.height=h;}
-   gl.viewport(0,0,w,h);gl.clearColor(.19,.24,.26,1);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
-   gl.useProgram(prog);gl.uniform3f(eye,p.x,1.62,p.z);gl.uniform2f(angles,p.yaw,p.pitch);gl.uniform1f(aspect,w/h);
-   bind(stat);gl.drawArrays(gl.TRIANGLES,0,staticCount);
+   gl.viewport(0,0,w,h);gl.clearColor(.12,.10,.08,1);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
    art.draw(p,w/h);
-   gl.useProgram(prog);gl.uniform3f(eye,p.x,1.62,p.z);gl.uniform2f(angles,p.yaw,p.pitch);gl.uniform1f(aspect,w/h);
-   if(time-lastPeople>.12||lastPeople<0){
-    const people=peopleMesh(time);gl.bindBuffer(gl.ARRAY_BUFFER,dyn);gl.bufferData(gl.ARRAY_BUFFER,people,gl.DYNAMIC_DRAW);
-    dynCount=people.length/10;lastPeople=time;
-   }
-   bind(dyn);gl.drawArrays(gl.TRIANGLES,0,dynCount);
   },
-  destroy(){art.destroy();gl.deleteBuffer(stat);gl.deleteBuffer(dyn);gl.deleteProgram(prog);}
+  destroy(){art.destroy();gl.deleteProgram(prog);}
  };
 }
