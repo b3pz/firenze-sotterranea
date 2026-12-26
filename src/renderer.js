@@ -24,6 +24,7 @@ precision highp float;
 varying vec3 P,N,C;
 varying float M;
 uniform vec3 eye;
+uniform sampler2D pigment;
 float hash(vec3 p){return fract(sin(dot(p,vec3(127.1,311.7,74.7)))*43758.5453);}
 float noise3(vec3 p){
  vec3 i=floor(p),f=fract(p); f=f*f*(3.-2.*f);
@@ -67,6 +68,10 @@ void main(){
    base*=mix(.65,1.,smoothstep(.005,.025,seam));
  }
  // Pigment variation stays attached to the surfaces as the camera moves.
+ vec3 an=abs(n);
+ vec2 paintedUV=an.y>an.x&&an.y>an.z?P.xz:(an.x>an.z?P.zy:P.xy);
+ float ink=texture2D(pigment,paintedUV*.38).r;
+ base*=.69+.38*ink;
  float wash=noise3(P*1.7)*.55+noise3(P*6.3)*.30+noise3(P*23.)*.15;
  base*=.82+.30*wash;
  if(M>2.5&&M<3.5){
@@ -103,6 +108,24 @@ export function createRenderer(canvas){
  const world=program(vertex,fragment);
  const mesh=gl.createBuffer(),data=buildStation();
  gl.bindBuffer(gl.ARRAY_BUFFER,mesh);gl.bufferData(gl.ARRAY_BUFFER,data,gl.STATIC_DRAW);
+ // A repeatable 2D pigment tile, sampled in world coordinates.
+ const tile=document.createElement('canvas');tile.width=tile.height=512;
+ const brush=tile.getContext('2d');brush.fillStyle='#c9c4b8';brush.fillRect(0,0,512,512);
+ let inkSeed=817;function inkRand(){inkSeed=(inkSeed*1664525+1013904223)>>>0;return inkSeed/4294967296;}
+ for(let i=0;i<32000;i++){
+  const x=inkRand()*512,y=inkRand()*512,len=1+inkRand()*9;
+  brush.strokeStyle=inkRand()<.55?'rgba(52,45,38,.10)':'rgba(255,244,218,.18)';
+  brush.lineWidth=.4+inkRand()*1.2;
+  for(const dx of [-512,0,512])for(const dy of [-512,0,512]){
+   if(x+dx+len<0||x+dx>512||y+dy+len<0||y+dy>512)continue;
+   brush.beginPath();brush.moveTo(x+dx,y+dy);brush.lineTo(x+dx+len,y+dy-len*.38);brush.stroke();
+  }
+ }
+ const pigment=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,pigment);
+ gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,tile);
+ gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.REPEAT);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.REPEAT);
+ gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR);
+ gl.generateMipmap(gl.TEXTURE_2D);
  const decal=program(`
  attribute vec3 pos; attribute vec2 uv;
  uniform vec3 eye; uniform vec2 angles; uniform float aspect;
@@ -162,6 +185,7 @@ export function createRenderer(canvas){
    if(canvas.width!==w||canvas.height!==h){canvas.width=w;canvas.height=h;}
    gl.viewport(0,0,w,h);gl.clearColor(.19,.24,.26,1);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
    gl.useProgram(world);camera(world,player,w/h);
+   gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,pigment);gl.uniform1i(gl.getUniformLocation(world,'pigment'),0);
    gl.bindBuffer(gl.ARRAY_BUFFER,mesh);
    attr(world,'pos',3,40,0);attr(world,'norm',3,40,12);attr(world,'color',3,40,24);attr(world,'material',1,40,36);
    gl.drawArrays(gl.TRIANGLES,0,data.length/10);
@@ -172,6 +196,6 @@ export function createRenderer(canvas){
     gl.bindTexture(gl.TEXTURE_2D,prop.tex);gl.drawArrays(gl.TRIANGLES,0,6);
    }
   },
-  destroy(){gl.deleteBuffer(mesh);for(const p of props){gl.deleteBuffer(p.buf);gl.deleteTexture(p.tex);}gl.deleteProgram(world);gl.deleteProgram(decal);}
+  destroy(){gl.deleteTexture(pigment);gl.deleteBuffer(mesh);for(const p of props){gl.deleteBuffer(p.buf);gl.deleteTexture(p.tex);}gl.deleteProgram(world);gl.deleteProgram(decal);}
  };
 }
