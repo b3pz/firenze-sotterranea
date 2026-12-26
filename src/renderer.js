@@ -25,6 +25,8 @@ varying vec3 P,N,C;
 varying float M;
 uniform vec3 eye;
 uniform sampler2D pigment;
+uniform sampler2D artwork;
+uniform float artReady;
 float hash(vec3 p){return fract(sin(dot(p,vec3(127.1,311.7,74.7)))*43758.5453);}
 float noise3(vec3 p){
  vec3 i=floor(p),f=fract(p); f=f*f*(3.-2.*f);
@@ -72,6 +74,14 @@ void main(){
  vec2 paintedUV=an.y>an.x&&an.y>an.z?P.xz:(an.x>an.z?P.zy:P.xy);
  float ink=texture2D(pigment,paintedUV*.38).r;
  base*=.69+.38*ink;
+ float tileIndex=2.;
+ if(M>.5&&M<1.5||M>5.5&&M<6.5)tileIndex=0.;
+ else if(M>1.5&&M<3.5)tileIndex=1.;
+ else if(M>4.5&&M<5.5)tileIndex=3.;
+ vec2 tileUV=fract(paintedUV*vec2(.55,.55));
+ vec2 atlasUV=vec2((tileIndex*256.+2.+tileUV.x*252.)/1024.,(2.+tileUV.y*252.)/256.);
+ vec3 painted=texture2D(artwork,atlasUV).rgb;
+ if(M<3.5||M>4.5)base=mix(base,painted*1.22,artReady*.72);
  float wash=noise3(P*1.7)*.55+noise3(P*6.3)*.30+noise3(P*23.)*.15;
  base*=.82+.30*wash;
  if(M>2.5&&M<3.5){
@@ -126,6 +136,34 @@ export function createRenderer(canvas){
  gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.REPEAT);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.REPEAT);
  gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR);
  gl.generateMipmap(gl.TEXTURE_2D);
+ // Extract material studies from the painted station illustration.
+ // Mirrored quadrants make each tile repeat without hard edge seams.
+ const atlas=document.createElement('canvas');atlas.width=1024;atlas.height=256;
+ const ac=atlas.getContext('2d');ac.fillStyle='#aa9d86';ac.fillRect(0,0,1024,256);
+ const artwork=gl.createTexture();let artReady=false;
+ function uploadAtlas(){
+  gl.bindTexture(gl.TEXTURE_2D,artwork);
+  gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL,false);
+  gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,atlas);
+  gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);
+  gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);
+  gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR);
+  gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR);
+ }
+ uploadAtlas();
+ const study=new Image();
+ study.onload=()=>{
+  const crops=[[590,748,350,150],[1172,95,90,340],[55,466,250,54],[1365,190,115,300]];
+  crops.forEach(([x,y,w,h],i)=>{
+   for(let q=0;q<4;q++){
+    ac.save();ac.translate(i*256+(q%2?256:0),q>1?256:0);
+    ac.scale(q%2?-1:1,q>1?-1:1);
+    ac.drawImage(study,x,y,w,h,0,0,128,128);ac.restore();
+   }
+  });
+  uploadAtlas();artReady=true;
+ };
+ study.src=artUrl('banchina-v2.jpg');
  const decal=program(`
  attribute vec3 pos; attribute vec2 uv;
  uniform vec3 eye; uniform vec2 angles; uniform float aspect;
@@ -186,6 +224,9 @@ export function createRenderer(canvas){
    gl.viewport(0,0,w,h);gl.clearColor(.19,.24,.26,1);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
    gl.useProgram(world);camera(world,player,w/h);
    gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,pigment);gl.uniform1i(gl.getUniformLocation(world,'pigment'),0);
+   gl.activeTexture(gl.TEXTURE1);gl.bindTexture(gl.TEXTURE_2D,artwork);
+   gl.uniform1i(gl.getUniformLocation(world,'artwork'),1);
+   gl.uniform1f(gl.getUniformLocation(world,'artReady'),artReady?1:0);gl.activeTexture(gl.TEXTURE0);
    gl.bindBuffer(gl.ARRAY_BUFFER,mesh);
    attr(world,'pos',3,40,0);attr(world,'norm',3,40,12);attr(world,'color',3,40,24);attr(world,'material',1,40,36);
    gl.drawArrays(gl.TRIANGLES,0,data.length/10);
@@ -196,6 +237,6 @@ export function createRenderer(canvas){
     gl.bindTexture(gl.TEXTURE_2D,prop.tex);gl.drawArrays(gl.TRIANGLES,0,6);
    }
   },
-  destroy(){gl.deleteTexture(pigment);gl.deleteBuffer(mesh);for(const p of props){gl.deleteBuffer(p.buf);gl.deleteTexture(p.tex);}gl.deleteProgram(world);gl.deleteProgram(decal);}
+  destroy(){gl.deleteTexture(artwork);gl.deleteTexture(pigment);gl.deleteBuffer(mesh);for(const p of props){gl.deleteBuffer(p.buf);gl.deleteTexture(p.tex);}gl.deleteProgram(world);gl.deleteProgram(decal);}
  };
 }
