@@ -1,5 +1,5 @@
 export const stations = [
-  {id:'file',x:1.9,z:-5,label:'Esamina il fascicolo',goal:'Esamina il fascicolo sulla panca'},
+  {id:'file',x:1.9,z:20,label:'Leggi il giornale',goal:'Leggi il giornale nella sala d’attesa'},
   {id:'photo',x:4,z:46,label:'Stacca la fotografia',goal:'Esamina la fotografia sul palo'}
 ];
 export const spawn = {x:0,z:-9,yaw:0,pitch:0};
@@ -15,6 +15,7 @@ export function canStand(x,z){
   if((Math.abs(z-12)<.38 || Math.abs(z-38)<.38) && Math.abs(x)>2.9) return false;
   // Keep the bench, its dossier, and the pole solid.
   if(x>2.25 && x<3.65 && z>-6.7 && z<-3.3) return false;
+  if(x>2.25 && x<3.65 && z>17 && z<23) return false;
   if(Math.hypot(x-4,z-46)<.38) return false;
   return true;
 }
@@ -29,7 +30,7 @@ export function movePlayer(p,dx,dz){
   return q;
 }
 export function goalFor(stage){
-  if(stage===0)return {x:1.9,z:-5,label:'Esamina il fascicolo sulla panca'};
+  if(stage===0)return {x:1.9,z:20,label:'Leggi il giornale nella sala d’attesa'};
   if(stage===1)return {x:0,z:37,label:'Attraversa l’atrio e raggiungi il piazzale'};
   if(stage===2)return {x:4,z:46,label:'Esamina la fotografia sul palo'};
   if(stage===3)return {x:4,z:46,label:'Gira la fotografia'};

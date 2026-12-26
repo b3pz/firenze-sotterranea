@@ -42,6 +42,9 @@ const back=['Torna alla scena',close];
 function intro(){
  show('intro','L’ultimo arrivo','<p>Firenze Santa Maria Novella, ore 09:47. Il treno si ferma. Tra i passi e gli annunci ti aspetta un incarico della Questura.</p><p>Sei Andrea Rinaldi, consulente investigativo. Tre persone sono scomparse. Lo storico Paolo Neri è l’ultima.</p><p><b>WASD</b> per camminare, <b>frecce</b> o trascina per guardarti attorno. <b>Spazio / E</b> per agire. <b>Shift</b> per correre.</p><p>Su touch usa il joystick e trascina sulla scena.</p>',[['Scendi dal treno',close,true]]);
 }
+function newspaper(){
+ show('paper','Il giornale nella sala d’attesa','<p>Una copia del quotidiano di stamani è aperta sulla panca. In cronaca si parla della scomparsa dello storico Paolo Neri.</p><p>Un appunto a matita sul margine rimanda al fascicolo della Questura.</p>',[['Consulta il fascicolo',file,true],back]);
+}
 function file(){
  show('file','Il fascicolo di Neri','<p>Tre persone scomparse in nove giorni. Lo storico Paolo Neri stava confrontando gli inventari di un deposito documentale.</p><p><i>«Non sto più seguendo la mappa. Seguo solo quello che manca.»</i></p><p>Una fotografia nel fascicolo mostra il Diavolino all’angolo di Palazzo Vecchietti.</p>',[['Parla con Vanni',police,true],['Richiama Virgilio',guide],back]);
 }
@@ -52,7 +55,7 @@ function police(){
 }
 function guide(){
  const hints=[
- '«Esamini il fascicolo sulla panca. Neri ha lasciato una nota personale.»',
+ '«Legga il giornale nella sala d’attesa, sulla panca a destra.»',
  '«Attraversi l’atrio verso l’uscita. Il piazzale è davanti a lei.»',
  '«Sul palo c’è un foglio fissato con nastro. Guardi anche il retro.»',
  '«La fotografia ha due lati. La giri.»',
@@ -84,14 +87,14 @@ function menu(){
  show('menu','Pausa','<p>I progressi vengono salvati su questo dispositivo.</p>',[['Riprendi',close,true],['Comandi',intro],['Ricomincia',()=>show('confirm','Ricominciare?','<p>Il progresso di questo capitolo verrà azzerato.</p>',[['Ricomincia',restart,true],['Annulla',menu]])]]);
 }
 function near(){
- if(stage===0&&Math.hypot(player.x-1.9,player.z+5)<2.35)return 'file';
+ if(stage===0&&Math.hypot(player.x-1.9,player.z-20)<2.35)return 'file';
  if(stage>=2&&Math.hypot(player.x-4,player.z-46)<2.5)return 'photo';
  return '';
 }
 function interact(){
  if(modal)return;
  const t=near();
- if(t==='file')file();
+ if(t==='file')newspaper();
  else if(t==='photo'){
   stage=Math.max(stage,2);save();
   if(stage===4||stage===5)photo(false);else photo(true);
@@ -146,7 +149,7 @@ stick.onpointerdown=e=>{if(modal)return;stick.setPointerCapture(e.pointerId);sti
 stick.onpointermove=e=>{if(stick.hasPointerCapture(e.pointerId))stickMove(e);};
 stick.onpointerup=stick.onpointercancel=()=>{joy={x:0,y:0};stick.querySelector('i').style.transform='';};
 let saveTimer=0,wasExit=false,gateNotice=false;
-function notifyOnce(){if(!gateNotice){notify("Prima conferma l’incarico sul fascicolo.");gateNotice=true;setTimeout(()=>gateNotice=false,3500);}}
+function notifyOnce(){if(!gateNotice){notify("Prima leggi il giornale nella sala d’attesa e conferma l’incarico.");gateNotice=true;setTimeout(()=>gateNotice=false,3500);}}
 function tick(ms){
  const dt=last?Math.min(.045,(ms-last)/1000):0;last=ms;clock+=dt;
  if(!modal&&renderer){
@@ -160,7 +163,7 @@ function tick(ms){
   stamina=Math.max(0,Math.min(1,stamina+(running?-dt*.24:dt*.16)));
   const speed=(running?5:2.5)*dt;
   const next=movePlayer(player,(Math.sin(player.yaw)*f+Math.cos(player.yaw)*r)*speed,(Math.cos(player.yaw)*f-Math.sin(player.yaw)*r)*speed);
-  if(stage===0&&next.z>10){next.z=Math.min(player.z,10);notifyOnce();}
+  if(stage===0&&next.z>35){next.z=Math.min(player.z,35);notifyOnce();}
   player=next;
   if(stage===1&&player.z>39){
    stage=2;note('Raggiunto il piazzale. Una fotografia è fissata a un palo.');
@@ -175,7 +178,7 @@ function tick(ms){
  $('#distance').textContent=stage===5?'Completato':Math.round(dist)+' m';
  $('#arrow').style.transform='rotate('+((Math.atan2(dx,dz)-player.yaw)*180/Math.PI)+'deg)';
  const t=near();action.disabled=!t||!!modal;
- action.textContent=t==='file'?'Spazio · Esamina il fascicolo':t==='photo'?'Spazio · Esamina la foto':'Spazio · Interagisci';
+ action.textContent=t==='file'?'Spazio · Leggi il giornale':t==='photo'?'Spazio · Esamina la foto':'Spazio · Interagisci';
  if(renderer)renderer.draw(player,clock);
  requestAnimationFrame(tick);
 }
