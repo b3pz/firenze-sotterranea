@@ -1,33 +1,23 @@
 # Firenze Sotterranea
 
-Avventura investigativa horror ambientata a Firenze. Il Capitolo Zero è un prototipo in prima persona con movimento tridimensionale, indizi da esaminare e un percorso narrativo giocabile.
+Avventura investigativa horror ambientata a Firenze. Il Capitolo Zero presenta una prima versione illustrata gotica con tre scene interattive.
 
-## Avvio locale
+## Gioca
+
+[Apri il capitolo su GitHub Pages](https://b3pz.github.io/firenze-sotterranea/)
+
+Clicca o tocca i punti sulla scena. Le frecce selezionano i punti, Spazio o E li attiva. Il taccuino conserva gli indizi e Virgilio offre suggerimenti. Il menu permette di ricominciare.
+
+La versione illustrata usa inquadrature fisse con navigazione reversibile. Il precedente motore tridimensionale resta nei sorgenti `src/renderer.js`, `src/geometry.js` e `src/world.js` per esperimenti futuri. I fondali sono interpretazioni artistiche della stazione.
+
+## Sviluppo
 
 Serve Node.js 20 o superiore.
 
 ```sh
 npm run dev
-```
-
-Apri l'indirizzo mostrato dal server. In alternativa apri `play.html` direttamente nel browser.
-
-## Controlli
-
-- WASD o frecce verticali per muoverti.
-- Mouse trascinato o frecce orizzontali per orientare la visuale.
-- E o Spazio per interagire.
-- Shift per accelerare.
-
-Su touch sono disponibili comandi a schermo. Il menu contiene aiuto e ripristino.
-
-## Sviluppo
-
-```sh
 npm test
 npm run build
 ```
 
-La build genera `play.html`. Il workflow GitHub Pages pubblica il capitolo da `main` quando Pages è configurato con GitHub Actions.
-
-La grafica giocabile è ancora un prototipo geometrico. La direzione gotica adulta è documentata in `docs/direzione-artistica.md` e illustrata in `public/concept/atrio-gotico-v1.jpg`.
+Il server locale è disponibile su http://localhost:5173. La build crea `dist/index.html` e `play.html` con immagini incorporate. GitHub Actions pubblica automaticamente la build su Pages.

@@ -45,8 +45,15 @@ La nuova tavola studia luce, materiali e prospettiva dell'atrio. La disposizione
 
 Il prompt ha richiesto una scena originale in prima persona con animazione tradizionale disegnata, fasce del pavimento, orologio, copertura vetrata, pendolari e luce mattutina, usando le cinque foto come riferimenti architettonici.
 
-## Direzione attuale
+## Scene illustrate v2
 
-La direzione scelta è il gotico per adulti, con fondali dipinti, chiaroscuro e proporzioni realistiche. La tavola seguente è un riferimento visivo, ancora da integrare nel gioco.
+Fondali giocabili in `public/scenes/`, generati con lo strumento integrato per immagini e compressi in JPEG. La navigazione usa punti interattivi su tre inquadrature fisse.
 
-![Atrio gotico](../public/concept/atrio-gotico-v1.jpg)
+Prompt di produzione, in sintesi
+
+- Banchina di Santa Maria Novella, treno a sinistra, panca con fascicolo a destra, gouache e chiaroscuro gotico adulto.
+- Atrio con pavimento a fasce, lucernario, orologio e uscita centrale, prospettiva ad altezza occhi.
+- Piazzale con facciata modernista e fotografia fissata al palo, luce mattutina, ombre fredde.
+- Stampa fotografica seppiata di una strada fiorentina, bordo avorio, vista frontale.
+
+Le architetture sono interpretazioni artistiche. Le immagini non sono planimetrie né fotografie documentarie.
