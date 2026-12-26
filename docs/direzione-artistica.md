@@ -34,3 +34,13 @@ Revise an original 2D hand-painted gothic animation game concept. Keep tradition
 ## Primo test
 
 Realizzare un breve percorso dalla stazione al palo. Verificare che il fondale dipinto regga rotazione e traslazione, che i pedoni cambino angolo senza scatti e che la mano raggiunga la foto. Approvare una scena in movimento prima di estendere lo stile a tutti i cerchi.
+
+## Riferimenti della stazione
+
+Le fotografie fornite dal team mostrano binari con pensiline, atrio con pavimento a fasce chiare e rosse, copertura vetrata, parete dipinta e orologio, oltre alla facciata esterna orizzontale. Questi elementi guidano la ricostruzione.
+
+![Concept illustrato dell'atrio](../art/concept/interno-smn-v1.jpg)
+
+La nuova tavola studia luce, materiali e prospettiva dell'atrio. La disposizione di negozi, dipinti, segnaletica e persone è interpretata. Verificare misure e posizioni prima della modellazione. Le foto di riferimento non sono incluse nel repository.
+
+Il prompt ha richiesto una scena originale in prima persona con animazione tradizionale disegnata, fasce del pavimento, orologio, copertura vetrata, pendolari e luce mattutina, usando le cinque foto come riferimenti architettonici.
