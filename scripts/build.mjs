@@ -3,7 +3,7 @@ const root=new URL('../',import.meta.url);
 const read=p=>readFile(new URL(p,root),'utf8');
 let html=await read('index.html');
 html=html.replace('<link rel="stylesheet" href="./style.css">','<style>\n'+await read('style.css')+'\n</style>');
-const modules=['src/world.js','src/geometry.js','src/depth-art.js','src/panorama.js','src/renderer.js','src/main.js'];
+const modules=['src/world.js','src/geometry.js','src/depth-art.js','src/panorama.js','src/sprite-art.js','src/sprite-renderer.js','src/renderer.js','src/main.js'];
 let js=(await Promise.all(modules.map(async p=>(await read(p)).replace(/^import .*?;\s*$/gm,'').replace(/^export /gm,'')))).join('\n');
 const images={};
 for(const zone of ['banchina','atrio','piazzale'])for(const suffix of ['v2','reverse','side']){
