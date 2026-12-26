@@ -1,0 +1,132 @@
+// Vertex layout: position, normal, color, surface type.
+const sub=(a,b)=>a.map((v,i)=>v-b[i]);
+const cross=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]];
+const norm=a=>{let l=Math.hypot(...a)||1;return a.map(v=>v/l)};
+export class Mesh {
+  constructor(){this.v=[];}
+  quad(a,b,c,d,col,mat=0){
+    const n=norm(cross(sub(b,a),sub(c,a)));
+    for(const p of [a,b,c,a,c,d])this.v.push(...p,...n,...col,mat);
+  }
+  box(x,y,z,w,h,d,c,m=0){
+    let a=x-w/2,b=x+w/2,e=y-h/2,f=y+h/2,g=z-d/2,k=z+d/2;
+    this.quad([a,e,g],[a,f,g],[b,f,g],[b,e,g],c,m);
+    this.quad([b,e,k],[b,f,k],[a,f,k],[a,e,k],c,m);
+    this.quad([a,e,k],[a,f,k],[a,f,g],[a,e,g],c,m);
+    this.quad([b,e,g],[b,f,g],[b,f,k],[b,e,k],c,m);
+    this.quad([a,f,g],[a,f,k],[b,f,k],[b,f,g],c,m);
+    this.quad([a,e,k],[a,e,g],[b,e,g],[b,e,k],c,m);
+  }
+  oval(x,y,z,rx,ry,rz,c,m=0,tilt=0){
+    const pt=(a,b)=>{
+      let xx=rx*Math.sin(a)*Math.cos(b), yy=ry*Math.cos(a), zz=rz*Math.sin(a)*Math.sin(b);
+      return [x+xx,y+yy*Math.cos(tilt)-zz*Math.sin(tilt),z+yy*Math.sin(tilt)+zz*Math.cos(tilt)];
+    };
+    for(let i=0;i<6;i++)for(let j=0;j<10;j++){
+      let a=i*Math.PI/6,b=j*Math.PI/5;
+      this.quad(pt(a,b),pt(a+Math.PI/6,b),pt(a+Math.PI/6,b+Math.PI/5),pt(a,b+Math.PI/5),c,m);
+    }
+  }
+  data(){return new Float32Array(this.v);}
+}
+const stone=[.53,.47,.37],trim=[.28,.27,.25],dark=[.13,.16,.18],glass=[.28,.39,.43],metal=[.23,.25,.24],gold=[.62,.39,.17];
+export function buildStation(){
+  let b=new Mesh();
+  // Platform and tracks
+  b.box(0,-.17,0,9,.32,24,[.38,.36,.33],1);
+  b.box(-3.2,-.4,0,2.4,.15,24,[.21,.20,.19],1);
+  for(let z=-11.8;z<12;z+=.7){
+    b.box(-3.2,-.29,z,1.9,.09,.16,[.28,.23,.19]);
+    b.box(-1.5,.008,z,.12,.018,.58,[.76,.59,.22]);
+  }
+  for(let x of [-3.8,-2.6])b.box(x,-.20,0,.09,.12,24,metal);
+  // Long canopy and repeating columns
+  b.box(0,4.3,0,9,.22,24,dark,2);
+  for(let z=-11;z<12;z+=4){
+    b.box(3.9,2.1,z,.23,4.2,.23,trim);
+    b.box(0,4.05,z,8.8,.18,.16,metal);
+    b.box(2.2,4.0,z,1.1,.07,.19,[.98,.78,.47],4);
+    b.box(-5.4,2,z,.24,4,.24,trim);
+    b.box(-5.4,3.7,z,.32,.2,3.9,metal);
+  }
+  // Passenger bench and folder
+  b.box(2.95,.49,-5,1.25,.14,3.1,[.31,.24,.18],3);
+  b.box(3.49,.86,-5,.13,.65,3.1,[.34,.26,.18],3);
+  for(let z of [-6.1,-3.9])b.box(2.95,.23,z,.78,.46,.12,metal);
+  b.box(2.65,.60,-5,.47,.06,.65,[.52,.38,.20],3);
+  // Train on adjacent track
+  b.box(-4.3,1.35,-1,1.6,2.7,20,[.55,.59,.59],2);
+  b.box(-3.48,.63,-1,.035,.28,19.8,[.34,.13,.12]);
+  for(let z=-10;z<9;z+=1.55)b.box(-3.47,1.83,z,.045,.75,1.05,glass,5);
+  // Main hall, alternating stone floor bands
+  b.box(0,-.15,25,16,.3,26,[.68,.59,.48],6);
+  b.box(-8.1,2.8,25,.3,5.6,26,stone,3);
+  b.box(8.1,2.8,25,.3,5.6,26,stone,3);
+  b.box(0,5.6,25,16.3,.24,26,dark,2);
+  // Portal from platform, with clear central passage
+  for(let z of [12,38]){
+    b.box(-5.5,2.7,z,5,5.4,.34,stone,3);
+    b.box(5.5,2.7,z,5,5.4,.34,stone,3);
+    b.box(0,4.65,z,6,1.5,.36,stone,3);
+    b.box(0,3.93,z,6,.12,.4,trim);
+  }
+  for(let z=14;z<37;z+=3.5){
+    for(let x of [-7.86,7.86]){
+      b.box(x,1.45,z,.16,2.8,2.55,trim);
+      b.box(x+(x<0?.09:-.09),1.6,z,.13,2.25,2.25,glass,5);
+      b.box(x,3.6,z,.22,.11,3.4,gold);
+    }
+    b.box(0,5.38,z,16,.14,.12,metal);
+    b.box(0,5.26,z,2.3,.09,.22,[.95,.74,.43],4);
+  }
+  // Glass roof panels and clock above the exit
+  b.box(4.5,5.43,25,5.5,.07,24,[.40,.51,.55],5);
+  for(let z=13;z<37;z+=1.4)b.box(4.5,5.36,z,5.5,.06,.055,metal);
+  b.oval(0,4.65,37.76,.52,.52,.08,[.73,.69,.59]);
+  b.box(0,4.67,37.64,.045,.34,.035,dark);
+  b.box(.13,4.65,37.63,.28,.045,.035,dark);
+  // Forecourt
+  b.box(0,-.16,45,24,.32,14,[.36,.37,.35],1);
+  b.box(-12,1.1,45,.28,2.2,14,stone,3);
+  b.box(12,1.1,45,.28,2.2,14,stone,3);
+  for(let z=39;z<52;z+=2.6){
+    b.box(-10.8,.35,z,1.2,.7,1.2,trim);
+    b.oval(-10.8,.95,z,.7,.75,.7,[.19,.25,.20]);
+  }
+  b.box(4,.07,46,.65,.14,.65,metal);
+  b.box(4,1.32,46,.13,2.6,.13,metal);
+  // Printed sheet fixed to the pole
+  b.box(4,1.62,45.89,.48,.60,.025,[.76,.68,.53],3);
+  b.box(4,1.67,45.87,.36,.40,.018,[.33,.29,.24]);
+  b.box(4,1.91,45.85,.22,.055,.02,[.62,.53,.35]);
+  return b.data();
+}
+const skins=[[.59,.39,.27],[.71,.51,.37],[.40,.28,.21]];
+export function peopleMesh(time){
+  let b=new Mesh();
+  const people=[
+    {x:0.1,z:-1,range:7,coat:[.25,.24,.23],s:0},
+    {x:2,z:5,range:5,coat:[.33,.25,.21],s:1},
+    {x:-4,z:19,range:13,coat:[.26,.32,.35],s:2},
+    {x:3,z:25,range:12,coat:[.38,.26,.22],s:1},
+    {x:-1,z:31,range:10,coat:[.22,.27,.25],s:0},
+    {x:-5,z:43,range:8,coat:[.35,.29,.23],s:2}
+  ];
+  for(let i=0;i<people.length;i++){
+    const p=people[i],t=time*.46+i*1.7,z=p.z+Math.sin(t)*p.range*.35,x=p.x;
+    const stride=Math.sin(time*5+i)*.12, bob=Math.abs(Math.sin(time*5+i))*.025;
+    let y=bob,skin=skins[p.s],coat=p.coat;
+    b.oval(x,y+1.57,z,.16,.21,.16,skin);
+    b.oval(x,y+1.73,z,.17,.10,.17,[.18,.15,.13]);
+    b.oval(x,y+1.15,z,.26,.39,.16,coat);
+    b.oval(x,y+.91,z,.23,.20,.15,coat);
+    for(let s of [-1,1]){
+      b.oval(x+s*.12,y+.48,z+s*stride,.10,.42,.10,[.18,.20,.22],0,s*stride);
+      b.oval(x+s*.12,y+.09,z+s*stride+.06,.10,.09,.18,[.15,.13,.12]);
+      b.oval(x+s*.28,y+1.08,z-s*stride,.085,.32,.09,coat,0,-s*stride);
+      b.oval(x+s*.28,y+.80,z-s*stride,.075,.10,.07,skin);
+    }
+    if(i===2){b.box(x+.46,.35,z,.35,.65,.46,[.28,.20,.15]);b.box(x+.46,.75,z,.05,.22,.06,metal);}
+  }
+  return b.data();
+}

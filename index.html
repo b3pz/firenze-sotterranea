@@ -2,17 +2,25 @@
 <html lang="it">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Firenze Sotterranea</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Firenze Sotterranea — Capitolo Zero</title>
 <link rel="stylesheet" href="./style.css">
 </head>
 <body>
-<main>
-<p class="eyebrow">Firenze Sotterranea · Prototipo narrativo</p>
-<h1>Capitolo Zero</h1>
-<p id="scene" aria-live="polite"></p>
-<section aria-label="Azioni" id="actions"></section>
-<aside><h2>Taccuino</h2><ul id="notes"></ul></aside>
+<main id="game">
+ <canvas id="world" aria-label="Ambiente tridimensionale della stazione"></canvas>
+ <div class="vignette" aria-hidden="true"></div>
+ <header class="hud">
+  <div><small>FIRENZE SOTTERRANEA · CAPITOLO ZERO</small><strong id="zone">Banchina · 09:47</strong></div>
+  <div class="tools"><button id="journalBtn" title="Taccuino (Tab)">Taccuino</button><button id="guideBtn">Virgilio</button><button id="menuBtn">Menu</button></div>
+ </header>
+ <section class="objective"><span id="arrow" aria-hidden="true">↑</span><div><small>OBIETTIVO</small><strong id="goal"></strong><span id="distance"></span></div></section>
+ <div class="cross" aria-hidden="true">·</div>
+ <div class="action"><button id="interact" disabled>Spazio · Interagisci</button></div>
+ <footer class="keys">W A S D · cammina &nbsp; ← ↑ ↓ → · visuale &nbsp; Spazio / E · azione &nbsp; Shift · corri</footer>
+ <div id="stick" aria-label="Joystick di movimento"><i></i></div>
+ <div id="overlay" class="overlay" role="dialog" aria-modal="true" aria-labelledby="dialogTitle"></div>
+ <div id="notice" role="status" aria-live="polite"></div>
 </main>
 <script type="module" src="./src/main.js"></script>
 </body>

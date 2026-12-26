@@ -1,40 +1,33 @@
 # Firenze Sotterranea
 
-Horror investigativo in prima persona nella Firenze contemporanea, ispirato alla struttura dell'Inferno dantesco e alle leggende cittadine.
+Avventura investigativa horror ambientata a Firenze. Il Capitolo Zero è un prototipo in prima persona con movimento tridimensionale, indizi da esaminare e un percorso narrativo giocabile.
 
-## Avvio
+## Avvio locale
 
-Con Node.js 20 o successivo:
+Serve Node.js 20 o superiore.
 
 ```sh
 npm run dev
-npm test
 ```
 
-Aprire http://localhost:5173. Il server serve i file statici senza dipendenze esterne.
+Apri l'indirizzo mostrato dal server. In alternativa apri `play.html` direttamente nel browser.
 
-## Stato
+## Controlli
 
-Prototipo narrativo del Capitolo Zero. Si possono esaminare indizi, chiedere aiuto a Virgilio e contattare la commissaria Vanni. Il passaggio al Diavolino chiude la scena dimostrativa.
+- WASD o frecce verticali per muoverti.
+- Mouse trascinato o frecce orizzontali per orientare la visuale.
+- E o Spazio per interagire.
+- Shift per accelerare.
 
-La visuale 3D, il movimento libero, l'audio spaziale e l'inseguimento sono ancora da realizzare. La demo verifica soltanto la logica narrativa.
+Su touch sono disponibili comandi a schermo. Il menu contiene aiuto e ripristino.
 
-## Documenti
+## Sviluppo
 
-- [Bibbia del gioco](docs/bibbia.md)
-- [Capitolo Zero](docs/capitolo-zero.md)
+```sh
+npm test
+npm run build
+```
 
-## Controlli della demo
+La build genera `play.html`. Il workflow GitHub Pages pubblica il capitolo da `main` quando Pages è configurato con GitHub Actions.
 
-Tab e Invio per selezionare le azioni. Le scelte non richiedono mouse.
-
-## Progettazione aggiornata
-
-- [Percorso dei capitoli e puzzle](docs/percorso.md)
-- [Schede di ambienti, sprite e audio](docs/asset.md)
-
-La Bibbia contiene spoiler e una soluzione narrativa proposta. Il prototipo esistente resta una demo testuale.
-
-- [Enigmi, soluzioni e finali](docs/enigmi.md)
-
-- [Direzione artistica 2D e concept](docs/direzione-artistica.md)
+La grafica giocabile è ancora un prototipo geometrico. La direzione gotica adulta è documentata in `docs/direzione-artistica.md` e illustrata in `public/concept/atrio-gotico-v1.jpg`.
