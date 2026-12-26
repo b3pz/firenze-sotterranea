@@ -1,6 +1,6 @@
 # Capitolo Zero — L'ultimo arrivo
 
-1. Il treno arriva a Santa Maria Novella di notte. L'investigatore legge il fascicolo sulle sparizioni.
+1. Alle 09:47 il treno arriva a Santa Maria Novella. La stazione è viva, con addetti, viaggiatori e annunci. L'investigatore legge il fascicolo sulle sparizioni.
 2. Nel fascicolo compare un appunto personale dello studioso: «Non sto più seguendo la mappa. Seguo solo quello che manca.» Il significato rimane aperto. Elena conferma l'incarico e il ritrovamento del telefono dello studioso scomparso.
 3. Virgilio suggerisce di confrontare una fotografia con la posizione del Diavolino di Palazzo Vecchietti.
 4. Il percorso verso il centro introduce una discrepanza temporale nella fotografia.

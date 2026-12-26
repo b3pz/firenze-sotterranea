@@ -1,5 +1,5 @@
 export const scenes = {
-  train: {text:'23:41. Santa Maria Novella. La pioggia batte sul finestrino. Hai un fascicolo su tre sparizioni e un messaggio della Questura.', actions:[
+  train: {text:'09:47. Il treno entra a Santa Maria Novella. Dai finestrini vedi il binario affollato. Un addetto pulisce il pavimento, un viaggiatore aspetta e gli annunci si confondono con il rumore dei treni. Hai un fascicolo su tre sparizioni e un messaggio della Questura.', actions:[
     {label:'Leggi il fascicolo',next:'file',note:'Tre persone scomparse in nove giorni. Appunto dello studioso: Non sto più seguendo la mappa. Seguo solo quello che manca.'}
   ]},
   file: {text:'Nel fascicolo trovi un appunto dello studioso scomparso: «Non sto più seguendo la mappa. Seguo solo quello che manca.» La commissaria Vanni conferma l’incarico. Lo studioso aveva fotografato il Diavolino di Palazzo Vecchietti.',actions:[
