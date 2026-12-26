@@ -36,3 +36,5 @@ Tab e Invio per selezionare le azioni. Le scelte non richiedono mouse.
 La Bibbia contiene spoiler e una soluzione narrativa proposta. Il prototipo esistente resta una demo testuale.
 
 - [Enigmi, soluzioni e finali](docs/enigmi.md)
+
+- [Direzione artistica 2D e concept](docs/direzione-artistica.md)

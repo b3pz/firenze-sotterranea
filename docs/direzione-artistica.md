@@ -1,0 +1,36 @@
+# Direzione artistica — proposta v1
+
+Riferimento estetico indicato dal team: animazione cinematografica tradizionale di Don Bluth. Sviluppiamo personaggi, ambienti e composizioni originali per Firenze Sotterranea.
+
+## Linguaggio visivo
+
+Contorni a inchiostro con spessore variabile, silhouette leggibili, volumi disegnati a mano, ombre a celle e fondali dipinti a gouache. Anatomia credibile con gesti espressivi. Il mistero cresce attraverso luce, prospettiva e movimento. Evitare proporzioni infantili, contorni uniformi e superfici plastiche.
+
+## Colore e luce
+
+- Stazione, mattina — pietra crema, grigio ardesia, luce diffusa. Figure in movimento naturale.
+- Centro storico — ocra, terra bruciata, blu nelle ombre. Mantenere leggibili le facciate.
+- Corte — verde petrolio e ambra delle lampade. Le zone percorribili restano visibili.
+- Dungeon — contrasti progressivi, con un colore dominante diverso per cerchio. Gli indizi si distinguono anche per forma.
+
+## Tecnica
+
+Geometria 3D per collisioni, profondità e movimento libero. Materiali dipinti e fondali a livelli dove la distanza lo consente. Sprite trasparenti con illuminazione coerente e cambi di direzione controllati. Per i personaggi vicini alla camera valutare modelli riggati con resa a celle. Mani in prima persona con pose dedicate.
+
+## Sprite
+
+Ogni personaggio richiede una scheda con palette, silhouette, proporzioni, viste fronte, tre quarti, profilo e retro. Per il cammino prevedere 8 fotogrammi per direzione come primo obiettivo. Preparare sosta, svolta, conversazione e gesti. Piedi ancorati al suolo, trasparenza reale, margini coerenti e pivot registrato. Le pose generate sono riferimenti da ripulire e verificare in sequenza.
+
+## Tavola di riferimento
+
+![Concept del piazzale](../art/concept/stazione-piazzale-v1.jpg)
+
+Concept generato per la direzione artistica. La stazione è una reinterpretazione visiva. Per il modello definitivo verificare fotografie e planimetrie autorizzate della vera Santa Maria Novella. La tavola non è un fondale interattivo.
+
+## Prompt della tavola
+
+Revise an original 2D hand-painted gothic animation game concept. Keep traditional ink outlines, cel shading and painterly gouache texture. Outside Florence Santa Maria Novella railway station, long low 1930s Italian rationalist modernist façade, flat roof, travertine stone rectangular bands and broad glass entrance. First person hand in a dark wool coat reaching for a small printed archival photograph taped to a street pole. The photograph depicts a middle-aged woman wearing the same coat. Overcast morning, commuters, muted ochre and slate blue, mature hand-drawn animated feature aesthetic. Wide cinematic frame, no text or UI.
+
+## Primo test
+
+Realizzare un breve percorso dalla stazione al palo. Verificare che il fondale dipinto regga rotazione e traslazione, che i pedoni cambino angolo senza scatti e che la mano raggiunga la foto. Approvare una scena in movimento prima di estendere lo stile a tutti i cerchi.
