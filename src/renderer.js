@@ -81,7 +81,10 @@ void main(){
  vec2 tileUV=fract(paintedUV*vec2(.55,.55));
  vec2 atlasUV=vec2((tileIndex*256.+2.+tileUV.x*252.)/1024.,(2.+tileUV.y*252.)/256.);
  vec3 painted=texture2D(artwork,atlasUV).rgb;
- if(M<3.5||M>4.5)base=mix(base,painted*1.22,artReady*.72);
+ float amount=.48;
+ if(M>4.5&&M<5.5)amount=.16;
+ if(M<.5)amount=.28;
+ if(M<3.5||M>4.5)base=mix(base,painted*1.22,artReady*amount);
  float wash=noise3(P*1.7)*.55+noise3(P*6.3)*.30+noise3(P*23.)*.15;
  base*=.82+.30*wash;
  if(M>2.5&&M<3.5){
