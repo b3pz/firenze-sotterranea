@@ -42,7 +42,7 @@ export function angleDistance(a,b){return Math.abs(Math.atan2(Math.sin(a-b),Math
 export function createDepthArt(gl){
  const vs=`
  attribute vec3 pos; attribute vec2 uv;
- uniform vec3 eye; uniform vec2 angles; uniform float aspect;
+ uniform vec3 eye; uniform vec2 angles; uniform float aspect; uniform float zoom;
  varying vec2 tex;
  void main(){
   vec3 r=pos-eye;
@@ -50,7 +50,7 @@ export function createDepthArt(gl){
   float depth=r.x*sin(angles.x)+r.z*cos(angles.x);
   float up=r.y*cos(angles.y)-depth*sin(angles.y);
   float z=depth*cos(angles.y)+r.y*sin(angles.y);
-  gl_Position=vec4(side*1.35/aspect,up*1.35,1.0003*z-.075,z);tex=uv;
+  gl_Position=vec4(side*1.35*zoom/aspect,up*1.35*zoom,1.0003*z-.075,z);tex=uv;
  }`;
  const fs=`
  precision mediump float;
@@ -66,7 +66,7 @@ export function createDepthArt(gl){
  gl.attachShader(prog,shader(gl.VERTEX_SHADER,vs));gl.attachShader(prog,shader(gl.FRAGMENT_SHADER,fs));gl.linkProgram(prog);
  if(!gl.getProgramParameter(prog,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(prog));
  const pos=gl.getAttribLocation(prog,'pos'),uv=gl.getAttribLocation(prog,'uv');
- const uniforms=Object.fromEntries(['eye','angles','aspect','opacity','painting'].map(n=>[n,gl.getUniformLocation(prog,n)]));
+ const uniforms=Object.fromEntries(['eye','angles','aspect','zoom','opacity','painting'].map(n=>[n,gl.getUniformLocation(prog,n)]));
  const layers=views.map(v=>{
   const data=depthMesh(v),buffer=gl.createBuffer(),texture=gl.createTexture();
   gl.bindBuffer(gl.ARRAY_BUFFER,buffer);gl.bufferData(gl.ARRAY_BUFFER,data,gl.STATIC_DRAW);
@@ -99,7 +99,7 @@ export function createDepthArt(gl){
    gl.enableVertexAttribArray(pos);gl.vertexAttribPointer(pos,3,gl.FLOAT,false,20,0);
    gl.enableVertexAttribArray(uv);gl.vertexAttribPointer(uv,2,gl.FLOAT,false,20,12);
    gl.uniform3f(uniforms.eye,p.x,1.62,p.z);gl.uniform2f(uniforms.angles,p.yaw,p.pitch);
-   gl.uniform1f(uniforms.aspect,ratio);gl.uniform1f(uniforms.opacity,opacity);
+   gl.uniform1f(uniforms.aspect,ratio);gl.uniform1f(uniforms.zoom,Math.max(1,ratio/artAspect));gl.uniform1f(uniforms.opacity,opacity);
    gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,l.texture);gl.uniform1i(uniforms.painting,0);
    gl.clear(gl.DEPTH_BUFFER_BIT);gl.enable(gl.BLEND);gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA);
    gl.drawArrays(gl.TRIANGLES,0,l.count);gl.disable(gl.BLEND);
