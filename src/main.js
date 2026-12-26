@@ -1,6 +1,6 @@
 import {spawn,canStand,movePlayer,goalFor} from './world.js';
 import {createRenderer} from './renderer.js';
-import {drawPortrait} from './photo.js';
+import {artUrl} from './depth-art.js';
 const $=s=>document.querySelector(s);
 const canvas=$('#world'),overlay=$('#overlay'),action=$('#interact');
 let player={...spawn},stage=0,notes=[],modal='',renderer=null,keys=new Set(),last=0,clock=0,stamina=1,joy={x:0,y:0},drag=null,noticeTimer;
@@ -63,8 +63,8 @@ function guide(){
 }
 function photo(front=true){
  if(front){
-  show('photo','Una fotografia stampata','<canvas id="portrait" width="400" height="490" aria-label="Ritratto d’archivio di una donna con un cappotto scuro"></canvas><p>Il cappotto ti è familiare. La figura sembra quasi la tua. Il bordo porta un piccolo numero di catalogo.</p>',[['Gira la fotografia',()=>{stage=Math.max(stage,3);save();photo(false);},true],back]);
-  drawPortrait($('#portrait'));
+  show('photo','Una fotografia stampata','<img class="photoProp" id="portrait" alt="Stampa di una strada di Firenze"><p>La stampa mostra l’angolo di un palazzo. Sul bordo compare un piccolo numero di catalogo.</p>',[['Gira la fotografia',()=>{stage=Math.max(stage,3);save();photo(false);},true],back]);
+  $('#portrait').src=artUrl('foto-v2.jpg');
  }else{
   stage=Math.max(stage,4);note('Foto sul palo: sul retro, Palazzo Vecchietti, 2006. Numero di catalogo leggibile sul bordo.');
   show('photoBack','Il retro della fotografia','<p><b>Palazzo Vecchietti</b></p><p>Data manoscritta · 2006</p><p>Chi ha lasciato questa stampa sul piazzale? Conserva la foto e comunica l’indirizzo a Vanni.</p>',[['Comunica a Vanni',finish,true],back]);
@@ -110,11 +110,19 @@ function textRoute(){
 if(!renderer){textRoute();$('#menuBtn').onclick=textRoute;
 }else if(resumed&&stage===5)finish();else if(resumed&&stage===4)photo(false);else if(resumed&&stage===3)photo(true);else if(!resumed)intro();else close();
 document.addEventListener('keydown',e=>{
- if(modal){if(e.key==='Escape'&&!['intro','end'].includes(modal)){close();e.preventDefault();}return;}
+ if(modal){
+  const buttons=[...overlay.querySelectorAll('button:not(:disabled)')];
+  if(['ArrowRight','ArrowDown','ArrowLeft','ArrowUp'].includes(e.key)&&buttons.length){
+   e.preventDefault();const i=buttons.indexOf(document.activeElement);
+   const d=['ArrowRight','ArrowDown'].includes(e.key)?1:-1;
+   buttons[(Math.max(0,i)+d+buttons.length)%buttons.length].focus();return;
+  }
+  if(e.key.toLowerCase()==='e'&&document.activeElement instanceof HTMLButtonElement&&!e.repeat){e.preventDefault();document.activeElement.click();return;}
+  if(e.key==='Escape'&&!['intro','end'].includes(modal)){close();e.preventDefault();}return;}
  const k=e.key.toLowerCase();
  if(['w','a','s','d','arrowup','arrowdown','arrowleft','arrowright','shift'].includes(k)){keys.add(k);e.preventDefault();}
  if(k===' '||k==='e'){if(e.target instanceof HTMLButtonElement&&k===' ')return;e.preventDefault();if(!e.repeat)interact();}
- if(k==='j'){e.preventDefault();journal();}
+ if(k==='j'||k==='tab'){e.preventDefault();journal();}
  if(k==='h'){e.preventDefault();guide();}
  if(k==='escape'){e.preventDefault();menu();}
 });
@@ -137,7 +145,8 @@ function stickMove(e){
 stick.onpointerdown=e=>{if(modal)return;stick.setPointerCapture(e.pointerId);stickMove(e);};
 stick.onpointermove=e=>{if(stick.hasPointerCapture(e.pointerId))stickMove(e);};
 stick.onpointerup=stick.onpointercancel=()=>{joy={x:0,y:0};stick.querySelector('i').style.transform='';};
-let saveTimer=0,wasExit=false;
+let saveTimer=0,wasExit=false,gateNotice=false;
+function notifyOnce(){if(!gateNotice){notify("Prima conferma l’incarico sul fascicolo.");gateNotice=true;setTimeout(()=>gateNotice=false,3500);}}
 function tick(ms){
  const dt=last?Math.min(.045,(ms-last)/1000):0;last=ms;clock+=dt;
  if(!modal&&renderer){
@@ -150,7 +159,9 @@ function tick(ms){
   const running=keys.has('shift')&&mag>.05&&stamina>.04;
   stamina=Math.max(0,Math.min(1,stamina+(running?-dt*.24:dt*.16)));
   const speed=(running?5:2.5)*dt;
-  player=movePlayer(player,(Math.sin(player.yaw)*f+Math.cos(player.yaw)*r)*speed,(Math.cos(player.yaw)*f-Math.sin(player.yaw)*r)*speed);
+  const next=movePlayer(player,(Math.sin(player.yaw)*f+Math.cos(player.yaw)*r)*speed,(Math.cos(player.yaw)*f-Math.sin(player.yaw)*r)*speed);
+  if(stage===0&&next.z>10){next.z=Math.min(player.z,10);notifyOnce();}
+  player=next;
   if(stage===1&&player.z>39){
    stage=2;note('Raggiunto il piazzale. Una fotografia è fissata a un palo.');
    notify('Sul piazzale c’è una fotografia.');

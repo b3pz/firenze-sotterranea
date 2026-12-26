@@ -57,3 +57,7 @@ Prompt di produzione, in sintesi
 - Stampa fotografica seppiata di una strada fiorentina, bordo avorio, vista frontale.
 
 Le architetture sono interpretazioni artistiche. Le immagini non sono planimetrie né fotografie documentarie.
+
+## Resa 2.5D
+
+Il motore WebGL conserva coordinate, collisioni e visuale libera. Ogni zona dispone di una vista frontale, una inversa e una laterale. Le superfici dipinte sono triangolate con profondità stimata e si spostano rispetto alla camera. La vista laterale opposta è specchiata come soluzione provvisoria. Il passaggio tra zone e direzioni richiede ancora rifiniture artistiche.

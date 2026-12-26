@@ -7,24 +7,21 @@
 <link rel="stylesheet" href="./style.css">
 </head>
 <body>
-<main id="experience">
- <header class="masthead">
-  <div><small>FIRENZE SOTTERRANEA · CAPITOLO ZERO</small><h1 id="location">Banchina</h1></div>
-  <nav aria-label="Strumenti"><button id="journal">Taccuino</button><button id="guide">Virgilio</button><button id="menu">Menu</button></nav>
+<main id="game">
+ <canvas id="world" aria-label="Ambiente tridimensionale della stazione"></canvas>
+ <div class="vignette" aria-hidden="true"></div>
+ <header class="hud">
+  <div><small>FIRENZE SOTTERRANEA · CAPITOLO ZERO</small><strong id="zone">Banchina · 09:47</strong></div>
+  <div class="tools"><button id="journalBtn" title="Taccuino (Tab)">Taccuino</button><button id="guideBtn">Virgilio</button><button id="menuBtn">Menu</button></div>
  </header>
- <section class="view" aria-label="Scena illustrata">
-  <div id="frame">
-   <img id="background" alt="" draggable="false">
-   <div id="points"></div>
-  </div>
- </section>
- <footer class="status">
-  <div><small>OBIETTIVO</small><p id="objective"></p></div>
-  <p class="controls">Clic o tocco sui punti · Frecce per selezionare · Spazio / E per agire</p>
- </footer>
- <dialog id="dialog"><div id="dialogContent"></div></dialog>
- <div id="live" role="status" aria-live="polite"></div>
+ <section class="objective"><span id="arrow" aria-hidden="true">↑</span><div><small>OBIETTIVO</small><strong id="goal"></strong><span id="distance"></span></div></section>
+ <div class="cross" aria-hidden="true">·</div>
+ <div class="action"><button id="interact" disabled>Spazio · Interagisci</button></div>
+ <footer class="keys">W A S D · cammina &nbsp; ← ↑ ↓ → · visuale &nbsp; Spazio / E · azione &nbsp; Shift · corri</footer>
+ <div id="stick" aria-label="Joystick di movimento"><i></i></div>
+ <div id="overlay" class="overlay" role="dialog" aria-modal="true" aria-labelledby="dialogTitle"></div>
+ <div id="notice" role="status" aria-live="polite"></div>
 </main>
-<script type="module" src="./src/illustrated.js"></script>
+<script type="module" src="./src/main.js"></script>
 </body>
 </html>
