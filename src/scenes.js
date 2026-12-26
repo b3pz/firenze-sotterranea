@@ -19,3 +19,7 @@ export function nextScene(scene,id){
  if(id==='back'&&scene>0)return scene-1;
  return scene;
 }
+export function cycleSelection(index,count,delta){
+ if(count<=0)return 0;
+ return ((index+delta)%count+count)%count;
+}

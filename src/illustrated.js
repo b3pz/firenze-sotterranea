@@ -1,4 +1,4 @@
-import {scenes,available,nextScene} from './scenes.js';
+import {scenes,available,nextScene,cycleSelection} from './scenes.js';
 const $=s=>document.querySelector(s);
 const dialog=$('#dialog'),frame=$('#frame'),bg=$('#background'),points=$('#points');
 const key='firenze-illustrata-v2';
@@ -97,9 +97,20 @@ $('#guide').onclick=guide;
 $('#menu').onclick=()=>show('Menu',['Il progresso viene salvato su questo dispositivo.'],[['Riprendi',close,true],['Comandi',()=>show('Comandi',['Clicca o tocca i punti sulla scena. Con le frecce selezioni un punto, con Spazio o E lo attivi. Usa Esc per chiudere le finestre.'],[back])],['Ricomincia',()=>show('Ricominciare?',['Il progresso verrà azzerato.'],[['Ricomincia',restart,true],['Annulla',close]])]]);
 dialog.setAttribute('aria-labelledby','dialogTitle');
 document.addEventListener('keydown',e=>{
- if(dialog.open)return;
+ if(dialog.open){
+  const buttons=[...dialog.querySelectorAll('button:not(:disabled)')];
+  if(['ArrowRight','ArrowDown','ArrowLeft','ArrowUp'].includes(e.key)&&buttons.length){
+   e.preventDefault();
+   const current=buttons.indexOf(document.activeElement);
+   const delta=['ArrowRight','ArrowDown'].includes(e.key)?1:-1;
+   buttons[cycleSelection(current<0?0:current,buttons.length,delta)].focus();
+  }else if(e.key==='e'&&document.activeElement instanceof HTMLButtonElement&&!e.repeat){
+   e.preventDefault();document.activeElement.click();
+  }
+  return;
+ }
  if(['ArrowRight','ArrowDown','ArrowLeft','ArrowUp'].includes(e.key)){
-  e.preventDefault();const n=list().length;selected=(selected+(['ArrowRight','ArrowDown'].includes(e.key)?1:-1)+n)%n;focusPoint();
+  e.preventDefault();const n=list().length;selected=cycleSelection(selected,n,['ArrowRight','ArrowDown'].includes(e.key)?1:-1);focusPoint();
  }else if(e.key.toLowerCase()==='e'||(e.key===' '&&!(document.activeElement instanceof HTMLButtonElement))){
   e.preventDefault();if(!e.repeat&&list()[selected])activate(list()[selected].id);
  }

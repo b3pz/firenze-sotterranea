@@ -13,3 +13,9 @@ test('navigazione reversibile e accesso dopo incarico',()=>{
 test('tutti i punti sono dentro il fondale',()=>{
  for(const s of scenes)for(const p of s.points)assert(p.x>=0&&p.x<=100&&p.y>=0&&p.y<=100);
 });
+import {cycleSelection} from '../src/scenes.js';
+test('le scelte da tastiera scorrono in entrambe le direzioni',()=>{
+ assert.equal(cycleSelection(0,3,-1),2);
+ assert.equal(cycleSelection(2,3,1),0);
+ assert.equal(cycleSelection(0,0,1),0);
+});
