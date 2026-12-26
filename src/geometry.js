@@ -49,15 +49,34 @@ export function buildStation(){
     b.box(-5.4,2,z,.24,4,.24,trim);
     b.box(-5.4,3.7,z,.32,.2,3.9,metal);
   }
-  // Passenger bench and folder
-  b.box(2.95,.49,-5,1.25,.14,3.1,[.31,.24,.18],3);
-  b.box(3.49,.86,-5,.13,.65,3.1,[.34,.26,.18],3);
-  for(let z of [-6.1,-3.9])b.box(2.95,.23,z,.78,.46,.12,metal);
-
+  // Platform facade, with recessed windows and stone pilasters.
+  b.box(4.5,2.1,0,.28,4.2,24,stone,3);
+  b.box(4.29,.35,0,.22,.7,24,trim,3);
+  b.box(4.25,3.55,0,.28,.16,24,trim,3);
+  for(let z=-10;z<12;z+=3.8){
+    b.box(4.28,1.94,z,.16,2.35,2.45,trim);
+    b.box(4.17,1.96,z,.08,2.04,2.12,glass,5);
+    for(const zz of [z-.7,z,z+.7])b.box(4.10,1.96,zz,.07,2.08,.055,metal);
+    b.box(4.10,2.2,z,.07,.07,2.15,metal);
+    b.box(4.12,.84,z,.48,.14,2.6,stone,3);
+    b.box(4.15,2.05,z+1.67,.42,4.1,.42,stone,3);
+  }
   // Train on adjacent track
   b.box(-4.3,1.35,-1,1.6,2.7,20,[.55,.59,.59],2);
   b.box(-3.48,.63,-1,.035,.28,19.8,[.34,.13,.12]);
   for(let z=-10;z<9;z+=1.55)b.box(-3.47,1.83,z,.045,.75,1.05,glass,5);
+  // Silver roof, window frames, doors and carriage joints.
+  b.oval(-4.3,2.64,-1,.81,.34,10,[.53,.56,.54],5);
+  for(let z=-10;z<9;z+=1.55){
+    b.box(-3.43,1.83,z,.07,.84,1.15,metal);
+    b.box(-3.38,1.84,z,.045,.69,1.00,glass,5);
+    b.box(-3.35,2.05,z,.035,.035,1.0,metal);
+  }
+  for(const z of [-8,1,8]){
+    b.box(-3.39,1.32,z,.10,2.25,.78,trim);
+    b.box(-3.32,1.78,z,.06,.70,.58,glass,5);
+    b.box(-3.28,1.15,z+.25,.055,.27,.055,gold);
+  }
   // Main hall, alternating stone floor bands
   b.box(0,-.15,25,16,.3,26,[.68,.59,.48],6);
   b.box(-8.1,2.8,25,.3,5.6,26,stone,3);
@@ -102,6 +121,25 @@ export function buildStation(){
   for(let z=39;z<52;z+=2.6){
     b.box(-10.8,.35,z,1.2,.7,1.2,trim);
     b.oval(-10.8,.95,z,.7,.75,.7,[.19,.25,.20]);
+  }
+  // Stone frontage of the square and framed station entrance.
+  b.box(-7.5,3.1,38,9,6.2,.36,stone,3);
+  b.box(7.5,3.1,38,9,6.2,.36,stone,3);
+  b.box(0,5.15,38,6,2.1,.36,stone,3);
+  b.box(0,5.9,38,24.3,.28,.62,trim,3);
+  b.box(0,3.97,38,6,.12,.65,trim);
+  for(const x of [-10,-7.3,-4.6,4.6,7.3,10]){
+    b.box(x,2.15,38.24,2.1,3.55,.18,trim,3);
+    b.box(x,2.18,38.36,1.77,3.20,.12,glass,5);
+    b.box(x,2.18,38.45,.07,3.2,.08,metal);
+    b.box(x,2.9,38.45,1.8,.08,.08,metal);
+    b.box(x,.46,38.42,2.2,.17,.55,stone,3);
+  }
+  b.box(0,2.7,51.9,24,5.4,.25,stone,3);
+  for(const x of [-9,-5,0,5,9]){
+    b.box(x,2.5,51.72,2.1,3.4,.13,trim,3);
+    b.box(x,2.5,51.62,1.8,3.1,.1,glass,5);
+    b.box(x,2.5,51.55,.07,3.1,.09,metal);
   }
   b.box(4,.07,46,.65,.14,.65,metal);
   b.box(4,.25,46,.37,.38,.37,metal);
