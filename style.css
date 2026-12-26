@@ -1,0 +1,10 @@
+:root{color-scheme:dark;font-family:system-ui,sans-serif;background:#141211;color:#efe6d7}
+body{margin:0;background:radial-gradient(ellipse at top,#39271e,#141211 65%);min-height:100vh}
+main{max-width:680px;margin:auto;padding:8vh 24px}
+.eyebrow{color:#d9aa77;letter-spacing:.13em;text-transform:uppercase;font-size:.75rem}
+h1,h2{font-family:Georgia,serif}h1{font-size:clamp(2.5rem,8vw,4.5rem);margin:.3em 0}
+#scene{font-size:1.15rem;line-height:1.6;min-height:5em}
+#actions{display:grid;gap:10px}
+button{font:inherit;text-align:left;color:inherit;background:#30251f;border:1px solid #816449;padding:14px;border-radius:6px;cursor:pointer}
+button:hover,button:focus-visible{outline:2px solid #e8ba81;outline-offset:2px}
+aside{margin-top:32px;border-top:1px solid #654f3e;color:#d4c3ae}
