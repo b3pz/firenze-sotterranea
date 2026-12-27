@@ -1237,28 +1237,67 @@ function buildCity(b,only=null){
    b.quad([ax,waterY,a.z],[cx,waterY,c.z],[cx,groundY,c.z],[ax,groundY,a.z],stone,3);
   }
  }
- function ribbon(pts,width,y,col,mat,inner=0){
-  for(let i=1;i<pts.length;i++){
-   const a=pts[i-1],c=pts[i],dx=c.x-a.x,dz=c.z-a.z,l=Math.hypot(dx,dz)||1,ox=dz/l*width/2,oz=-dx/l*width/2;
-   const steps=Math.ceil(l/2);
-   for(let j=0;j<steps;j++){
-    const t=j/steps,u=(j+1)/steps,m=(t+u)/2;
-    const mx=a.x+dx*m,mz=a.z+dz*m;
-    if(lineDist(mx,mz,river.points)<half+2||urbanPlazas.some(pl=>inPlaza(mx,mz,pl)))continue;
-    const x0=a.x+dx*t,z0=a.z+dz*t,x1=a.x+dx*u,z1=a.z+dz*u;
-    if(!inner)b.quad([x0-ox,y,z0-oz],[x0+ox,y,z0+oz],[x1+ox,y,z1+oz],[x1-ox,y,z1-oz],col,mat);
-    else for(const side of [-1,1]){
-     const f=inner/width,ix=ox*f*side,iz=oz*f*side,ex=ox*side,ez=oz*side;
-     b.quad([x0+ix,y,z0+iz],[x0+ex,y,z0+ez],[x1+ex,y,z1+ez],[x1+ix,y,z1+iz],col,mat);
-     b.quad([x0+ix,.035,z0+iz],[x1+ix,.035,z1+iz],[x1+ix,y,z1+iz],[x0+ix,y,z0+iz],col,mat);
-    }
-   }
+ // Clip shared planar surfaces before drawing. Pavements stop at junctions
+ // and each carriageway occupies its footprint only once.
+ const area=p=>p.reduce((v,a,i)=>{const c=p[(i+1)%p.length];return v+a[0]*c[1]-c[0]*a[1]},0);
+ const ccw=p=>area(p)<0?p.slice().reverse():p;
+ function split(poly,a,c,inside){
+  const side=q=>(c[0]-a[0])*(q[1]-a[1])-(c[1]-a[1])*(q[0]-a[0]);
+  const out=[];
+  for(let i=0;i<poly.length;i++){
+   const p=poly[i],q=poly[(i+1)%poly.length],u=side(p),v=side(q);
+   const pin=inside?u>=-1e-7:u<=1e-7,qin=inside?v>=-1e-7:v<=1e-7;
+   if(pin)out.push(p);
+   if(pin!==qin&&Math.abs(u-v)>1e-9){const t=u/(u-v);out.push([p[0]+(q[0]-p[0])*t,p[1]+(q[1]-p[1])*t]);}
+  }
+  return out.length>=3&&Math.abs(area(out))>1e-5?out:[];
+ }
+ function subtract(poly,clip){
+  let rest=poly,parts=[];
+  for(let i=0;i<clip.length&&rest.length;i++){
+   const a=clip[i],c=clip[(i+1)%clip.length],outside=split(rest,a,c,false);
+   if(outside.length)parts.push(outside);
+   rest=split(rest,a,c,true);
+  }
+  return parts;
+ }
+ const bounds=p=>[Math.min(...p.map(v=>v[0])),Math.max(...p.map(v=>v[0])),Math.min(...p.map(v=>v[1])),Math.max(...p.map(v=>v[1]))];
+ const overlap=(a,c)=>a[0]<c[1]&&a[1]>c[0]&&a[2]<c[3]&&a[3]>c[2];
+ function rectangle(a,c,half,extra=0){
+  const dx=c.x-a.x,dz=c.z-a.z,l=Math.hypot(dx,dz)||1,ux=dx/l,uz=dz/l,nx=-uz*half,nz=ux*half;
+  return ccw([[a.x-ux*extra+nx,a.z-uz*extra+nz],[c.x+ux*extra+nx,c.z+uz*extra+nz],
+   [c.x+ux*extra-nx,c.z+uz*extra-nz],[a.x-ux*extra-nx,a.z-uz*extra-nz]]);
+ }
+ const roads=[];
+ for(const r of cityStreets)for(let i=1;i<r.points.length;i++){
+  const a=r.points[i-1],c=r.points[i],poly=rectangle(a,c,r.width/2,.35);
+  roads.push({r,a,c,poly,box:bounds(poly),wide:rectangle(a,c,r.width/2+2,.35)});
+ }
+ const plazas=urbanPlazas.map(p=>({poly:ccw(p.points),box:bounds(p.points)}));
+ function drawCut(poly,cut,y,col,mat){
+  let pieces=[poly];
+  for(const item of cut){
+   pieces=pieces.flatMap(p=>overlap(bounds(p),item.box)?subtract(p,item.poly):[p]);
+   if(!pieces.length)break;
+  }
+  for(const p of pieces)for(let i=1;i<p.length-1;i++){
+   const v=k=>[p[k][0],y,p[k][1]];
+   b.quad(v(0),v(i),v(i+1),v(i+1),col,mat);
   }
  }
- for(const r of cityStreets){
-  const mode=roadMode(r);
-  ribbon(r.points,r.width+4,.14,[.57,.51,.42],42,r.width);
-  ribbon(r.points,r.width,.045,mode==='traffic'?[.25,.25,.23]:[.51,.45,.36],mode==='traffic'?41:43);
+ // The Arno is handled by the river banks and the dedicated bridge.
+ const validRoads=roads.filter(q=>lineDist((q.a.x+q.c.x)/2,(q.a.z+q.c.z)/2,river.points)>=half+1&&q.r.name!=='Ponte Vecchio');
+ const walkCuts=[...plazas,...validRoads.map(q=>({poly:q.poly,box:q.box}))];
+ const priorWalk=[];
+ for(const q of validRoads){
+  drawCut(q.wide,[...walkCuts,...priorWalk],.14,[.57,.51,.42],42);
+  priorWalk.push({poly:q.wide,box:bounds(q.wide)});
+ }
+ const priorRoad=[...plazas];
+ for(const q of validRoads){
+  const mode=roadMode(q.r);
+  drawCut(q.poly,priorRoad,.045,mode==='traffic'?[.25,.25,.23]:[.51,.45,.36],mode==='traffic'?41:43);
+  priorRoad.push({poly:q.poly,box:q.box});
  }
  for(const pl of urbanPlazas){
   const pts=pl.points;
