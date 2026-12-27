@@ -17,3 +17,5 @@ await writeFile(new URL('play.html',root),html);
 await mkdir(new URL('dist/',root),{recursive:true});
 await writeFile(new URL('dist/index.html',root),html);
 console.log('Build 2.5D creata in dist/index.html e play.html');
+
+await import('./build-studio.mjs');
