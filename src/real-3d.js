@@ -157,7 +157,7 @@ function init(){
  if(!gl)throw Error('WebGL non disponibile');
  let prog=gl.createProgram();
  gl.attachShader(prog,shader(gl.VERTEX_SHADER,"attribute vec3 pos; attribute vec3 normal; attribute vec3 color; attribute float material;\nuniform vec3 eye; uniform vec3 offsetV; uniform vec3 rightV; uniform vec3 upV; uniform vec3 forwardV; uniform float aspect;\nvarying vec3 vColor; varying vec3 world; varying vec3 norm; varying float m; varying float light; varying float dist;\nvoid main(){vec3 d=pos+offsetV-eye;float z=dot(d,forwardV);gl_Position=vec4(dot(d,rightV)*1.25/aspect,dot(d,upV)*1.25,z*1.002-.15,z);vColor=color;world=pos+offsetV;norm=normal;m=material;dist=length(d);light=.75+.23*abs(dot(normal,normalize(vec3(.4,.8,-.4))));}"));
- gl.attachShader(prog,shader(gl.FRAGMENT_SHADER,"precision mediump float;\nuniform sampler2D paint; uniform sampler2D shop; uniform sampler2D details;\nvarying vec3 vColor; varying vec3 world; varying vec3 norm; varying float m; varying float light; varying float dist;\nvoid main(){\n vec3 c=vColor;\n vec2 uv=abs(norm.y)>.6?world.xz:(abs(norm.x)>.6?world.zy:world.xy);\n if(m>6.5&&m<7.5){\n  c=texture2D(shop,vec2((30.6-world.z)/13.2,1.-world.y/4.76)).rgb;\n }else if(m>7.5&&m<8.5){\n  vec2 q=vec2((world.x+.55)/1.1,(5.23-world.y)/1.1);\n  c=texture2D(details,vec2(q.x*.5,q.y*.5)).rgb;\n }else if(m>8.5&&m<9.5){\n  vec2 q=vec2((world.x+6.52)/3.24,(4.12-world.y)/1.14);\n  c=texture2D(details,vec2(.5+q.x*.5,q.y*.5)).rgb;\n }else if(m>15.5){\n  vec2 q=fract(uv/2.1);\n  vec3 grain=texture2D(paint,vec2(q.x*.496+.002,q.y*.996+.002)).rgb;\n  c*=.81+.28*dot(grain,vec3(.30,.59,.11));\n  c*=.94+.06*sin(uv.y*22.);\n }else if(m>14.5){\n  vec2 q=fract(world.xz/3.2);\n  c=texture2D(paint,vec2(q.x*.496+.502,q.y*.996+.002)).rgb*.80;\n }else if(m>13.5){\n  vec2 q=fract(uv/3.8);\n  vec3 grain=texture2D(paint,vec2(q.x*.496+.002,q.y*.996+.002)).rgb;\n  c*=.73+.42*dot(grain,vec3(.30,.59,.11));\n  float row=floor(uv.y/.72);\n  vec2 cell=fract(vec2(uv.x/1.5+mod(row,2.)*.5,uv.y/.72));\n  float seam=min(min(cell.x,1.-cell.x)*1.5,min(cell.y,1.-cell.y)*.72);\n  c*=mix(.72,1.,smoothstep(.008,.035,seam));\n  c*=.93+.07*sin(uv.y*8.)+.05*fract(sin(dot(floor(uv*35.),vec2(12.9,78.2)))*4375.);\n }else if(m>10.5){\n  float kind=clamp(floor(m-11.+.5),0.,2.);\n  float center=world.x<0. ? (kind<.5?56.5:68.9):62.7;\n  vec2 q=vec2((world.z-center)*(world.x>0.?-1.:1.)/3.7+.5,(3.45-world.y)/.4);\n  c=texture2D(details,vec2((kind+clamp(q.x,.01,.99))/3.,.5+clamp(q.y,.01,.99)*.5)).rgb;\n }else if(m>9.5){\n  float n=fract(sin(dot(floor(uv*42.),vec2(12.9898,78.233)))*4375.5);\n  c*=.64+n*.75;\n }else if((m>2.5&&m<4.5)||m==1.||m==6.){\n  bool floorMat=m==1.||m==6.;\n  vec2 q=fract(uv/(floorMat?3.2:3.8));\n  vec2 atlas=vec2(q.x*.496+(floorMat?.502:.002),q.y*.996+.002);\n  c=mix(c,texture2D(paint,atlas).rgb,floorMat?.83:.79);\n }else if(m==5.){\n  c+=vec3(.08,.11,.13)*pow(abs(sin(world.z*1.7+world.y*2.)),8.);\n }\n c*=mix(light, floor(light*8.)/8., .65);\n float fog=smoothstep(20.,65.,dist)*.65;\n c=mix(c,vec3(.34,.32,.29),fog);\n gl_FragColor=vec4(c,1.);\n}"));
+ gl.attachShader(prog,shader(gl.FRAGMENT_SHADER,"precision mediump float;\nuniform sampler2D paint; uniform sampler2D shop; uniform sampler2D details; uniform sampler2D facadeArt; uniform sampler2D propArt; uniform sampler2D landmarkArt;\nvarying vec3 vColor; varying vec3 world; varying vec3 norm; varying float m; varying float light; varying float dist;\nvoid main(){\n vec3 c=vColor;\n vec2 uv=abs(norm.y)>.6?world.xz:(abs(norm.x)>.6?world.zy:world.xy);\n if(m>6.5&&m<7.5){\n  c=texture2D(shop,vec2((30.6-world.z)/13.2,1.-world.y/4.76)).rgb;\n }else if(m>7.5&&m<8.5){\n  vec2 q=vec2((world.x+.55)/1.1,(5.23-world.y)/1.1);\n  c=texture2D(details,vec2(q.x*.5,q.y*.5)).rgb;\n }else if(m>8.5&&m<9.5){\n  vec2 q=vec2((world.x+6.52)/3.24,(4.12-world.y)/1.14);\n  c=texture2D(details,vec2(.5+q.x*.5,q.y*.5)).rgb;\n }else if(m>21.5&&m<22.5){\n  vec4 ink=texture2D(landmarkArt,vColor.xy);\n  if(ink.a<.45)discard;\n  c=ink.rgb;\n }else if(m>20.5&&m<21.5){\n  vec4 ink=texture2D(propArt,vColor.xy);\n  if(ink.a<.45)discard;\n  c=ink.rgb;\n }else if(m>19.5&&m<20.5){\n  c=texture2D(facadeArt,vColor.xy).rgb;\n }else if(m>15.5){\n  vec2 q=fract(uv/2.1);\n  vec3 grain=texture2D(paint,vec2(q.x*.496+.002,q.y*.996+.002)).rgb;\n  c*=.81+.28*dot(grain,vec3(.30,.59,.11));\n  c*=.94+.06*sin(uv.y*22.);\n }else if(m>14.5){\n  vec2 q=fract(world.xz/3.2);\n  c=texture2D(paint,vec2(q.x*.496+.502,q.y*.996+.002)).rgb*.80;\n }else if(m>13.5){\n  vec2 q=fract(uv/3.8);\n  vec3 grain=texture2D(paint,vec2(q.x*.496+.002,q.y*.996+.002)).rgb;\n  c*=.73+.42*dot(grain,vec3(.30,.59,.11));\n  float row=floor(uv.y/.72);\n  vec2 cell=fract(vec2(uv.x/1.5+mod(row,2.)*.5,uv.y/.72));\n  float seam=min(min(cell.x,1.-cell.x)*1.5,min(cell.y,1.-cell.y)*.72);\n  c*=mix(.72,1.,smoothstep(.008,.035,seam));\n  c*=.93+.07*sin(uv.y*8.)+.05*fract(sin(dot(floor(uv*35.),vec2(12.9,78.2)))*4375.);\n }else if(m>10.5){\n  float kind=clamp(floor(m-11.+.5),0.,2.);\n  float center=world.x<0. ? (kind<.5?56.5:68.9):62.7;\n  vec2 q=vec2((world.z-center)*(world.x>0.?-1.:1.)/3.7+.5,(3.45-world.y)/.4);\n  c=texture2D(details,vec2((kind+clamp(q.x,.01,.99))/3.,.5+clamp(q.y,.01,.99)*.5)).rgb;\n }else if(m>9.5){\n  float n=fract(sin(dot(floor(uv*42.),vec2(12.9898,78.233)))*4375.5);\n  c*=.64+n*.75;\n }else if((m>2.5&&m<4.5)||m==1.||m==6.){\n  bool floorMat=m==1.||m==6.;\n  vec2 q=fract(uv/(floorMat?3.2:3.8));\n  vec2 atlas=vec2(q.x*.496+(floorMat?.502:.002),q.y*.996+.002);\n  c=mix(c,texture2D(paint,atlas).rgb,floorMat?.83:.79);\n }else if(m==5.){\n  c+=vec3(.08,.11,.13)*pow(abs(sin(world.z*1.7+world.y*2.)),8.);\n }\n c*=mix(light, floor(light*8.)/8., .65);\n float fog=smoothstep(20.,65.,dist)*.65;\n c=mix(c,vec3(.34,.32,.29),fog);\n gl_FragColor=vec4(c,1.);\n}"));
  gl.linkProgram(prog);if(!gl.getProgramParameter(prog,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(prog));
  gl.useProgram(prog);
  const paintTex=gl.createTexture();
@@ -204,6 +204,37 @@ function init(){
  textureUnit(2,typeof SHOP_ASSET!=='undefined'?SHOP_ASSET:'./public/studio/shopfront.jpg');
  textureUnit(3,detail);
  gl.useProgram(prog);gl.uniform1i(gl.getUniformLocation(prog,'shop'),2);gl.uniform1i(gl.getUniformLocation(prog,'details'),3);
+ function artTexture(unit,uniform,file,embedded,kind){
+  const tex=gl.createTexture();
+  gl.activeTexture(gl.TEXTURE0+unit);gl.bindTexture(gl.TEXTURE_2D,tex);
+  gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,1,1,0,gl.RGBA,gl.UNSIGNED_BYTE,new Uint8Array([145,119,88,255]));
+  for(const a of [gl.TEXTURE_WRAP_S,gl.TEXTURE_WRAP_T])gl.texParameteri(gl.TEXTURE_2D,a,gl.CLAMP_TO_EDGE);
+  gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR);
+  gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR);
+  gl.uniform1i(gl.getUniformLocation(prog,uniform),unit);
+  const im=new Image();
+  im.onload=()=>{
+   let source=im;
+   if(kind){
+    const c=document.createElement('canvas');c.width=im.width;c.height=im.height;
+    const ctx=c.getContext('2d');ctx.drawImage(im,0,0);
+    const pixels=ctx.getImageData(0,0,c.width,c.height),d=pixels.data;
+    for(let i=0;i<d.length;i+=4){
+     const r=d[i],g=d[i+1],b=d[i+2];
+     if(kind==='prop'&&r>115&&b>115&&r>g*1.35&&b>g*1.35)d[i+3]=0;
+     if(kind==='land'&&r>125&&Math.max(r,g,b)-Math.min(r,g,b)<27)d[i+3]=0;
+    }
+    ctx.putImageData(pixels,0,0);source=c;
+   }
+   gl.activeTexture(gl.TEXTURE0+unit);gl.bindTexture(gl.TEXTURE_2D,tex);
+   gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,source);
+   gl.activeTexture(gl.TEXTURE0);
+  };
+  im.src=embedded||('./public/illustrated/'+file+'.jpg');
+ }
+ artTexture(4,'facadeArt','facades',typeof FACADE_ART!=='undefined'?FACADE_ART:null,null);
+ artTexture(5,'propArt','props',typeof PROP_ART!=='undefined'?PROP_ART:null,'prop');
+ artTexture(6,'landmarkArt','landmarks',typeof LAND_ART!=='undefined'?LAND_ART:null,'land');
  gl.activeTexture(gl.TEXTURE0);
  const paintImg=new Image();
  paintImg.onload=()=>{gl.activeTexture(gl.TEXTURE1);gl.bindTexture(gl.TEXTURE_2D,paintTex);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,paintImg);gl.activeTexture(gl.TEXTURE0);};
