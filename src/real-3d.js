@@ -1,3 +1,4 @@
+import {bounds as actorBounds} from './actor-bounds.js';
 import {buildStation,Mesh,stationStand,cityPlaces,cityBlocks,streetAt,river,landmarkMesh,cityLifeMesh,cityStreets,cityWalkers,urbanPlazas,roadMode,safeSpawn,cityExtras,shopEntrances,stationShopEntrances,shopRoomStand} from './geometry.js';
 const $=s=>document.querySelector(s), canvas=$('#view');
 const gl=canvas.getContext('webgl',{antialias:true});
@@ -531,6 +532,66 @@ function init(){
  const img=new Image();
  img.onload=()=>{gl.bindTexture(gl.TEXTURE_2D,tex);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,img);ready=true;};
  img.src=typeof INSPECTOR_ASSET!=='undefined'?INSPECTOR_ASSET:'./public/studio/inspector-turn.png';
+ const actorNames=['padre','teresa','nico','sara'];
+ const actorTextures=actorNames.map(name=>{
+  const texture=gl.createTexture(),entry={texture,ready:false};
+  const image=new Image();
+  image.onload=()=>{
+   gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,texture);
+   gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,image);
+   for(const a of [gl.TEXTURE_WRAP_S,gl.TEXTURE_WRAP_T])gl.texParameteri(gl.TEXTURE_2D,a,gl.CLAMP_TO_EDGE);
+   gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR);
+   gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR);entry.ready=true;
+  };
+  if(typeof ACTOR_ART!=='undefined')image.src=ACTOR_ART[name];
+  else fetch('./public/actors/'+name+'.b64').then(r=>r.text()).then(t=>{image.src='data:image/png;base64,'+t.replace(/\s/g,'')});
+  return entry;
+ });
+ // An angular panorama stays on the horizon when the player turns.
+ const sky=gl.createProgram();
+ gl.attachShader(sky,shader(gl.VERTEX_SHADER,`
+ attribute vec2 corner; varying vec2 uv;
+ void main(){uv=corner;gl_Position=vec4(corner,1.,1.);}
+ `));
+ gl.attachShader(sky,shader(gl.FRAGMENT_SHADER,`
+ precision highp float; varying vec2 uv;
+ uniform vec3 forward, right, up;uniform float aspect,night;
+ float hash(float x){return fract(sin(x*127.1+31.7)*43758.5453);}
+ void main(){
+  vec3 ray=normalize(forward+right*uv.x*aspect/1.25+up*uv.y/1.25);
+  float a=atan(ray.x,ray.z)/6.2831853+.5;
+  float elev=asin(clamp(ray.y,-1.,1.));
+  vec3 horizon=mix(vec3(.77,.70,.60),vec3(.18,.20,.27),night);
+  vec3 zenith=mix(vec3(.48,.60,.66),vec3(.055,.075,.14),night);
+  vec3 col=mix(horizon,zenith,smoothstep(0.,.9,elev));
+  float hill=.055+.018*sin(a*37.699)+.012*sin(a*81.681)+.009*sin(a*144.513);
+  if(elev<hill)col=mix(vec3(.47,.47,.38),vec3(.13,.16,.19),night);
+  for(int j=0;j<2;j++){
+   float n=float(j),count=256.+n*128.;
+   float x=fract(a*count),id=mod(floor(a*count),count);
+   float roof=.012+n*.006+hash(id+n*53.)*(.032+n*.012);
+   float top=roof+(.5-abs(x-.5))*.012;
+   if(elev<top&&elev>-.10){
+    col=mix(vec3(.49,.39,.29)*( .78+hash(id+8.)*.30),vec3(.18,.16,.17),night);
+    if(elev>roof-.003)col*=.72;
+    float win=step(.24,fract(x*3.))*step(fract(x*3.),.67)*step(.3,fract(elev*105.))*step(fract(elev*105.),.72);
+    col=mix(col,mix(vec3(.28,.28,.25),vec3(.85,.55,.24),night),win*.72);
+   }
+  }
+  gl_FragColor=vec4(col,1.);
+ }`));
+ gl.linkProgram(sky);
+ if(!gl.getProgramParameter(sky,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(sky));
+ const skyCorner=gl.getAttribLocation(sky,'corner'),skyBuf=gl.createBuffer();
+ gl.bindBuffer(gl.ARRAY_BUFFER,skyBuf);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,1,-1,-1,1,1,1]),gl.STATIC_DRAW);
+ const skyU=Object.fromEntries(['forward','right','up','aspect','night'].map(k=>[k,gl.getUniformLocation(sky,k)]));
+ function drawSky(sy,cy,sp,cp,aspect){
+  gl.disable(gl.DEPTH_TEST);gl.useProgram(sky);gl.bindBuffer(gl.ARRAY_BUFFER,skyBuf);
+  gl.enableVertexAttribArray(skyCorner);gl.vertexAttribPointer(skyCorner,2,gl.FLOAT,false,0,0);
+  gl.uniform3f(skyU.forward,sy*cp,sp,cy*cp);gl.uniform3f(skyU.right,cy,0,-sy);
+  gl.uniform3f(skyU.up,-sy*sp,cp,-cy*sp);gl.uniform1f(skyU.aspect,aspect);gl.uniform1f(skyU.night,night?1:0);
+  gl.drawArrays(gl.TRIANGLE_STRIP,0,4);gl.disableVertexAttribArray(skyCorner);gl.enable(gl.DEPTH_TEST);
+ }
  function sprites(w,h,sy,cy,spitch,cp,time){
   if(!ready)return;
   gl.useProgram(sp);gl.uniform1f(su.nightMode,night?1:0);gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,tex);gl.bindBuffer(gl.ARRAY_BUFFER,sb);
@@ -558,30 +619,28 @@ function init(){
    }
    gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(verts),gl.DYNAMIC_DRAW);gl.drawArrays(gl.TRIANGLES,0,verts.length/5);
   }
-  if(crowdReady){
-   gl.bindTexture(gl.TEXTURE_2D,crowdTex);
-   let verts=[];
+  for(let type=0;type<actorNames.length;type++){
+   const name=actorNames[type],entry=actorTextures[type],atlas=actorBounds[name];
+   if(!entry.ready)continue;
+   gl.bindTexture(gl.TEXTURE_2D,entry.texture);
+   const verts=[];
    for(const walker of cityWalkers(time,p)){
-    const {x,z,heading,type,step}=walker;
-    const fx=Math.sin(heading),fz=Math.cos(heading),sx=fz,sz=-fx;
-    // Four stationary elevations. They rotate only with the walking direction.
-    for(const [a,b,k] of [
-     [[-.35,.15],[.35,.15],0],[[.35,.15],[.35,-.15],1],
-     [[.35,-.15],[-.35,-.15],2],[[-.35,-.15],[-.35,.15],3]
-    ]){
-     const u0=(k+.02)/4,u1=(k+.98)/4,v0=(type+.02)/4,v1=(type+.98)/4;
-     const pos=(q,y,shift)=>[x+sx*(q[0]+shift)+fx*q[1],y,z+sz*(q[0]+shift)+fz*q[1]];
-     for(let j=0;j<3;j++){
-      const lo=j/3,hi=(j+1)/3,shift=v=>Math.sin(step)*.055*(1-v);
-      const pts=[[...pos(a,1.82*hi,shift(hi)),u0,v1-(v1-v0)*hi],
-       [...pos(b,1.82*hi,shift(hi)),u1,v1-(v1-v0)*hi],
-       [...pos(b,1.82*lo,shift(lo)),u1,v1-(v1-v0)*lo],
-       [...pos(a,1.82*lo,shift(lo)),u0,v1-(v1-v0)*lo]];
-      for(const i of [0,1,2,0,2,3])verts.push(...pts[i]);
-     }
-    }
+    const {x,z,heading,step}=walker;
+    if(walker.type!==type)continue;
+    const angle=Math.atan2(p.x-x,p.z-z)-heading;
+    const oct=((Math.round(angle/(Math.PI/4))%8)+8)%8,row=oct<=4?oct:8-oct,mirror=oct>4;
+    const frame=Math.floor(step*2/Math.PI)%4,cell=atlas.cells[row*4+frame];
+    if(!cell)continue;
+    const height=1.72+(type===0?.08:type===2?-.08:0),width=height*cell.w/cell.h;
+    const dx=cy*width/2,dz=-sy*width/2,bob=Math.abs(Math.sin(step))*.012;
+    const l=cell.x/atlas.w,r=(cell.x+cell.w)/atlas.w,top=cell.y/atlas.h,bot=(cell.y+cell.h)/atlas.h;
+    const u0=mirror?r:l,u1=mirror?l:r;
+    const pts=[[x-dx,height+bob,z-dz,u0,top],[x+dx,height+bob,z+dz,u1,top],
+     [x+dx,.015+bob,z+dz,u1,bot],[x-dx,.015+bob,z-dz,u0,bot]];
+    for(const i of [0,1,2,0,2,3])verts.push(...pts[i]);
    }
-   gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(verts),gl.DYNAMIC_DRAW);gl.drawArrays(gl.TRIANGLES,0,verts.length/5);
+   gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(verts),gl.DYNAMIC_DRAW);
+   gl.drawArrays(gl.TRIANGLES,0,verts.length/5);
   }
  }
  const lifeBuf=gl.createBuffer();
@@ -601,6 +660,7 @@ function init(){
   bindStatic();gl.uniform1f(nightUniform,night?1:0);
   gl.clearColor(...(night?[.07,.09,.16,1]:[.48,.52,.55,1]));
   gl.viewport(0,0,w,h);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
+  drawSky(sy,cy,sp,cp,w/h);bindStatic();
   gl.uniform3f(u.eye,p.x,1.65,p.z);gl.uniform3f(u.rightV,cy,0,-sy);
   gl.uniform3f(u.upV,-sy*sp,cp,-cy*sp);gl.uniform3f(u.forwardV,sy*cp,sp,cy*cp);
   gl.uniform1f(u.aspect,w/h);gl.uniform3f(u.offsetV,0,0,0);
