@@ -481,6 +481,15 @@ for(let i=0;i<detachedHouses.length;i++){
   }
  }
 }
+// Keep the full designed piazza footprint clear of procedural infill.
+for(let i=cityBlocks.length-1;i>=0;i--){
+ const b=cityBlocks[i];
+ if(urbanPlazas.some(pl=>{
+  const xs=pl.points.map(v=>v[0]),zs=pl.points.map(v=>v[1]);
+  return b.x+b.w/2>Math.min(...xs)-.5&&b.x-b.w/2<Math.max(...xs)+.5&&
+   b.z+b.d/2>Math.min(...zs)-.5&&b.z-b.d/2<Math.max(...zs)+.5;
+ }))cityBlocks.splice(i,1);
+}
 export function streetAt(x,z){
  if(z<104)return 'Strade di Firenze';
  if(Math.abs(x-bridge.x)<bridge.w/2&&Math.abs(z-bridge.z)<bridge.d/2)return 'Ponte Vecchio';
@@ -526,6 +535,17 @@ export function cityStand(x,z){
  return urbanPlazas.some(pl=>inPlaza(x,z,pl))||
   roadBounds.some(r=>x>=r.minX-4&&x<=r.maxX+4&&z>=r.minZ-4&&z<=r.maxZ+4&&onRoad(x,z,r,3.5))||
   cityPlaces.some(p=>near(x,z,p,p.kind==='square'?5:4))||onBridge;
+}
+// A spawn must have room to move in every direction, including diagonals.
+export function safeSpawn(x,z,stand=stationStand){
+ const clear=(a,b)=>stand(a,b)&&Array.from({length:8},(_,i)=>
+  stand(a+Math.cos(i*Math.PI/4)*1.1,b+Math.sin(i*Math.PI/4)*1.1)).every(Boolean);
+ if(clear(x,z))return {x,z};
+ for(let r=1;r<=100;r++)for(let i=0;i<32;i++){
+  const a=i*Math.PI/16,xx=x+Math.sin(a)*r,zz=z+Math.cos(a)*r;
+  if(clear(xx,zz))return {x:xx,z:zz};
+ }
+ return null;
 }
 const tile=(i,n)=>[(i%n)/n+.002,Math.floor(i/n)/n+.002,((i%n)+1)/n-.002,(Math.floor(i/n)+1)/n-.002];
 const cell=(i,cols,rows)=>[(i%cols+.008)/cols,(Math.floor(i/cols)+.008)/rows,(i%cols+.992)/cols,(Math.floor(i/cols)+.992)/rows];
