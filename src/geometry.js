@@ -85,8 +85,8 @@ export function buildStation(){
    b.box(2.2,4.0,z,1.1,.07,.19,[.98,.78,.47],4);
   }
   // Separate train bodies, doors and windows on the rail side only.
-  for(const x of [-4.3,-9.1,-13.9,-18.7]){
-   for(let z=-69;z<8;z+=19){
+  for(const x of [-4.3,-13.9,-18.7]){
+   for(let z=-69;z+18<=9;z+=19){
     b.box(x,1.35,z+9,1.65,2.7,18,[.55,.59,.59]);
     b.box(x,2.69,z+9,1.68,.16,17.9,metal);
     for(const end of [z-.025,z+18.025]){
@@ -176,18 +176,16 @@ export function buildStation(){
   b.box(4,1.91,45.85,.22,.055,.02,[.62,.53,.35]);
   // Illustrated shop elevation set into the east wall of the concourse.
   b.box(7.72,2.38,24, .24,4.76,13.2,trim);
-  b.quad([7.57,0,17.4],[7.57,4.76,17.4],[7.57,4.76,30.6],[7.57,0,30.6],[.6,.5,.4],7);
-  // Projecting frames and sills around the shop illustrations.
-  for(const z of [17.45,21.8,26.2,30.55]){
-   b.box(7.43,2.38,z,.28,4.76,.14,[.36,.24,.14]);
-   b.box(7.36,.24,z,.38,.48,.28,stone,3);
+  // The full painted elevation is attached to the wall, with frames only
+  // at the edges of each shop so signs and displays remain unobstructed.
+  b.picture([7.54,4.76,30.6],[7.54,4.76,17.4],
+   [7.54,0,17.4],[7.54,0,30.6],[0,0,1,1],38);
+  for(const z of [17.42,21.8,26.2,30.58]){
+   b.box(7.43,2.38,z,.18,4.76,.10,[.36,.24,.14]);
+   b.box(7.38,.22,z,.23,.44,.17,stone,3);
   }
-  for(const z of [19.6,24,28.4]){
-   b.box(7.35,.68,z,.45,.12,4.1,[.39,.24,.14]);
-   b.box(7.42,3.3,z,.29,.12,4.1,[.36,.23,.13]);
-  }
-  b.box(7.48,4.84,24,.42,.18,13.6,stone,3);
-  b.box(7.48,.10,24,.44,.2,13.6,trim);
+  b.box(7.43,4.84,24,.25,.16,13.6,stone,3);
+  b.box(7.44,.07,24,.24,.14,13.3,trim);
   // Wall clock and departure board above the exit.
   b.box(-4.9,4.69,37.70,3.4,1.2,.12,metal);
   b.quad([-6.52,5.26,37.60],[-3.28,5.26,37.60],[-3.28,4.12,37.60],[-6.52,4.12,37.60],stone,9);
@@ -648,6 +646,12 @@ export function cityStand(x,z){
   cityPlaces.some(p=>near(x,z,p,p.kind==='square'?5:4))||onBridge;
 }
 // A spawn must have room to move in every direction, including diagonals.
+// Station storefronts are reached from the concourse, clear of the seats.
+export const stationShopEntrances=[
+ {x:6.25,z:28.4,name:'Edicola'},
+ {x:6.25,z:24,name:'Bar della stazione'},
+ {x:6.25,z:19.6,name:'Biglietteria'}
+];
 // Shop entrances are selected on accessible street frontages.
 export const shopEntrances=(()=>{
  const out=[];
