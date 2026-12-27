@@ -2,7 +2,7 @@ import {buildStation,Mesh,stationStand,cityPlaces,cityBlocks,streetAt,river,land
 const $=s=>document.querySelector(s), canvas=$('#view');
 const gl=canvas.getContext('webgl',{antialias:true});
 const modal=$('#modal'),goal=$('#goal');
-let visited=new Set();
+let visited=new Set(),caseNotes=new Set();
 let stage=0,p={x:1,z:-9,yaw:0,pitch:0},keys=new Set(),drag=null,paused=true;
 let audio=null,master=null,trainGain=null,soundOn=true,lastChime=0;
 function startAudio(){
@@ -45,9 +45,37 @@ document.addEventListener('visibilitychange',()=>{
 });
 
 function dialog(t,b,label,fn){
- paused=true;keys.clear();$('#title').textContent=t;$('#body').textContent=b;
+ paused=true;keys.clear();document.querySelector('#caseChoices')?.remove();
+ $('#title').textContent=t;$('#body').textContent=b;
  $('#next').textContent=label;$('#next').onclick=()=>{modal.hidden=true;paused=false;fn?.();};
  modal.hidden=false;$('#next').focus();
+}
+// The plaque can be examined independently of the order of the city tour.
+function inspectSavonarola(){
+ if(!caseNotes.has('rogo-plaque')){
+  caseNotes.add('rogo-plaque');
+  dialog('La targa nella pietra','Il disco sul selciato ricorda l’esecuzione di Girolamo Savonarola e dei suoi due confratelli, il 23 maggio 1498. Hai annotato la data sul taccuino.','Confronta la data',inspectSavonarola);
+  return;
+ }
+ if(caseNotes.has('rogo-date')){
+  dialog('Taccuino aggiornato','Il confronto è già stato annotato. La data corretta è il 23 maggio 1498.','Continua');return;
+ }
+ dialog('Confronta gli indizi','Il fascicolo contiene tre date candidate. Quale coincide con la targa che hai appena letto?','Chiudi');
+ const box=document.createElement('div');box.id='caseChoices';
+ for(const date of ['23 maggio 1497','23 maggio 1498','23 maggio 1499']){
+  const button=document.createElement('button');button.textContent=date;
+  button.style.margin='4px';
+  button.onclick=()=>{
+   if(date==='23 maggio 1498'){
+    caseNotes.add('rogo-date');visited.add('Rogo di Savonarola');
+    dialog('Indizio confermato','La data coincide con quella sulla targa. Il confronto è stato registrato nel taccuino.','Continua');
+   }else{
+    $('#body').textContent='La data non coincide con la targa. Rileggila e riprova.';
+   }
+  };
+  box.append(button);
+ }
+ $('#body').after(box);box.querySelector('button').focus();
 }
 function intro(){dialog('L’ultimo arrivo','Santa Maria Novella, 09:47. Sei Andrea Rinaldi, consulente della Questura. Cerca il giornale sulle panche nell’atrio, poi raggiungi la foto sul lampione. WASD per muoverti, frecce o trascina per guardare.','Scendi dal treno');}
 function canStand(x,z){return stationStand(x,z);}
@@ -66,8 +94,10 @@ function distance(){if(stage===3)return cityDistance(cityTarget());return stage=
 function interact(){
  if(paused)return;
  if(stage===3){
-  let nearby=cityPlaces.slice().sort((a,b)=>cityDistance(a)-cityDistance(b))[0];
+  let marker=cityPlaces.find(q=>q.kind==='marker'&&Math.hypot(p.x-q.x,p.z-q.z)<4);
+  let nearby=marker||cityPlaces.slice().sort((a,b)=>cityDistance(a)-cityDistance(b))[0];
   if(cityDistance(nearby)>3){dialog('Esplora Firenze','Avvicinati a un monumento per osservarlo. La mappa mostra il percorso narrativo.','Continua');return;}
+  if(nearby.name==='Rogo di Savonarola'){inspectSavonarola();return;}
   visited.add(nearby.name);
   dialog(nearby.name,nearby.chapter+' · Punto di interesse del prototipo urbano. '+(nearby.name==='Palazzo Vecchietti'?'Il Diavolino attende un confronto con la foto del fascicolo. La scena investigativa è ancora da costruire.':'La scena investigativa associata è in progettazione.'),'Continua');
   return;
@@ -138,13 +168,20 @@ function toggleMap(){
 $('#mapBtn').onclick=toggleMap;$('#mapClose').onclick=toggleMap;$('#radarButton').onclick=toggleMap;
 canvas.tabIndex=0;
 $('#act').onclick=interact;
-$('#hint').onclick=()=>dialog('Virgilio · Auricolare',stage===0?'Il giornale è sulla panca a destra, dentro la sala. Segui il passaggio centrale.':stage<3?'Il lampione è sul piazzale oltre l’uscita, sulla destra.':'Segui il rombo dorato sulla mappa verso '+cityTarget().name+'. Premi E vicino al luogo per osservarlo.','Continua');
-$('#reset').onclick=()=>{visited.clear();stage=0;p={x:1,z:-9,yaw:0,pitch:0};intro();};
+$('#hint').onclick=()=>dialog('Virgilio · Auricolare',stage===0?'Il giornale è sulla panca a destra, dentro la sala. Segui il passaggio centrale.':stage<3?'Il lampione è sul piazzale oltre l’uscita, sulla destra.':caseNotes.has('rogo-date')?'Il confronto sulla targa di Savonarola è registrato. Puoi proseguire verso '+cityTarget().name+'.':'Segui il rombo dorato sulla mappa verso '+cityTarget().name+'. Premi E vicino al luogo per osservarlo.','Continua');
+$('#reset').onclick=()=>{visited.clear();caseNotes.clear();stage=0;p={x:1,z:-9,yaw:0,pitch:0};intro();};
 document.addEventListener('keydown',e=>{
  if(mapOpen){if(e.key==='Escape'||e.key.toLowerCase()==='m'){e.preventDefault();toggleMap();}return;}
  if(e.key.toLowerCase()==='m'&&!paused){e.preventDefault();toggleMap();return;}
  if(paused){
-  if(e.key===' '||e.key==='Enter'){e.preventDefault();if(!e.repeat)$('#next').click();}return;
+  const choices=[...document.querySelectorAll('#caseChoices button')];
+  if(choices.length&&['ArrowDown','ArrowUp','ArrowLeft','ArrowRight'].includes(e.key)){
+   e.preventDefault();let i=choices.indexOf(document.activeElement);
+   choices[(i+(['ArrowDown','ArrowRight'].includes(e.key)?1:-1)+choices.length)%choices.length].focus();return;
+  }
+  if(e.key===' '||e.key==='Enter'){
+   e.preventDefault();if(!e.repeat)(choices.includes(document.activeElement)?document.activeElement:$('#next')).click();
+  }return;
  }
  let k=e.key.toLowerCase();
  if(['w','a','s','d','arrowleft','arrowright','arrowup','arrowdown','shift'].includes(k)){keys.add(k);e.preventDefault();}
@@ -437,6 +474,7 @@ function init(){
  }
  const lifeBuf=gl.createBuffer();
  let lifeTime=-1,lifeData=new Float32Array();
+ const carViews=new Map();
  const staticBuf=buf;
  function bindStatic(){
   gl.useProgram(prog);gl.bindBuffer(gl.ARRAY_BUFFER,staticBuf);
@@ -455,7 +493,7 @@ function init(){
   {
    gl.bindBuffer(gl.ARRAY_BUFFER,lifeBuf);
    if(Math.floor(time*20)!==lifeTime){
-    lifeTime=Math.floor(time*20);lifeData=cityLifeMesh(time,p);
+    lifeTime=Math.floor(time*20);lifeData=cityLifeMesh(time,p,carViews);
     gl.bufferData(gl.ARRAY_BUFFER,lifeData,gl.DYNAMIC_DRAW);
    }
    for(const [name,n,off] of [['pos',3,0],['normal',3,12],['color',3,24],['material',1,36]]){
@@ -498,7 +536,11 @@ try{
   $('#zone').textContent=p.z<12?'Banchina · 09:47':p.z<38?'Atrio · 09:49':p.z<52?'Piazzale · 09:51':p.z<104?'Strade di Firenze':streetAt(p.x,p.z);
   requestAnimationFrame(frame);
  }
- if(new URLSearchParams(location.search).get('zona')==='duomo'){
+ if(new URLSearchParams(location.search).get('zona')==='signoria'){
+  const q=cityPlaces.find(q=>q.name==='Rogo di Savonarola');
+  p={x:q.x-8,z:q.z-10,yaw:Math.atan2(8,10),pitch:-.10};
+  stage=3;modal.hidden=true;paused=false;
+ }else if(new URLSearchParams(location.search).get('zona')==='duomo'){
   const q=cityPlaces.find(q=>q.name==='Duomo');stage=3;p={x:q.x,z:q.z-q.d/2-18,yaw:0,pitch:.18};modal.hidden=true;paused=false;
  }else if(new URLSearchParams(location.search).get('zona')==='centro'){
   stage=3;p={x:0,z:105,yaw:0,pitch:0};
