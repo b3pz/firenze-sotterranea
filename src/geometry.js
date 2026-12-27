@@ -295,7 +295,9 @@ export function buildStation(){
    b.box(x+dir*.20,3.25,z,.22,.48,3.85,[.30,.16,.10]);
    b.quad([x+dir*.33,3.05,z-1.85],[x+dir*.33,3.45,z-1.85],[x+dir*.33,3.45,z+1.85],[x+dir*.33,3.05,z+1.85],[.5,.4,.2],11+kind);
   }
-  house(0,100,16,7,0);
+  house(-13,100,13,7,0);house(13,100,13,7,0);
+  b.box(0,-.17,100,9,.32,10,[.38,.35,.30],1);
+  buildCity(b);
   house(-29,78,9,8,1);house(29,78,9,8,2);
   // Shelves, bottles and projecting awnings give the street shops depth.
   for(const [x,z,kind] of [[-4.86,56.5,0],[4.86,62.7,1],[-4.86,68.9,2]]){
@@ -361,7 +363,9 @@ export function peopleMesh(time){
 
 // Shared walkable areas. Tracks and buffer stops are excluded.
 export function stationStand(x,z){
- if(z < -11 || z > 95.5)return false;
+ if(z >= 95.5 && z < 104)return Math.abs(x)<4.2;
+ if(z >= 104)return cityStand(x,z);
+ if(z < -11)return false;
  if(z<12){
   if(x>=-2.15&&x<=3.65)return true;
   return [-6.7,-11.5,-16.3,-21.2].some(c=>Math.abs(x-c)<(c===-21.2?1.05:.52));
@@ -373,4 +377,67 @@ export function stationStand(x,z){
  if(z<51)return Math.abs(x)<11.6 && Math.hypot(x-4,z-46)>.55 && x> -9.1;
  if(z<52.6)return Math.abs(x)<2.6;
  return Math.abs(x)<4.35 || (z>74.3&&z<81.7&&Math.abs(x)<23.6);
+}
+
+// A compressed, fictionalized street grid for the playable city prototype.
+export const cityPlaces=[
+ {name:'Palazzo Vecchietti',chapter:'I · Ira',x:0,z:113,w:12,d:10,h:15,kind:'palace'},
+ {name:'Santa Maria Maggiore',chapter:'III · Lussuria',x:-40,z:133,w:13,d:12,h:17,kind:'tower'},
+ {name:'Piazza della Repubblica',chapter:'Raccordo',x:20,z:133,w:12,d:12,h:0,kind:'square'},
+ {name:'Duomo',chapter:'Riferimento urbano',x:40,z:153,w:15,d:13,h:19,kind:'dome'},
+ {name:'Santissima Annunziata',chapter:'VIII · Frode',x:60,z:173,w:13,d:12,h:16,kind:'church'},
+ {name:'Piazza della Signoria',chapter:'VI · Violenza',x:20,z:173,w:13,d:12,h:0,kind:'square'},
+ {name:'Palazzo Vecchio',chapter:'Riferimento urbano',x:40,z:173,w:12,d:12,h:18,kind:'tower'},
+ {name:'Ponte Vecchio',chapter:'V · Avarizia',x:0,z:193,w:14,d:12,h:8,kind:'bridge'},
+ {name:'Santa Trinita',chapter:'IX · Tradimento',x:-20,z:173,w:13,d:12,h:14,kind:'church'}
+];
+export const cityBlocks=[];
+for(let z=113;z<=193;z+=20)for(let x=-60;x<=60;x+=20){
+ if(z===113&&x===0)continue;
+ if(cityPlaces.some(p=>p.x===x&&p.z===z))continue;
+ cityBlocks.push({x,z,w:12,d:12,h:8+Math.abs(Math.sin(x*2+z)*3),kind:'house'});
+}
+export function cityStand(x,z){
+ if(x < -69 || x > 69 || z < 104 || z > 202)return false;
+ return ![...cityBlocks,...cityPlaces].some(p=>p.kind!=='square'&&Math.abs(x-p.x)<p.w/2+.3&&Math.abs(z-p.z)<p.d/2+.3);
+}
+function buildCity(b){
+ b.box(0,-.35,153,140,.55,100,[.36,.33,.28],1);
+ const walls=[[.55,.40,.27],[.49,.42,.33],[.57,.45,.32]],roof=[.36,.20,.14];
+ for(let p of [...cityBlocks,...cityPlaces]){
+  let {x,z,w,d,h,kind}=p;
+  b.box(x,-.015,z,w+1,.16,d+1,[.46,.41,.33],1);
+  if(kind==='square'){
+   for(let xx of [x-w/2+1,x+w/2-1])for(let zz of [z-d/2+1,z+d/2-1]){
+    b.box(xx,.15,zz,.5,.3,.5,metal);b.box(xx,1.5,zz,.1,2.7,.1,metal);b.box(xx,2.9,zz,.35,.45,.35,gold);
+   }
+   continue;
+  }
+  let col=kind==='dome'||kind==='church'?[.68,.61,.49]:walls[Math.abs(Math.round(x+z))%3];
+  b.box(x,h/2,z,w,h,d,col,14);
+  b.box(x,h,z,w+.45,.35,d+.45,stone);
+  b.box(x,h+.4,z,w+.3,.45,d+.3,roof);
+  for(let yy=3.5;yy<h-1;yy+=3){
+   for(let xx=x-w/2+1;xx<x+w/2-.5;xx+=2){
+    for(let side of [-1,1]){
+     b.box(xx,yy,z+side*(d/2+.05),1.1,1.8,.12,trim);
+     b.box(xx,yy,z+side*(d/2+.14),.8,1.5,.1,glass,5);
+    }
+   }
+   for(let zz=z-d/2+1;zz<z+d/2-.5;zz+=2)for(let side of [-1,1]){
+    b.box(x+side*(w/2+.05),yy,zz,.12,1.8,1.1,trim);
+    b.box(x+side*(w/2+.14),yy,zz,.1,1.5,.8,glass,5);
+   }
+  }
+  b.box(x,1.4,z-d/2-.08,1.8,2.8,.18,[.27,.17,.10]);
+  if(kind==='dome'){
+   b.box(x,h+1,z,w*.65,2,d*.7,stone);
+   b.oval(x,h+2,z,w*.35,5,d*.38,[.57,.31,.19]);
+   b.box(x,h+7,z,1.3,1.5,1.3,stone);
+  }else if(kind==='tower'){
+   b.box(x-w*.25,h+2,z,2.5,4,2.5,stone);
+   b.box(x-w*.25,h+4.1,z,2.9,.4,2.9,roof);
+  }
+  if(kind==='palace')b.oval(x+w/2+.15,4,z-d/2,.35,.65,.35,[.29,.24,.15]);
+ }
 }
