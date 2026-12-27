@@ -54,12 +54,22 @@ function shader(type,src){let s=gl.createShader(type);gl.shaderSource(s,src);gl.
 function init(){
  if(!gl)throw Error('WebGL non disponibile');
  let prog=gl.createProgram();
- gl.attachShader(prog,shader(gl.VERTEX_SHADER,
- 'attribute vec3 pos; attribute vec3 normal; attribute vec3 color; attribute float material; uniform vec3 eye; uniform vec3 rightV; uniform vec3 upV; uniform vec3 forwardV; uniform float aspect; varying vec3 vColor; varying vec3 world; varying float m; varying float light; varying float dist; void main(){vec3 d=pos-eye;float z=dot(d,forwardV);gl_Position=vec4(dot(d,rightV)*1.25/aspect,dot(d,upV)*1.25,z*1.002-.15,z);vColor=color;world=pos;m=material;dist=length(d);light=.66+.24*abs(dot(normal,normalize(vec3(.4,.8,-.4))));}'));
- gl.attachShader(prog,shader(gl.FRAGMENT_SHADER,
- 'precision mediump float; varying vec3 vColor; varying vec3 world; varying float m; varying float light; varying float dist; float hash(vec2 p){return fract(sin(dot(p,vec2(23.17,71.43)))*4375.32);} void main(){vec3 c=vColor;vec2 uv=abs(world.y)<.05?world.xz:world.zy+world.xy*.37;float grain=hash(floor(uv*95.));if(m>2.5&&m<4.5){vec2 q=uv*vec2(1.5,2.7);q.x+=mod(floor(q.y),2.)*.5;vec2 f=fract(q);float seam=step(.035,f.x)*step(.045,f.y);c*=mix(.72, .91+.16*hash(floor(q)),seam)*(.94+.09*grain);}else if(m==1.||m==6.){vec2 q=world.xz*vec2(2.,2.8);q.x+=mod(floor(q.y),2.)*.5;vec2 f=fract(q);c*=mix(.68,.89+.18*hash(floor(q)),step(.035,f.x)*step(.045,f.y));}else if(m==5.){c+=vec3(.08,.11,.13)*pow(abs(sin(world.z*1.7+world.y*2.)),8.);}c*=light;float fog=smoothstep(20.,65.,dist)*.65;c=mix(c,vec3(.34,.32,.29),fog);gl_FragColor=vec4(c,1.);}'));
+ gl.attachShader(prog,shader(gl.VERTEX_SHADER,"attribute vec3 pos; attribute vec3 normal; attribute vec3 color; attribute float material;\nuniform vec3 eye; uniform vec3 rightV; uniform vec3 upV; uniform vec3 forwardV; uniform float aspect;\nvarying vec3 vColor; varying vec3 world; varying vec3 norm; varying float m; varying float light; varying float dist;\nvoid main(){vec3 d=pos-eye;float z=dot(d,forwardV);gl_Position=vec4(dot(d,rightV)*1.25/aspect,dot(d,upV)*1.25,z*1.002-.15,z);vColor=color;world=pos;norm=normal;m=material;dist=length(d);light=.75+.23*abs(dot(normal,normalize(vec3(.4,.8,-.4))));}"));
+ gl.attachShader(prog,shader(gl.FRAGMENT_SHADER,"precision mediump float;\nuniform sampler2D paint;\nvarying vec3 vColor; varying vec3 world; varying vec3 norm; varying float m; varying float light; varying float dist;\nvoid main(){\n vec3 c=vColor;\n vec2 uv=abs(norm.y)>.6?world.xz:(abs(norm.x)>.6?world.zy:world.xy);\n if((m>2.5&&m<4.5)||m==1.||m==6.){\n  bool floorMat=m==1.||m==6.;\n  vec2 q=fract(uv/(floorMat?3.2:3.8));\n  vec2 atlas=vec2(q.x*.496+(floorMat?.502:.002),q.y*.996+.002);\n  vec3 pigment=texture2D(paint,atlas).rgb;\n  c=mix(c,pigment,floorMat?.83:.79);\n }else if(m==5.){\n  c+=vec3(.08,.11,.13)*pow(abs(sin(world.z*1.7+world.y*2.)),8.);\n }\n c*=light;\n float fog=smoothstep(20.,65.,dist)*.65;\n c=mix(c,vec3(.34,.32,.29),fog);\n gl_FragColor=vec4(c,1.);\n}"));
  gl.linkProgram(prog);if(!gl.getProgramParameter(prog,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(prog));
- gl.useProgram(prog);let buf=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,buf);
+ gl.useProgram(prog);
+ const paintTex=gl.createTexture();
+ gl.activeTexture(gl.TEXTURE1);gl.bindTexture(gl.TEXTURE_2D,paintTex);
+ gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,1,1,0,gl.RGBA,gl.UNSIGNED_BYTE,new Uint8Array([140,120,98,255]));
+ for(const a of [gl.TEXTURE_WRAP_S,gl.TEXTURE_WRAP_T])gl.texParameteri(gl.TEXTURE_2D,a,gl.CLAMP_TO_EDGE);
+ gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR);
+ gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR);
+ gl.uniform1i(gl.getUniformLocation(prog,'paint'),1);
+ gl.activeTexture(gl.TEXTURE0);
+ const paintImg=new Image();
+ paintImg.onload=()=>{gl.activeTexture(gl.TEXTURE1);gl.bindTexture(gl.TEXTURE_2D,paintTex);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,paintImg);gl.activeTexture(gl.TEXTURE0);};
+ paintImg.src=typeof PAINT_ASSET!=='undefined'?PAINT_ASSET:'./public/studio/painted-materials.jpg';
+ let buf=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,buf);
  let data=buildStation();gl.bufferData(gl.ARRAY_BUFFER,data,gl.STATIC_DRAW);
  for(const [name,n,offset] of [['pos',3,0],['normal',3,12],['color',3,24],['material',1,36]]){
   let a=gl.getAttribLocation(prog,name);gl.enableVertexAttribArray(a);gl.vertexAttribPointer(a,n,gl.FLOAT,false,40,offset);
