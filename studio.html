@@ -57,7 +57,18 @@ void main(){
  vec3 world=eye+ray*hit;
  vec3 ref=world-vec3(0.,1.62,-9.);
  vec2 uv=vec2(.5+ref.x/max(.01,ref.z)*1.35/(2.*1.777),.59-ref.y/max(.01,ref.z)*1.35/2.);
- vec3 color=texture2D(plate,reflectUV(uv)).rgb;
+ vec3 color=texture2D(plate,clamp(uv,vec2(.001),vec2(.999))).rgb;
+ // Continue the painted floor with a world-anchored patch beyond the plate edge.
+ if(abs(world.y)<.02){
+  vec2 tile=reflectUV(world.xz*vec2(.33,.30));
+  vec3 floorPaint=texture2D(plate,vec2(.35+tile.x*.30,.78+tile.y*.20)).rgb;
+  float edge=max(max(uv.y-.94,0.)/.06,max(max(-uv.x,uv.x-1.),0.)/.035);
+  color=mix(color,floorPaint,smoothstep(0.,1.,edge));
+ }else if(world.x>4.68&&uv.x>.97){
+  vec2 tile=reflectUV(vec2(world.z*.23,world.y*.20));
+  vec3 wallPaint=texture2D(plate,vec2(.86+tile.x*.12,.10+tile.y*.48)).rgb;
+  color=mix(color,wallPaint,smoothstep(.97,1.,uv.x));
+ }
  // Foreground cutouts have their own depth and are never baked into the plate.
  vec3 forward=vec3(sin(angles.x),0.,cos(angles.x));
  float denom=dot(ray,forward);
