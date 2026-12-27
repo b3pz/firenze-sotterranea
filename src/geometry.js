@@ -479,7 +479,15 @@ export function cityStand(x,z){
  if(lineDist(x,z,river.points)<river.width/2&&!onBridge)return false;
  if(signoriaStatues.some(p=>Math.hypot(x-p.x,z-p.z)<p.r+.35))return false;
  if(cityBlocks.some(p=>near(x,z,p,.4)))return false;
- if(cityPlaces.some(p=>p.kind!=='square'&&p.kind!=='marker'&&p.kind!=='bridge'&&near(x,z,p,.4)))return false;
+ if(cityPlaces.some(p=>{
+  if(p.name==='Galleria degli Uffizi'){
+   const wing=p.d*.28;
+   return near(x,z,{x:p.x,z:p.z-p.d/2+wing/2,w:p.w,d:wing},.4)||
+    near(x,z,{x:p.x,z:p.z+p.d/2-wing/2,w:p.w,d:wing},.4)||
+    near(x,z,{x:p.x+p.w/2-1.6,z:p.z,w:3.2,d:p.d},.4);
+  }
+  return p.kind!=='square'&&p.kind!=='marker'&&p.kind!=='bridge'&&near(x,z,p,.4);
+ }))return false;
  // Keep exploration within the connected streets, squares and their sidewalks.
  return roadBounds.some(r=>x>=r.minX-9&&x<=r.maxX+9&&z>=r.minZ-9&&z<=r.maxZ+9&&onRoad(x,z,r,24))||
   cityPlaces.some(p=>near(x,z,p,p.kind==='square'?9:18))||onBridge;
@@ -572,6 +580,21 @@ export function carView(angle,previous){
 export function cityLifeMesh(time,eye={x:0,z:0,yaw:0},carViews=new Map(),night=false){
  const b=new Mesh(),rx=Math.cos(eye.yaw),rz=-Math.sin(eye.yaw);
  const close=(x,z)=>Math.hypot(x-eye.x,z-eye.z)<95;
+ // Four painted elevations share a fixed world-space pivot. Angular hysteresis
+ // prevents flicker at sector boundaries when walking beside a statue.
+ for(let i=0;i<signoriaStatues.length;i++){
+  const p=signoriaStatues[i];if(!close(p.x,p.z))continue;
+  const angle=Math.atan2(eye.x-p.x,eye.z-p.z);
+  const key='statue-'+i,step=Math.PI/2,wrap=a=>Math.atan2(Math.sin(a),Math.cos(a));
+  const nearest=((Math.round(angle/step)%4)+4)%4,previous=carViews.get(key);
+  const view=previous===undefined||Math.abs(wrap(angle-previous*step))>step/2+.10?nearest:previous;
+  carViews.set(key,view);
+  const row=p.type===2?1:p.type===1?2:p.type===0?3:-1;
+  const dims=[[3.2,3.2],[5.3,5.3],[6.8,7.0],[3.6,3.6],[4.4,3.6],[2.5,2.5]][p.type];
+  if(row>=0) spriteFace(b,p.x,.04,p.z,dims[0],dims[1],cell(row*4+view,4,4),40,rx,rz);
+  else spriteFace(b,p.x,.04,p.z,dims[0],dims[1],cell(p.type,3,2),39,rx,rz);
+ }
+
  function car(id,x,z,heading){
   if(!close(x,z))return;
   const angle=Math.atan2(eye.x-x,eye.z-z)-heading;
@@ -754,10 +777,10 @@ function signoriaScene(b){
  }
  b.box(x,5.78,z,7.3,.35,15.2,stone,3);
  b.box(x,6.04,z,7.5,.18,15.4,trim);
- // Artwork is an interpretive sprite study pending monument-specific paintings.
+ // Ground contact shadows remain fixed while the painted views turn with the observer.
  for(const p of signoriaStatues){
   const dims=[[3.2,3.2],[5.3,5.3],[6.8,7.0],[3.6,3.6],[4.4,3.6],[2.5,2.5]][p.type];
-  paintedStatue(b,p.x,p.z,p.type,dims[1],dims[0],p.type>=3?'x':'z');
+  b.oval(p.x,.07,p.z,p.r,.025,p.r,[.27,.23,.18],0);
  }
 }
 function squareDetails(b){
@@ -864,6 +887,32 @@ function buildCity(b,only=null){
    for(let i=0;i<model.v.length;i+=10){
     b.v.push(x+(model.v[i]-x)*cityScale,model.v[i+1]*cityScale,z+(model.v[i+2]-z)*cityScale,...model.v.slice(i+3,i+10));
    }
+   continue;
+  }
+  if(p.name==='Galleria degli Uffizi'){
+   // Two long wings frame the open north-south courtyard. The southern
+   // connecting wing closes the end toward the Arno.
+   const wing=d*.28,inner=d-2*wing,arc=3.0;
+   for(const side of [-1,1]){
+    const zz=z+side*(d/2-wing/2);
+    facadeBox(b,x,zz,w,h-arc,wing,0,arc,'palace');
+    roof(b,x,h+.25,zz,w+.6,wing+.6,1.8);
+    b.box(x,.12,zz,w,.24,wing,stone,3);
+    const outer=zz+side*wing/2;
+    b.box(x,arc/2,outer,w,arc,.5,stone,3);
+    const front=zz-side*wing/2;
+    const count=Math.max(2,Math.floor(w/2.6)),spacing=w/count;
+    for(let i=0;i<=count;i++){
+     const xx=x-w/2+i*spacing;
+     b.box(xx,arc/2,front,.48,arc,.60,stone,3);
+     b.box(xx,.27,front,.70,.38,.78,trim);
+     b.box(xx,arc-.18,front,.72,.28,.78,stone,3);
+    }
+    b.box(x,arc,front,w,.36,.78,stone,3);
+   }
+   const end=x+w/2-1.6;
+   facadeBox(b,end,z,3.2,h,inner,0,0,'palace');
+   roof(b,end,h+.25,z,3.6,inner+.5,1.6);
    continue;
   }
   if(kind==='baptistery'){
