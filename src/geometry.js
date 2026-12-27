@@ -409,7 +409,7 @@ export const urbanPlazas=[
  ...cityPlaces.filter(p=>p.kind==='square').map(p=>plaza(p.name,p.x,p.z,p.w+5,p.d+5)),
  ...cityExtras.map(p=>plaza('Sagrato · '+p.name,p.x,p.z,p.w+7,p.d+7)),
  ...cityPlaces.filter(p=>['Santa Croce','San Lorenzo'].includes(p.name))
-  .map(p=>p.name==='Santa Croce'?plaza('Piazza Santa Croce',p.x,p.z-p.d/2-15,p.w+25,32):plaza('Sagrato · '+p.name,p.x-p.w/2-5,p.z,10,p.d+6))
+  .map(p=>p.name==='Santa Croce'?plaza('Piazza Santa Croce',p.x,p.z-p.d/2-15,p.w+25,32):plaza('Sagrato · '+p.name,p.x,p.z-p.d/2-9,p.w+12,20))
 ];
 export function inPlaza(x,z,pl){
  let inside=false;
@@ -925,6 +925,57 @@ function marketLoggia(b,p){
  b.picture([fx-r,y+h,fz+r],[fx-r,y+h,fz-r],[fx-r,y,fz-r],[fx-r,y,fz+r],uv(1),46);
  b.picture([fx+r,y+h,fz-r],[fx+r,y+h,fz+r],[fx+r,y,fz+r],[fx+r,y,fz-r],uv(3),46);
 }
+// The unfinished stone front and the open-air leather market face the square.
+function sanLorenzo(b,p){
+ const {x,z,w,d}=p,f=z-d/2,h=12.4,stoneRaw=[.48,.40,.30];
+ b.box(x,.13,z,w+1,.26,d+1,stone,3);
+ b.box(x,h/2,z,w,h,d,stoneRaw,3);
+ roof(b,x,h,z,w+.45,d+.45,3.8);
+ // Raised central nave, with lower lateral aisles.
+ b.box(x,h+.9,z,w*.45,2,d,stoneRaw,3);
+ roof(b,x,h+1.9,z,w*.46,d+.5,2.1);
+ const front=f-.04;
+ b.quad([x-w*.23,h,front],[x,h+5.9,front],[x+w*.23,h,front],[x+w*.23,h,front],stoneRaw,3);
+ for(let i=0;i<4;i++)b.box(x,.045+i*.055,f-1.6+i*.3,w*.83,.09,3.2-i*.6,stone,3);
+ function portal(xx,yy,zz,r,height){
+  b.quad([xx-r,yy,zz],[xx+r,yy,zz],[xx+r,yy+height,zz],[xx-r,yy+height,zz],[.22,.17,.12],16);
+  for(const side of [-1,1])b.box(xx+side*(r+.18),yy+height/2,zz-.05,.34,height,.25,stone,3);
+  for(let j=0;j<16;j++){
+   const a=j*Math.PI/16,c=(j+1)*Math.PI/16;
+   const q=(t,rr)=>[xx+Math.cos(t)*rr,yy+height+Math.sin(t)*rr,zz-.06];
+   b.quad(q(a,r),q(c,r),q(c,r+.34),q(a,r+.34),stone,3);
+  }
+  b.box(xx,yy+height*.48,zz-.07,.055,height*.95,.08,trim);
+ }
+ portal(x,.28,front-.08,1.35,3.1);
+ for(const side of [-1,1])portal(x+side*w*.32,.28,front-.08,.80,2.35);
+ // Windows along the flanks are set into the rough masonry.
+ for(const side of [-1,1])for(let zz=f+3;zz<z+d/2-2;zz+=5.2){
+  const xx=x+side*(w/2+.025);
+  b.quad([xx,5.4,zz-.55],[xx,5.4,zz+.55],[xx,9.3,zz+.55],[xx,9.3,zz-.55],[.23,.23,.19],14);
+  b.box(xx,5.35,zz,.28,.18,1.45,stone,3);
+ }
+}
+function sanLorenzoMarket(b,p){
+ const f=p.z-p.d/2;
+ // Monument set to the right of the entrance.
+ const x=p.x+p.w*.42,z=f-4.1,r=.90,h=3.7;
+ const uv=i=>cell(i,2,2);
+ b.picture([x-r,h,z-r],[x+r,h,z-r],[x+r,.03,z-r],[x-r,.03,z-r],uv(0),47);
+ b.picture([x+r,h,z+r],[x-r,h,z+r],[x-r,.03,z+r],[x+r,.03,z+r],uv(2),47);
+ b.picture([x-r,h,z+r],[x-r,h,z-r],[x-r,.03,z-r],[x-r,.03,z+r],uv(1),47);
+ b.picture([x+r,h,z-r],[x+r,h,z+r],[x+r,.03,z+r],[x+r,.03,z-r],uv(3),47);
+ for(let i=0;i<5;i++){
+  const xx=p.x-p.w*.40+i*2.7,zz=f-8.5;
+  if(!cityStand(xx,zz))continue;
+  const canvas=[.66,.58,.42];
+  for(const dx of [-1,1])for(const dz of [-.65,.65])b.box(xx+dx,1.16,zz+dz,.055,2.32,.055,metal);
+  b.quad([xx-1.17,2.25,zz-.8],[xx+1.17,2.25,zz-.8],[xx+1.17,2.65,zz],[xx-1.17,2.65,zz],canvas);
+  b.quad([xx-1.17,2.65,zz],[xx+1.17,2.65,zz],[xx+1.17,2.25,zz+.8],[xx-1.17,2.25,zz+.8],canvas);
+  b.box(xx,.85,zz,2.05,.14,1.2,[.38,.25,.15]);
+  urbanCutout(b,xx,.90,zz-.55,1.9,1.15,2,'z',-1);
+ }
+}
 function squareDetails(b){
  signoriaScene(b);
  for(const p of cityPlaces){
@@ -954,7 +1005,9 @@ function squareDetails(b){
      [xx(c),yy(c),z+depth/2],[xx(a),yy(a),z+depth/2],stone,3);
    }
    paintedStatue(b,p.x,p.z,0,4.7,4.2);
-  }else if(p.name==='Santa Croce'||p.name==='San Lorenzo'){
+  }else if(p.name==='San Lorenzo'){
+   sanLorenzoMarket(b,p);
+  }else if(p.name==='Santa Croce'){
    paintedStatue(b,p.x-p.w/2-2,p.z,0,4.2,3.2);
   }
  }
@@ -1102,6 +1155,10 @@ function buildCity(b,only=null){
      b.box(x,.12,zz,ww,.006,.016,[.35,.29,.23],3);
     }
    }
+   continue;
+  }
+  if(p.name==='San Lorenzo'){
+   sanLorenzo(b,p);
    continue;
   }
   if(kind==='market'){
