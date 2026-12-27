@@ -8,6 +8,11 @@ export class Mesh {
     const n=norm(cross(sub(b,a),sub(c,a)));
     for(const p of [a,b,c,a,c,d])this.v.push(...p,...n,...col,mat);
   }
+  picture(a,b,c,d,uv,mat){
+    const n=norm(cross(sub(b,a),sub(c,a)));
+    const points=[a,b,c,d], coords=[[uv[0],uv[1]],[uv[2],uv[1]],[uv[2],uv[3]],[uv[0],uv[3]]];
+    for(const i of [0,1,2,0,2,3])this.v.push(...points[i],...n,...coords[i],1,mat);
+  }
   box(x,y,z,w,h,d,c,m=0){
     let a=x-w/2,b=x+w/2,e=y-h/2,f=y+h/2,g=z-d/2,k=z+d/2;
     this.quad([a,e,g],[a,f,g],[b,f,g],[b,e,g],c,m);
@@ -435,7 +440,25 @@ export function cityStand(x,z){
 export const parkedCars=[];
 for(let z=123;z<=183;z+=20)for(let x=-58;x<=58;x+=16)
  parkedCars.push({x,z:z+2.55,angle:0});
+const tile=(i,n)=>[(i%n)/n+.002,Math.floor(i/n)/n+.002,((i%n)+1)/n-.002,(Math.floor(i/n)+1)/n-.002];
+function spriteSide(b,x,y,z,w,h,index,axis='x'){
+ let a,b1,c,d;
+ if(axis==='x'){
+  a=[x-w/2,y+h,z];b1=[x+w/2,y+h,z];c=[x+w/2,y,z];d=[x-w/2,y,z];
+ }else{
+  a=[x,y+h,z-w/2];b1=[x,y+h,z+w/2];c=[x,y,z+w/2];d=[x,y,z-w/2];
+ }
+ b.picture(a,b1,c,d,tile(index,3),21);
+}
+function facadeBox(b,x,z,w,h,d,index){
+ const uv=tile(index,2),a=x-w/2,c=x+w/2,f=z-d/2,g=z+d/2;
+ b.picture([a,h,f],[c,h,f],[c,0,f],[a,0,f],uv,20);
+ b.picture([c,h,g],[a,h,g],[a,0,g],[c,0,g],uv,20);
+ b.picture([a,h,g],[a,h,f],[a,0,f],[a,0,g],uv,20);
+ b.picture([c,h,f],[c,h,g],[c,0,g],[c,0,f],uv,20);
+}
 function carMesh(b,x,z,dir=1,tone=0){
+ for(let side of [-1,1])spriteSide(b,x,0,z+side*.78,3.8,1.65,tone%2?4:3);
  const colors=[[.40,.22,.17],[.24,.34,.37],[.57,.49,.35],[.29,.31,.23]];
  const c=colors[tone%4], glassCar=[.20,.29,.32], rubber=[.13,.14,.14];
  const box=(dx,y,dz,w,h,d,col,m=16)=>b.box(x+dx*dir,y,z+dz*dir,w,h,d,col,m);
@@ -454,6 +477,8 @@ function carMesh(b,x,z,dir=1,tone=0){
  }
 }
 function streetLamp(b,x,z){
+ spriteSide(b,x,0,z,1.7,3.8,0);
+ spriteSide(b,x,0,z,1.7,3.8,0,'z');
  b.box(x,.12,z,.48,.24,.48,metal,16);
  b.box(x,.38,z,.25,.35,.25,metal,16);
  b.box(x,1.75,z,.105,2.7,.105,metal,16);
@@ -473,6 +498,7 @@ function cityFurniture(b){
  // Shops occupy the ground floor of selected houses.
  cityBlocks.filter((p,i)=>i%5===0).forEach((p,i)=>{
   let x=p.x,z=p.z-p.d/2-.20, timber=[.27,.17,.10];
+  spriteSide(b,x,0,z-.95,4.8,3.3,1);
   b.box(x,1.48,z,4.7,2.95,.28,timber,16);
   b.box(x,1.35,z-.17,4.12,1.95,.08,[.25,.36,.39],5);
   for(let dx of [-2.18,-.72,.72,2.18])
@@ -497,6 +523,7 @@ export function cityLifeMesh(time){
  for(let i=0;i<9;i++){
   let a=time*.42+i*2.39,x=20+Math.cos(a)*(3+i*.55),
       z=153+Math.sin(a)*(3+i*.4), y=1.5+(i%3)*.65+Math.sin(a*2)*.24;
+  spriteSide(b,x,y-.25,z, .75,.65,6);
   let f=Math.sin(time*10+i)*.22, c=[.32,.34,.34];
   b.box(x,y,z,.17,.12,.30,c,16);
   b.box(x,y+.045,z-.15,.10,.10,.10,[.24,.31,.28],16);
@@ -550,6 +577,9 @@ function buildCity(b,only=null){
    b.quad([-5.5,y0,z0],[5.5,y0,z0],[5.5,y1,z1],[-5.5,y1,z1],bridgeStone,3);
   }
  }
+ for(let xx of [-5.53,5.53]){
+  b.picture([xx,4.8,185.5],[xx,4.8,200.5],[xx,-3.6,200.5],[xx,-3.6,185.5],tile(1,2),22);
+ }
  for(let xx of [-4.6,4.6]){
   b.box(xx,.36,193,.42,.72,15,stone,3);
   for(let zz=187.8;zz<=198.5;zz+=2.7){
@@ -593,7 +623,8 @@ function buildCity(b,only=null){
    b.box(xx,3.15,zz,.39,.10,.39,metal);
   }
   let col=kind==='dome'||kind==='church'?[.68,.61,.49]:walls[Math.abs(Math.round(x+z))%3];
-  b.box(x,h/2,z,w,h,d,col,14);
+  if(kind==='house')facadeBox(b,x,z,w,h,d,Math.abs(Math.round(x/20+z))%4);
+  else b.box(x,h/2,z,w,h,d,col,14);
   b.box(x,h,z,w+.45,.35,d+.45,stone);
   b.box(x,h+.4,z,w+.3,.45,d+.3,roof);
   if(kind==='house'||kind==='palace'){
@@ -607,7 +638,7 @@ function buildCity(b,only=null){
     b.box(x+w*.24,h+1.62,z+d*.22,.74,.18,.74,roof);
    }
   }
-  for(let yy=3.5;yy<h-1;yy+=3){
+  for(let yy=3.5;kind!=='house'&&yy<h-1;yy+=3){
    for(let xx=x-w/2+1;xx<x+w/2-.5;xx+=2){
     for(let side of [-1,1]){
      b.box(xx,yy,z+side*(d/2+.05),1.1,1.8,.12,trim);
@@ -622,7 +653,7 @@ function buildCity(b,only=null){
     b.box(x+side*(w/2+.14),yy,zz,.1,1.5,.8,glass,5);
    }
   }
-  b.box(x,1.4,z-d/2-.08,1.8,2.8,.18,[.27,.17,.10]);
+  if(kind!=='house')b.box(x,1.4,z-d/2-.08,1.8,2.8,.18,[.27,.17,.10]);
   if(kind==='dome'){
    b.box(x,h+1,z,w*.65,2,d*.7,stone);
    // Octagonal terracotta dome with stone ribs and a lantern.
@@ -649,6 +680,12 @@ function buildCity(b,only=null){
   }else if(kind==='tower'){
    b.box(x-w*.25,h+2,z,2.5,4,2.5,stone);
    b.box(x-w*.25,h+4.1,z,2.9,.4,2.9,roof);
+  }
+  if(p.name==='Palazzo Vecchietti'||p.name==='Duomo'||p.name==='Palazzo Pitti'){
+   const k=p.name==='Duomo'?0:p.name==='Palazzo Vecchietti'?2:3;
+   const top=p.name==='Duomo'?h+13:h+.6;
+   const f=z-d/2-.4;
+   b.picture([x-w/2,top,f],[x+w/2,top,f],[x+w/2,0,f],[x-w/2,0,f],tile(k,2),22);
   }
   if(kind==='loggia'){
    const f=z-d/2-.65;
@@ -677,7 +714,7 @@ function buildCity(b,only=null){
      b.quad(v(rad,a),v(rad+.21,a),v(rad+.21,aa),v(rad,aa),stone,3);
     }
    }
-   for(let yy=3.5;yy<h-1;yy+=3){
+   for(let yy=3.5;kind!=='house'&&yy<h-1;yy+=3){
     for(let xx=x-w/2+1;xx<x+w/2-.5;xx+=2)arch(xx,yy+.65,.43,0);
     for(let zz=z-d/2+1;zz<z+d/2-.5;zz+=2)arch(zz,yy+.65,.43,1);
    }
