@@ -1,4 +1,4 @@
-import {buildStation,Mesh,stationStand,cityPlaces} from './geometry.js';
+import {buildStation,Mesh,stationStand,cityPlaces,cityBlocks} from './geometry.js';
 const $=s=>document.querySelector(s), canvas=$('#view');
 const gl=canvas.getContext('webgl',{antialias:true});
 const modal=$('#modal'),goal=$('#goal');
@@ -79,19 +79,56 @@ function interact(){
  stage=2;dialog('Una foto sul lampione','Una stampa è fissata al palo. Mostra un angolo di Firenze. Sul retro trovi scritto Palazzo Vecchietti.','Comunica a Vanni',()=>{stage=3;dialog('Fine del prologo','Vanni ha ricevuto l’indirizzo. Segui la strada oltre il piazzale per esplorare Firenze.','Torna alla scena');});
  }else dialog('Prologo concluso','Hai comunicato l’indirizzo a Vanni. Puoi ancora esplorare la scena.','Esplora');
 }
-let mapOpen=false;
+let mapOpen=false, lastMapDraw=0;
+function mapGoal(){
+ return stage===3?cityTarget():stage===0?{x:2.65,z:20}:{x:4,z:46};
+}
+// Both views share the same world coordinates as movement and collisions.
+function drawMap(el,large=false){
+ const c=el.getContext('2d'),W=el.width,H=el.height;
+ const goalPoint=mapGoal();
+ const scale=large?Math.min((W-50)/150,(H-55)/222):W/48;
+ const cx=large?0:p.x,cz=large?95:p.z,turn=large?0:p.yaw;
+ const screen=(x,z)=>{
+  let dx=(x-cx)*scale,dy=-(z-cz)*scale;
+  return [W/2+dx*Math.cos(turn)+dy*Math.sin(turn),H/2-dx*Math.sin(turn)+dy*Math.cos(turn)];
+ };
+ c.clearRect(0,0,W,H);c.fillStyle='#27231e';c.fillRect(0,0,W,H);
+ c.save();c.translate(W/2,H/2);c.rotate(-turn);c.scale(scale,-scale);c.translate(-cx,-cz);
+ function rect(x,z,w,d,color){c.fillStyle=color;c.fillRect(x-w/2,z-d/2,w,d)}
+ rect(0,153,140,100,'#a48e6c');
+ rect(0,75,72,48,'#a48e6c');
+ rect(0,74,9,44,'#c7b38c');rect(0,78,48,8,'#c7b38c');
+ rect(0,26,16,30,'#ab987a');rect(0,45,24,14,'#c5b28e');
+ rect(-9,0,27,24,'#675d50');
+ for(let x of [-21.2,-16.3,-11.5,-6.7,-1])rect(x,0,1.3,24,'#c8b694');
+ for(let x of [-18.7,-13.9,-9.1,-4.3])rect(x,0,2.4,22,'#60594d');
+ rect(-9,13.5,27,3,'#c8b694');
+ for(let q of [...cityBlocks,...cityPlaces]){
+  rect(q.x,q.z,q.w,q.d,q.kind==='square'?'#d6c19a':q.kind==='house'?'#71523b':'#8c6144');
+ }
+ rect(0,188,140,3,'#66868a');
+ c.restore();
+ function dot(x,z,r,color){let [a,b]=screen(x,z);c.beginPath();c.arc(a,b,r,0,Math.PI*2);c.fillStyle=color;c.fill();}
+ function diamond(x,z,r,color){let [a,b]=screen(x,z);c.beginPath();c.moveTo(a,b-r);c.lineTo(a+r,b);c.lineTo(a,b+r);c.lineTo(a-r,b);c.closePath();c.fillStyle=color;c.fill();}
+ for(let q of cityPlaces){
+  let [x,y]=screen(q.x,q.z);if(x<8||x>W-8||y<8||y>H-8)continue;
+  diamond(q.x,q.z,large?6:3,'#f1d29a');
+  if(large){c.font='15px system-ui';c.fillStyle='#fff0d3';c.strokeStyle='#30251d';c.lineWidth=3;c.textAlign='center';c.strokeText(q.name,x,y-9);c.fillText(q.name,x,y-9);}
+ }
+ diamond(goalPoint.x,goalPoint.z,large?8:5,'#ffb854');
+ let [px,py]=screen(p.x,p.z);
+ c.save();c.translate(px,py);c.rotate(large?p.yaw:0);
+ c.beginPath();c.moveTo(0,-(large?12:9));c.lineTo(large?8:6,7);c.lineTo(0,4);c.lineTo(large?-8:-6,7);c.closePath();c.fillStyle='#fff2ae';c.strokeStyle='#352718';c.lineWidth=2;c.fill();c.stroke();c.restore();
+ if(!large){c.font='bold 12px system-ui';c.fillStyle='#f8e6c7';c.textAlign='center';c.fillText('N',W/2+Math.sin(-turn)*W*.39,H/2-Math.cos(turn)*H*.39);}
+}
 function toggleMap(){
  if(!mapOpen&&paused)return;
  mapOpen=!mapOpen;$('#mapPanel').hidden=!mapOpen;keys.clear();
- if(mapOpen){
-  let x=180+p.x*6,y=150+(p.z-52)*5.3;
-  if(p.z<52)y=p.z<12?50:90+(52-p.z)*.6;
-  $('#mapPlayer').setAttribute('cx',String(Math.max(8,Math.min(352,x))));
-  $('#mapPlayer').setAttribute('cy',String(Math.max(8,Math.min(402,y))));
-  $('#mapClose').focus();
- }else canvas.focus();
+ if(mapOpen){drawMap($('#bigMap'),true);$('#mapClose').focus();}
+ else canvas.focus();
 }
-$('#mapBtn').onclick=toggleMap;$('#mapClose').onclick=toggleMap;
+$('#mapBtn').onclick=toggleMap;$('#mapClose').onclick=toggleMap;$('#radarButton').onclick=toggleMap;
 canvas.tabIndex=0;
 $('#act').onclick=interact;
 $('#hint').onclick=()=>dialog('Virgilio · Auricolare',stage===0?'Il giornale è sulla panca a destra, dentro la sala. Segui il passaggio centrale.':'Il lampione è sul piazzale oltre l’uscita, sulla destra.','Continua');
@@ -279,6 +316,7 @@ try{
   let d=Math.min(devicePixelRatio||1,1.5),w=Math.round(canvas.clientWidth*d),h=Math.round(canvas.clientHeight*d);
   if(canvas.width!==w||canvas.height!==h){canvas.width=w;canvas.height=h;}
   render(w,h,t/1000);
+  if(t-lastMapDraw>100){drawMap($('#radar'));lastMapDraw=t;}
   if(audio&&trainGain){
    let trainZ=-1.6-35.2*(1+Math.cos(t/1000*.12));
    trainGain.gain.setTargetAtTime(.05+.22/(1+Math.abs(trainZ-p.z)*.12),audio.currentTime,.5);
