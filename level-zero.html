@@ -196,8 +196,8 @@ function frame(ms){
  if(ready){
  let a=clock*.65;
  // Cleaner walks a closed oval. Select the view from the observer's relative bearing.
- let nx=zone===0?1.35*Math.cos(a):(zone===1?-2.0:zone===2?-1.45:zone===4?-.85:1000);
- let nz=zone===0?1+2*Math.sin(a):(zone===1?4:zone===4?-6.65:3);
+ let nx=zone===0?1.35*Math.cos(a):(zone===1?-2.0:zone===2?-1.45:1000);
+ let nz=zone===0?1+2*Math.sin(a):(zone===1?4:3);
  let dir=zone===0?Math.atan2(-1.35*Math.sin(a),2*Math.cos(a)):Math.PI;
  let bearing=Math.atan2(p.x-nx,p.z-nz);
  let index=((Math.round((bearing-dir)/(Math.PI/4))%8)+8)%8;
