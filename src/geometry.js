@@ -523,6 +523,14 @@ for(const [ri,r] of cityStreets.entries())for(let j=1;j<r.points.length;j++){
   cityBlocks.push({x,z,w,d,h:9+((ri+j+Math.floor(t))%4)*1.5,kind:'house'});
  }
 }
+// Continuous frontage frames the approach beyond the station forecourt.
+for(const x of [-14,-23,-32])for(const z of [110,118,126,134]){
+ const w=8.5,d=7.8;
+ if(cityStreets.some(r=>roadHitsBox(x,z,w,d,r)))continue;
+ if([...cityPlaces,...cityExtras,...cityBlocks].some(q=>Math.abs(x-q.x)<(w+q.w)/2+.1&&Math.abs(z-q.z)<(d+q.d)/2+.1))continue;
+ if(urbanPlazas.some(pl=>inPlaza(x,z,pl)))continue;
+ cityBlocks.push({x,z,w,d,h:9+((Math.abs(x)+z)%4)*1.1,kind:'house'});
+}
 // Keep the full designed piazza footprint clear of procedural infill.
 for(let i=cityBlocks.length-1;i>=0;i--){
  const b=cityBlocks[i];
@@ -1145,8 +1153,8 @@ function buildCity(b,only=null){
  for(let i=1;i<rp.length;i++){
   const a=rp[i-1],c=rp[i];
   // Fixed outer edges avoid seams at the ends of the segments.
-  b.quad([-160,groundY,a.z],[a.x-half,groundY,a.z],[c.x-half,groundY,c.z],[-160,groundY,c.z],[.29,.27,.23],44);
-  b.quad([a.x+half,groundY,a.z],[1100,groundY,a.z],[1100,groundY,c.z],[c.x+half,groundY,c.z],[.29,.27,.23],44);
+  b.quad([-160,groundY,a.z],[a.x-half,groundY,a.z],[c.x-half,groundY,c.z],[-160,groundY,c.z],[.49,.43,.34],42);
+  b.quad([a.x+half,groundY,a.z],[1100,groundY,a.z],[1100,groundY,c.z],[c.x+half,groundY,c.z],[.49,.43,.34],42);
   strip(a,c,-half,half,waterY,[.20,.34,.37],5);
   for(const side of [-1,1]){
    const ax=a.x+side*half,cx=c.x+side*half;
