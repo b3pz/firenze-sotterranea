@@ -1,4 +1,4 @@
-import {buildStation,Mesh,stationStand,cityPlaces,cityBlocks,streetAt,river,landmarkMesh,cityLifeMesh,cityStreets,cityWalkers,urbanPlazas,roadMode,safeSpawn,cityExtras,shopEntrances,shopRoomStand} from './geometry.js';
+import {buildStation,Mesh,stationStand,cityPlaces,cityBlocks,streetAt,river,landmarkMesh,cityLifeMesh,cityStreets,cityWalkers,urbanPlazas,roadMode,safeSpawn,cityExtras,shopEntrances,stationShopEntrances,shopRoomStand} from './geometry.js';
 const $=s=>document.querySelector(s), canvas=$('#view');
 const gl=canvas.getContext('webgl',{antialias:true});
 const modal=$('#modal'),goal=$('#goal');
@@ -125,6 +125,16 @@ function interact(){
    dialog('Uscita',exit.name+' · Sei tornato in strada.','Continua');
   }else dialog(insideShop.name,'Avvicinati alla porta per uscire.','Continua');
   return;
+ }
+ if(stage===0){
+  const shop=stationShopEntrances.find(q=>Math.hypot(q.x-p.x,q.z-p.z)<1.9);
+  if(shop){
+   if(shop.name==='Biglietteria'){
+    dialog('Biglietteria','Gli sportelli sono aperti. Il tabellone indica i binari in partenza.','Continua');return;
+   }
+   insideShop={...shop,yaw:p.yaw};p={x:1500,z:-3.7,yaw:0,pitch:0};
+   dialog(shop.name,'Puoi esplorare il locale. Torna alla porta e premi Spazio per uscire.','Entra');return;
+  }
  }
  if(stage===3){
   const shop=shopEntrances.find(q=>Math.hypot(q.x-p.x,q.z-p.z)<2.1);
@@ -610,7 +620,7 @@ function init(){
   for(const [name,n,off] of [['pos',3,0],['normal',3,12],['color',3,24],['material',1,36]]){
    let a=gl.getAttribLocation(prog,name);gl.vertexAttribPointer(a,n,gl.FLOAT,false,40,off);
   }
-  gl.uniform3f(u.offsetV,0,0,-1.6-35.2*(1+Math.cos(time*.12)));
+  gl.uniform3f(u.offsetV,0,0,-1.6-27*(1+Math.cos(time*.12)));
   gl.drawArrays(gl.TRIANGLES,0,trainData.length/10);
   sprites(w,h,sy,cy,sp,cp,time);
  };
@@ -631,14 +641,14 @@ try{
   render(w,h,t/1000);
   if(t-lastMapDraw>100){drawMap($('#radar'));lastMapDraw=t;}
   if(audio&&trainGain){
-   let trainZ=-1.6-35.2*(1+Math.cos(t/1000*.12));
+   let trainZ=-1.6-27*(1+Math.cos(t/1000*.12));
    trainGain.gain.setTargetAtTime(.05+.22/(1+Math.abs(trainZ-p.z)*.12),audio.currentTime,.5);
    if(!paused&&soundOn&&t-lastChime>45000){lastChime=t;chime();}
   }
   let tx=stage===3?cityTarget().x:stage===0?2.65:4,tz=stage===3?cityTarget().z:stage===0?20:46;
   let angle=Math.atan2(tx-p.x,tz-p.z)-p.yaw;angle=Math.atan2(Math.sin(angle),Math.cos(angle));
   goal.textContent=(stage===0?'Giornale in atrio':stage===1?'Foto sul lampione':stage===3?cityTarget().name:'Prologo concluso')+' · '+Math.round(distance())+' m '+(Math.abs(angle)<.35?'↑':angle>0?'→':'←');
-  const nearbyShop=stage===3&&!insideShop?shopEntrances.find(q=>Math.hypot(q.x-p.x,q.z-p.z)<2.1):null;
+  const nearbyShop=insideShop?null:(stage===0?stationShopEntrances:stage===3?shopEntrances:[]).find(q=>Math.hypot(q.x-p.x,q.z-p.z)<1.9);
   if(insideShop)goal.textContent='Spazio alla porta per uscire';
   else if(nearbyShop)goal.textContent='Spazio · Entra in '+nearbyShop.name;
   $('#zone').textContent=p.z<12?'Banchina · 09:47':p.z<38?'Atrio · 09:49':p.z<52?'Piazzale · 09:51':p.z<104?'Strade di Firenze':streetAt(p.x,p.z);
