@@ -393,25 +393,84 @@ export const cityPlaces=[
 ];
 export const cityBlocks=[];
 for(let z=113;z<=193;z+=20)for(let x=-60;x<=60;x+=20){
- if(z===113&&x===0)continue;
+ if(z===193||z===113&&x===0)continue;
  if(cityPlaces.some(p=>p.x===x&&p.z===z))continue;
  cityBlocks.push({x,z,w:12,d:12,h:8+Math.abs(Math.sin(x*2+z)*3),kind:'house'});
 }
+export const river={south:186,north:200,bridgeHalfWidth:6};
+export const cityStreets=[
+ {name:'Via dei Vecchietti',x:0,z:113,w:12,d:20},
+ {name:'Via degli Strozzi',x:0,z:123,w:138,d:7},
+ {name:'Via Roma',x:10,z:138,w:7,d:29},
+ {name:'Via dei Cerretani',x:-35,z:143,w:68,d:7},
+ {name:'Via dei Servi',x:50,z:163,w:7,d:25},
+ {name:'Via Calzaiuoli',x:30,z:166,w:7,d:42},
+ {name:'Lungarno',x:0,z:183,w:138,d:6},
+ {name:'Ponte Vecchio',x:0,z:193,w:12,d:14}
+];
+export function streetAt(x,z){
+ if(z<104)return 'Strade di Firenze';
+ return cityStreets.find(s=>Math.abs(x-s.x)<=s.w/2&&Math.abs(z-s.z)<=s.d/2)?.name||'Centro storico';
+}
 export function cityStand(x,z){
  if(x < -69 || x > 69 || z < 104 || z > 202)return false;
- return ![...cityBlocks,...cityPlaces].some(p=>p.kind!=='square'&&Math.abs(x-p.x)<p.w/2+.3&&Math.abs(z-p.z)<p.d/2+.3);
+ if(z>=river.south&&z<=river.north&&Math.abs(x)>river.bridgeHalfWidth)return false;
+ // The bridge is a walkway with shops along its two edges.
+ if(z>=river.south&&z<=river.north)return Math.abs(x)<3.2;
+ return ![...cityBlocks,...cityPlaces].some(p=>p.kind!=='square'&&p.kind!=='bridge'&&Math.abs(x-p.x)<p.w/2+.3&&Math.abs(z-p.z)<p.d/2+.3);
 }
 function buildCity(b){
  b.box(0,-.35,153,140,.55,100,[.36,.33,.28],1);
+ // Street surfaces follow the gaps between blocks.
+ for(let x=-70;x<=70;x+=20){
+  b.box(x,-.06,144,6.8,.10,82,[.32,.30,.27],1);
+  for(let z=106;z<182;z+=4){
+   b.box(x,.005,z,.09,.015,1.3,[.59,.53,.42]);
+  }
+ }
+ for(let z=123;z<=183;z+=20){
+  b.box(0,-.055,z,138,.10,6.8,[.32,.30,.27],1);
+  for(let x=-65;x<66;x+=4)b.box(x,.012,z,1.3,.014,.09,[.59,.53,.42]);
+ }
+ for(let x=-60;x<=60;x+=20)for(let z=113;z<=173;z+=20){
+  for(let i=0;i<5;i++)b.box(x+8,.025,z-2+i,.65,.025,.42,[.63,.57,.45]);
+ }
+
  const walls=[[.55,.40,.27],[.49,.42,.33],[.57,.45,.32]],roof=[.36,.20,.14];
+ // River surface and embankments. The bridge is the only crossing.
+ b.box(0,-.035,193,140,.12,14,[.27,.39,.40],1);
+ for(let zz of [185.8,200.2]){
+  for(let xx=-69;xx<69;xx+=2){
+   if(Math.abs(xx)<7)continue;
+   b.box(xx,.08,zz,1.95,.32,.5,stone);
+  }
+ }
+ b.box(0,.08,193,12,.32,16,[.48,.42,.33],1);
+ for(let xx of [-5,5]){
+  b.box(xx,.55,193,.5,.9,15,stone);
+  for(let zz=188;zz<=198;zz+=3){
+   b.box(xx,1.7,zz,1.6,2.4,2.8,[.52,.34,.19],14);
+   b.box(xx,2.98,zz,1.8,.22,3,roof);
+   b.box(xx+(xx<0?.85:-.85),1.65,zz,.12,1.35,1.9,[.24,.20,.14]);
+  }
+ }
  for(let p of [...cityBlocks,...cityPlaces]){
   let {x,z,w,d,h,kind}=p;
-  b.box(x,-.015,z,w+1,.16,d+1,[.46,.41,.33],1);
+  if(kind==='bridge')continue;
+  b.box(x,-.015,z,w+1.6,.16,d+1.6,[.52,.46,.36],1);
   if(kind==='square'){
    for(let xx of [x-w/2+1,x+w/2-1])for(let zz of [z-d/2+1,z+d/2-1]){
     b.box(xx,.15,zz,.5,.3,.5,metal);b.box(xx,1.5,zz,.1,2.7,.1,metal);b.box(xx,2.9,zz,.35,.45,.35,gold);
    }
    continue;
+  }
+  // Lamp posts at the edge of each sidewalk.
+  for(let zz of [z-d/2-.55,z+d/2+.55]){
+   let xx=x+w/2+.55;
+   b.box(xx,.12,zz,.38,.24,.38,metal);
+   b.box(xx,1.5,zz,.09,2.8,.09,metal);
+   b.box(xx,2.92,zz,.28,.40,.28,gold);
+   b.box(xx,3.15,zz,.39,.10,.39,metal);
   }
   let col=kind==='dome'||kind==='church'?[.68,.61,.49]:walls[Math.abs(Math.round(x+z))%3];
   b.box(x,h/2,z,w,h,d,col,14);
