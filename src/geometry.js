@@ -419,7 +419,9 @@ export function cityStand(x,z){
  if(z>=river.south&&z<=river.north)return Math.abs(x)<3.2;
  return ![...cityBlocks,...cityPlaces].some(p=>p.kind!=='square'&&p.kind!=='bridge'&&Math.abs(x-p.x)<p.w/2+.3&&Math.abs(z-p.z)<p.d/2+.3);
 }
-function buildCity(b){
+function buildCity(b,only=null){
+ const walls=[[.55,.40,.27],[.49,.42,.33],[.57,.45,.32]],roof=[.36,.20,.14];
+ if(!only){
  b.box(0,-.35,153,140,.55,100,[.36,.33,.28],1);
  // Street surfaces follow the gaps between blocks.
  for(let x=-70;x<=70;x+=20){
@@ -436,7 +438,7 @@ function buildCity(b){
   for(let i=0;i<5;i++)b.box(x+8,.025,z-2+i,.65,.025,.42,[.63,.57,.45]);
  }
 
- const walls=[[.55,.40,.27],[.49,.42,.33],[.57,.45,.32]],roof=[.36,.20,.14];
+
  // River surface and embankments. The bridge is the only crossing.
  b.box(0,-.035,193,140,.12,14,[.27,.39,.40],1);
  for(let zz of [185.8,200.2]){
@@ -454,7 +456,9 @@ function buildCity(b){
    b.box(xx+(xx<0?.85:-.85),1.65,zz,.12,1.35,1.9,[.24,.20,.14]);
   }
  }
+ } // Ground and street furniture belong to the static city.
  for(let p of [...cityBlocks,...cityPlaces]){
+  if(only ? p.name!==only : ['Palazzo Vecchietti','Duomo'].includes(p.name))continue;
   let {x,z,w,d,h,kind}=p;
   if(kind==='bridge')continue;
   b.box(x,-.015,z,w+1.6,.16,d+1.6,[.52,.46,.36],1);
@@ -499,4 +503,8 @@ function buildCity(b){
   }
   if(kind==='palace')b.oval(x+w/2+.15,4,z-d/2,.35,.65,.35,[.29,.24,.15]);
  }
+}
+
+export function landmarkMesh(name){
+ const b=new Mesh();buildCity(b,name);return b.data();
 }
