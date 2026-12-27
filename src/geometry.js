@@ -58,6 +58,18 @@ function bench(b,x,z){
 export function buildStation(){
   let b=new Mesh();
   // Terminal platforms extend away from the head concourse.
+  // Continuous subgrade closes the view below and beside the station.
+  b.box(-12,-.83,-3,160,.32,214,[.33,.32,.29],1);
+  // Glazed service frontage along the platform.
+  b.box(4.55,2.1,-30,.25,4.2,84,[.31,.34,.33],3);
+  b.box(4.37,.32,-30,.22,.64,84,[.35,.34,.30],3);
+  for(let z=-70;z<12;z+=3.8){
+   b.box(4.37,2.25,z,.15,3.0,3.40,metal);
+   b.box(4.27,2.25,z,.10,2.76,3.14,[.27,.36,.38],5);
+   b.box(4.19,2.25,z,.08,2.76,.065,metal);
+   b.box(4.19,3.05,z,.08,.07,3.16,metal);
+  }
+
   b.box(1.1,-.17,-30,6.8,.32,84,[.38,.36,.33],1);
   b.box(-4.3,-.4,-30,4,.15,84,[.21,.20,.19],1);
   for(let z=-71.8;z<12;z+=.7){
