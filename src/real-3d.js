@@ -1,7 +1,8 @@
-import {buildStation,Mesh,stationStand} from './geometry.js';
+import {buildStation,Mesh,stationStand,cityPlaces} from './geometry.js';
 const $=s=>document.querySelector(s), canvas=$('#view');
 const gl=canvas.getContext('webgl',{antialias:true});
 const modal=$('#modal'),goal=$('#goal');
+let visited=new Set();
 let stage=0,p={x:1,z:-9,yaw:0,pitch:0},keys=new Set(),drag=null,paused=true;
 let audio=null,master=null,trainGain=null,soundOn=true,lastChime=0;
 function startAudio(){
@@ -54,14 +55,28 @@ function move(dx,dz){
  if(canStand(p.x+dx,p.z))p.x+=dx;
  if(canStand(p.x,p.z+dz))p.z+=dz;
 }
-function distance(){return stage===0?Math.hypot(p.x-2.65,p.z-20):Math.hypot(p.x-4,p.z-46);}
+function cityTarget(){
+ return cityPlaces.find(q=>!visited.has(q.name))||cityPlaces[0];
+}
+function cityDistance(q){
+ // Distance to the closest accessible edge of a landmark.
+ return Math.hypot(Math.max(0,Math.abs(p.x-q.x)-q.w/2),Math.max(0,Math.abs(p.z-q.z)-q.d/2));
+}
+function distance(){if(stage===3)return cityDistance(cityTarget());return stage===0?Math.hypot(p.x-2.65,p.z-20):Math.hypot(p.x-4,p.z-46);}
 function interact(){
  if(paused)return;
+ if(stage===3){
+  let nearby=cityPlaces.slice().sort((a,b)=>cityDistance(a)-cityDistance(b))[0];
+  if(cityDistance(nearby)>3){dialog('Esplora Firenze','Avvicinati a un monumento per osservarlo. La mappa mostra il percorso narrativo.','Continua');return;}
+  visited.add(nearby.name);
+  dialog(nearby.name,nearby.chapter+' · Punto di interesse del prototipo urbano. '+(nearby.name==='Palazzo Vecchietti'?'Il Diavolino attende un confronto con la foto del fascicolo. La scena investigativa è ancora da costruire.':'La scena investigativa associata è in progettazione.'),'Continua');
+  return;
+ }
  if(distance()>2.5){dialog('Troppo lontano','Avvicinati al punto indicato dalla freccia.','Continua');return;}
  if(stage===0){
  stage=1;dialog('Il giornale','La cronaca parla della scomparsa dello storico Paolo Neri. Un appunto rimanda al fascicolo della Questura. Vanni conferma l’incarico. Sul margine leggi «Non sto più seguendo la mappa. Seguo solo quello che manca.»','Esci sul piazzale');
  }else if(stage===1){
- stage=2;dialog('Una foto sul lampione','Una stampa è fissata al palo. Mostra un angolo di Firenze. Sul retro trovi scritto Palazzo Vecchietti.','Comunica a Vanni',()=>{stage=3;dialog('Fine del prologo','Vanni ha ricevuto l’indirizzo. Il prossimo riferimento è il Diavolino di Palazzo Vecchietti.','Torna alla scena');});
+ stage=2;dialog('Una foto sul lampione','Una stampa è fissata al palo. Mostra un angolo di Firenze. Sul retro trovi scritto Palazzo Vecchietti.','Comunica a Vanni',()=>{stage=3;dialog('Fine del prologo','Vanni ha ricevuto l’indirizzo. Segui la strada oltre il piazzale per esplorare Firenze.','Torna alla scena');});
  }else dialog('Prologo concluso','Hai comunicato l’indirizzo a Vanni. Puoi ancora esplorare la scena.','Esplora');
 }
 let mapOpen=false;
@@ -80,7 +95,7 @@ $('#mapBtn').onclick=toggleMap;$('#mapClose').onclick=toggleMap;
 canvas.tabIndex=0;
 $('#act').onclick=interact;
 $('#hint').onclick=()=>dialog('Virgilio · Auricolare',stage===0?'Il giornale è sulla panca a destra, dentro la sala. Segui il passaggio centrale.':'Il lampione è sul piazzale oltre l’uscita, sulla destra.','Continua');
-$('#reset').onclick=()=>{stage=0;p={x:1,z:-9,yaw:0,pitch:0};intro();};
+$('#reset').onclick=()=>{visited.clear();stage=0;p={x:1,z:-9,yaw:0,pitch:0};intro();};
 document.addEventListener('keydown',e=>{
  if(mapOpen){if(e.key==='Escape'||e.key.toLowerCase()==='m'){e.preventDefault();toggleMap();}return;}
  if(e.key.toLowerCase()==='m'&&!paused){e.preventDefault();toggleMap();return;}
@@ -269,10 +284,10 @@ try{
    trainGain.gain.setTargetAtTime(.05+.22/(1+Math.abs(trainZ-p.z)*.12),audio.currentTime,.5);
    if(!paused&&soundOn&&t-lastChime>45000){lastChime=t;chime();}
   }
-  let tx=stage===0?2.65:4,tz=stage===0?20:46;
+  let tx=stage===3?cityTarget().x:stage===0?2.65:4,tz=stage===3?cityTarget().z:stage===0?20:46;
   let angle=Math.atan2(tx-p.x,tz-p.z)-p.yaw;angle=Math.atan2(Math.sin(angle),Math.cos(angle));
-  goal.textContent=(stage===0?'Giornale in atrio':stage===1?'Foto sul lampione':'Prologo concluso')+' · '+Math.round(distance())+' m '+(Math.abs(angle)<.35?'↑':angle>0?'→':'←');
-  $('#zone').textContent=p.z<12?'Banchina · 09:47':p.z<38?'Atrio · 09:49':p.z<52?'Piazzale · 09:51':'Strade di Firenze';
+  goal.textContent=(stage===0?'Giornale in atrio':stage===1?'Foto sul lampione':stage===3?cityTarget().name:'Prologo concluso')+' · '+Math.round(distance())+' m '+(Math.abs(angle)<.35?'↑':angle>0?'→':'←');
+  $('#zone').textContent=p.z<12?'Banchina · 09:47':p.z<38?'Atrio · 09:49':p.z<52?'Piazzale · 09:51':p.z<104?'Strade di Firenze':'Centro di Firenze';
   requestAnimationFrame(frame);
  }
  intro();requestAnimationFrame(frame);
