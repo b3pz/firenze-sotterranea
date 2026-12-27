@@ -400,7 +400,7 @@ export const urbanPlazas=[
  plaza('Piazza del Duomo',duomoAnchor.x+2,duomoAnchor.z-8,66,119),
  ...cityPlaces.filter(p=>p.kind==='square').map(p=>plaza(p.name,p.x,p.z,p.w+5,p.d+5)),
  ...cityPlaces.filter(p=>['Santa Croce','San Lorenzo'].includes(p.name))
-  .map(p=>plaza('Sagrato · '+p.name,p.x-p.w/2-5,p.z,10,p.d+6))
+  .map(p=>p.name==='Santa Croce'?plaza('Piazza Santa Croce',p.x,p.z-p.d/2-15,p.w+25,32):plaza('Sagrato · '+p.name,p.x-p.w/2-5,p.z,10,p.d+6))
 ];
 export function inPlaza(x,z,pl){
  let inside=false;
@@ -859,8 +859,53 @@ function squareDetails(b){
   }
  }
 }
+// Cutout artwork is attached to the street-facing elevation, in world space.
+function urbanCutout(b,x,y,z,w,h,index,axis,sign=1){
+ const uv=cell(index,4,3);
+ const pt=(u,v)=>axis==='x'?[x,y+v,z+u*sign]:[x+u*sign,y+v,z];
+ b.picture(pt(-w/2,h),pt(w/2,h),pt(w/2,0),pt(-w/2,0),uv,45);
+}
+function streetFurnishings(b){
+ for(const [i,p] of cityBlocks.entries()){
+  let best=null,dist=Infinity;
+  for(const r of cityStreets)for(let k=1;k<r.points.length;k++){
+   const a=r.points[k-1],c=r.points[k],dx=c.x-a.x,dz=c.z-a.z;
+   const t=Math.max(0,Math.min(1,((p.x-a.x)*dx+(p.z-a.z)*dz)/(dx*dx+dz*dz||1)));
+   const x=a.x+dx*t,z=a.z+dz*t,d=Math.hypot(x-p.x,z-p.z);
+   if(d<dist){dist=d;best={x,z};}
+  }
+  if(!best||dist>22)continue;
+  const dx=best.x-p.x,dz=best.z-p.z,axis=Math.abs(dx)/p.w>Math.abs(dz)/p.d?'x':'z';
+  const sign=(axis==='x'?dx:dz)>0?1:-1;
+  const x=p.x+(axis==='x'?sign*(p.w/2+.055):0);
+  const z=p.z+(axis==='z'?sign*(p.d/2+.055):0);
+  if(i%3!==0){
+   urbanCutout(b,x,0,z,2.1,3.2,11,axis,sign);
+   const shift=2.2,xx=x+(axis==='z'?shift:0),zz=z+(axis==='x'?shift:0);
+   urbanCutout(b,xx,3.25,zz,.95,1.15,0,axis,sign);
+   if(i%2===0)urbanCutout(b,x,5.1,z,1.7,.75,10,axis,sign);
+   // Place furniture just outside the frontage, clear of the main walking line.
+   const fx=x+(axis==='x'?sign*.65:2.6),fz=z+(axis==='z'?sign*.65:2.6);
+   if(!cityBlocks.some(q=>q!==p&&near(fx,fz,q,.7))&&!cityPlaces.some(q=>near(fx,fz,q,1))){
+    urbanCutout(b,fx,.15,fz,1.3,1.25,i%2?1:3,axis,sign);
+   }
+  }
+  if(i%5===0){
+   const fx=x+(axis==='x'?sign*.55:2.7),fz=z+(axis==='z'?sign*.55:2.7);
+   urbanCutout(b,fx,.14,fz,2.1,1.55,2,axis,sign);
+  }
+ }
+ for(const p of cityPlaces.filter(p=>p.kind==='square')){
+  if(p.name==='Piazzetta del Giglio')continue;
+  for(const side of [-1,1])for(let i=-1;i<=1;i++){
+   const x=p.x+side*(p.w/2-1.6),z=p.z+i*p.d*.23;
+   if(!cityStand(x,z))continue;
+   urbanCutout(b,x,.12,z,1.2,1.4,1,'x',side);
+  }
+ }
+}
 function buildCity(b,only=null){
- if(!only){cityBoundaries(b);citySigns(b);squareDetails(b);}
+ if(!only){cityBoundaries(b);citySigns(b);squareDetails(b);streetFurnishings(b);}
  // The river is below the embankments. Split the ground at both banks.
  const waterY=-3.1,groundY=-.08,half=river.width/2;
  const rp=river.points;
@@ -981,6 +1026,17 @@ function buildCity(b,only=null){
      b.box(xx,arc-.18,front,.72,.28,.78,stone,3);
     }
     b.box(x,arc,front,w,.36,.78,stone,3);
+    for(let i=0;i<count;i++){
+     const l=x-w/2+i*spacing+.24,r=l+spacing-.48;
+     for(let j=0;j<10;j++){
+      const a=j*Math.PI/10,c=(j+1)*Math.PI/10;
+      const x0=l+(r-l)*(1-Math.cos(a))/2,x1=l+(r-l)*(1-Math.cos(c))/2;
+      const y0=1.85+1.12*Math.sin(a),y1=1.85+1.12*Math.sin(c);
+      b.quad([x0,y0,front-.32],[x1,y1,front-.32],[x1,arc,front-.32],[x0,arc,front-.32],stone,3);
+      b.quad([x0,y0,front-.32],[x1,y1,front-.32],[x1,y1,front+.32],[x0,y0,front+.32],stone,3);
+     }
+    }
+
    }
    const end=x+w/2-1.6;
    facadeBox(b,end,z,3.2,h,inner,0,0,'palace');
@@ -1031,6 +1087,17 @@ function buildCity(b,only=null){
    }
    b.box(x+w*.23,h+2,z+d*.2,.75,2,.75,stone,3);
    b.box(x+w*.23,h+3,z+d*.2,1,.25,1,trim);
+  }
+  if(p.name==='Santa Croce'){
+   const f=z-d/2-.16,top=h;
+   b.quad([x-w/2,top,f],[x,top+5.5,f],[x+w/2,top,f],[x+w/2,top,f],[.69,.67,.59],3);
+   const cy=top*.69,rad=1.65;
+   for(let j=0;j<32;j++){
+    const a=j*Math.PI/16,c=(j+1)*Math.PI/16;
+    const pt=(t,r)=>[x+Math.cos(t)*r,cy+Math.sin(t)*r,f-.06];
+    b.quad(pt(a,rad),pt(c,rad),pt(c,rad*.79),pt(a,rad*.79),[.34,.42,.34],3);
+    b.quad([x,cy,f-.04],pt(a,rad*.79),pt(c,rad*.79),[x,cy,f-.04],[.18,.24,.23]);
+   }
   }
   if(kind==='loggia'){
    const f=z-d/2-1;
