@@ -7,6 +7,8 @@ let paint='data:image/jpeg;base64,'+(await readFile(new URL('public/studio/paint
 let shop='data:image/jpeg;base64,'+(await readFile(new URL('public/studio/shopfront.jpg',root))).toString('base64');
 let cleaner='data:image/png;base64,'+(await readFile(new URL('public/studio/cleaner-turn.png',root))).toString('base64');
 let monument='data:image/png;base64,'+(await read('public/monuments/signoria.b64')).replace(/\s/g,'');
+let views='data:image/png;base64,'+(await read('public/monuments/views.b64')).replace(/\s/g,'');
+let perseus='data:image/png;base64,'+(await read('public/monuments/perseus.b64')).replace(/\s/g,'');
 let landmarks={};
 for(const name of ['vecchietti','ponte-vecchio','duomo']){
  landmarks[name]='data:image/webp;base64,'+(await readFile(new URL('public/landmarks/'+name+'.webp',root))).toString('base64');
@@ -18,6 +20,6 @@ for(const name of ['facades','props','landmarks','surfaces','places','cars','dev
 }
 const sheets={};
 for(const name of ['house','palace','church','vecchio'])sheets[name]='data:image/jpeg;base64,'+(await read('public/facade-sheets/'+name+'.b64')).replace(/\s/g,'');
-html=html.replace('<script type="module" src="./src/real-3d.js"></script>','<script>const MONUMENT_ASSET='+JSON.stringify(monument)+';const FACADE_SHEETS='+JSON.stringify(sheets)+';const CAR_ART='+JSON.stringify(art.cars)+';const DEVIL_ART='+JSON.stringify(art.devil)+';const BIRD_ART='+JSON.stringify(art.birds)+';const STATION_ART='+JSON.stringify(art.station)+';const RAIL_ART='+JSON.stringify(art.rail)+';const SURFACE_ART='+JSON.stringify(art.surfaces)+';const PLACE_ART='+JSON.stringify(art.places)+';const FACADE_ART='+JSON.stringify(art.facades)+';const PROP_ART='+JSON.stringify(art.props)+';const LAND_ART='+JSON.stringify(art.landmarks)+';const LANDMARK_ASSETS='+JSON.stringify(landmarks)+';const CLEANER_ASSET='+JSON.stringify(cleaner)+';const SHOP_ASSET='+JSON.stringify(shop)+';const PAINT_ASSET='+JSON.stringify(paint)+';const INSPECTOR_ASSET='+JSON.stringify(asset)+';\n'+js.replaceAll('</script','<\\/script')+'\n</script>');
+html=html.replace('<script type="module" src="./src/real-3d.js"></script>','<script>const MONUMENT_VIEWS='+JSON.stringify(views)+';const PERSEUS_VIEWS='+JSON.stringify(perseus)+';const MONUMENT_ASSET='+JSON.stringify(monument)+';const FACADE_SHEETS='+JSON.stringify(sheets)+';const CAR_ART='+JSON.stringify(art.cars)+';const DEVIL_ART='+JSON.stringify(art.devil)+';const BIRD_ART='+JSON.stringify(art.birds)+';const STATION_ART='+JSON.stringify(art.station)+';const RAIL_ART='+JSON.stringify(art.rail)+';const SURFACE_ART='+JSON.stringify(art.surfaces)+';const PLACE_ART='+JSON.stringify(art.places)+';const FACADE_ART='+JSON.stringify(art.facades)+';const PROP_ART='+JSON.stringify(art.props)+';const LAND_ART='+JSON.stringify(art.landmarks)+';const LANDMARK_ASSETS='+JSON.stringify(landmarks)+';const CLEANER_ASSET='+JSON.stringify(cleaner)+';const SHOP_ASSET='+JSON.stringify(shop)+';const PAINT_ASSET='+JSON.stringify(paint)+';const INSPECTOR_ASSET='+JSON.stringify(asset)+';\n'+js.replaceAll('</script','<\\/script')+'\n</script>');
 await mkdir(new URL('dist/',root),{recursive:true});
 await writeFile(new URL('dist/real-3d.html',root),html);
