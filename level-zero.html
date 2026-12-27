@@ -132,7 +132,7 @@ function intro(){dialog('VANNI · POLIZIA','Capitolo zero','Firenze, 09:47. Sei 
 function newspaper(){stage=Math.max(stage,1);ui();dialog('TACCUINO · GIORNALE','Scomparso uno storico','Il giornale parla di Paolo Neri, studioso delle leggende fiorentine. L’ultima segnalazione lo colloca vicino a Palazzo Vecchietti. Sul margine qualcuno ha tracciato un piccolo diavolo.',[['Riponi il giornale',()=>{}]])}
 function photo(){stage=Math.max(stage,2);ui();dialog('INDIZIO · FOTOGRAFIA','Una foto sul lampione','La foto mostra un angolo di Palazzo Vecchietti e il suo diavolino di bronzo. Sul retro, a matita, c’è scritto “Guarda in alto”. La stampa è stata fissata con nastro fresco.',[['Conserva la foto',()=>{}]])}
 function police(){if(stage<2){dialog('ISPETTRICE VANNI','Il sopralluogo','«C’è una fotografia fissata al lampione. Controllala, poi dimmi cosa vedi.»',[['Va bene',()=>{}]]);return}
- stage=3;ui();dialog('ISPETTRICE VANNI','Il prossimo luogo','«Palazzo Vecchietti. Conosco quel diavolino. Ti autorizzo a seguire la pista. Virgilio resterà in contatto con te.» Il caso prosegue nel centro di Firenze.',[['Fine del capitolo zero',()=>{}]])}
+ stage=3;ui();dialog('ISPETTRICE VANNI','Il prossimo luogo','«Palazzo Vecchietti. Conosco quel diavolino. Ti autorizzo a seguire la pista. Virgilio resterà in contatto con te.»',[['Raggiungi Via degli Strozzi',()=>change(3)]])}
 function detail(key,pos){
  let d=$('#detail');d.style.backgroundImage='url("'+ASSETS[key]+'")';d.style.backgroundPosition=pos;d.hidden=false;
 }
