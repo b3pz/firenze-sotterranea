@@ -24,3 +24,5 @@ await import('./build-level-zero.mjs');
 await import('./build-real-3d.mjs');
 
 await (await import('node:fs/promises')).copyFile(new URL('mappa.html',root),new URL('dist/mappa.html',root));
+
+await (await import('node:fs/promises')).copyFile(new URL('citta.html',root),new URL('dist/citta.html',root));
