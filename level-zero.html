@@ -64,10 +64,10 @@ void main(){
  float denom=dot(ray,forward);
  if(denom>.001){
  if(zone<.5)for(int i=0;i<3;i++){
- vec3 base=vec3(-4.4,0.,-1.95+float(i)*4.85);
+ vec3 base=vec3(-2.05,0.,-6.25+float(i)*2.45);
  float t=dot(base-eye,forward)/denom;
  if(t>.05&&t<hit){vec3 p=eye+ray*t;
- vec2 q=vec2(dot(p-base,r)/1.12+.5,1.-p.y/5.9);
+ vec2 q=vec2(dot(p-base,r)/.43+.5,1.-p.y/3.2);
  if(q.x>=0.&&q.x<=1.&&q.y>=0.&&q.y<=1.){
  vec4 c=texture2D(column,q);if(c.a>.4){color=mix(color,c.rgb,c.a);hit=t;}
  }}
@@ -205,9 +205,9 @@ function frame(ms){
  if(ready){
  let a=clock*.65;
  // Cleaner walks a closed oval. Select the view from the observer's relative bearing.
- let nx=zone===0?1.35*Math.cos(a):(zone===1?-2.0:zone===2?-1.45:1000);
- let nz=zone===0?1+2*Math.sin(a):(zone===1?4:3);
- let dir=zone===0?Math.atan2(-1.35*Math.sin(a),2*Math.cos(a)):Math.PI;
+ let nx=zone===0? .85*Math.cos(a):(zone===1?-1.25:zone===2?-1.45:1000);
+ let nz=zone===0?-5.8+.45*Math.sin(a):(zone===1?-5.65:-4.75);
+ let dir=zone===0?Math.atan2(-.85*Math.sin(a),.45*Math.cos(a)):Math.PI;
  let bearing=Math.atan2(p.x-nx,p.z-nz);
  let index=((Math.round((bearing-dir)/(Math.PI/4))%8)+8)%8;
  if(activeSprite!==(zone===0?0:1)){activeSprite=zone===0?0:1;gl.activeTexture(gl.TEXTURE2);gl.bindTexture(gl.TEXTURE_2D,peopleTex);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,sprites[activeSprite]);}
