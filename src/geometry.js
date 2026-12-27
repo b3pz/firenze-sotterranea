@@ -341,6 +341,13 @@ export const cityPlaces=[
  place('Santo Spirito','Oltrarno',43.76715,11.2502,36,55,26,'church'),
  place('Battistero di San Giovanni','Riferimento urbano',43.77314,11.25518,27,27,27,'baptistery')
 ];
+// Additional landmarks orient exploration without changing the case sequence.
+export const cityExtras=[
+ place('Palazzo Strozzi','Riferimento urbano',43.7713028,11.2523917,49,49,27,'palace'),
+ place('Badia Fiorentina','Riferimento urbano',43.7704333,11.2577167,24,34,25,'abbey'),
+ place('Museo del Bargello','Riferimento urbano',43.7703981,11.2580081,33,38,23,'bargello'),
+ place('Cappelle Medicee','Riferimento urbano',43.7752028,11.2531167,25,30,30,'chapel')
+];
 const P=point;
 const station={x:0,z:104};
 const smn=P(43.7740,11.2496), scala=P(43.77425,11.2505),
@@ -376,7 +383,7 @@ export const cityStreets=[
  road('Via dei Calzaiuoli',8,sign,P(43.7688,11.2550)),
  road('Via dei Gondi',9,sign,P(43.76929,11.25614)),
  road('Borgo degli Albizi',10,roma,P(43.7721,11.2594),P(43.7711,11.2620)),
- road('Via del Proconsolo',10,duomo,P(43.7718,11.2575),sign),
+ road('Via del Proconsolo',10,P(43.7735,11.2569),P(43.7718,11.2572),P(43.7704,11.2572),P(43.7692,11.2572),sign),
  road('Via dell’Oriuolo',9,P(43.7730,11.2576),P(43.7711,11.2620)),
  road('Via Ghibellina',10,sign,P(43.7701,11.2590),P(43.7691,11.2630)),
  road('Piazza Santa Croce',24,P(43.76836,11.26289),P(43.7691,11.2630)),
@@ -399,6 +406,7 @@ const duomoAnchor=cityPlaces.find(p=>p.name==='Duomo');
 export const urbanPlazas=[
  plaza('Piazza del Duomo',duomoAnchor.x+2,duomoAnchor.z-8,66,119),
  ...cityPlaces.filter(p=>p.kind==='square').map(p=>plaza(p.name,p.x,p.z,p.w+5,p.d+5)),
+ ...cityExtras.map(p=>plaza('Sagrato · '+p.name,p.x,p.z,p.w+7,p.d+7)),
  ...cityPlaces.filter(p=>['Santa Croce','San Lorenzo'].includes(p.name))
   .map(p=>p.name==='Santa Croce'?plaza('Piazza Santa Croce',p.x,p.z-p.d/2-15,p.w+25,32):plaza('Sagrato · '+p.name,p.x-p.w/2-5,p.z,10,p.d+6))
 ];
@@ -484,7 +492,7 @@ for(let i=0;i<detachedHouses.length;i++){
 // Keep the full designed piazza footprint clear of procedural infill.
 for(let i=cityBlocks.length-1;i>=0;i--){
  const b=cityBlocks[i];
- if(urbanPlazas.some(pl=>{
+ if(cityExtras.some(q=>Math.abs(b.x-q.x)<(b.w+q.w)/2+1&&Math.abs(b.z-q.z)<(b.d+q.d)/2+1)||urbanPlazas.some(pl=>{
   const xs=pl.points.map(v=>v[0]),zs=pl.points.map(v=>v[1]);
   return b.x+b.w/2>Math.min(...xs)-.5&&b.x-b.w/2<Math.max(...xs)+.5&&
    b.z+b.d/2>Math.min(...zs)-.5&&b.z-b.d/2<Math.max(...zs)+.5;
@@ -514,7 +522,7 @@ export function cityStand(x,z){
  if(lineDist(x,z,river.points)<river.width/2&&!onBridge)return false;
  if(signoriaStatues.some(p=>Math.hypot(x-p.x,z-p.z)<p.r+.35))return false;
  if(cityBlocks.some(p=>near(x,z,p,.4)))return false;
- if(cityPlaces.some(p=>{
+ if([...cityPlaces,...cityExtras].some(p=>{
   if(p.name==='Battistero di San Giovanni')return Math.hypot(x-p.x,z-p.z)<8.6+.4;
   if(p.name==='Duomo'){
    const k=cityScale;
@@ -984,7 +992,7 @@ function buildCity(b,only=null){
    b.quad([x0,y0,bridge.z-bd/2],[x1,y1,bridge.z-bd/2],[x1,y1,bridge.z+bd/2],[x0,y0,bridge.z+bd/2],stone,3);
   }
  }
- for(const p of [...cityBlocks,...cityPlaces]){
+ for(const p of [...cityBlocks,...cityPlaces,...cityExtras]){
   if(only&&p.name!==only)continue;
   const {x,z,w,d,h,kind}=p;
   if(kind==='bridge'||kind==='square')continue;
@@ -996,6 +1004,34 @@ function buildCity(b,only=null){
     // Bronze plaque flush with the paving at the execution site.
     b.oval(x,.085,z,1.15,.035,1.15,[.48,.34,.19],14);
     b.oval(x,.12,z,.88,.018,.88,[.30,.24,.15],14);
+   }
+   continue;
+  }
+  if(kind==='abbey'||kind==='bargello'||kind==='chapel'){
+   const base=kind==='bargello'?h*.78:h*.72;
+   facadeBox(b,x,z,w,base,d,0,0,kind==='abbey'?'church':'palace');
+   roof(b,x,base+.1,z,w+.4,d+.4,2);
+   if(kind==='bargello'){
+    const tx=x-w*.28,tz=z+d*.22,tw=w*.22;
+    facadeBox(b,tx,tz,tw,h*.5,tw,0,base,'palace');
+    for(let v=-tw/2;v<=tw/2;v+=1.3)for(const side of [-1,1]){
+     b.box(tx+v,base+h*.5+.5,tz+side*tw/2,.7,1,.7,stone,3);
+     b.box(tx+side*tw/2,base+h*.5+.5,tz+v,.7,1,.7,stone,3);
+    }
+   }else{
+    const tx=x-w*.30,tz=z-d*.20,tw=w*.25;
+    facadeBox(b,tx,tz,tw,h*.55,tw,0,base,'palace');
+    if(kind==='abbey'){
+     const y=base+h*.55;
+     for(let j=0;j<4;j++){
+      const a=j*Math.PI/2+Math.PI/4,c=(j+1)*Math.PI/2+Math.PI/4,r=tw*.72;
+      b.quad([tx+Math.cos(a)*r,y,tz+Math.sin(a)*r],[tx+Math.cos(c)*r,y,tz+Math.sin(c)*r],
+       [tx,y+tw*1.7,tz],[tx,y+tw*1.7,tz],[.35,.28,.20],24);
+     }
+    }else{
+     b.oval(x,h*.85,z,w*.32,h*.27,d*.32,[.45,.29,.19],24);
+     b.box(x,h*1.1,z,1.3,1.8,1.3,stone,3);
+    }
    }
    continue;
   }
