@@ -50,11 +50,13 @@ function dialog(t,b,label,fn){
 }
 function intro(){dialog('L’ultimo arrivo','Santa Maria Novella, 09:47. Sei Andrea Rinaldi, consulente della Questura. Cerca il giornale sulle panche nell’atrio, poi raggiungi la foto sul lampione. WASD per muoverti, frecce o trascina per guardare.','Scendi dal treno');}
 function canStand(x,z){
- if(z < -11 || z > 51 || x < -7.7 || x > 11.6)return false;
+ if(z < -11 || z > 95.5)return false;
  if(z<11.6)return x>=-1.25&&x<=3.65;
  if(z<12.5 || z>37.5&&z<38.6)return Math.abs(x)<2.7;
  if(z<38)return Math.abs(x)<7.6 && !(x>2.1&&x<3.6&&z>17&&z<23.2);
- return x>=-11.6 && Math.hypot(x-4,z-46)>.55;
+ if(z<51)return Math.abs(x)<11.6 && Math.hypot(x-4,z-46)>.55 && x> -9.1;
+ if(z<52.6)return Math.abs(x)<2.6;
+ return Math.abs(x)<4.35 || (z>74.3&&z<81.7&&Math.abs(x)<23.6);
 }
 function move(dx,dz){
  if(canStand(p.x+dx,p.z))p.x+=dx;
@@ -70,10 +72,26 @@ function interact(){
  stage=2;dialog('Una foto sul lampione','Una stampa è fissata al palo. Mostra un angolo di Firenze. Sul retro trovi scritto Palazzo Vecchietti.','Comunica a Vanni',()=>{stage=3;dialog('Fine del prologo','Vanni ha ricevuto l’indirizzo. Il prossimo riferimento è il Diavolino di Palazzo Vecchietti.','Torna alla scena');});
  }else dialog('Prologo concluso','Hai comunicato l’indirizzo a Vanni. Puoi ancora esplorare la scena.','Esplora');
 }
+let mapOpen=false;
+function toggleMap(){
+ if(!mapOpen&&paused)return;
+ mapOpen=!mapOpen;$('#mapPanel').hidden=!mapOpen;keys.clear();
+ if(mapOpen){
+  let x=180+p.x*6,y=150+(p.z-52)*5.3;
+  if(p.z<52)y=p.z<12?50:90+(52-p.z)*.6;
+  $('#mapPlayer').setAttribute('cx',String(Math.max(8,Math.min(352,x))));
+  $('#mapPlayer').setAttribute('cy',String(Math.max(8,Math.min(402,y))));
+  $('#mapClose').focus();
+ }else canvas.focus();
+}
+$('#mapBtn').onclick=toggleMap;$('#mapClose').onclick=toggleMap;
+canvas.tabIndex=0;
 $('#act').onclick=interact;
 $('#hint').onclick=()=>dialog('Virgilio · Auricolare',stage===0?'Il giornale è sulla panca a destra, dentro la sala. Segui il passaggio centrale.':'Il lampione è sul piazzale oltre l’uscita, sulla destra.','Continua');
 $('#reset').onclick=()=>{stage=0;p={x:1,z:-9,yaw:0,pitch:0};intro();};
 document.addEventListener('keydown',e=>{
+ if(mapOpen){if(e.key==='Escape'||e.key.toLowerCase()==='m'){e.preventDefault();toggleMap();}return;}
+ if(e.key.toLowerCase()==='m'&&!paused){e.preventDefault();toggleMap();return;}
  if(paused){
   if(e.key===' '||e.key==='Enter'){e.preventDefault();if(!e.repeat)$('#next').click();}return;
  }
@@ -95,7 +113,7 @@ function init(){
  if(!gl)throw Error('WebGL non disponibile');
  let prog=gl.createProgram();
  gl.attachShader(prog,shader(gl.VERTEX_SHADER,"attribute vec3 pos; attribute vec3 normal; attribute vec3 color; attribute float material;\nuniform vec3 eye; uniform vec3 offsetV; uniform vec3 rightV; uniform vec3 upV; uniform vec3 forwardV; uniform float aspect;\nvarying vec3 vColor; varying vec3 world; varying vec3 norm; varying float m; varying float light; varying float dist;\nvoid main(){vec3 d=pos+offsetV-eye;float z=dot(d,forwardV);gl_Position=vec4(dot(d,rightV)*1.25/aspect,dot(d,upV)*1.25,z*1.002-.15,z);vColor=color;world=pos+offsetV;norm=normal;m=material;dist=length(d);light=.75+.23*abs(dot(normal,normalize(vec3(.4,.8,-.4))));}"));
- gl.attachShader(prog,shader(gl.FRAGMENT_SHADER,"precision mediump float;\nuniform sampler2D paint; uniform sampler2D shop; uniform sampler2D details;\nvarying vec3 vColor; varying vec3 world; varying vec3 norm; varying float m; varying float light; varying float dist;\nvoid main(){\n vec3 c=vColor;\n vec2 uv=abs(norm.y)>.6?world.xz:(abs(norm.x)>.6?world.zy:world.xy);\n if(m>6.5&&m<7.5){\n  c=texture2D(shop,vec2((30.6-world.z)/13.2,1.-world.y/4.76)).rgb;\n }else if(m>7.5&&m<8.5){\n  vec2 q=vec2((world.x+.55)/1.1,(5.23-world.y)/1.1);\n  c=texture2D(details,vec2(q.x*.5,q.y)).rgb;\n }else if(m>8.5&&m<9.5){\n  vec2 q=vec2((world.x+6.52)/3.24,(4.12-world.y)/1.14);\n  c=texture2D(details,vec2(.5+q.x*.5,q.y)).rgb;\n }else if(m>9.5){\n  float n=fract(sin(dot(floor(uv*42.),vec2(12.9898,78.233)))*4375.5);\n  c*=.64+n*.75;\n }else if((m>2.5&&m<4.5)||m==1.||m==6.){\n  bool floorMat=m==1.||m==6.;\n  vec2 q=fract(uv/(floorMat?3.2:3.8));\n  vec2 atlas=vec2(q.x*.496+(floorMat?.502:.002),q.y*.996+.002);\n  c=mix(c,texture2D(paint,atlas).rgb,floorMat?.83:.79);\n }else if(m==5.){\n  c+=vec3(.08,.11,.13)*pow(abs(sin(world.z*1.7+world.y*2.)),8.);\n }\n c*=light;\n float fog=smoothstep(20.,65.,dist)*.65;\n c=mix(c,vec3(.34,.32,.29),fog);\n gl_FragColor=vec4(c,1.);\n}"));
+ gl.attachShader(prog,shader(gl.FRAGMENT_SHADER,"precision mediump float;\nuniform sampler2D paint; uniform sampler2D shop; uniform sampler2D details;\nvarying vec3 vColor; varying vec3 world; varying vec3 norm; varying float m; varying float light; varying float dist;\nvoid main(){\n vec3 c=vColor;\n vec2 uv=abs(norm.y)>.6?world.xz:(abs(norm.x)>.6?world.zy:world.xy);\n if(m>6.5&&m<7.5){\n  c=texture2D(shop,vec2((30.6-world.z)/13.2,1.-world.y/4.76)).rgb;\n }else if(m>7.5&&m<8.5){\n  vec2 q=vec2((world.x+.55)/1.1,(5.23-world.y)/1.1);\n  c=texture2D(details,vec2(q.x*.5,q.y*.5)).rgb;\n }else if(m>8.5&&m<9.5){\n  vec2 q=vec2((world.x+6.52)/3.24,(4.12-world.y)/1.14);\n  c=texture2D(details,vec2(.5+q.x*.5,q.y*.5)).rgb;\n }else if(m>10.5){\n  float kind=clamp(floor(m-11.+.5),0.,2.);\n  float center=world.x<0. ? (kind<.5?56.5:68.9):62.7;\n  vec2 q=vec2((world.z-center)*(world.x>0.?-1.:1.)/3.7+.5,(3.45-world.y)/.4);\n  c=texture2D(details,vec2((kind+clamp(q.x,.01,.99))/3.,.5+clamp(q.y,.01,.99)*.5)).rgb;\n }else if(m>9.5){\n  float n=fract(sin(dot(floor(uv*42.),vec2(12.9898,78.233)))*4375.5);\n  c*=.64+n*.75;\n }else if((m>2.5&&m<4.5)||m==1.||m==6.){\n  bool floorMat=m==1.||m==6.;\n  vec2 q=fract(uv/(floorMat?3.2:3.8));\n  vec2 atlas=vec2(q.x*.496+(floorMat?.502:.002),q.y*.996+.002);\n  c=mix(c,texture2D(paint,atlas).rgb,floorMat?.83:.79);\n }else if(m==5.){\n  c+=vec3(.08,.11,.13)*pow(abs(sin(world.z*1.7+world.y*2.)),8.);\n }\n c*=light;\n float fog=smoothstep(20.,65.,dist)*.65;\n c=mix(c,vec3(.34,.32,.29),fog);\n gl_FragColor=vec4(c,1.);\n}"));
  gl.linkProgram(prog);if(!gl.getProgramParameter(prog,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(prog));
  gl.useProgram(prog);
  const paintTex=gl.createTexture();
@@ -114,7 +132,7 @@ function init(){
   const upload=img=>{gl.activeTexture(gl.TEXTURE0+unit);gl.bindTexture(gl.TEXTURE_2D,t);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,img);gl.activeTexture(gl.TEXTURE0);};
   if(typeof source==='string'){let im=new Image();im.onload=()=>upload(im);im.src=source;}else upload(source);
  }
- const detail=document.createElement('canvas');detail.width=1024;detail.height=512;
+ const detail=document.createElement('canvas');detail.width=1024;detail.height=1024;
  const g=detail.getContext('2d');
  g.fillStyle='#59452e';g.fillRect(0,0,512,512);
  g.fillStyle='#dec797';g.beginPath();g.arc(256,256,239,0,Math.PI*2);g.fill();
@@ -132,6 +150,13 @@ function init(){
  g.fillStyle='#20251f';g.fillRect(512,0,512,512);g.textAlign='left';g.fillStyle='#dfbd74';g.font='bold 36px Georgia';g.fillText('PARTENZE',542,49);
  g.font='25px monospace';
  ['09:52  BOLOGNA     8','10:00  ROMA       12','10:10  PISA        4','10:18  LUCCA       6','10:25  MILANO     10'].forEach((v,i)=>g.fillText(v,542,125+i*73));
+ for(const [i,label] of ['EDICOLA','CAFFÈ','OSTERIA'].entries()){
+  let x=i*1024/3;
+  g.fillStyle=['#42271e','#582b20','#343b2a'][i];g.fillRect(x,512,1024/3,512);
+  g.strokeStyle='#cba66a';g.lineWidth=7;g.strokeRect(x+12,535,1024/3-24,465);
+  g.fillStyle='#f0d7a4';g.font='bold 49px Georgia';g.textAlign='center';g.textBaseline='middle';
+  g.fillText(label,x+1024/6,770);
+ }
  textureUnit(2,typeof SHOP_ASSET!=='undefined'?SHOP_ASSET:'./public/studio/shopfront.jpg');
  textureUnit(3,detail);
  gl.useProgram(prog);gl.uniform1i(gl.getUniformLocation(prog,'shop'),2);gl.uniform1i(gl.getUniformLocation(prog,'details'),3);
@@ -148,8 +173,8 @@ function init(){
 
  // A second train travels on the far track, outside the platform boundary.
  const train=new Mesh(),silver=[.54,.57,.56],iron=[.19,.22,.22],red=[.38,.13,.11];
- train.box(-9.1,-.38,0,3.8,.16,110,iron,1);
- for(const x of [-10.15,-8.05])train.box(x,-.25,0,.1,.12,25,iron);
+ 
+
  for(let z=-10;z<=10;z+=5){
   train.box(-9.1,1.15,z,2.1,2.55,4.85,silver);
   train.box(-9.1,2.48,z,1.85,.22,4.72,iron);
@@ -216,7 +241,7 @@ function init(){
    let a=gl.getAttribLocation(prog,name);gl.enableVertexAttribArray(a);gl.vertexAttribPointer(a,n,gl.FLOAT,false,40,offset);
   }
  }
- gl.enable(gl.DEPTH_TEST);gl.clearColor(.34,.32,.29,1);
+ gl.enable(gl.DEPTH_TEST);gl.clearColor(.48,.52,.55,1);
  return (w,h,time)=>{
   const sy=Math.sin(p.yaw),cy=Math.cos(p.yaw),sp=Math.sin(p.pitch),cp=Math.cos(p.pitch);
   bindStatic();gl.viewport(0,0,w,h);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
@@ -228,7 +253,7 @@ function init(){
   for(const [name,n,off] of [['pos',3,0],['normal',3,12],['color',3,24],['material',1,36]]){
    let a=gl.getAttribLocation(prog,name);gl.vertexAttribPointer(a,n,gl.FLOAT,false,40,off);
   }
-  gl.uniform3f(u.offsetV,0,0,((time*4)%160)-80);
+  gl.uniform3f(u.offsetV,0,0,-1.6-35.2*(1+Math.cos(time*.12)));
   gl.drawArrays(gl.TRIANGLES,0,trainData.length/10);
   sprites(w,h,sy,cy,sp,cp,time);
  };
@@ -237,7 +262,7 @@ try{
  let render=init(),last=0;
  function frame(t){
   let dt=Math.min(.04,(t-last)/1000||0);last=t;
-  if(!paused){
+  if(!paused&&!mapOpen){
    let down=k=>keys.has(k)?1:0;
    p.yaw+=(down('arrowright')-down('arrowleft'))*dt*1.7;
    p.pitch=Math.max(-1.35,Math.min(1.35,p.pitch+(down('arrowup')-down('arrowdown'))*dt*1.4));
@@ -248,14 +273,14 @@ try{
   if(canvas.width!==w||canvas.height!==h){canvas.width=w;canvas.height=h;}
   render(w,h,t/1000);
   if(audio&&trainGain){
-   let trainZ=((t/1000*4)%160)-80;
+   let trainZ=-1.6-35.2*(1+Math.cos(t/1000*.12));
    trainGain.gain.setTargetAtTime(.05+.22/(1+Math.abs(trainZ-p.z)*.12),audio.currentTime,.5);
    if(!paused&&soundOn&&t-lastChime>45000){lastChime=t;chime();}
   }
   let tx=stage===0?2.65:4,tz=stage===0?20:46;
   let angle=Math.atan2(tx-p.x,tz-p.z)-p.yaw;angle=Math.atan2(Math.sin(angle),Math.cos(angle));
   goal.textContent=(stage===0?'Giornale in atrio':stage===1?'Foto sul lampione':'Prologo concluso')+' · '+Math.round(distance())+' m '+(Math.abs(angle)<.35?'↑':angle>0?'→':'←');
-  $('#zone').textContent=p.z<12?'Banchina · 09:47':p.z<38?'Atrio · 09:49':'Piazzale · 09:51';
+  $('#zone').textContent=p.z<12?'Banchina · 09:47':p.z<38?'Atrio · 09:49':p.z<52?'Piazzale · 09:51':'Strade di Firenze';
   requestAnimationFrame(frame);
  }
  intro();requestAnimationFrame(frame);

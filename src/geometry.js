@@ -33,13 +33,13 @@ const stone=[.53,.47,.37],trim=[.28,.27,.25],dark=[.13,.16,.18],glass=[.28,.39,.
 export function buildStation(){
   let b=new Mesh();
   // Platform and tracks
-  b.box(0,-.17,0,9,.32,24,[.38,.36,.33],1);
-  b.box(-3.2,-.4,0,2.4,.15,24,[.21,.20,.19],1);
+  b.box(1.1,-.17,0,6.8,.32,24,[.38,.36,.33],1);
+  b.box(-4.3,-.4,0,4.0,.15,24,[.21,.20,.19],1);
   for(let z=-11.8;z<12;z+=.7){
-    b.box(-3.2,-.29,z,1.9,.09,.16,[.28,.23,.19]);
+    b.box(-4.3,-.29,z,2.4,.09,.16,[.28,.23,.19]);
     b.box(-1.5,.008,z,.12,.018,.58,[.76,.59,.22]);
   }
-  for(let x of [-3.8,-2.6])b.box(x,-.20,0,.09,.12,24,metal);
+  for(let x of [-5.3,-3.3])b.box(x,-.20,0,.09,.12,24,metal);
   // Long canopy and repeating columns
   b.box(0,4.3,0,9,.22,24,dark,2);
   for(let z=-11;z<12;z+=4){
@@ -100,8 +100,8 @@ export function buildStation(){
   }
   // Waiting room seats and the folded newspaper, on the right of the passage.
   for(const z of [18,20,22]){
-    b.box(2.8,.52,z,1.05,.14,1.65,[.34,.23,.16],3);
-    b.box(3.28,.88,z,.14,.66,1.65,[.38,.26,.17],3);
+    b.box(2.8,.52,z,1.05,.14,1.65,[.34,.23,.16]);
+    b.box(3.28,.88,z,.14,.66,1.65,[.38,.26,.17]);
     for(const zz of [z-.55,z+.55]) b.box(2.8,.25,zz,.72,.50,.10,metal);
   }
   b.box(2.65,.615,20,.52,.045,.72,[.76,.70,.57]);
@@ -135,8 +135,10 @@ export function buildStation(){
     b.box(x,2.9,38.45,1.8,.08,.08,metal);
     b.box(x,.46,38.42,2.2,.17,.55,stone,3);
   }
-  b.box(0,2.7,51.9,24,5.4,.25,stone,3);
-  for(const x of [-9,-5,0,5,9]){
+  b.box(-7.5,2.7,51.9,9,5.4,.25,stone,3);
+  b.box(7.5,2.7,51.9,9,5.4,.25,stone,3);
+  b.box(0,4.8,51.9,6,1.2,.25,stone,3);
+  for(const x of [-9,-5,5,9]){
     b.box(x,2.5,51.72,2.1,3.4,.13,trim,3);
     b.box(x,2.5,51.62,1.8,3.1,.1,glass,5);
     b.box(x,2.5,51.55,.07,3.1,.09,metal);
@@ -180,6 +182,97 @@ export function buildStation(){
   }
   b.box(3.15,.42,8,.50,.84,.50,metal);
   b.box(3.15,.86,8,.56,.10,.56,trim);
+  b.box(-9.1,-.4,-34,3.8,.16,92,[.22,.23,.22],1);
+  for(const x of [-10.15,-8.05])b.box(x,-.25,-34,.1,.12,92,metal);
+  // Buffer stops at the terminal end. Tracks never enter the forecourt.
+  for(const x of [-4.3,-9.1]){
+   b.box(x,.13,11.1,2.8,.28,.7,ironColor());
+   for(const xx of [x-.9,x+.9])b.box(xx,.55,10.95,.18,.9,.42,metal);
+   b.box(x,.83,10.95,2.65,.23,.38,[.57,.14,.10]);
+  }
+  function ironColor(){return [.22,.23,.22];}
+  // Slatted timber seats on cast iron supports.
+  for(const z of [18,20,22]){
+   for(let i=0;i<5;i++)b.box(2.38+i*.19,.605,z,.15,.035,1.62,[.39+i*.012,.23+i*.009,.13]);
+   for(let i=0;i<3;i++)b.box(3.19,.78+i*.18,z,.035,.13,1.62,[.42,.25,.14]);
+  }
+  // The main street and cross street use three reusable building types.
+  b.box(0,-.17,73,9,.32,42,[.38,.35,.30],1);
+  b.box(0,-.19,78,48,.32,8,[.38,.35,.30],1);
+  for(const x of [-4.3,4.3])for(let z=53;z<96;z+=1.2){
+   if(z>73&&z<83)continue;
+   b.box(x,.04,z,.36,.15,1.15,stone,3);
+  }
+  const facades=[[.53,.39,.27],[.48,.44,.35],[.56,.43,.33]];
+  function house(x,z,w,d,type){
+   let c=facades[type],h=8+type*1.6;
+   b.box(x,h/2,z,w,h,d,c,3);
+   b.box(x,h+.12,z,w+.45,.26,d+.45,trim);
+   b.box(x,h+.44,z,w+.25,.38,d+.25,[.32,.19,.13]);
+   for(let y=3.7;y<h-.8;y+=2.6){
+    b.box(x,y-.95,z-d/2-.06,w+.12,.12,.17,stone);
+    for(let xx=x-w/2+1;xx<x+w/2-.5;xx+=1.9){
+     b.box(xx,y,z-d/2-.08,1.06,1.75,.16,trim);
+     b.box(xx,y,z-d/2-.18,.81,1.48,.09,glass,5);
+     b.box(xx,y-.85,z-d/2-.25,1.24,.13,.43,stone);
+     for(const sx of [-.64,.64])b.box(xx+sx,y,z-d/2-.14,.22,1.7,.1,[.20,.27,.20]);
+    }
+   }
+   for(let zz=z-d/2+1;zz<z+d/2-.4;zz+=1.9)
+    for(let y=3.7;y<h-.8;y+=2.6){
+     let side=x<0?x+w/2:x-w/2,sg=x<0?1:-1;
+     b.box(side+sg*.06,y,zz,.14,1.75,1.06,trim);
+     b.box(side+sg*.15,y,zz,.08,1.48,.81,glass,5);
+     b.box(side+sg*.21,y-.85,zz,.4,.13,1.24,stone);
+    }
+  }
+  for(const side of [-1,1]){
+   for(let i=0;i<3;i++)house(side*8.6,56.5+i*6.2,7.3,6.1,i%3);
+   for(let i=0;i<2;i++)house(side*17,69+i*18,9,7,(i+1)%3);
+  }
+  // Three recessed 3D shop entrances on the street.
+  for(const [x,z,kind] of [[-4.86,56.5,0],[4.86,62.7,1],[-4.86,68.9,2]]){
+   let dir=x<0?1:-1;
+   b.box(x,1.5,z,.16,3,3.8,trim);
+   b.box(x+dir*.09,1.4,z,.10,2.45,3.35,[.20,.16,.12]);
+   b.box(x+dir*.15,.62,z,.20,.64,3.15,[.38,.22,.13]);
+   for(const zz of [z-1.6,z,z+1.6])b.box(x+dir*.22,1.55,zz,.20,2.8,.11,[.34,.21,.13]);
+   b.box(x+dir*.38,2.96,z,.9,.18,4.05,[.32,.14,.10]);
+   b.box(x+dir*.20,3.25,z,.22,.48,3.85,[.30,.16,.10]);
+   b.quad([x+dir*.33,3.05,z-1.85],[x+dir*.33,3.45,z-1.85],[x+dir*.33,3.45,z+1.85],[x+dir*.33,3.05,z+1.85],[.5,.4,.2],11+kind);
+  }
+  house(0,100,16,7,0);
+  house(-29,78,9,8,1);house(29,78,9,8,2);
+  // Shelves, bottles and projecting awnings give the street shops depth.
+  for(const [x,z,kind] of [[-4.86,56.5,0],[4.86,62.7,1],[-4.86,68.9,2]]){
+   const d=x<0?1:-1;
+   for(const y of [1.05,1.65,2.25]){
+    b.box(x+d*.23,y,z,.32,.07,3.05,[.36,.22,.13]);
+    for(let i=0;i<8;i++){
+     let zz=z-1.28+i*.36;
+     if(kind===0)b.box(x+d*.29,y+.20,zz,.12,.33,.23,[.65-i*.025,.55-i*.018,.39]);
+     else{
+      b.box(x+d*.26,y+.17,zz,.13,.27,.12,[.24,.31,.16]);
+      b.box(x+d*.26,y+.33,zz,.07,.07,.07,[.51,.35,.17]);
+     }
+    }
+   }
+   for(let i=0;i<12;i++)
+    b.box(x+d*.58,2.91,z-1.85+i*.335,.9,.09,.32,i%2?[.64,.52,.33]:[.34,.16,.12]);
+  }
+  // Outdoor tables beside the tavern.
+  for(const z of [67.5,70.3]){
+   b.box(-3.75,.39,z,.10,.78,.10,metal);
+   b.box(-3.75,.78,z,.72,.10,.72,[.42,.25,.14]);
+   b.box(-3.75,.05,z,.46,.10,.46,metal);
+  }
+  for(let z=55;z<94;z+=8){
+   if(z>73&&z<83)continue;
+   for(const x of [-3.7,3.7]){
+    b.box(x,.12,z,.48,.24,.48,metal);b.box(x,1.65,z,.10,3.1,.10,metal);
+    b.box(x,3.3,z,.32,.5,.32,[.83,.64,.34],4);b.box(x,3.58,z,.5,.1,.5,metal);
+   }
+  }
   return b.data();
 }
 const skins=[[.59,.39,.27],[.71,.51,.37],[.40,.28,.21]];
