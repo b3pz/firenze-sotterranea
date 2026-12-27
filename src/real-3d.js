@@ -1,4 +1,4 @@
-import {buildStation,Mesh,stationStand,cityPlaces,cityBlocks} from './geometry.js';
+import {buildStation,Mesh,stationStand,cityPlaces,cityBlocks,streetAt,river} from './geometry.js';
 const $=s=>document.querySelector(s), canvas=$('#view');
 const gl=canvas.getContext('webgl',{antialias:true});
 const modal=$('#modal'),goal=$('#goal');
@@ -107,7 +107,7 @@ function drawMap(el,large=false){
  for(let q of [...cityBlocks,...cityPlaces]){
   rect(q.x,q.z,q.w,q.d,q.kind==='square'?'#d6c19a':q.kind==='house'?'#71523b':'#8c6144');
  }
- rect(0,188,140,3,'#66868a');
+ rect(0,193,140,14,'#66868a');rect(0,193,12,16,'#c7b38c');
  c.restore();
  function dot(x,z,r,color){let [a,b]=screen(x,z);c.beginPath();c.arc(a,b,r,0,Math.PI*2);c.fillStyle=color;c.fill();}
  function diamond(x,z,r,color){let [a,b]=screen(x,z);c.beginPath();c.moveTo(a,b-r);c.lineTo(a+r,b);c.lineTo(a,b+r);c.lineTo(a-r,b);c.closePath();c.fillStyle=color;c.fill();}
@@ -131,7 +131,7 @@ function toggleMap(){
 $('#mapBtn').onclick=toggleMap;$('#mapClose').onclick=toggleMap;$('#radarButton').onclick=toggleMap;
 canvas.tabIndex=0;
 $('#act').onclick=interact;
-$('#hint').onclick=()=>dialog('Virgilio · Auricolare',stage===0?'Il giornale è sulla panca a destra, dentro la sala. Segui il passaggio centrale.':'Il lampione è sul piazzale oltre l’uscita, sulla destra.','Continua');
+$('#hint').onclick=()=>dialog('Virgilio · Auricolare',stage===0?'Il giornale è sulla panca a destra, dentro la sala. Segui il passaggio centrale.':stage<3?'Il lampione è sul piazzale oltre l’uscita, sulla destra.':'Segui il rombo dorato sulla mappa verso '+cityTarget().name+'. Premi E vicino al luogo per osservarlo.','Continua');
 $('#reset').onclick=()=>{visited.clear();stage=0;p={x:1,z:-9,yaw:0,pitch:0};intro();};
 document.addEventListener('keydown',e=>{
  if(mapOpen){if(e.key==='Escape'||e.key.toLowerCase()==='m'){e.preventDefault();toggleMap();}return;}
@@ -325,7 +325,7 @@ try{
   let tx=stage===3?cityTarget().x:stage===0?2.65:4,tz=stage===3?cityTarget().z:stage===0?20:46;
   let angle=Math.atan2(tx-p.x,tz-p.z)-p.yaw;angle=Math.atan2(Math.sin(angle),Math.cos(angle));
   goal.textContent=(stage===0?'Giornale in atrio':stage===1?'Foto sul lampione':stage===3?cityTarget().name:'Prologo concluso')+' · '+Math.round(distance())+' m '+(Math.abs(angle)<.35?'↑':angle>0?'→':'←');
-  $('#zone').textContent=p.z<12?'Banchina · 09:47':p.z<38?'Atrio · 09:49':p.z<52?'Piazzale · 09:51':p.z<104?'Strade di Firenze':'Centro di Firenze';
+  $('#zone').textContent=p.z<12?'Banchina · 09:47':p.z<38?'Atrio · 09:49':p.z<52?'Piazzale · 09:51':p.z<104?'Strade di Firenze':streetAt(p.x,p.z);
   requestAnimationFrame(frame);
  }
  intro();requestAnimationFrame(frame);
