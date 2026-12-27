@@ -21,3 +21,4 @@ console.log('Build 2.5D creata in dist/index.html e play.html');
 await import('./build-studio.mjs');
 
 await import('./build-level-zero.mjs');
+await import('./build-real-3d.mjs');

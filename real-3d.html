@@ -1,0 +1,10 @@
+<!doctype html><html lang="it"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Firenze Sotterranea · Prova percorribile</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#171719;color:#f1e4ce;font:16px system-ui}canvas{display:block;width:100vw;height:100dvh;touch-action:none}header,footer,aside{position:fixed;pointer-events:none;background:#19191bdc;padding:12px 16px;border:1px solid #82735c;border-radius:8px}header{top:12px;left:12px}footer{bottom:12px;left:12px;font-size:13px}aside{top:12px;right:12px;max-width:290px}small{color:#d7ad71;display:block;letter-spacing:.13em}button{background:#40372d;color:#fff0d6;border:1px solid #a68b66;border-radius:6px;padding:10px 15px;cursor:pointer}aside,footer button{pointer-events:auto}#modal{position:fixed;inset:0;background:#161414a8;display:grid;place-items:center}#modal[hidden]{display:none}article{background:#25211e;border:1px solid #917858;border-radius:12px;padding:25px;max-width:450px;margin:16px}#ret{position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);pointer-events:none;color:white}#touch{position:fixed;bottom:80px;left:14px;display:none;gap:5px}#touch button{touch-action:none}@media(pointer:coarse){#touch{display:flex}}
+</style>
+<canvas id="view"></canvas><div id="ret">·</div><header><small>FIRENZE SOTTERRANEA</small><b id="zone">Banchina · 09:47</b></header>
+<aside><small>OBIETTIVO</small><div id="goal"></div><button id="hint">Virgilio</button> <button id="reset">Ricomincia</button></aside>
+<footer>WASD cammina · Frecce / trascina guarda · Shift corri <button id="act">Spazio · Azione</button></footer>
+<div id="touch"><button data-k="w">▲</button><button data-k="a">◀</button><button data-k="s">▼</button><button data-k="d">▶</button></div>
+<div id="modal"><article><small>PROVA DI MOVIMENTO</small><h2 id="title"></h2><p id="body"></p><button id="next">Continua</button></article></div>
+<script type="module" src="./src/real-3d.js"></script></html>
