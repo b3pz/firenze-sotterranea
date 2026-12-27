@@ -32,7 +32,7 @@ void main(){
  vec3 u=vec3(-sin(angles.x)*sin(angles.y),cos(angles.y),-cos(angles.x)*sin(angles.y));
  float zoom=max(1.,aspect/1.777)*1.025;
  float horizon=zone<.5?.59:(zone<1.5?.60:(zone<2.5?.67:.65));
- vec3 ray=normalize(f+r*screen.x*aspect/(1.35*zoom)+u*((screen.y/zoom+(zone>=2.5?1.:-1.)*(2.*horizon-1.))/1.35));
+ vec3 ray=normalize(f+r*screen.x*aspect/(1.35*zoom)+u*((screen.y/zoom-.18)/1.35));
  float hit=100.;
  if(abs(ray.y)>.0001){
  float t=-eye.y/ray.y;if(t>.05)hit=min(hit,t);
@@ -45,7 +45,9 @@ void main(){
  if(ray.z>.0001){float t=((zone<.5?12.:22.)-eye.z)/ray.z;if(t>.05)hit=min(hit,t);}
  vec3 world=eye+ray*hit;
  vec3 ref=world-vec3(0.,1.62,-9.);
- vec2 uv=vec2(.5+ref.x/max(.01,ref.z)*1.35/(2.*1.777),horizon-ref.y/max(.01,ref.z)*1.35/2.);
+ // All zones share one camera and ray geometry. Calibrate only the painted projection.
+ float plateCenter=horizon-(zone>=2.5?1.:-1.)*(2.*horizon-1.)/2.-.09;
+ vec2 uv=vec2(.5+ref.x/max(.01,ref.z)*1.35/(2.*1.777),plateCenter-ref.y/max(.01,ref.z)*1.35/2.);
  vec3 color=texture2D(plate,clamp(uv,vec2(.001),vec2(.999))).rgb;
  if(abs(world.y)<.02){
  vec2 tile=1.-abs(mod(world.xz*vec2(.33,.30),2.)-1.);
@@ -194,8 +196,8 @@ function frame(ms){
  if(ready){
  let a=clock*.65;
  // Cleaner walks a closed oval. Select the view from the observer's relative bearing.
- let nx=zone===0?1.35*Math.cos(a):(zone===1?-2.0:zone===2?-1.45:1000);
- let nz=zone===0?1+2*Math.sin(a):(zone===1?4:3);
+ let nx=zone===0?1.35*Math.cos(a):(zone===1?-2.0:zone===2?-1.45:zone===4?1.55:1000);
+ let nz=zone===0?1+2*Math.sin(a):(zone===1?4:zone===4?1.5:3);
  let dir=zone===0?Math.atan2(-1.35*Math.sin(a),2*Math.cos(a)):Math.PI;
  let bearing=Math.atan2(p.x-nx,p.z-nz);
  let index=((Math.round((bearing-dir)/(Math.PI/4))%8)+8)%8;
