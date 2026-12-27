@@ -42,21 +42,21 @@ void main(){
  vec3 r=vec3(cos(angles.x),0.,-sin(angles.x));
  vec3 u=vec3(-sin(angles.x)*sin(angles.y),cos(angles.y),-cos(angles.x)*sin(angles.y));
  float zoom=max(1.,aspect/1.777)*1.025;
- vec3 ray=normalize(f+r*screen.x*aspect/(1.35*zoom)+u*screen.y/(1.35*zoom));
+ vec3 ray=normalize(f+r*screen.x*aspect/(1.35*zoom)+u*((screen.y/zoom-.18)/1.35));
  float hit=100.;
  // Intersections with the floor, canopy, wall, train and end wall.
  if(abs(ray.y)>.0001){
   float t=(0.-eye.y)/ray.y;if(t>.05)hit=min(hit,t);
-  t=(4.25-eye.y)/ray.y;if(t>.05)hit=min(hit,t);
+  t=(5.9-eye.y)/ray.y;if(t>.05)hit=min(hit,t);
  }
  if(abs(ray.x)>.0001){
-  float t=(4.5-eye.x)/ray.x;if(t>.05)hit=min(hit,t);
-  t=(-4.1-eye.x)/ray.x;if(t>.05)hit=min(hit,t);
+  float t=(4.7-eye.x)/ray.x;if(t>.05)hit=min(hit,t);
+  t=(-6.2-eye.x)/ray.x;if(t>.05)hit=min(hit,t);
  }
  if(ray.z>.0001){float t=(12.-eye.z)/ray.z;if(t>.05)hit=min(hit,t);}
  vec3 world=eye+ray*hit;
  vec3 ref=world-vec3(0.,1.62,-9.);
- vec2 uv=vec2(.5+ref.x/max(.01,ref.z)*1.35/(2.*1.777),.5-ref.y/max(.01,ref.z)*1.35/2.);
+ vec2 uv=vec2(.5+ref.x/max(.01,ref.z)*1.35/(2.*1.777),.59-ref.y/max(.01,ref.z)*1.35/2.);
  vec3 color=texture2D(plate,reflectUV(uv)).rgb;
  // Foreground cutouts have their own depth and are never baked into the plate.
  vec3 forward=vec3(sin(angles.x),0.,cos(angles.x));
@@ -64,12 +64,12 @@ void main(){
  if(denom>.001){
   for(int i=0;i<3;i++){
    float n=float(i);
-   vec3 base=vec3(-2.8-n*.07,0.,-4.63+n*1.52);
+   vec3 base=vec3(-4.4,0.,-1.95+n*4.85);
    float t=dot(base-eye,forward)/denom;
    if(t>.05&&t<hit){
     vec3 p=eye+ray*t;
     float x=dot(p-base,r);
-    vec2 cuv=vec2(x/.75+.5,1.-p.y/3.9);
+    vec2 cuv=vec2(x/1.12+.5,1.-p.y/5.9);
     if(cuv.x>=0.&&cuv.x<=1.&&cuv.y>=0.&&cuv.y<=1.){
      vec4 ink=texture2D(column,cuv);
      if(ink.a>.4){color=mix(color,ink.rgb,ink.a);hit=t;}
