@@ -1,4 +1,4 @@
-import {buildStation,Mesh,stationStand,cityPlaces,cityBlocks,streetAt,river,landmarkMesh,cityLifeMesh,cityStreets,cityWalkers,urbanPlazas,roadMode} from './geometry.js';
+import {buildStation,Mesh,stationStand,cityPlaces,cityBlocks,streetAt,river,landmarkMesh,cityLifeMesh,cityStreets,cityWalkers,urbanPlazas,roadMode,safeSpawn} from './geometry.js';
 const $=s=>document.querySelector(s), canvas=$('#view');
 const gl=canvas.getContext('webgl',{antialias:true});
 const modal=$('#modal'),goal=$('#goal');
@@ -603,15 +603,17 @@ try{
   if(night)$('#zone').textContent=$('#zone').textContent.replace(/ · \d\d:\d\d/,'')+' · Anteprima notte';
   requestAnimationFrame(frame);
  }
- if(new URLSearchParams(location.search).get('zona')==='signoria'){
-  const q=cityPlaces.find(q=>q.name==='Rogo di Savonarola');
-  p={x:q.x-8,z:q.z-10,yaw:Math.atan2(8,10),pitch:-.10};
-  stage=3;modal.hidden=true;paused=false;
- }else if(new URLSearchParams(location.search).get('zona')==='duomo'){
-  const q=cityPlaces.find(q=>q.name==='Duomo');stage=3;p={x:q.x,z:q.z-q.d/2-18,yaw:0,pitch:.18};modal.hidden=true;paused=false;
- }else if(new URLSearchParams(location.search).get('zona')==='centro'){
-  stage=3;p={x:0,z:105,yaw:0,pitch:0};
-  modal.hidden=true;paused=false;
+ const requestedZone=new URLSearchParams(location.search).get('zona');
+ if(['signoria','duomo','centro'].includes(requestedZone)){
+  const q=requestedZone==='signoria'?cityPlaces.find(q=>q.name==='Rogo di Savonarola'):
+   requestedZone==='duomo'?cityPlaces.find(q=>q.name==='Duomo'):{x:0,z:105};
+  const proposed=requestedZone==='signoria'?{x:q.x-8,z:q.z-10}:
+   requestedZone==='duomo'?{x:q.x+23,z:q.z-43}:{x:0,z:105};
+  const safe=safeSpawn(proposed.x,proposed.z);
+  if(!safe){intro();}else{
+   stage=3;p={...safe,yaw:Math.atan2(q.x-safe.x,q.z-safe.z),pitch:requestedZone==='duomo'?.12:-.1};
+   modal.hidden=true;paused=false;
+  }
  }else intro();
  requestAnimationFrame(frame);
 }catch(e){dialog('Visualizzazione non disponibile',String(e),'Riprova',()=>location.reload());}
