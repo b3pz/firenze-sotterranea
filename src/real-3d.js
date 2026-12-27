@@ -204,6 +204,30 @@ function init(){
  textureUnit(2,typeof SHOP_ASSET!=='undefined'?SHOP_ASSET:'./public/studio/shopfront.jpg');
  textureUnit(3,detail);
  gl.useProgram(prog);gl.uniform1i(gl.getUniformLocation(prog,'shop'),2);gl.uniform1i(gl.getUniformLocation(prog,'details'),3);
+ // Remove only the background connected to each illustration's edges.
+ function cutBackground(px,w,h){
+  const d=px.data,seen=new Uint8Array(w*h),queue=new Int32Array(w*h);
+  const tw=Math.floor(w/2),th=Math.floor(h/2);
+  for(let ty=0;ty<2;ty++)for(let tx=0;tx<2;tx++){
+   const x0=tx*tw,y0=ty*th,x1=x0+tw-1,y1=y0+th-1;
+   let head=0,tail=0;
+   function add(x,y){
+    if(x<x0||x>x1||y<y0||y>y1)return;
+    const k=y*w+x,j=k*4;
+    if(seen[k])return;seen[k]=1;
+    const r=d[j],g=d[j+1],b=d[j+2];
+    if(r>115&&Math.max(r,g,b)-Math.min(r,g,b)<30){
+     d[j+3]=0;queue[tail++]=k;
+    }
+   }
+   for(let x=x0;x<=x1;x++){add(x,y0);add(x,y1);}
+   for(let y=y0;y<=y1;y++){add(x0,y);add(x1,y);}
+   while(head<tail){
+    const k=queue[head++],x=k%w,y=Math.floor(k/w);
+    add(x-1,y);add(x+1,y);add(x,y-1);add(x,y+1);
+   }
+  }
+ }
  function artTexture(unit,uniform,file,embedded,kind){
   const tex=gl.createTexture();
   gl.activeTexture(gl.TEXTURE0+unit);gl.bindTexture(gl.TEXTURE_2D,tex);
@@ -222,8 +246,9 @@ function init(){
     for(let i=0;i<d.length;i+=4){
      const r=d[i],g=d[i+1],b=d[i+2];
      if(kind==='prop'&&r>115&&b>115&&r>g*1.35&&b>g*1.35)d[i+3]=0;
-     if(kind==='land'&&r>125&&Math.max(r,g,b)-Math.min(r,g,b)<27)d[i+3]=0;
+
     }
+    if(kind==='land')cutBackground(pixels,c.width,c.height);
     ctx.putImageData(pixels,0,0);source=c;
    }
    if(kind==='land'&&typeof PLACE_ART!=='undefined'){
@@ -234,7 +259,7 @@ function init(){
      const tmp=document.createElement('canvas');tmp.width=im.width;tmp.height=im.height;
      const tc=tmp.getContext('2d');tc.drawImage(second,0,0,tmp.width,tmp.height);
      const px=tc.getImageData(0,0,tmp.width,tmp.height),v=px.data;
-     for(let i=0;i<v.length;i+=4)if(v[i]>125&&Math.max(v[i],v[i+1],v[i+2])-Math.min(v[i],v[i+1],v[i+2])<27)v[i+3]=0;
+     cutBackground(px,tmp.width,tmp.height);
      tc.putImageData(px,0,0);ctx.drawImage(tmp,im.width,0);
      gl.activeTexture(gl.TEXTURE0+unit);gl.bindTexture(gl.TEXTURE_2D,tex);
      gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,both);gl.activeTexture(gl.TEXTURE0);
