@@ -1203,7 +1203,16 @@ function continuousFronts(b){
   m.box(q.w*.27,q.h+1.35,0,.53,1.5,.53,stone,3);
   // A shop opening and stone threshold face the street.
   const zz=q.d/2+.035;
-  m.picture([-q.w*.42,3.05,zz],[q.w*.42,3.05,zz],[q.w*.42,.20,zz],[-q.w*.42,.20,zz],[.01,.01,.99,.99],38);
+  if(q.seed%3===0){
+   const col=q.seed%9===0?0:q.seed%9===3?1:2;
+   m.picture([-q.w*.42,3.05,zz],[q.w*.42,3.05,zz],[q.w*.42,.20,zz],[-q.w*.42,.20,zz],
+    [col/3+.008,.01,(col+1)/3-.008,.99],38);
+  }else{
+   m.box(0,1.35,zz,1.48,2.7,.12,[.30,.23,.15],16);
+   m.box(0,2.76,zz+.03,1.82,.22,.20,stone,3);
+   for(const dx of [-.81,.81])m.box(dx,1.35,zz,.14,2.7,.19,stone,3);
+   m.box(.45,1.16,zz+.10,.07,.17,.08,gold);
+  }
   m.box(0,.12,zz,q.w*.9,.20,.38,stone,3);
   for(let i=0;i<m.v.length;i+=10){
    const x=m.v[i],z=m.v[i+2],nx=m.v[i+3],nz=m.v[i+5];
