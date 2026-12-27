@@ -560,8 +560,29 @@ function buildCity(b,only=null){
    b.box(x-w*.25,h+4.1,z,2.9,.4,2.9,roof);
   }
   if(kind==='palace'){
-   b.oval(x+w/2+.15,4,z-d/2,.35,.65,.35,[.29,.24,.15]);
+   // Rusticated courses, arched window heads and a projecting corner sculpture.
    for(let yy=3;yy<h;yy+=3)b.box(x,yy,z,w+.22,.15,d+.22,stone,3);
+   function arch(cx,base,rad,side){
+    const P=(u,y)=>side===0?[cx+u,y,z-d/2-.23]:[x+w/2+.23,y,cx+u];
+    for(let i=0;i<10;i++){
+     let a=Math.PI*i/10,aa=Math.PI*(i+1)/10;
+     let v=(r,t)=>P(Math.cos(t)*r,base+Math.sin(t)*r);
+     b.quad(P(0,base),v(rad,a),v(rad,aa),P(0,base),[.25,.25,.21]);
+     b.quad(v(rad,a),v(rad+.21,a),v(rad+.21,aa),v(rad,aa),stone,3);
+    }
+   }
+   for(let yy=3.5;yy<h-1;yy+=3){
+    for(let xx=x-w/2+1;xx<x+w/2-.5;xx+=2)arch(xx,yy+.65,.43,0);
+    for(let zz=z-d/2+1;zz<z+d/2-.5;zz+=2)arch(zz,yy+.65,.43,1);
+   }
+   const bx=x+w/2+.20,bz=z-d/2-.18,bronze=[.25,.25,.15];
+   b.box(bx,3.8,bz,.7,.25,.7,stone,3);
+   b.oval(bx,4.27,bz,.22,.35,.19,bronze);
+   b.oval(bx,4.65,bz,.16,.17,.16,bronze);
+   for(let s of [-1,1]){
+    b.oval(bx+s*.15,4.78,bz,.06,.15,.06,bronze);
+    b.oval(bx+s*.19,4.05,bz-.09,.12,.19,.15,bronze);
+   }
   }
   if(kind==='church'||kind==='dome'){
    for(let yy=1;yy<h;yy+=1.3){
