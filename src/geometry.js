@@ -164,7 +164,8 @@ export function buildStation(){
   b.box(7.48,4.84,24,.42,.18,13.6,stone,3);
   b.box(7.48,.10,24,.44,.2,13.6,trim);
   // Wall clock and departure board above the exit.
-  spriteStation(b,-4.9,2.9,37.60,3.4,1.3,1,30);
+  b.box(-4.9,4.69,37.70,3.4,1.2,.12,metal);
+  b.quad([-6.52,5.26,37.60],[-3.28,5.26,37.60],[-3.28,4.12,37.60],[-6.52,4.12,37.60],stone,9);
   for(const x of [-9,-5,5,9])spriteStation(b,x,.35,51.48,1.9,3.3,3,29);
   // Planters and clipped hedges along the edge of the forecourt.
   for(let z=40;z<51;z+=2.2)spriteFace(b,-9.8,0,z,2.1,1.55,cell(8,3,3),29,0,1);
@@ -197,12 +198,16 @@ export function buildStation(){
   for(const x of [-21.2,-16.3,-11.5,-6.7])b.box(x,2.1,12.1,.14,4.2,.14,metal);
   b.box(0,4.65,12,6,1.5,.36,stone,3);
   b.box(-5.5,4.65,12,5,1.5,.34,stone,3);
-  // Platform number signs, readable from the head concourse.
-  const segments=[[0,1,1,0],[.5,.5,0,1],[.5,-.5,0,1],[0,-1,1,0],[-.5,-.5,0,1],[-.5,.5,0,1],[0,0,1,0]];
-  const digits=[[1,2],[0,1,6,4,3],[0,1,6,2,3],[5,6,1,2]];
-  for(const x of [-1,-6.7,-11.5,-16.3]){
-   spriteStation(b,x,2.52,10.56,.68,.82,5,29);
-   b.box(x,3.8,10.5,.045,1.1,.045,metal);
+  // Platform signs face the transverse concourse, clear of the tracks.
+  const digitSegments=[[0,1,1,0],[.5,.5,0,1],[.5,-.5,0,1],[0,-1,1,0],[-.5,-.5,0,1],[-.5,.5,0,1],[0,0,1,0]];
+  const numbers=[[1,2],[0,1,6,4,3],[0,1,6,2,3],[5,6,1,2]];
+  for(const [i,x] of [-1,-6.7,-11.5,-16.3].entries()){
+   b.box(x,3.8,13.3,.055,.8,.055,metal);
+   b.box(x,3.22,13.3,.78,.85,.10,dark);
+   for(const seg of numbers[i]){
+    const [u,v,horizontal,vertical]=digitSegments[seg];
+    b.box(x+u*.36,3.22+v*.31,13.365,horizontal?.35:.055,vertical?.30:.055,.025,[.94,.76,.39],4);
+   }
   }
   // Buffer stops at the terminal end. Tracks never enter the forecourt.
   for(const x of [-4.3,-9.1,-13.9,-18.7]){
@@ -213,6 +218,21 @@ export function buildStation(){
   function ironColor(){return [.22,.23,.22];}
   // The station exit joins the geographic street network.
   b.box(0,-.17,78,10,.32,54,[.38,.35,.30],1);
+  // A continuous forecourt, sidewalks and street connect to the city.
+  b.box(0,-.32,77,52,.35,52,[.42,.39,.33],1);
+  for(const side of [-1,1]){
+   b.box(side*6,.015,78,3.3,.19,52,[.58,.53,.44],1);
+   b.box(side*4.45,.09,78,.22,.21,52,stone,3);
+   for(const z of [58,70,89,101]){
+    const x=side*15;
+    facadeBox(b,x,z,12,10+(z%3)*1.5,11,0,0,'house');
+    roof(b,x,10+(z%3)*1.5+.2,z,12.5,11.5,1.6);
+   }
+   for(let z=57;z<103;z+=12)streetLamp(b,side*7.1,z);
+  }
+  for(let z=54;z<103;z+=3)b.box(0,.01,z,.12,.02,1.3,[.73,.63,.40]);
+  // The crossing remains open to pedestrians.
+  for(let x=-4;x<4;x+=1)b.box(x,.025,79,.45,.025,2.4,[.70,.65,.53]);
   buildCity(b);
   return b.data();
 }
@@ -261,6 +281,7 @@ export function stationStand(x,z){
  if(z<38)return Math.abs(x)<7.6 && !(x>2.1&&x<3.6&&z>17&&z<23.2);
  if(z<51)return Math.abs(x)<11.6 && Math.hypot(x-4,z-46)>.55 && x> -9.1;
  if(z<52.6)return Math.abs(x)<2.6;
+ if(z<104)return Math.abs(x)<7.6||(z>74.3&&z<81.7&&Math.abs(x)<23.6);
  return Math.abs(x)<4.35 || (z>74.3&&z<81.7&&Math.abs(x)<23.6);
 }
 
@@ -402,7 +423,7 @@ function spriteFace(b,x,y,z,w,h,uv,mat,rx=1,rz=0){
 // are shared by adjacent walls so the artwork remains attached while turning.
 export function facadeBox(b,x,z,w,h,d,index=0,y=0,style=index===3?'church':'palace'){
  const a=x-w/2,c=x+w/2,f=z-d/2,g=z+d/2,top=y+h;
- const mat=style==='house'?32:style==='church'?34:33;
+ const mat=style==='house'?32:style==='church'?34:style==='vecchio'?35:33;
  b.picture([a,top,f],[c,top,f],[c,y,f],[a,y,f],tile(0,2),mat);
  b.picture([c,top,g],[a,top,g],[a,y,g],[c,y,g],tile(2,2),mat);
  b.picture([a,top,g],[a,top,f],[a,y,f],[a,y,g],tile(3,2),mat);
@@ -487,6 +508,13 @@ export function cityLifeMesh(time,eye={x:0,z:0,yaw:0},carViews=new Map()){
   const width=Math.abs(Math.sin(angle))*3.6+Math.abs(Math.cos(angle))*1.75;
   spriteFace(b,x,.02,z,width,1.55,cell(idx,4,2),26,rx,rz);
  }
+ // Fixed parking positions and continuous traffic on the station approach.
+ for(const side of [-1,1]){
+  for(let z=59;z<101;z+=13)car('station-park-'+side+'-'+z,side*3.65,z,side>0?0:Math.PI);
+  const t=(time*2.6+(side>0?0:19))%92;
+  const forward=t<46,along=forward?t:92-t;
+  car('station-moving-'+side,side*1.7,55+along,forward?0:Math.PI);
+ }
  for(const [i,r] of cityStreets.entries()){
   if(r.name==='Ponte Vecchio'||r.name.startsWith('Piazza'))continue;
   const a=r.points[0],end=r.points[1],dx=end.x-a.x,dz=end.z-a.z,len=Math.hypot(dx,dz);
@@ -494,7 +522,7 @@ export function cityLifeMesh(time,eye={x:0,z:0,yaw:0},carViews=new Map()){
   const heading=Math.atan2(dx,dz);
   for(let t=14;t<len;t+=33){
    const x=a.x+dx*t/len+dz/len*(r.width/2+1),z=a.z+dz*t/len-dx/len*(r.width/2+1);
-   if(close(x,z)&&cityStand(x,z))spriteFace(b,x,0,z,1.4,4,cell(0,3,3),29,rx,rz);
+   if(close(x,z)&&cityStand(x,z))spriteFace(b,x,0,z,1.4,4,cell(0,3,3),21,rx,rz);
   }
   // Parked cars stay fixed beside the pavement.
   if(i%2===0&&len>13){
@@ -625,11 +653,13 @@ function buildCity(b,only=null){
    }
    continue;
   }
-  facadeBox(b,x,z,w,h,d,kind==='house'?1:kind==='palace'?0:3,0,kind==='house'?'house':kind==='palace'?'palace':'church');
-  b.box(x,h,z,w+.7,.5,d+.7,stone);
+  const isVecchio=p.name==='Palazzo Vecchio';
+  const baseH=isVecchio?h*.42:h;
+  facadeBox(b,x,z,w,baseH,d,0,0,isVecchio?'vecchio':kind==='house'?'house':kind==='palace'||kind==='tower'?'palace':'church');
+  b.box(x,baseH,z,w+.7,.5,d+.7,stone);
   if(kind==='tower'){
-   const tx=x-w*.24,tz=z+d*.18,tw=w*.23,th=h*.83;
-   facadeBox(b,tx,tz,tw,th,tw,0,h,'palace');
+   const tx=x-w*.24,tz=z+d*.18,tw=w*.23,th=h-baseH;
+   facadeBox(b,tx,tz,tw,th,tw,0,baseH,isVecchio?'vecchio':'palace');
    b.box(tx,h+th,tz,tw+1,1,tw+1,stone,3);
    for(let u=-tw/2;u<=tw/2;u+=2.1)for(const side of [-1,1]){
     b.box(tx+u,h+th+1,tz+side*tw/2,1.1,2,1.1,stone,3);
