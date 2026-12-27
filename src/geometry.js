@@ -303,7 +303,7 @@ export function stationStand(x,z){
 }
 
 // Compressed city coordinates. +x is south, +z is east.
-export const cityScale=.68;
+export const cityScale=.52;
 export const geoPoint=(lat,lon)=>({x:(43.77595-lat)*111132*cityScale,z:104+(lon-11.24810)*80300*cityScale});
 const point=(lat,lon)=>geoPoint(lat,lon);
 const place=(name,chapter,lat,lon,w,d,h,kind)=>({name,chapter,...point(lat,lon),w:w*cityScale,d:d*cityScale,h:h*cityScale,kind});
@@ -515,7 +515,7 @@ export function carView(angle,previous){
  if(previous===undefined)return nearest;
  return Math.abs(wrap(angle-previous*step))>step/2+.14?nearest:previous;
 }
-export function cityLifeMesh(time,eye={x:0,z:0,yaw:0},carViews=new Map()){
+export function cityLifeMesh(time,eye={x:0,z:0,yaw:0},carViews=new Map(),night=false){
  const b=new Mesh(),rx=Math.cos(eye.yaw),rz=-Math.sin(eye.yaw);
  const close=(x,z)=>Math.hypot(x-eye.x,z-eye.z)<95;
  function car(id,x,z,heading){
@@ -542,7 +542,13 @@ export function cityLifeMesh(time,eye={x:0,z:0,yaw:0},carViews=new Map()){
   const heading=Math.atan2(dx,dz);
   for(let t=14;t<len;t+=33){
    const x=a.x+dx*t/len+dz/len*(r.width/2+1),z=a.z+dz*t/len-dx/len*(r.width/2+1);
-   if(close(x,z)&&cityStand(x,z))spriteFace(b,x,0,z,1.4,4,cell(0,3,3),21,rx,rz);
+   if(close(x,z)&&cityStand(x,z)){
+    spriteFace(b,x,0,z,1.4,4,cell(0,3,3),21,rx,rz);
+    if(night){
+     b.oval(x,3.55,z,.22,.28,.22,[1,.72,.36],4);
+     b.oval(x,.045,z,1.65,.018,1.65,[.58,.42,.23],4);
+    }
+   }
   }
   // Parked cars stay fixed beside the pavement.
   if(i%2===0&&len>13){
@@ -608,8 +614,58 @@ function cityBoundaries(b){
   }
  }
 }
+// Painted street signs use the same world coordinates in both lighting modes.
+const signGlyphs={
+ A:'0e11111f111111',B:'1e11111e11111e',C:'0f10101010100f',
+ D:'1e11111111111e',E:'1f10101e10101f',F:'1f10101e101010',
+ G:'0f10101711110f',H:'1111111f111111',I:'1f04040404041f',
+ J:'0702020212120c',K:'11121418141211',L:'1010101010101f',
+ M:'111b1515111111',N:'11191513111111',O:'0e11111111110e',
+ P:'1e11111e101010',Q:'0e11111115120d',R:'1e11111e141211',
+ S:'0f10100e01011e',T:'1f040404040404',U:'1111111111110e',
+ V:'11111111110a04',W:'11111115151b11',X:'11110a040a1111',
+ Y:'11110a04040404',Z:'1f01020408101f'
+};
+function streetSign(b,x,z,tx,tz,label){
+ const nx=tz,nz=-tx,at=(u,y,v)=>[x+nx*u+tx*v,y,z+nz*u+tz*v];
+ b.box(x,1.05,z,.075,2.1,.075,metal);
+ const width=label.length*.205+.30;
+ for(const v of [-.055,.055]){
+  b.quad(at(-width/2,1.86,v),at(width/2,1.86,v),at(width/2,2.22,v),at(-width/2,2.22,v),[.20,.28,.26]);
+  for(let n=0;n<label.length;n++){
+   const glyph=signGlyphs[label[n]];if(!glyph)continue;
+   for(let row=0;row<7;row++){
+    const bits=parseInt(glyph.slice(row*2,row*2+2),16);
+    for(let col=0;col<5;col++)if(bits&(1<<(4-col))){
+     const u=-width/2+.15+n*.205+col*.034,y=2.16-row*.035;
+     const uu=v<0?-u:u,ww=v<0?-.029:.029;
+     b.quad(at(uu,y,v*1.04),at(uu+ww,y,v*1.04),at(uu+ww,y-.029,v*1.04),at(uu,y-.029,v*1.04),[.88,.82,.65]);
+    }
+   }
+  }
+ }
+}
+function citySigns(b){
+ const labels=['SMN','NOVELLA','SCALA','BANCHI','STROZZI','PANZANI','CERRETANI','DUOMO','ROMA','CALZAIUOLI','PECORI','TORNABUONI','VIGNA NUOVA','TERME','POR S MARIA','LUNGARNO','ARCHIBUSIERI','PONTE VECCHIO'];
+ for(const [i,r] of cityStreets.entries()){
+  if(!labels[i]||r.name.startsWith('Piazza')||r.name==='Ponte Vecchio')continue;
+  for(let k=1;k<r.points.length;k++){
+   const a=r.points[k-1],c=r.points[k],len=Math.hypot(c.x-a.x,c.z-a.z);
+   if(len<12)continue;
+   const tx=(c.x-a.x)/len,tz=(c.z-a.z)/len;
+   for(let t=6;t<len-4;t+=30){
+    const x=a.x+tx*t+tz*(r.width/2+.85),z=a.z+tz*t-tx*(r.width/2+.85);
+    if(cityStand(x,z)){
+     streetSign(b,x,z,tx,tz,labels[i]);
+     if(t===6 && i%3===0 && cityStand(x+tz*1.1,z-tx*1.1))
+      bench(b,x+tz*1.1,z-tx*1.1);
+    }
+   }
+  }
+ }
+}
 function buildCity(b,only=null){
- if(!only)cityBoundaries(b);
+ if(!only){cityBoundaries(b);citySigns(b);}
  // The river is below the embankments. Split the ground at both banks.
  const waterY=-3.1,groundY=-.08,half=river.width/2;
  const rp=river.points;
@@ -723,6 +779,16 @@ function buildCity(b,only=null){
      const uv=[.01,.01,.99,.99];
      b.picture([xx,3.45,lo],[xx,3.45,hi],[xx,.22,hi],[xx,.22,lo],uv,38);
      b.box(xx,3.55,z,.28,.18,d*.88,trim);
+     if(Math.sin(x+z)>.25){
+      const zz=z-d*.42,step=d*.84/12;
+      for(let j=0;j<12;j++){
+       const z0=zz+j*step,z1=zz+(j+1)*step;
+       b.quad([xx,3.58,z0],[xx+side*.85,3.23,z0],[xx+side*.85,3.23,z1],[xx,3.58,z1],
+        j%2?[.57,.45,.28]:[.30,.36,.25]);
+       b.quad([xx+side*.85,3.23,z0],[xx+side*.85,3.23,z1],[xx+side*.85,3.02,z1],[xx+side*.85,3.02,z0],
+        j%2?[.57,.45,.28]:[.30,.36,.25]);
+      }
+     }
     }
    }
    b.box(x+w*.23,h+2,z+d*.2,.75,2,.75,stone,3);
