@@ -460,10 +460,24 @@ export function streetAt(x,z){
  if(Math.abs(x-bridge.x)<bridge.w/2&&Math.abs(z-bridge.z)<bridge.d/2)return 'Ponte Vecchio';
  return cityStreets.reduce((best,r)=>onRoad(x,z,r,2)&&(!best||lineDist(x,z,r.points)<lineDist(x,z,best.points))?r:best,null)?.name||'Centro storico';
 }
+const signoriaPalace=cityPlaces.find(p=>p.name==='Palazzo Vecchio');
+const signoriaProps=[
+ {dx:-7,dz:-17,type:0,r:1.05},
+ {dx:-11,dz:-18,type:5,r:.85},
+ {dx:-22,dz:-13,type:2,r:3.1},
+ {dx:-19,dz:-27,type:1,r:2.1},
+ {dx:6,dz:-24,type:3,r:1},
+ {dx:6,dz:-20,type:4,r:1}
+];
+function statueLocations(){
+ return signoriaProps.map(o=>({...o,x:signoriaPalace.x+o.dx,z:signoriaPalace.z+o.dz}));
+}
+const signoriaStatues=statueLocations();
 export function cityStand(x,z){
  if(!Number.isFinite(x)||!Number.isFinite(z)||z<104||z>1100||x< -160||x>1100)return false;
  const onBridge=Math.abs(z-bridge.z)<bridge.d/2&&Math.abs(x-bridge.x)<bridge.w/2+12;
  if(lineDist(x,z,river.points)<river.width/2&&!onBridge)return false;
+ if(signoriaStatues.some(p=>Math.hypot(x-p.x,z-p.z)<p.r+.35))return false;
  if(cityBlocks.some(p=>near(x,z,p,.4)))return false;
  if(cityPlaces.some(p=>p.kind!=='square'&&p.kind!=='marker'&&p.kind!=='bridge'&&near(x,z,p,.4)))return false;
  // Keep exploration within the connected streets, squares and their sidewalks.
@@ -704,8 +718,71 @@ function citySigns(b){
   }
  }
 }
+function paintedStatue(b,x,z,type,height,width,axis='z'){
+ const col=type%3,row=Math.floor(type/3);
+ const uv=[(col+.008)/3,(row+.008)/2,(col+.992)/3,(row+.992)/2];
+ const y=.04;
+ if(axis==='x')b.picture([x,y+height,z-width/2],[x,y+height,z+width/2],
+  [x,y,z+width/2],[x,y,z-width/2],uv,39);
+ else b.picture([x-width/2,y+height,z],[x+width/2,y+height,z],
+  [x+width/2,y,z],[x-width/2,y,z],uv,39);
+}
+function signoriaScene(b){
+ const q=signoriaPalace;
+ // Loggia on the southern edge, open beneath three vaulted bays.
+ const x=q.x+8,z=q.z-24,front=x-3.1,back=x+3.1,span=4.5;
+ b.box(x,.13,z,7,.26,15,stone,3);
+ b.box(x,.30,z,6.6,.18,14.4,stone,3);
+ for(let i=0;i<4;i++){
+  const zz=z-3*span/2+i*span;
+  for(const xx of [front,back]){
+   b.box(xx,.57,zz,.92,.5,.92,stone,3);
+   b.box(xx,2.1,zz,.64,2.8,.64,stone,3);
+   b.box(xx,3.55,zz,.9,.28,.9,stone,3);
+  }
+ }
+ for(let i=0;i<3;i++){
+  const lo=z-3*span/2+i*span+.32,hi=lo+span-.64;
+  for(let j=0;j<16;j++){
+   const t=j*Math.PI/16,u=(j+1)*Math.PI/16;
+   const z0=lo+(hi-lo)*(1-Math.cos(t))/2,z1=lo+(hi-lo)*(1-Math.cos(u))/2;
+   const y0=3.55+1.65*Math.sin(t),y1=3.55+1.65*Math.sin(u);
+   for(const xx of [front,back])
+    b.quad([xx,y0,z0],[xx,y1,z1],[xx,5.7,z1],[xx,5.7,z0],stone,3);
+   b.quad([front,y0,z0],[back,y0,z0],[back,y1,z1],[front,y1,z1],stone,3);
+  }
+ }
+ b.box(x,5.78,z,7.3,.35,15.2,stone,3);
+ b.box(x,6.04,z,7.5,.18,15.4,trim);
+ // Artwork is an interpretive sprite study pending monument-specific paintings.
+ for(const p of signoriaStatues){
+  const dims=[[3.2,3.2],[5.3,5.3],[6.8,7.0],[3.6,3.6],[4.4,3.6],[2.5,2.5]][p.type];
+  paintedStatue(b,p.x,p.z,p.type,dims[1],dims[0],p.type>=3?'x':'z');
+ }
+}
+function squareDetails(b){
+ signoriaScene(b);
+ for(const p of cityPlaces){
+  if(p.name==='Santissima Annunziata'){
+   paintedStatue(b,p.x,p.z,1,6,6);
+   for(const dx of [-8,8]){
+    b.oval(p.x+dx,.18,p.z,1.8,.18,1.8,stone,3);
+    b.oval(p.x+dx,.39,p.z,1.5,.06,1.5,[.24,.39,.42],5);
+   }
+  }else if(p.name==='Piazza della Repubblica'){
+   // The triumphal arch and central column give the square a clear silhouette.
+   const x=p.x-p.w*.37,z=p.z;
+   for(const dz of [-3.1,3.1])b.box(x,3.4,z+dz,2.4,6.8,2,stone,3);
+   b.box(x,7.1,z,2.8,1.7,8.5,stone,3);
+   b.box(x,8.1,z,3.2,.35,9,trim);
+   paintedStatue(b,p.x,p.z,0,4.7,4.2);
+  }else if(p.name==='Santa Croce'||p.name==='San Lorenzo'){
+   paintedStatue(b,p.x-p.w/2-2,p.z,0,4.2,3.2);
+  }
+ }
+}
 function buildCity(b,only=null){
- if(!only){cityBoundaries(b);citySigns(b);}
+ if(!only){cityBoundaries(b);citySigns(b);squareDetails(b);}
  // The river is below the embankments. Split the ground at both banks.
  const waterY=-3.1,groundY=-.08,half=river.width/2;
  const rp=river.points;
@@ -805,10 +882,10 @@ function buildCity(b,only=null){
   if(kind==='tower'){
    const tx=x-w*.24,tz=z+d*.18,tw=w*.23,th=h-baseH;
    facadeBox(b,tx,tz,tw,th,tw,0,baseH,isVecchio?'vecchio':'palace');
-   b.box(tx,h+th,tz,tw+1,1,tw+1,stone,3);
+   b.box(tx,h,tz,tw+1,1,tw+1,stone,3);
    for(let u=-tw/2;u<=tw/2;u+=2.1)for(const side of [-1,1]){
-    b.box(tx+u,h+th+1,tz+side*tw/2,1.1,2,1.1,stone,3);
-    b.box(tx+side*tw/2,h+th+1,tz+u,1.1,2,1.1,stone,3);
+    b.box(tx+u,h+1,tz+side*tw/2,1.1,2,1.1,stone,3);
+    b.box(tx+side*tw/2,h+1,tz+u,1.1,2,1.1,stone,3);
    }
   }else roof(b,x,h+.3,z,w+.5,d+.5,kind==='house'?2:3);
   if(kind==='house'){
