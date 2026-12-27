@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="it"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Firenze Sotterranea · Atlante</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#19191c;color:#eee0c8;font:16px system-ui}main{max-width:1180px;margin:auto;padding:20px}small{color:#d5a96c;letter-spacing:.16em}h1,h2{font-family:Georgia,serif;font-weight:normal}h1{font-size:clamp(30px,5vw,56px);margin:8px 0}p{line-height:1.55}button,a{color:inherit}button{background:#302a25;border:1px solid #806c52;border-radius:6px;padding:10px 14px;cursor:pointer;font:inherit}button[aria-pressed=true]{background:#76543a;border-color:#e3bc7d}button:focus-visible,a:focus-visible{outline:3px solid #ffd38a}.layout{display:grid;grid-template-columns:minmax(0,2fr) minmax(260px,1fr);gap:16px}.sheet,article{background:#25211e;border:1px solid #725f49;border-radius:10px;padding:14px}.sheet svg{width:100%;display:block;background:#d3bb90;border-radius:6px}.pin{cursor:pointer}.pin circle{stroke:#f5e5c4;stroke-width:2}.pin.active circle{stroke:#fff;stroke-width:4}.pin text{fill:white;font:bold 13px system-ui;text-anchor:middle;dominant-baseline:central;pointer-events:none}.pin:focus{outline:none}.pin:focus circle{stroke:#fff;stroke-width:5}.list{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0}.list button{font-size:13px;padding:7px 10px}.muted{color:#c1b19b;font-size:13px}.tag{display:inline-block;background:#45372c;padding:5px 9px;border-radius:4px;font-size:12px;color:#f5cc8d}a{color:#e8bc79}.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:13px;margin:10px 0}.legend i{display:inline-block;width:12px;height:12px;border-radius:50%;margin-right:5px}@media(max-width:740px){.layout{grid-template-columns:1fr}}
+</style>
+<main><small>FIRENZE SOTTERRANEA</small><h1>Atlante della storia</h1>
+<p>Il centro di Firenze e gli ambienti della discesa. Seleziona un punto per leggere la sua funzione narrativa.</p>
+<div class="list"><button id="surface" aria-pressed="true">Firenze in superficie</button><button id="under" aria-pressed="false">Percorso sotterraneo</button><a href="./real-3d.html">Torna al gioco</a></div>
+<div class="layout"><section class="sheet"><svg id="map" viewBox="0 0 760 590" role="group" aria-label="Mappa schematica interattiva"></svg>
+<div class="legend"><span><i style="background:#50735d"></i>Prototipo giocabile</span><span><i style="background:#96512d"></i>Da costruire</span><span><i style="background:#59456a"></i>Luogo immaginario</span></div>
+<p class="muted" id="caption"></p></section>
+<article id="detail" aria-live="polite"></article></div>
+<div id="list" class="list"></div></main>
+<script>
+const places=[
+{id:'zero',n:'0',name:'Santa Maria Novella',x:95,y:174,type:'live',chapter:'Prologo',desc:'Arrivo in treno alle 09:47. Dal binario si raggiungono sala d’attesa, atrio e piazzale. Sul palo è fissata la fotografia.',task:'Leggere il giornale e girare la fotografia.',next:'Verso il centro attraverso la zona di Santa Maria Novella.'},
+{id:'smn',n:'A',name:'Piazza Santa Maria Novella',x:173,y:278,type:'planned',chapter:'Collegamento',desc:'Piazza di passaggio verso il centro. Facciata della basilica, pedoni e botteghe di contorno.',task:'Orientarsi usando i riferimenti urbani.',next:'Via dei Banchi e via degli Strozzi, secondo il percorso scelto.'},
+{id:'one',n:'1',name:'Palazzo Vecchietti · Diavolino',x:316,y:290,type:'planned',chapter:'I · Ira',desc:'All’angolo tra via degli Strozzi e via de’ Vecchietti il riflesso della vetrina suggerisce una scala impossibile.',task:'Confrontare la foto del fascicolo con il riflesso. Raggiungere il riparo quando si sentono gli zoccoli.',next:'Corte sotterranea immaginaria.'},
+{id:'rep',n:'B',name:'Piazza della Repubblica',x:390,y:330,type:'planned',chapter:'Collegamento',desc:'Piazza di raccordo per le strade del centro. Punto di orientamento e possibile ritorno verso la stazione.',task:'Nessun enigma obbligatorio previsto.',next:'Via Roma e piazza del Duomo.'},
+{id:'mag',n:'C',name:'Santa Maria Maggiore',x:287,y:205,type:'planned',chapter:'Riferimento per III · Lussuria',desc:'La testa della Berta sul campanile ispira il tema delle identità e delle versioni contraddittorie.',task:'Il riferimento conduce alle sale di specchi immaginarie.',next:'Sale sotterranee di Lussuria.'},
+{id:'duomo',n:'D',name:'Piazza del Duomo',x:490,y:190,type:'planned',chapter:'Riferimento urbano',desc:'Cattedrale, Battistero e campanile. Piazza di raccordo, con visuali aperte e folla.',task:'Orientamento e dialoghi facoltativi.',next:'Via dei Servi verso la Santissima Annunziata.'},
+{id:'ann',n:'E',name:'Santissima Annunziata',x:630,y:72,type:'planned',chapter:'Riferimento per VIII · Frode',desc:'Il Chiostrino dei Voti e la leggenda della Madonna senza volto ispirano la sala della parete dipinta.',task:'Confrontare la pianta con il corridoio apparente usando luce radente.',next:'Chiostro immaginario di Frode.'},
+{id:'sign',n:'F',name:'Piazza della Signoria',x:520,y:397,type:'planned',chapter:'Riferimento per VI · Violenza',desc:'La memoria del rogo di Savonarola ispira la camera della folla. Il luogo reale resta separato dalla scena sotterranea.',task:'Ricostruire la sequenza da tre punti di vista e raggiungere il riparo.',next:'Camera immaginaria della folla.'},
+{id:'ponte',n:'G',name:'Ponte Vecchio',x:389,y:480,type:'planned',chapter:'Riferimento per V · Avarizia',desc:'Le botteghe sul ponte ispirano le camere di custodia e il confronto tra ricevute.',task:'Collegare la ricevuta al registro del deposito B.',next:'Camere sotterranee di custodia.'},
+{id:'trini',n:'H',name:'Piazza Santa Trinita',x:238,y:403,type:'planned',chapter:'Riferimento per IX · Tradimento',desc:'La Colonna della Giustizia ispira la bilancia della sala finale immaginaria.',task:'Confrontare le tre prove e comunicare la posizione a Vanni.',next:'Sala del giudizio immaginaria.'}
+];
+const depths=[
+['1','I · Ira','Corte del Diavolino','Il varco nel riflesso porta alla corte. Gli zoccoli annunciano la presenza.','Allineare il riflesso e raggiungere il riparo.'],
+['2','II · Limbo','Archivio degli inventari','Tra gli scaffali 05 e 07 manca il fascicolo 06.','Spostare il carrello e recuperare la pagina di Neri.'],
+['3','III · Lussuria','Sale degli specchi','Le figure riflettono dettagli invertiti.','Ruotare la cornice fino a sovrapporre i segni.'],
+['4','IV · Gola','Deposito delle copie','La carta ostruisce il passaggio.','Selezionare i tre originali e ordinare le revisioni.'],
+['5','V · Avarizia','Camere di custodia','Il ponte conduce ai registri delle movimentazioni.','Confrontare ricevuta A e registro B, numero 14.'],
+['6','VI · Violenza','Camera della folla','Tre visuali mostrano gli eventi dell’incendio.','Ordinare gli eventi e raggiungere il riparo.'],
+['7','VII · Eresia','Biblioteca dei verbali','Le versioni ufficiali riportano date discordanti.','Confrontare timbri e firma con il registro.'],
+['8','VIII · Frode','Chiostro dipinto','Una parete dipinta simula un corridoio.','Usare la luce radente e confrontare la pianta.'],
+['9','IX · Tradimento','Sala del giudizio','Neri è vivo. Vieri vuole ottenere la sua copia.','Confrontare le prove e chiamare Vanni.']
+].map(([n,name,title,desc,task],i)=>({id:'d'+n,n,name,title,type:'fiction',chapter:name,desc,task,x:100+((Math.floor(i/3)%2===0)?i%3:2-i%3)*275,y:110+Math.floor(i/3)*180,next:i===8?'Finali secondo le prove raccolte.':'Cerchio successivo.'}));
+const svg=document.getElementById('map'), detail=document.getElementById('detail'), list=document.getElementById('list');
+let mode='surface',selected='zero';
+const ns='http://www.w3.org/2000/svg';
+function el(tag,attrs={},text=''){let e=document.createElementNS(ns,tag);for(let [k,v] of Object.entries(attrs))e.setAttribute(k,v);if(text)e.textContent=text;return e}
+function choose(id){selected=id;render()}
+function draw(){
+svg.replaceChildren();
+svg.append(el('rect',{width:760,height:590,fill:mode==='surface'?'#d3bb90':'#352c3c'}));
+if(mode==='surface'){
+// Decorative blocks and indicative street corridors, deliberately schematic.
+for(let row=0;row<8;row++)for(let col=0;col<11;col++){
+let x=15+col*68+(row%2)*9,y=14+row*68;
+svg.append(el('rect',{x,y,width:52,height:49,rx:4,fill:'#bfa67e',stroke:'#ad926c'}));
+}
+svg.append(el('path',{d:'M0 465 Q250 438 420 476 T760 493',stroke:'#79959a','stroke-width':48,fill:'none'}));
+const paths=['M95 174 L173 278 L316 290 L390 330 L490 190 L630 72','M316 290 L287 205 L490 190','M390 330 L520 397 L389 480','M316 290 L238 403 L389 480'];
+for(let d of paths)svg.append(el('path',{d,stroke:'#e9d8b6','stroke-width':20,fill:'none','stroke-linejoin':'round','stroke-linecap':'round'}));
+svg.append(el('path',{d:'M95 174 L173 278 L316 290',stroke:'#8c582e','stroke-width':3,'stroke-dasharray':'7 5',fill:'none'}));
+svg.append(el('text',{x:35,y:42,fill:'#59452c','font-size':15},'Schema del centro storico'));
+svg.append(el('text',{x:680,y:520,fill:'#365c63','font-size':18},'Arno'));
+}else{
+for(let i=0;i<8;i++){let a=depths[i],b=depths[i+1];svg.append(el('path',{d:'M'+a.x+' '+a.y+' L'+b.x+' '+b.y,stroke:'#957ca1','stroke-width':6,fill:'none'}))}
+}
+let data=mode==='surface'?places:depths;
+for(let p of data){
+let g=el('g',{class:'pin'+(p.id===selected?' active':''),tabindex:0,role:'button','aria-label':p.name});
+g.append(el('circle',{cx:p.x,cy:p.y,r:16,fill:p.type==='live'?'#50735d':p.type==='fiction'?'#59456a':'#96512d'}),el('text',{x:p.x,y:p.y},p.n));
+let name=p.title||p.name;
+let short=mode==='under'?name:name.split(' · ')[0];
+let width=short.length*7+12,tx=Math.min(750-width,Math.max(4,p.x-width/2));
+g.append(el('rect',{x:tx,y:p.y+20,width,height:20,rx:3,fill:mode==='surface'?'#f0dfbd':'#47394f',opacity:.95}),el('text',{x:tx+width/2,y:p.y+34,fill:mode==='surface'?'#392a1b':'#f3e5cf','font-size':12,'text-anchor':'middle'},short));
+g.onclick=()=>choose(p.id);g.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();choose(p.id)}};svg.append(g);
+}
+}
+function render(){
+let data=mode==='surface'?places:depths,p=data.find(x=>x.id===selected)||data[0];
+draw();detail.replaceChildren();
+function add(tag,t,cls){let e=document.createElement(tag);e.textContent=t;if(cls)e.className=cls;detail.append(e)}
+add('span',p.type==='live'?'Giocabile · prologo parziale':p.type==='fiction'?'Ambiente immaginario':'Progettazione', 'tag');
+add('h2',p.title||p.name);add('small',p.chapter);add('p',p.desc);add('h3','Interazione');add('p',p.task);add('h3','Collegamento');add('p',p.next);
+list.replaceChildren();for(let item of data){let b=document.createElement('button');b.textContent=item.n+' · '+(item.title||item.name);b.setAttribute('aria-pressed',String(item.id===p.id));b.onclick=()=>choose(item.id);list.append(b)}
+document.getElementById('caption').textContent=mode==='surface'?'Schema orientativo, senza scala metrica. I collegamenti sono proposte di percorso. I punti storici non indicano ingressi reali ai sotterranei.':'Ordine narrativo dei nove cerchi. Le posizioni sono schematiche e non rappresentano tunnel reali.';
+document.getElementById('surface').setAttribute('aria-pressed',String(mode==='surface'));document.getElementById('under').setAttribute('aria-pressed',String(mode==='under'));
+}
+document.getElementById('surface').onclick=()=>{mode='surface';selected='zero';render()};
+document.getElementById('under').onclick=()=>{mode='under';selected='d1';render()};
+render();
+</script></html>
