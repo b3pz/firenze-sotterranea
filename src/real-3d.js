@@ -157,7 +157,7 @@ function init(){
  if(!gl)throw Error('WebGL non disponibile');
  let prog=gl.createProgram();
  gl.attachShader(prog,shader(gl.VERTEX_SHADER,"attribute vec3 pos; attribute vec3 normal; attribute vec3 color; attribute float material;\nuniform vec3 eye; uniform vec3 offsetV; uniform vec3 rightV; uniform vec3 upV; uniform vec3 forwardV; uniform float aspect;\nvarying vec3 vColor; varying vec3 world; varying vec3 norm; varying float m; varying float light; varying float dist;\nvoid main(){vec3 d=pos+offsetV-eye;float z=dot(d,forwardV);gl_Position=vec4(dot(d,rightV)*1.25/aspect,dot(d,upV)*1.25,z*1.002-.15,z);vColor=color;world=pos+offsetV;norm=normal;m=material;dist=length(d);light=.75+.23*abs(dot(normal,normalize(vec3(.4,.8,-.4))));}"));
- gl.attachShader(prog,shader(gl.FRAGMENT_SHADER,"precision mediump float;\nuniform sampler2D paint; uniform sampler2D shop; uniform sampler2D details; uniform sampler2D facadeArt; uniform sampler2D propArt; uniform sampler2D landmarkArt; uniform sampler2D surfaceArt;\nvarying vec3 vColor; varying vec3 world; varying vec3 norm; varying float m; varying float light; varying float dist;\nvoid main(){\n vec3 c=vColor;\n vec2 uv=abs(norm.y)>.6?world.xz:(abs(norm.x)>.6?world.zy:world.xy);\n if(m>6.5&&m<7.5){\n  c=texture2D(shop,vec2((30.6-world.z)/13.2,1.-world.y/4.76)).rgb;\n }else if(m>7.5&&m<8.5){\n  vec2 q=vec2((world.x+.55)/1.1,(5.23-world.y)/1.1);\n  c=texture2D(details,vec2(q.x*.5,q.y*.5)).rgb;\n }else if(m>8.5&&m<9.5){\n  vec2 q=vec2((world.x+6.52)/3.24,(4.12-world.y)/1.14);\n  c=texture2D(details,vec2(.5+q.x*.5,q.y*.5)).rgb;\n  }else if(m>24.5&&m<25.5){\n  vec4 ink=texture2D(landmarkArt,vec2(.5+vColor.x*.5,vColor.y));\n  if(ink.a<.45)discard;\n  c=ink.rgb;\n }else if(m>23.5&&m<24.5){\n  vec2 q=fract(world.xz/3.);\n  c=texture2D(surfaceArt,vec2(q.x*.496+.002,q.y*.496+.502)).rgb;\n }else if(m>21.5&&m<22.5){\n  vec4 ink=texture2D(landmarkArt,vec2(vColor.x*.5,vColor.y));\n  if(ink.a<.45)discard;\n  c=ink.rgb;\n }else if(m>20.5&&m<21.5){\n  vec4 ink=texture2D(propArt,vColor.xy);\n  if(ink.a<.45)discard;\n  c=ink.rgb;\n }else if(m>19.5&&m<20.5){\n  c=texture2D(facadeArt,vColor.xy).rgb;\n }else if(m>15.5){\n  vec2 q=fract(uv/2.1);\n  vec3 grain=texture2D(paint,vec2(q.x*.496+.002,q.y*.996+.002)).rgb;\n  c*=.81+.28*dot(grain,vec3(.30,.59,.11));\n  c*=.94+.06*sin(uv.y*22.);\n }else if(m>14.5){\n  vec2 q=fract(world.xz/3.2);\n  c=texture2D(paint,vec2(q.x*.496+.502,q.y*.996+.002)).rgb*.80;\n }else if(m>13.5){\n  vec2 q=fract(uv/3.8);\n  vec3 grain=texture2D(paint,vec2(q.x*.496+.002,q.y*.996+.002)).rgb;\n  c*=.73+.42*dot(grain,vec3(.30,.59,.11));\n  float row=floor(uv.y/.72);\n  vec2 cell=fract(vec2(uv.x/1.5+mod(row,2.)*.5,uv.y/.72));\n  float seam=min(min(cell.x,1.-cell.x)*1.5,min(cell.y,1.-cell.y)*.72);\n  c*=mix(.72,1.,smoothstep(.008,.035,seam));\n  c*=.93+.07*sin(uv.y*8.)+.05*fract(sin(dot(floor(uv*35.),vec2(12.9,78.2)))*4375.);\n }else if(m>10.5){\n  float kind=clamp(floor(m-11.+.5),0.,2.);\n  float center=world.x<0. ? (kind<.5?56.5:68.9):62.7;\n  vec2 q=vec2((world.z-center)*(world.x>0.?-1.:1.)/3.7+.5,(3.45-world.y)/.4);\n  c=texture2D(details,vec2((kind+clamp(q.x,.01,.99))/3.,.5+clamp(q.y,.01,.99)*.5)).rgb;\n }else if(m>9.5){\n  float n=fract(sin(dot(floor(uv*42.),vec2(12.9898,78.233)))*4375.5);\n  c*=.64+n*.75;\n }else if((m>2.5&&m<4.5)||m==1.||m==6.){\n  bool floorMat=m==1.||m==6.;\n  vec2 q=fract(uv/(floorMat?3.2:3.8));\n  vec2 atlas=vec2(q.x*.496+(floorMat?.502:.002),q.y*.996+.002);\n  if(floorMat&&world.z>104.){\n   vec2 q2=fract(world.xz/3.2);\n   c=texture2D(surfaceArt,vec2(q2.x*.496+.002,q2.y*.496+.002)).rgb;\n  }else c=mix(c,texture2D(paint,atlas).rgb,floorMat?.83:.79);\n }else if(m==5.){\n  c+=vec3(.08,.11,.13)*pow(abs(sin(world.z*1.7+world.y*2.)),8.);\n }\n c*=mix(light, floor(light*8.)/8., .65);\n float fog=smoothstep(20.,65.,dist)*.65;\n c=mix(c,vec3(.34,.32,.29),fog);\n gl_FragColor=vec4(c,1.);\n}"));
+ gl.attachShader(prog,shader(gl.FRAGMENT_SHADER,"precision mediump float;\nuniform sampler2D paint; uniform sampler2D shop; uniform sampler2D details; uniform sampler2D facadeArt; uniform sampler2D propArt; uniform sampler2D landmarkArt; uniform sampler2D surfaceArt;\nvarying vec3 vColor; varying vec3 world; varying vec3 norm; varying float m; varying float light; varying float dist;\nvoid main(){\n vec3 c=vColor;\n vec2 uv=abs(norm.y)>.6?world.xz:(abs(norm.x)>.6?world.zy:world.xy);\n if(m>30.5&&m<31.5){\n  c=texture2D(landmarkArt,vec2(vColor.x*.5,vColor.y)).rgb;\n }else if(m>25.5&&m<30.5){\n  float k=floor(m-25.+.5);\n  vec2 q=vec2(mod(k,3.),floor(k/3.));\n  vec4 ink=texture2D(propArt,(vColor.xy+q)/vec2(3.,2.));\n  if(ink.a<.45)discard;\n  c=ink.rgb;\n }else if(m>6.5&&m<7.5){\n  c=texture2D(shop,vec2((30.6-world.z)/13.2,1.-world.y/4.76)).rgb;\n }else if(m>7.5&&m<8.5){\n  vec2 q=vec2((world.x+.55)/1.1,(5.23-world.y)/1.1);\n  c=texture2D(details,vec2(q.x*.5,q.y*.5)).rgb;\n }else if(m>8.5&&m<9.5){\n  vec2 q=vec2((world.x+6.52)/3.24,(4.12-world.y)/1.14);\n  c=texture2D(details,vec2(.5+q.x*.5,q.y*.5)).rgb;\n  }else if(m>24.5&&m<25.5){\n  vec4 ink=texture2D(landmarkArt,vec2(.5+vColor.x*.5,vColor.y));\n  if(ink.a<.45)discard;\n  c=ink.rgb;\n }else if(m>23.5&&m<24.5){\n  vec2 q=fract(world.xz/3.);\n  c=texture2D(surfaceArt,vec2(q.x*.496+.002,q.y*.496+.502)).rgb;\n }else if(m>21.5&&m<22.5){\n  vec4 ink=texture2D(landmarkArt,vec2(vColor.x*.5,vColor.y));\n  if(ink.a<.45)discard;\n  c=ink.rgb;\n }else if(m>20.5&&m<21.5){\n  vec4 ink=texture2D(propArt,vColor.xy/vec2(3.,2.));\n  if(ink.a<.45)discard;\n  c=ink.rgb;\n }else if(m>19.5&&m<20.5){\n  c=texture2D(facadeArt,vColor.xy).rgb;\n }else if(m>15.5){\n  vec2 q=fract(uv/2.1);\n  vec3 grain=texture2D(paint,vec2(q.x*.496+.002,q.y*.996+.002)).rgb;\n  c*=.81+.28*dot(grain,vec3(.30,.59,.11));\n  c*=.94+.06*sin(uv.y*22.);\n }else if(m>14.5){\n  vec2 q=fract(world.xz/3.2);\n  c=texture2D(paint,vec2(q.x*.496+.502,q.y*.996+.002)).rgb*.80;\n }else if(m>13.5){\n  vec2 q=fract(uv/3.8);\n  vec3 grain=texture2D(paint,vec2(q.x*.496+.002,q.y*.996+.002)).rgb;\n  c*=.73+.42*dot(grain,vec3(.30,.59,.11));\n  float row=floor(uv.y/.72);\n  vec2 cell=fract(vec2(uv.x/1.5+mod(row,2.)*.5,uv.y/.72));\n  float seam=min(min(cell.x,1.-cell.x)*1.5,min(cell.y,1.-cell.y)*.72);\n  c*=mix(.72,1.,smoothstep(.008,.035,seam));\n  c*=.93+.07*sin(uv.y*8.)+.05*fract(sin(dot(floor(uv*35.),vec2(12.9,78.2)))*4375.);\n }else if(m>10.5){\n  float kind=clamp(floor(m-11.+.5),0.,2.);\n  float center=world.x<0. ? (kind<.5?56.5:68.9):62.7;\n  vec2 q=vec2((world.z-center)*(world.x>0.?-1.:1.)/3.7+.5,(3.45-world.y)/.4);\n  c=texture2D(details,vec2((kind+clamp(q.x,.01,.99))/3.,.5+clamp(q.y,.01,.99)*.5)).rgb;\n }else if(m>9.5){\n  float n=fract(sin(dot(floor(uv*42.),vec2(12.9898,78.233)))*4375.5);\n  c*=.64+n*.75;\n }else if((m>2.5&&m<4.5)||m==1.||m==6.){\n  bool floorMat=m==1.||m==6.;\n  vec2 q=fract(uv/(floorMat?3.2:3.8));\n  vec2 atlas=vec2(q.x*.496+(floorMat?.502:.002),q.y*.996+.002);\n  if(floorMat&&world.z>104.){\n   vec2 q2=fract(world.xz/3.2);\n   c=texture2D(surfaceArt,vec2(q2.x*.496+.002,q2.y*.496+.002)).rgb;\n  }else c=mix(c,texture2D(paint,atlas).rgb,floorMat?.83:.79);\n }else if(m==5.){\n  c+=vec3(.08,.11,.13)*pow(abs(sin(world.z*1.7+world.y*2.)),8.);\n }\n c*=mix(light, floor(light*8.)/8., .65);\n float fog=smoothstep(20.,65.,dist)*.65;\n c=mix(c,vec3(.34,.32,.29),fog);\n gl_FragColor=vec4(c,1.);\n}"));
  gl.linkProgram(prog);if(!gl.getProgramParameter(prog,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(prog));
  gl.useProgram(prog);
  const paintTex=gl.createTexture();
@@ -228,6 +228,45 @@ function init(){
    }
   }
  }
+ // Pack the six painted sprite sheets after removing their magenta backgrounds.
+ function packSprites(first,tex,unit){
+  const files=[
+   typeof CAR_ART!=='undefined'?CAR_ART:null,typeof DEVIL_ART!=='undefined'?DEVIL_ART:null,
+   typeof BIRD_ART!=='undefined'?BIRD_ART:null,typeof STATION_ART!=='undefined'?STATION_ART:null,
+   typeof RAIL_ART!=='undefined'?RAIL_ART:null
+  ];
+  if(files.some(x=>!x))return;
+  Promise.all(files.map(src=>new Promise((resolve,reject)=>{
+   const im=new Image();im.onload=()=>resolve(im);im.onerror=reject;im.src=src;
+  }))).then(rest=>{
+   const atlas=document.createElement('canvas');atlas.width=3072;atlas.height=2048;
+   const out=atlas.getContext('2d'),layouts=[[3,3],[4,2],[3,2],[4,2],[3,3],[3,2]];
+   [first,...rest].forEach((im,k)=>{
+    const src=document.createElement('canvas');src.width=im.width;src.height=im.height;
+    const c=src.getContext('2d');c.drawImage(im,0,0);
+    const px=c.getImageData(0,0,src.width,src.height),d=px.data;
+    for(let i=0;i<d.length;i+=4){
+     if(d[i]>100&&d[i+2]>100&&d[i]>d[i+1]*1.3&&d[i+2]>d[i+1]*1.3)d[i+3]=0;
+    }
+    c.putImageData(px,0,0);
+    const [cols,rows]=layouts[k],sw=src.width/cols,sh=src.height/rows;
+    for(let row=0;row<rows;row++)for(let col=0;col<cols;col++){
+     const x0=Math.floor(col*sw)+3,y0=Math.floor(row*sh)+3;
+     const x1=Math.floor((col+1)*sw)-3,y1=Math.floor((row+1)*sh)-3;
+     let l=x1,r=x0,t=y1,b=y0;
+     for(let y=y0;y<y1;y++)for(let x=x0;x<x1;x++)if(d[(y*src.width+x)*4+3]>200){
+      l=Math.min(l,x);r=Math.max(r,x);t=Math.min(t,y);b=Math.max(b,y);
+     }
+     if(r<=l||b<=t)continue;
+     const cw=1024/cols,ch=1024/rows;
+     out.drawImage(src,l,t,r-l+1,b-t+1,
+      (k%3)*1024+col*cw+cw*.008,Math.floor(k/3)*1024+row*ch+ch*.008,cw*.984,ch*.984);
+    }
+   });
+   gl.activeTexture(gl.TEXTURE0+unit);gl.bindTexture(gl.TEXTURE_2D,tex);
+   gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,atlas);gl.activeTexture(gl.TEXTURE0);
+  }).catch(()=>{});
+ }
  function artTexture(unit,uniform,file,embedded,kind){
   const tex=gl.createTexture();
   gl.activeTexture(gl.TEXTURE0+unit);gl.bindTexture(gl.TEXTURE_2D,tex);
@@ -238,6 +277,7 @@ function init(){
   gl.uniform1i(gl.getUniformLocation(prog,uniform),unit);
   const im=new Image();
   im.onload=()=>{
+   if(kind==='prop'){packSprites(im,tex,unit);return;}
    let source=im;
    if(kind){
     const c=document.createElement('canvas');c.width=im.width;c.height=im.height;
@@ -292,6 +332,7 @@ function init(){
 
  for(let z=-10;z<=10;z+=5){
   train.box(-9.1,1.15,z,2.1,2.55,4.85,silver);
+  spriteStation(train,-8.035,0,z,4.82,2.55,0,30,'z');
   train.box(-9.1,2.48,z,1.85,.22,4.72,iron);
   train.box(-8.04,.45,z,.04,.22,4.75,red);
   for(let zz=z-1.8;zz<z+2;zz+=.9){
@@ -324,7 +365,7 @@ function init(){
  img.src=typeof INSPECTOR_ASSET!=='undefined'?INSPECTOR_ASSET:'./public/studio/inspector-turn.png';
  function sprites(w,h,sy,cy,spitch,cp,time){
   if(!ready)return;
-  gl.useProgram(sp);gl.bindTexture(gl.TEXTURE_2D,tex);gl.bindBuffer(gl.ARRAY_BUFFER,sb);
+  gl.useProgram(sp);gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,tex);gl.bindBuffer(gl.ARRAY_BUFFER,sb);
   for(const [a,n,off] of [[sa,3,0],[ta,2,12]]){gl.enableVertexAttribArray(a);gl.vertexAttribPointer(a,n,gl.FLOAT,false,20,off);}
   gl.uniform3f(su.eye,p.x,1.65,p.z);gl.uniform3f(su.rightV,cy,0,-sy);
   gl.uniform3f(su.upV,-sy*spitch,cp,-cy*spitch);gl.uniform3f(su.forwardV,sy*cp,spitch,cy*cp);gl.uniform1f(su.aspect,w/h);
@@ -347,6 +388,19 @@ function init(){
     let pts=[[x-dx,1.85+bob,z-dz,l,0],[x+dx,1.85+bob,z+dz,r,0],[x+dx,.015+bob,z+dz,r,1],[x-dx,.015+bob,z-dz,l,1]];
     for(const i of [0,1,2,0,2,3])verts.push(...pts[i]);
    }
+   if(!group){
+    for(let j=0;j<20;j++){
+     let z=123+(j%4)*20+(j%2?2.9:-2.9);
+     let phase=time*.18+j*1.7,x=Math.sin(phase)*60;
+     let heading=Math.cos(phase)>0?Math.PI/2:-Math.PI/2;
+     let idx=(Math.round((Math.atan2(p.x-x,p.z-z)-heading)/(Math.PI/4))+16)%8;
+     let l=idx/8,r=(idx+1)/8,dx=cy*.42,dz=-sy*.42;
+     let bob=Math.abs(Math.sin(time*5+j))*.025;
+     let pts=[[x-dx,1.85+bob,z-dz,l,0],[x+dx,1.85+bob,z+dz,r,0],
+              [x+dx,.015+bob,z+dz,r,1],[x-dx,.015+bob,z-dz,l,1]];
+     for(const i of [0,1,2,0,2,3])verts.push(...pts[i]);
+    }
+   }
    gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(verts),gl.DYNAMIC_DRAW);gl.drawArrays(gl.TRIANGLES,0,verts.length/5);
   }
  }
@@ -367,10 +421,10 @@ function init(){
   gl.uniform3f(u.upV,-sy*sp,cp,-cy*sp);gl.uniform3f(u.forwardV,sy*cp,sp,cy*cp);
   gl.uniform1f(u.aspect,w/h);gl.uniform3f(u.offsetV,0,0,0);
   gl.drawArrays(gl.TRIANGLES,0,data.length/10);
-  if(p.z>100){
+  {
    gl.bindBuffer(gl.ARRAY_BUFFER,lifeBuf);
    if(Math.floor(time*20)!==lifeTime){
-    lifeTime=Math.floor(time*20);lifeData=cityLifeMesh(time);
+    lifeTime=Math.floor(time*20);lifeData=cityLifeMesh(time,p);
     gl.bufferData(gl.ARRAY_BUFFER,lifeData,gl.DYNAMIC_DRAW);
    }
    for(const [name,n,off] of [['pos',3,0],['normal',3,12],['color',3,24],['material',1,36]]){
