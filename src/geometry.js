@@ -157,6 +157,15 @@ export function buildStation(){
   // Illustrated shop elevation set into the east wall of the concourse.
   b.box(7.72,2.38,24, .24,4.76,13.2,trim);
   b.quad([7.57,0,17.4],[7.57,4.76,17.4],[7.57,4.76,30.6],[7.57,0,30.6],[.6,.5,.4],7);
+  // Projecting frames and sills around the shop illustrations.
+  for(const z of [17.45,21.8,26.2,30.55]){
+   b.box(7.43,2.38,z,.28,4.76,.14,[.36,.24,.14]);
+   b.box(7.36,.24,z,.38,.48,.28,stone,3);
+  }
+  for(const z of [19.6,24,28.4]){
+   b.box(7.35,.68,z,.45,.12,4.1,[.39,.24,.14]);
+   b.box(7.42,3.3,z,.29,.12,4.1,[.36,.23,.13]);
+  }
   b.box(7.48,4.84,24,.42,.18,13.6,stone,3);
   b.box(7.48,.10,24,.44,.2,13.6,trim);
   // Wall clock and departure board above the exit.
@@ -196,6 +205,8 @@ export function buildStation(){
    for(let i=0;i<5;i++)b.box(2.38+i*.19,.605,z,.15,.035,1.62,[.39+i*.012,.23+i*.009,.13]);
    for(let i=0;i<3;i++)b.box(3.19,.78+i*.18,z,.035,.13,1.62,[.42,.25,.14]);
   }
+  // Continuous ground beneath the street blocks.
+  b.box(0,-.43,78,72,.4,54,[.35,.32,.28],1);
   // The main street and cross street use three reusable building types.
   b.box(0,-.17,73,9,.32,42,[.38,.35,.30],1);
   b.box(0,-.19,78,48,.32,8,[.38,.35,.30],1);
@@ -206,7 +217,7 @@ export function buildStation(){
   const facades=[[.53,.39,.27],[.48,.44,.35],[.56,.43,.33]];
   function house(x,z,w,d,type){
    let c=facades[type],h=8+type*1.6;
-   b.box(x,h/2,z,w,h,d,c,3);
+   b.box(x,h/2,z,w,h,d,c,14);
    b.box(x,h+.12,z,w+.45,.26,d+.45,trim);
    b.box(x,h+.44,z,w+.25,.38,d+.25,[.32,.19,.13]);
    for(let y=3.7;y<h-.8;y+=2.6){
