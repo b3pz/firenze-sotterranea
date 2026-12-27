@@ -600,6 +600,14 @@ function buildCity(b,only=null){
   let {x,z,w,d,h,kind}=p;
   if(kind==='bridge')continue;
   b.box(x,-.015,z,w+1.6,.16,d+1.6,[.52,.46,.36],1);
+  const storyArt={
+   'Santa Maria Maggiore':0,'Palazzo Pucci · finestra murata':1,
+   'Ospedale degli Innocenti':2,'Colonna della Giustizia':3
+  };
+  if(p.name in storyArt){
+   const f=z-d/2-.45,top=kind==='square'?8:h*1.25;
+   b.picture([x-w/2,top,f],[x+w/2,top,f],[x+w/2,0,f],[x-w/2,0,f],tile(storyArt[p.name],2),25);
+  }
   if(kind==='square'){
    for(let xx of [x-w/2+1,x+w/2-1])for(let zz of [z-d/2+1,z+d/2-1]){
     b.box(xx,.15,zz,.5,.3,.5,metal);b.box(xx,1.5,zz,.1,2.7,.1,metal);b.box(xx,2.9,zz,.35,.45,.35,gold);
@@ -629,8 +637,8 @@ function buildCity(b,only=null){
   b.box(x,h+.4,z,w+.3,.45,d+.3,roof);
   if(kind==='house'||kind==='palace'){
    let a=x-w/2-.22,c=x+w/2+.22,f=z-d/2-.22,g=z+d/2+.22,r=h+.48;
-   b.quad([a,r,f],[a,r,g],[x,r+.95,g],[x,r+.95,f],roof);
-   b.quad([x,r+.95,f],[x,r+.95,g],[c,r,g],[c,r,f],[.43,.23,.15]);
+   b.quad([a,r,f],[a,r,g],[x,r+.95,g],[x,r+.95,f],roof,24);
+   b.quad([x,r+.95,f],[x,r+.95,g],[c,r,g],[c,r,f],[.43,.23,.15],24);
    b.quad([a,r,f],[x,r+.95,f],[c,r,f],[c,r,f],roof);
    b.quad([a,r,g],[x,r+.95,g],[c,r,g],[c,r,g],roof);
    if(kind==='house'){
