@@ -87,8 +87,8 @@ function mapGoal(){
 function drawMap(el,large=false){
  const c=el.getContext('2d'),W=el.width,H=el.height;
  const goalPoint=mapGoal();
- const scale=large?Math.min((W-50)/150,(H-55)/222):W/48;
- const cx=large?0:p.x,cz=large?95:p.z,turn=large?0:p.yaw;
+ const scale=large?Math.min((W-50)/150,(H-55)/242):W/48;
+ const cx=large?0:p.x,cz=large?105:p.z,turn=large?0:p.yaw;
  const screen=(x,z)=>{
   let dx=(x-cx)*scale,dy=-(z-cz)*scale;
   return [W/2+dx*Math.cos(turn)+dy*Math.sin(turn),H/2-dx*Math.sin(turn)+dy*Math.cos(turn)];
@@ -157,7 +157,7 @@ function init(){
  if(!gl)throw Error('WebGL non disponibile');
  let prog=gl.createProgram();
  gl.attachShader(prog,shader(gl.VERTEX_SHADER,"attribute vec3 pos; attribute vec3 normal; attribute vec3 color; attribute float material;\nuniform vec3 eye; uniform vec3 offsetV; uniform vec3 rightV; uniform vec3 upV; uniform vec3 forwardV; uniform float aspect;\nvarying vec3 vColor; varying vec3 world; varying vec3 norm; varying float m; varying float light; varying float dist;\nvoid main(){vec3 d=pos+offsetV-eye;float z=dot(d,forwardV);gl_Position=vec4(dot(d,rightV)*1.25/aspect,dot(d,upV)*1.25,z*1.002-.15,z);vColor=color;world=pos+offsetV;norm=normal;m=material;dist=length(d);light=.75+.23*abs(dot(normal,normalize(vec3(.4,.8,-.4))));}"));
- gl.attachShader(prog,shader(gl.FRAGMENT_SHADER,"precision mediump float;\nuniform sampler2D paint; uniform sampler2D shop; uniform sampler2D details;\nvarying vec3 vColor; varying vec3 world; varying vec3 norm; varying float m; varying float light; varying float dist;\nvoid main(){\n vec3 c=vColor;\n vec2 uv=abs(norm.y)>.6?world.xz:(abs(norm.x)>.6?world.zy:world.xy);\n if(m>6.5&&m<7.5){\n  c=texture2D(shop,vec2((30.6-world.z)/13.2,1.-world.y/4.76)).rgb;\n }else if(m>7.5&&m<8.5){\n  vec2 q=vec2((world.x+.55)/1.1,(5.23-world.y)/1.1);\n  c=texture2D(details,vec2(q.x*.5,q.y*.5)).rgb;\n }else if(m>8.5&&m<9.5){\n  vec2 q=vec2((world.x+6.52)/3.24,(4.12-world.y)/1.14);\n  c=texture2D(details,vec2(.5+q.x*.5,q.y*.5)).rgb;\n }else if(m>14.5){\n  vec2 q=fract(world.xz/3.2);\n  c=texture2D(paint,vec2(q.x*.496+.502,q.y*.996+.002)).rgb*.80;\n }else if(m>13.5){\n  c*=.93+.07*sin(uv.y*8.)+.05*fract(sin(dot(floor(uv*35.),vec2(12.9,78.2)))*4375.);\n }else if(m>10.5){\n  float kind=clamp(floor(m-11.+.5),0.,2.);\n  float center=world.x<0. ? (kind<.5?56.5:68.9):62.7;\n  vec2 q=vec2((world.z-center)*(world.x>0.?-1.:1.)/3.7+.5,(3.45-world.y)/.4);\n  c=texture2D(details,vec2((kind+clamp(q.x,.01,.99))/3.,.5+clamp(q.y,.01,.99)*.5)).rgb;\n }else if(m>9.5){\n  float n=fract(sin(dot(floor(uv*42.),vec2(12.9898,78.233)))*4375.5);\n  c*=.64+n*.75;\n }else if((m>2.5&&m<4.5)||m==1.||m==6.){\n  bool floorMat=m==1.||m==6.;\n  vec2 q=fract(uv/(floorMat?3.2:3.8));\n  vec2 atlas=vec2(q.x*.496+(floorMat?.502:.002),q.y*.996+.002);\n  c=mix(c,texture2D(paint,atlas).rgb,floorMat?.83:.79);\n }else if(m==5.){\n  c+=vec3(.08,.11,.13)*pow(abs(sin(world.z*1.7+world.y*2.)),8.);\n }\n c*=light;\n float fog=smoothstep(20.,65.,dist)*.65;\n c=mix(c,vec3(.34,.32,.29),fog);\n gl_FragColor=vec4(c,1.);\n}"));
+ gl.attachShader(prog,shader(gl.FRAGMENT_SHADER,"precision mediump float;\nuniform sampler2D paint; uniform sampler2D shop; uniform sampler2D details;\nvarying vec3 vColor; varying vec3 world; varying vec3 norm; varying float m; varying float light; varying float dist;\nvoid main(){\n vec3 c=vColor;\n vec2 uv=abs(norm.y)>.6?world.xz:(abs(norm.x)>.6?world.zy:world.xy);\n if(m>6.5&&m<7.5){\n  c=texture2D(shop,vec2((30.6-world.z)/13.2,1.-world.y/4.76)).rgb;\n }else if(m>7.5&&m<8.5){\n  vec2 q=vec2((world.x+.55)/1.1,(5.23-world.y)/1.1);\n  c=texture2D(details,vec2(q.x*.5,q.y*.5)).rgb;\n }else if(m>8.5&&m<9.5){\n  vec2 q=vec2((world.x+6.52)/3.24,(4.12-world.y)/1.14);\n  c=texture2D(details,vec2(.5+q.x*.5,q.y*.5)).rgb;\n }else if(m>14.5){\n  vec2 q=fract(world.xz/3.2);\n  c=texture2D(paint,vec2(q.x*.496+.502,q.y*.996+.002)).rgb*.80;\n }else if(m>13.5){\n  vec2 q=fract(uv/3.8);\n  vec3 grain=texture2D(paint,vec2(q.x*.496+.002,q.y*.996+.002)).rgb;\n  c*=.73+.42*dot(grain,vec3(.30,.59,.11));\n  c*=.93+.07*sin(uv.y*8.)+.05*fract(sin(dot(floor(uv*35.),vec2(12.9,78.2)))*4375.);\n }else if(m>10.5){\n  float kind=clamp(floor(m-11.+.5),0.,2.);\n  float center=world.x<0. ? (kind<.5?56.5:68.9):62.7;\n  vec2 q=vec2((world.z-center)*(world.x>0.?-1.:1.)/3.7+.5,(3.45-world.y)/.4);\n  c=texture2D(details,vec2((kind+clamp(q.x,.01,.99))/3.,.5+clamp(q.y,.01,.99)*.5)).rgb;\n }else if(m>9.5){\n  float n=fract(sin(dot(floor(uv*42.),vec2(12.9898,78.233)))*4375.5);\n  c*=.64+n*.75;\n }else if((m>2.5&&m<4.5)||m==1.||m==6.){\n  bool floorMat=m==1.||m==6.;\n  vec2 q=fract(uv/(floorMat?3.2:3.8));\n  vec2 atlas=vec2(q.x*.496+(floorMat?.502:.002),q.y*.996+.002);\n  c=mix(c,texture2D(paint,atlas).rgb,floorMat?.83:.79);\n }else if(m==5.){\n  c+=vec3(.08,.11,.13)*pow(abs(sin(world.z*1.7+world.y*2.)),8.);\n }\n c*=light;\n float fog=smoothstep(20.,65.,dist)*.65;\n c=mix(c,vec3(.34,.32,.29),fog);\n gl_FragColor=vec4(c,1.);\n}"));
  gl.linkProgram(prog);if(!gl.getProgramParameter(prog,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(prog));
  gl.useProgram(prog);
  const paintTex=gl.createTexture();
@@ -237,54 +237,6 @@ function init(){
  const su=Object.fromEntries(['eye','rightV','upV','forwardV','aspect'].map(n=>[n,gl.getUniformLocation(sp,n)]));
  const sa=gl.getAttribLocation(sp,'pos'),ta=gl.getAttribLocation(sp,'uv');
  // Painted landmarks remain anchored at every viewing distance.
- const artSpecs=[
-  ['Palazzo Vecchietti','vecchietti',20,18],
-  ['Duomo','duomo',29.3,26],
-  ['Ponte Vecchio','ponte-vecchio',20,10]
- ];
- const landmarkArt=artSpecs.map(([name,key,width,height])=>{
-  const place=cityPlaces.find(q=>q.name===name),texture=gl.createTexture(),nearBuf=gl.createBuffer();
-  const mesh=landmarkMesh(name);
-  gl.bindBuffer(gl.ARRAY_BUFFER,nearBuf);gl.bufferData(gl.ARRAY_BUFFER,mesh,gl.STATIC_DRAW);
-  gl.bindTexture(gl.TEXTURE_2D,texture);
-  gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);
-  gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);
-  gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR);
-  gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR);
-  const uv=key==='duomo'?[112/768,4/512,684/768,511/512]:
-   key==='vecchietti'?[12/768,5/702,758/768,690/702]:[6/768,6/384,761/768,378/384];
-  const item={place,texture,nearBuf,count:mesh.length/10,width,height,uv,ready:false};
-  const im=new Image();im.onload=()=>{
-   gl.bindTexture(gl.TEXTURE_2D,texture);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,im);item.ready=true;
-  };
-  im.src=typeof LANDMARK_ASSETS!=='undefined'?LANDMARK_ASSETS[key]:'./public/landmarks/'+key+'.webp';
-  return item;
- });
- function nearLandmarks(){
-  for(const a of landmarkArt){
-   if(a.place.kind==='bridge')continue;
-   if(a.ready)continue;
-   bindStatic();gl.uniform3f(u.offsetV,0,0,0);gl.bindBuffer(gl.ARRAY_BUFFER,a.nearBuf);gl.drawArrays(gl.TRIANGLES,0,a.count);
-  }
- }
- function paintedLandmarks(w,h,sy,cy,spitch,cp){
-  gl.useProgram(sp);gl.bindBuffer(gl.ARRAY_BUFFER,sb);
-  for(const [a,n,off] of [[sa,3,0],[ta,2,12]]){gl.enableVertexAttribArray(a);gl.vertexAttribPointer(a,n,gl.FLOAT,false,20,off);}
-  gl.uniform3f(su.eye,p.x,1.65,p.z);gl.uniform3f(su.rightV,cy,0,-sy);
-  gl.uniform3f(su.upV,-sy*spitch,cp,-cy*spitch);gl.uniform3f(su.forwardV,sy*cp,spitch,cy*cp);gl.uniform1f(su.aspect,w/h);
-  for(const a of landmarkArt){
-   if(!a.ready)continue;
-   // Place the painted silhouette just in front of its footprint.
-   let x=a.place.x,z=a.place.z,dx=cy*a.width/2,dz=-sy*a.width/2;
-   const [u0,v0,u1,v1]=a.uv,ground=.09;
-   let pts=[[x-dx,a.height+ground,z-dz,u0,v0],[x+dx,a.height+ground,z+dz,u1,v0],
-    [x+dx,ground,z+dz,u1,v1],[x-dx,ground,z-dz,u0,v1]],v=[];
-   for(const i of [0,1,2,0,2,3])v.push(...pts[i]);
-   gl.bindTexture(gl.TEXTURE_2D,a.texture);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(v),gl.DYNAMIC_DRAW);
-   gl.drawArrays(gl.TRIANGLES,0,6);
-  }
- }
-
  const sb=gl.createBuffer(),tex=gl.createTexture();let ready=false;
  gl.bindTexture(gl.TEXTURE_2D,tex);
  for(const a of [gl.TEXTURE_WRAP_S,gl.TEXTURE_WRAP_T])gl.texParameteri(gl.TEXTURE_2D,a,gl.CLAMP_TO_EDGE);
@@ -348,8 +300,6 @@ function init(){
   }
   gl.uniform3f(u.offsetV,0,0,-1.6-35.2*(1+Math.cos(time*.12)));
   gl.drawArrays(gl.TRIANGLES,0,trainData.length/10);
-  nearLandmarks();
-  paintedLandmarks(w,h,sy,cy,sp,cp);
   sprites(w,h,sy,cy,sp,cp,time);
  };
 }
