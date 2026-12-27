@@ -87,10 +87,10 @@ function mapGoal(){
 function drawMap(el,large=false){
  const c=el.getContext('2d'),W=el.width,H=el.height;
  const goalPoint=mapGoal();
- const scale=large?Math.min((W-60)/1350,(H-55)/1550):W/48;
+ const scale=large?Math.min((W-60)/950,(H-55)/900):W/48;
  const turn=large?0:p.yaw;
  const screen=(x,z)=>{
-  if(large)return [30+(z-70)*scale,25+(x+220)*scale];
+  if(large)return [30+(z-70)*scale,25+(x+160)*scale];
   const dx=x-p.x,dz=z-p.z;
   return [W/2+(dx*Math.cos(turn)-dz*Math.sin(turn))*scale,
    H/2-(dx*Math.sin(turn)+dz*Math.cos(turn))*scale];
