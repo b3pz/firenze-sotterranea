@@ -40,6 +40,21 @@ function spriteStation(b,x,y,z,w,h,index,mat,axis='x'){
  if(axis==='z')b.picture([x,y+h,z-w/2],[x,y+h,z+w/2],[x,y,z+w/2],[x,y,z-w/2],uv,mat);
  else b.picture([x-w/2,y+h,z],[x+w/2,y+h,z],[x+w/2,y,z],[x-w/2,y,z],uv,mat);
 }
+// A bench is fixed to the floor, with timber slats and iron feet.
+function bench(b,x,z){
+ const wood=[.43,.25,.13],iron=[.16,.19,.19];
+ for(const dz of [-.68,.68]){
+  for(const dx of [-.22,.22]){
+   b.box(x+dx,.23,z+dz,.075,.46,.075,iron);
+   b.box(x+dx,.035,z+dz,.20,.06,.22,iron);
+  }
+  b.box(x,.43,z+dz,.65,.09,.09,iron);
+  b.box(x+.27,.73,z+dz,.065,.66,.065,iron);
+  b.box(x,.77,z+dz,.60,.06,.065,iron);
+ }
+ for(let j=0;j<4;j++)b.box(x-.23+j*.15,.54,z,.13,.09,1.9,wood,16);
+ for(let j=0;j<3;j++)b.box(x+.29,.70+j*.15,z,.09,.12,1.9,wood,16);
+}
 export function buildStation(){
   let b=new Mesh();
   // Terminal platforms extend away from the head concourse.
@@ -61,6 +76,18 @@ export function buildStation(){
    for(let z=-69;z<8;z+=19){
     b.box(x,1.35,z+9,1.65,2.7,18,[.55,.59,.59]);
     b.box(x,2.69,z+9,1.68,.16,17.9,metal);
+    for(const end of [z-.025,z+18.025]){
+     const sign=end<z?-1:1;
+     b.box(x,.65,end,1.63,.24,.055,[.54,.12,.10]);
+     b.box(x,1.96,end,1.37,.91,.06,dark);
+     b.box(x,1.99,end+sign*.036,1.16,.68,.035,glass,5);
+     b.box(x,1.99,end+sign*.06,.055,.72,.035,metal);
+     for(const dx of [-.56,.56]){
+      b.box(x+dx,1.02,end,.22,.20,.08,metal);
+      b.box(x+dx,1.04,end+sign*.05,.15,.12,.035,[.92,.76,.44],4);
+     }
+     b.box(x,.34,end+sign*.12,.34,.18,.38,metal);
+    }
     for(let u=z+.05;u+3.32<z+18;u+=3.32){
      spriteStation(b,x+.835,.08,u+1.66,3.32,2.57,0,30,'z');
      spriteStation(b,x-.835,.08,u+1.66,3.32,2.57,0,30,'z');
@@ -90,7 +117,7 @@ export function buildStation(){
   }
   // Waiting room seats and the folded newspaper, on the right of the passage.
   for(const z of [18,20,22]){
-    spriteFace(b,2.8,0,z,1.85,1.05,cell(5,3,3),21,0,1);
+    bench(b,2.8,z);
   }
   b.box(2.65,.615,20,.52,.045,.72,[.76,.70,.57]);
   b.box(2.65,.642,19.77,.44,.012,.07,[.22,.19,.16]);
@@ -155,7 +182,7 @@ export function buildStation(){
   // Planters and clipped hedges along the edge of the forecourt.
   for(let z=40;z<51;z+=2.2)spriteFace(b,-9.8,0,z,2.1,1.55,cell(8,3,3),21,0,1);
   // Seats and waste bins on the platform.
-  for(const z of [-5,3])spriteFace(b,3.12,0,z,1.8,1.05,cell(5,3,3),21,0,1);
+  for(const z of [-5,3])bench(b,3.12,z);
   b.box(3.15,.45,8,.45,.9,.45,metal);
 
   // Island platforms and the transverse head concourse, behind the buffers.
@@ -496,11 +523,15 @@ export function cityLifeMesh(time,eye={x:0,z:0,yaw:0},carViews=new Map()){
   const angle=Math.atan2(eye.x-x,eye.z-z)-heading;
   const idx=carView(angle,carViews.get(id));carViews.set(id,idx);
   const width=Math.abs(Math.sin(angle))*3.6+Math.abs(Math.cos(angle))*1.75;
-  spriteFace(b,x,.02,z,width,1.55,cell(idx,4,2),26,rx,rz);
+  // Keep the wheels above the curb plane and ground the car with a contact shadow.
+  const fx=Math.sin(heading),fz=Math.cos(heading),sx=fz,sz=-fx;
+  const pt=(u,v)=>[x+sx*u+fx*v,.125,z+sz*u+fz*v];
+  b.quad(pt(-.89,-1.85),pt(.89,-1.85),pt(.89,1.85),pt(-.89,1.85),[.19,.18,.16]);
+  spriteFace(b,x,.14,z,width,1.55,cell(idx,4,2),26,rx,rz);
  }
  // Fixed parking positions and continuous traffic on the station approach.
  for(const side of [-1,1]){
-  for(let z=59;z<101;z+=13)car('station-park-'+side+'-'+z,side*3.65,z,side>0?0:Math.PI);
+  for(let z=59;z<101;z+=13)car('station-park-'+side+'-'+z,side*3.05,z,side>0?0:Math.PI);
   const t=(time*2.6+(side>0?0:19))%46;
   car('station-moving-'+side,side*1.7,55+(side>0?t:46-t),side>0?0:Math.PI);
  }
@@ -516,7 +547,7 @@ export function cityLifeMesh(time,eye={x:0,z:0,yaw:0},carViews=new Map()){
   // Parked cars stay fixed beside the pavement.
   if(i%2===0&&len>13){
    for(let t=8,k=0;t<len-4;t+=12,k++){
-    const x=a.x+dx*t/len+dz/len*(r.width/2-.85),z=a.z+dz*t/len-dx/len*(r.width/2-.85);
+    const x=a.x+dx*t/len+dz/len*(r.width/2-1.15),z=a.z+dz*t/len-dx/len*(r.width/2-1.15);
     car('park-'+i+'-'+k,x,z,heading);
    }
   }
@@ -553,7 +584,32 @@ export function cityWalkers(time,eye){
  }
  return out;
 }
+// Screen the edges of the walkable district with planted masonry boundaries.
+// Every segment is checked against the same collision map used by the player.
+function cityBoundaries(b){
+ const placed=[];
+ for(const r of cityStreets)for(let k=1;k<r.points.length;k++){
+  const a=r.points[k-1],c=r.points[k],dx=c.x-a.x,dz=c.z-a.z,len=Math.hypot(dx,dz);
+  if(len<5||r.name==='Ponte Vecchio')continue;
+  const tx=dx/len,tz=dz/len,nx=tz,nz=-tx;
+  for(let t=4;t<len-3;t+=7)for(const side of [-1,1]){
+   const off=r.width/2+25.8,x=a.x+tx*t+nx*side*off,z=a.z+tz*t+nz*side*off;
+   if(z<120||z>1050||x< -150||x>1050)continue;
+   if(lineDist(x,z,river.points)<river.width/2+5)continue;
+   if(cityStand(x,z)||cityStand(x+tx*3,z+tz*3)||cityStand(x-tx*3,z-tz*3))continue;
+   if(cityBlocks.some(q=>near(x,z,q,4))||cityPlaces.some(q=>near(x,z,q,4)))continue;
+   if(placed.some(q=>Math.hypot(x-q.x,z-q.z)<5))continue;
+   placed.push({x,z});
+   const at=(u,v,y)=>[x+tx*u+nx*v,y,z+tz*u+nz*v];
+   const wall=[.44,.37,.28];
+   for(const v of [-.24,.24])b.quad(at(-3.5,v,-.08),at(3.5,v,-.08),at(3.5,v,.70),at(-3.5,v,.70),wall,3);
+   b.quad(at(-3.5,-.3,.72),at(3.5,-.3,.72),at(3.5,.3,.72),at(-3.5,.3,.72),stone,3);
+   b.picture(at(-3.45,0,2.1),at(3.45,0,2.1),at(3.45,0,.7),at(-3.45,0,.7),cell(8,3,3),21);
+  }
+ }
+}
 function buildCity(b,only=null){
+ if(!only)cityBoundaries(b);
  // The river is below the embankments. Split the ground at both banks.
  const waterY=-3.1,groundY=-.08,half=river.width/2;
  const rp=river.points;
