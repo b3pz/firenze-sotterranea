@@ -589,7 +589,7 @@ export function cityLifeMesh(time,eye={x:0,z:0,yaw:0},carViews=new Map(),night=f
   const nearest=((Math.round(angle/step)%4)+4)%4,previous=carViews.get(key);
   const view=previous===undefined||Math.abs(wrap(angle-previous*step))>step/2+.10?nearest:previous;
   carViews.set(key,view);
-  const row=p.type===2?1:p.type===1?2:p.type===0?3:-1;
+  const row=p.type===2?1:p.type===1?2:p.type===3?3:-1;
   const dims=[[3.2,3.2],[5.3,5.3],[6.8,7.0],[3.6,3.6],[4.4,3.6],[2.5,2.5]][p.type];
   if(row>=0) spriteFace(b,p.x,.04,p.z,dims[0],dims[1],cell(row*4+view,4,4),40,rx,rz);
   else spriteFace(b,p.x,.04,p.z,dims[0],dims[1],cell(p.type,3,2),39,rx,rz);
