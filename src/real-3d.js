@@ -1,4 +1,4 @@
-import {buildStation,Mesh} from './geometry.js';
+import {buildStation,Mesh,stationStand} from './geometry.js';
 const $=s=>document.querySelector(s), canvas=$('#view');
 const gl=canvas.getContext('webgl',{antialias:true});
 const modal=$('#modal'),goal=$('#goal');
@@ -49,15 +49,7 @@ function dialog(t,b,label,fn){
  modal.hidden=false;$('#next').focus();
 }
 function intro(){dialog('L’ultimo arrivo','Santa Maria Novella, 09:47. Sei Andrea Rinaldi, consulente della Questura. Cerca il giornale sulle panche nell’atrio, poi raggiungi la foto sul lampione. WASD per muoverti, frecce o trascina per guardare.','Scendi dal treno');}
-function canStand(x,z){
- if(z < -11 || z > 95.5)return false;
- if(z<11.6)return x>=-1.25&&x<=3.65;
- if(z<12.5 || z>37.5&&z<38.6)return Math.abs(x)<2.7;
- if(z<38)return Math.abs(x)<7.6 && !(x>2.1&&x<3.6&&z>17&&z<23.2);
- if(z<51)return Math.abs(x)<11.6 && Math.hypot(x-4,z-46)>.55 && x> -9.1;
- if(z<52.6)return Math.abs(x)<2.6;
- return Math.abs(x)<4.35 || (z>74.3&&z<81.7&&Math.abs(x)<23.6);
-}
+function canStand(x,z){return stationStand(x,z);}
 function move(dx,dz){
  if(canStand(p.x+dx,p.z))p.x+=dx;
  if(canStand(p.x,p.z+dz))p.z+=dz;
@@ -214,7 +206,7 @@ function init(){
   gl.uniform3f(su.upV,-sy*spitch,cp,-cy*spitch);gl.uniform3f(su.forwardV,sy*cp,spitch,cy*cp);gl.uniform1f(su.aspect,w/h);
   const walkers=[
    [2.4,-3,6,0],[-.3,5,4,0],[1,19,5,0],[-3,27,6,0],
-   [-1,32,4,0],[-5,44,4,0],[3,12,2,1]
+   [-1,32,4,0],[-5,44,4,0],[1.5,9,1.5,1]
   ];
   for(let group=0;group<2;group++){
    if(group&&!cleanerReady)continue;

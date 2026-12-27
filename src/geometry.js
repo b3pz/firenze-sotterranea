@@ -77,14 +77,22 @@ export function buildStation(){
     b.box(-3.32,1.78,z,.06,.70,.58,glass,5);
     b.box(-3.28,1.15,z+.25,.055,.27,.055,gold);
   }
+  // Parked consist on the third track.
+  b.box(-13.9,1.28,-1,1.8,2.65,20,[.49,.53,.52]);
+  b.box(-13.9,2.65,-1,1.85,.22,19.8,metal);
+  for(let z=-10;z<9;z+=1.55){
+   b.box(-12.98,1.83,z,.07,.82,1.16,metal);
+   b.box(-12.93,1.83,z,.045,.67,1.02,glass,5);
+  }
+  b.box(-12.95,.62,-1,.04,.22,19.8,[.34,.13,.12]);
   // Main hall, alternating stone floor bands
   b.box(0,-.15,25,16,.3,26,[.68,.59,.48],6);
-  b.box(-8.1,2.8,25,.3,5.6,26,stone,3);
+  b.box(-8.1,2.8,26.5,.3,5.6,23,stone,3);
   b.box(8.1,2.8,25,.3,5.6,26,stone,3);
   b.box(0,5.6,25,16.3,.24,26,dark,2);
   // Portal from platform, with clear central passage
   for(let z of [12,38]){
-    b.box(-5.5,2.7,z,5,5.4,.34,stone,3);
+    if(z===38)b.box(-5.5,2.7,z,5,5.4,.34,stone,3);
     b.box(5.5,2.7,z,5,5.4,.34,stone,3);
     b.box(0,4.65,z,6,1.5,.36,stone,3);
     b.box(0,3.93,z,6,.12,.4,trim);
@@ -193,8 +201,43 @@ export function buildStation(){
   b.box(3.15,.86,8,.56,.10,.56,trim);
   b.box(-9.1,-.4,-34,3.8,.16,92,[.22,.23,.22],1);
   for(const x of [-10.15,-8.05])b.box(x,-.25,-34,.1,.12,92,metal);
+  // Island platforms and the transverse head concourse, behind the buffers.
+  for(const x of [-6.7,-11.5,-16.3,-21.2]){
+   const width=x===-21.2?2.4:1.3;
+   b.box(x,-.17,0,width,.32,24,[.38,.36,.33],1);
+   for(let z=-11.7;z<12;z+=.75){
+    b.box(x+width/2-.11,.008,z,.10,.018,.58,[.76,.59,.22]);
+    b.box(x-width/2+.11,.008,z,.10,.018,.58,[.76,.59,.22]);
+   }
+   for(const z of [-8,-2,4,9]){
+    b.box(x,2.12,z,.13,4.2,.13,metal);
+    b.box(x,4.23,z,1.3,.14,.18,metal);
+   }
+   b.box(x,4.35,0,width+.4,.18,24,dark,2);
+  }
+  for(const x of [-13.9,-18.7]){
+   b.box(x,-.4,0,3.4,.16,24,[.22,.23,.22],1);
+   for(const xx of [x-1,x+1])b.box(xx,-.24,0,.1,.12,24,metal);
+  }
+  b.box(-9.1,-.4,0,3.7,.16,24,[.22,.23,.22],1);
+  b.box(-8.9,-.185,13.55,27.2,.32,3.1,[.39,.36,.32],1);
+  b.box(-14.6,4.35,12.05,15.8,.18,.55,metal);
+  for(const x of [-21.2,-16.3,-11.5,-6.7])b.box(x,2.1,12.1,.14,4.2,.14,metal);
+  b.box(0,4.65,12,6,1.5,.36,stone,3);
+  b.box(-5.5,4.65,12,5,1.5,.34,stone,3);
+  // Platform number signs, readable from the head concourse.
+  const segments=[[0,1,1,0],[.5,.5,0,1],[.5,-.5,0,1],[0,-1,1,0],[-.5,-.5,0,1],[-.5,.5,0,1],[0,0,1,0]];
+  const digits=[[1,2],[0,1,6,4,3],[0,1,6,2,3],[5,6,1,2]];
+  for(const [i,x] of [-1,-6.7,-11.5,-16.3].entries()){
+   b.box(x,2.9,10.5,.62,.75,.10,[.12,.20,.27]);
+   b.box(x,3.8,10.5,.045,1.1,.045,metal);
+   for(const k of digits[i]){
+    const [dx,dy,h,v]=segments[k];
+    b.box(x+dx*.27,2.9+dy*.24,10.57,h?.27:.055,v?.24:.055,.025,[.9,.8,.55]);
+   }
+  }
   // Buffer stops at the terminal end. Tracks never enter the forecourt.
-  for(const x of [-4.3,-9.1]){
+  for(const x of [-4.3,-9.1,-13.9,-18.7]){
    b.box(x,.13,11.1,2.8,.28,.7,ironColor());
    for(const xx of [x-.9,x+.9])b.box(xx,.55,10.95,.18,.9,.42,metal);
    b.box(x,.83,10.95,2.65,.23,.38,[.57,.14,.10]);
@@ -314,4 +357,20 @@ export function peopleMesh(time){
     if(i===2){b.box(x+.46,.35,z,.35,.65,.46,[.28,.20,.15]);b.box(x+.46,.75,z,.05,.22,.06,metal);}
   }
   return b.data();
+}
+
+// Shared walkable areas. Tracks and buffer stops are excluded.
+export function stationStand(x,z){
+ if(z < -11 || z > 95.5)return false;
+ if(z<12){
+  if(x>=-2.15&&x<=3.65)return true;
+  return [-6.7,-11.5,-16.3,-21.2].some(c=>Math.abs(x-c)<(c===-21.2?1.05:.52));
+ }
+ if(z<15 && x>=-22.1 && x<=3.65)return true;
+ if(z<15)return false;
+ if(z>37.5&&z<38.6)return Math.abs(x)<2.7;
+ if(z<38)return Math.abs(x)<7.6 && !(x>2.1&&x<3.6&&z>17&&z<23.2);
+ if(z<51)return Math.abs(x)<11.6 && Math.hypot(x-4,z-46)>.55 && x> -9.1;
+ if(z<52.6)return Math.abs(x)<2.6;
+ return Math.abs(x)<4.35 || (z>74.3&&z<81.7&&Math.abs(x)<23.6);
 }
