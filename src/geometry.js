@@ -456,6 +456,11 @@ function buildCity(b,only=null){
    b.box(xx+(xx<0?.85:-.85),1.65,zz,.12,1.35,1.9,[.24,.20,.14]);
   }
  }
+ // Contact shadows and raised stone foundations anchor painted landmarks.
+ for(const q of cityPlaces.filter(q=>['Palazzo Vecchietti','Duomo'].includes(q.name))){
+  b.oval(q.x,.025,q.z,q.w*.67,.025,q.d*.67,[.29,.26,.22]);
+  b.box(q.x,.045,q.z,q.w+.5,.09,q.d+.5,[.43,.37,.29],3);
+ }
  } // Ground and street furniture belong to the static city.
  for(let p of [...cityBlocks,...cityPlaces]){
   if(only ? p.name!==only : ['Palazzo Vecchietti','Duomo'].includes(p.name))continue;
