@@ -323,7 +323,7 @@ export const cityPlaces=[
  place('Palazzo Vecchietti','I · Ira',43.7716167,11.2529639,20,23,19,'palace'),
  place('Palazzo Pucci · finestra murata','II · Invidia',43.77485,11.25815,23,26,21,'palace'),
  place('Santa Maria Maggiore','III · Lussuria',43.7732,11.2527,23,35,24,'church'),
- place('Ospedale degli Innocenti','IV · Accidia',43.7760097,11.2611131,20,68,17,'loggia'),
+ place('Ospedale degli Innocenti','IV · Accidia',43.77659,11.26065,68,20,17,'loggia'),
  place('Ponte Vecchio','V · Avarizia',43.76798,11.25328,90,27,0,'bridge'),
  place('Piazza della Signoria','VI · Violenza',43.76958,11.25595,40,65,0,'square'),
  place('Colonna della Giustizia','LI · Giustizia',43.77007,11.2512,3,3,7,'marker'),
@@ -362,6 +362,7 @@ export const cityStreets=[
  road('Via Roma',10,bapt,roma,rep),
  road('Via Calzaiuoli',8,roma,P(43.77065,11.2552),sign),
  road('Via dei Pecori',8,rep,roma),
+ road('Via del Corso',8,roma,P(43.77184,11.2556),P(43.7721,11.2594)),
  road('Via de’ Tornabuoni',11,vec,trin),
  road('Via della Vigna Nuova',9,trin,P(43.7706,11.2490)),
  road('Via delle Terme',8,rep,P(43.7705,11.2532),P(43.7690,11.2535)),
@@ -384,6 +385,31 @@ export const cityStreets=[
  road('Via dei Ginori',9,P(43.77507,11.25406),P(43.77315,11.2544)),
  road('Via Maggio',10,P(43.76740,11.25328),P(43.7669,11.2511),P(43.76715,11.2502))
 ];
+// Shared street classifications and plaza outlines for rendering, movement and map.
+const pedestrianNames=new Set(['Via Calzaiuoli','Via dei Calzaiuoli','Via Roma','Via del Corso','Via dei Pecori','Via de’ Panzani','Via de’ Cerretani','Piazza del Duomo','Via Por Santa Maria','Ponte Vecchio','Via degli Strozzi']);
+export const roadMode=r=>pedestrianNames.has(r.name)||r.name.startsWith('Piazza')?'pedestrian':
+ ['Via della Scala','Via Cavour','Via Ghibellina','Lungarno degli Acciaiuoli','Lungarno degli Archibusieri','Via de’ Guicciardini'].includes(r.name)?'traffic':'shared';
+function outline(x,z,w,d){
+ const a=w/2,b=d/2,k=Math.min(3,a*.20,b*.20);
+ return [[x-a+k,z-b],[x+a-k,z-b],[x+a,z-b+k],[x+a,z+b-k],
+  [x+a-k,z+b],[x-a+k,z+b],[x-a,z+b-k],[x-a,z-b+k]];
+}
+const plaza=(name,x,z,w,d)=>({name,points:outline(x,z,w,d)});
+const duomoAnchor=cityPlaces.find(p=>p.name==='Duomo');
+export const urbanPlazas=[
+ plaza('Piazza del Duomo',duomoAnchor.x+2,duomoAnchor.z-8,66,119),
+ ...cityPlaces.filter(p=>p.kind==='square').map(p=>plaza(p.name,p.x,p.z,p.w+5,p.d+5)),
+ ...cityPlaces.filter(p=>['Santa Croce','San Lorenzo'].includes(p.name))
+  .map(p=>plaza('Sagrato · '+p.name,p.x-p.w/2-5,p.z,10,p.d+6))
+];
+export function inPlaza(x,z,pl){
+ let inside=false;
+ for(let i=0,j=pl.points.length-1;i<pl.points.length;j=i++){
+  const [xi,zi]=pl.points[i],[xj,zj]=pl.points[j];
+  if((zi>z)!==(zj>z)&&x<(xj-xi)*(z-zi)/(zj-zi)+xi)inside=!inside;
+ }
+ return inside;
+}
 export const river={width:90*cityScale,points:[P(43.76845,11.24810),P(43.76798,11.25328),P(43.7678,11.2565),P(43.7668,11.2645),{x:(43.77595-43.7668)*111132*cityScale,z:1100}]};
 const segDist=(x,z,a,b)=>{
  const dx=b.x-a.x,dz=b.z-a.z,t=Math.max(0,Math.min(1,((x-a.x)*dx+(z-a.z)*dz)/(dx*dx+dz*dz||1)));
@@ -480,6 +506,14 @@ export function cityStand(x,z){
  if(signoriaStatues.some(p=>Math.hypot(x-p.x,z-p.z)<p.r+.35))return false;
  if(cityBlocks.some(p=>near(x,z,p,.4)))return false;
  if(cityPlaces.some(p=>{
+  if(p.name==='Battistero di San Giovanni')return Math.hypot(x-p.x,z-p.z)<8.6+.4;
+  if(p.name==='Duomo'){
+   const k=cityScale;
+   return near(x,z,{x:p.x,z:p.z-28*k,w:39*k,d:96*k},.4)||
+    near(x,z,{x:p.x,z:p.z+32*k,w:46*k,d:50*k},.4)||
+    [[-28,32],[28,32],[0,61]].some(([dx,dz])=>Math.hypot(x-p.x-dx*k,z-p.z-dz*k)<18*k+.4)||
+    near(x,z,{x:p.x+31*k,z:p.z-58*k,w:15*k,d:15*k},.4);
+  }
   if(p.name==='Galleria degli Uffizi'){
    const wing=p.d*.28;
    return near(x,z,{x:p.x,z:p.z-p.d/2+wing/2,w:p.w,d:wing},.4)||
@@ -489,8 +523,9 @@ export function cityStand(x,z){
   return p.kind!=='square'&&p.kind!=='marker'&&p.kind!=='bridge'&&near(x,z,p,.4);
  }))return false;
  // Keep exploration within the connected streets, squares and their sidewalks.
- return roadBounds.some(r=>x>=r.minX-9&&x<=r.maxX+9&&z>=r.minZ-9&&z<=r.maxZ+9&&onRoad(x,z,r,24))||
-  cityPlaces.some(p=>near(x,z,p,p.kind==='square'?9:18))||onBridge;
+ return urbanPlazas.some(pl=>inPlaza(x,z,pl))||
+  roadBounds.some(r=>x>=r.minX-4&&x<=r.maxX+4&&z>=r.minZ-4&&z<=r.maxZ+4&&onRoad(x,z,r,3.5))||
+  cityPlaces.some(p=>near(x,z,p,p.kind==='square'?5:4))||onBridge;
 }
 const tile=(i,n)=>[(i%n)/n+.002,Math.floor(i/n)/n+.002,((i%n)+1)/n-.002,(Math.floor(i/n)+1)/n-.002];
 const cell=(i,cols,rows)=>[(i%cols+.008)/cols,(Math.floor(i/cols)+.008)/rows,(i%cols+.992)/cols,(Math.floor(i/cols)+.992)/rows];
@@ -596,7 +631,7 @@ export function cityLifeMesh(time,eye={x:0,z:0,yaw:0},carViews=new Map(),night=f
  }
 
  function car(id,x,z,heading){
-  if(!close(x,z))return;
+  if(!close(x,z)||urbanPlazas.some(pl=>inPlaza(x,z,pl)))return;
   const angle=Math.atan2(eye.x-x,eye.z-z)-heading;
   const idx=carView(angle,carViews.get(id));carViews.set(id,idx);
   const width=Math.abs(Math.sin(angle))*3.6+Math.abs(Math.cos(angle))*1.75;
@@ -613,7 +648,7 @@ export function cityLifeMesh(time,eye={x:0,z:0,yaw:0},carViews=new Map(),night=f
   car('station-moving-'+side,side*1.7,55+(side>0?t:46-t),side>0?0:Math.PI);
  }
  for(const [i,r] of cityStreets.entries()){
-  if(r.name==='Ponte Vecchio'||r.name.startsWith('Piazza'))continue;
+  if(roadMode(r)!=='traffic')continue;
   const a=r.points[0],end=r.points[1],dx=end.x-a.x,dz=end.z-a.z,len=Math.hypot(dx,dz);
   if(!len)continue;
   const heading=Math.atan2(dx,dz);
@@ -815,32 +850,49 @@ function buildCity(b,only=null){
  for(let i=1;i<rp.length;i++){
   const a=rp[i-1],c=rp[i];
   // Fixed outer edges avoid seams at the ends of the segments.
-  b.quad([-160,groundY,a.z],[a.x-half,groundY,a.z],[c.x-half,groundY,c.z],[-160,groundY,c.z],[.4,.36,.30],1);
-  b.quad([a.x+half,groundY,a.z],[1100,groundY,a.z],[1100,groundY,c.z],[c.x+half,groundY,c.z],[.4,.36,.30],1);
+  b.quad([-160,groundY,a.z],[a.x-half,groundY,a.z],[c.x-half,groundY,c.z],[-160,groundY,c.z],[.29,.27,.23],44);
+  b.quad([a.x+half,groundY,a.z],[1100,groundY,a.z],[1100,groundY,c.z],[c.x+half,groundY,c.z],[.29,.27,.23],44);
   strip(a,c,-half,half,waterY,[.20,.34,.37],5);
   for(const side of [-1,1]){
    const ax=a.x+side*half,cx=c.x+side*half;
    b.quad([ax,waterY,a.z],[cx,waterY,c.z],[cx,groundY,c.z],[ax,groundY,a.z],stone,3);
   }
  }
- function ribbon(pts,width,y,col,mat){
+ function ribbon(pts,width,y,col,mat,inner=0){
   for(let i=1;i<pts.length;i++){
    const a=pts[i-1],c=pts[i],dx=c.x-a.x,dz=c.z-a.z,l=Math.hypot(dx,dz)||1,ox=dz/l*width/2,oz=-dx/l*width/2;
    const steps=Math.ceil(l/2);
    for(let j=0;j<steps;j++){
     const t=j/steps,u=(j+1)/steps,m=(t+u)/2;
     const mx=a.x+dx*m,mz=a.z+dz*m;
-    if(lineDist(mx,mz,river.points)<half+2)continue;
+    if(lineDist(mx,mz,river.points)<half+2||urbanPlazas.some(pl=>inPlaza(mx,mz,pl)))continue;
     const x0=a.x+dx*t,z0=a.z+dz*t,x1=a.x+dx*u,z1=a.z+dz*u;
-    b.quad([x0-ox,y,z0-oz],[x0+ox,y,z0+oz],[x1+ox,y,z1+oz],[x1-ox,y,z1-oz],col,mat);
+    if(!inner)b.quad([x0-ox,y,z0-oz],[x0+ox,y,z0+oz],[x1+ox,y,z1+oz],[x1-ox,y,z1-oz],col,mat);
+    else for(const side of [-1,1]){
+     const f=inner/width,ix=ox*f*side,iz=oz*f*side,ex=ox*side,ez=oz*side;
+     b.quad([x0+ix,y,z0+iz],[x0+ex,y,z0+ez],[x1+ex,y,z1+ez],[x1+ix,y,z1+iz],col,mat);
+     b.quad([x0+ix,.035,z0+iz],[x1+ix,.035,z1+iz],[x1+ix,y,z1+iz],[x0+ix,y,z0+iz],col,mat);
+    }
    }
   }
  }
  for(const r of cityStreets){
-  ribbon(r.points,r.width+7,.005,[.52,.46,.36],1);
-  ribbon(r.points,r.width,.015,[.34,.32,.28],1);
+  const mode=roadMode(r);
+  ribbon(r.points,r.width+4,.14,[.57,.51,.42],42,r.width);
+  ribbon(r.points,r.width,.045,mode==='traffic'?[.25,.25,.23]:[.51,.45,.36],mode==='traffic'?41:43);
  }
- for(const p of cityPlaces.filter(p=>p.kind==='square'))b.box(p.x,.02,p.z,p.w,.06,p.d,[.56,.49,.39],1);
+ for(const pl of urbanPlazas){
+  const pts=pl.points;
+  for(let i=1;i<pts.length-1;i++){
+   const v=j=>[pts[j][0],.065,pts[j][1]];
+   b.quad(v(0),v(i),v(i+1),v(i+1),[.58,.51,.40],43);
+  }
+  // Narrow perimeter courses define the square without blocking its entrances.
+  for(let i=0;i<pts.length;i++){
+   const [x0,z0]=pts[i],[x1,z1]=pts[(i+1)%pts.length],dx=x1-x0,dz=z1-z0,l=Math.hypot(dx,dz),nx=-dz/l*.19,nz=dx/l*.19;
+   b.quad([x0,.073,z0],[x1,.073,z1],[x1+nx,.073,z1+nz],[x0+nx,.073,z0+nz],[.39,.35,.29],42);
+  }
+ }
  // Ponte Vecchio has an open pedestrian deck, three arches and shops at its edges.
  const bw=bridge.w,bd=bridge.d;
  b.box(bridge.x,-.12,bridge.z,bw+4,.4,bd,stone,3);
@@ -916,7 +968,7 @@ function buildCity(b,only=null){
    continue;
   }
   if(kind==='baptistery'){
-   const pt=(i,y,r)=>[x+Math.cos((i+.5)*Math.PI/4)*r,y,z+Math.sin((i+.5)*Math.PI/4)*r];
+   const pt=(i,y,r)=>[x+Math.cos((i+.5)*Math.PI/4)*r*cityScale,y*cityScale,z+Math.sin((i+.5)*Math.PI/4)*r*cityScale];
    for(let i=0;i<8;i++){
     for(const [lo,hi,col] of [[0,2,stone],[2,3,[.27,.39,.33]],[3,11,[.70,.69,.60]],[11,12,[.27,.39,.33]],[12,21,[.70,.69,.60]],[21,22,[.27,.39,.33]]])
      b.picture(pt(i,hi,14),pt(i+1,hi,14),pt(i+1,lo,14),pt(i,lo,14),tile(i%2?1:3,2),34);
