@@ -1,4 +1,4 @@
-import {buildStation,Mesh,stationStand,cityPlaces,cityBlocks,streetAt,river,landmarkMesh,cityLifeMesh,cityStreets,cityWalkers,urbanPlazas,roadMode,safeSpawn} from './geometry.js';
+import {buildStation,Mesh,stationStand,cityPlaces,cityBlocks,streetAt,river,landmarkMesh,cityLifeMesh,cityStreets,cityWalkers,urbanPlazas,roadMode,safeSpawn,cityExtras} from './geometry.js';
 const $=s=>document.querySelector(s), canvas=$('#view');
 const gl=canvas.getContext('webgl',{antialias:true});
 const modal=$('#modal'),goal=$('#goal');
@@ -144,7 +144,7 @@ function mapGoal(){
 function drawMap(el,large=false){
  const c=el.getContext('2d'),W=el.width,H=el.height;
  const goalPoint=mapGoal();
- const mapPoints=[{x:0,z:0},...cityStreets.flatMap(r=>r.points),...cityPlaces];
+ const mapPoints=[{x:0,z:0},...cityStreets.flatMap(r=>r.points),...cityPlaces,...cityExtras];
  const minX=Math.min(...mapPoints.map(q=>q.x-(q.w||0)/2))-18;
  const maxX=Math.max(...mapPoints.map(q=>q.x+(q.w||0)/2))+18;
  const minZ=Math.min(...mapPoints.map(q=>q.z-(q.d||0)/2))-12;
@@ -179,12 +179,12 @@ function drawMap(el,large=false){
  rect(0,26,16,30,'#ab987a');rect(0,45,24,14,'#c5b28e');
  rect(-9,0,27,24,'#675d50');
  for(let x of [-21.2,-16.3,-11.5,-6.7,-1])rect(x,0,1.3,24,'#c8b694');
- for(let q of [...cityBlocks,...cityPlaces]){
+ for(let q of [...cityBlocks,...cityPlaces,...cityExtras]){
   rect(q.x,q.z,q.w,q.d,q.kind==='square'?'#d6c19a':q.kind==='house'?'#71523b':'#8c6144');
  }
  function dot(x,z,r,color){let [a,b]=screen(x,z);c.beginPath();c.arc(a,b,r,0,Math.PI*2);c.fillStyle=color;c.fill();}
  function diamond(x,z,r,color){let [a,b]=screen(x,z);c.beginPath();c.moveTo(a,b-r);c.lineTo(a+r,b);c.lineTo(a,b+r);c.lineTo(a-r,b);c.closePath();c.fillStyle=color;c.fill();}
- for(let q of cityPlaces){
+ for(let q of [...cityPlaces,...cityExtras]){
   let [x,y]=screen(q.x,q.z);if(x<8||x>W-8||y<8||y>H-8)continue;
   diamond(q.x,q.z,large?6:3,'#f1d29a');
   if(large){c.font='15px system-ui';c.fillStyle='#fff0d3';c.strokeStyle='#30251d';c.lineWidth=3;c.textAlign='center';c.strokeText(q.name,x,y-9);c.fillText(q.name,x,y-9);}
