@@ -35,6 +35,11 @@ export class Mesh {
   data(){return new Float32Array(this.v);}
 }
 const stone=[.53,.47,.37],trim=[.28,.27,.25],dark=[.13,.16,.18],glass=[.28,.39,.43],metal=[.23,.25,.24],gold=[.62,.39,.17];
+function spriteStation(b,x,y,z,w,h,index,mat,axis='x'){
+ const uv=cell(index,3,mat===29?3:2);
+ if(axis==='z')b.picture([x,y+h,z-w/2],[x,y+h,z+w/2],[x,y,z+w/2],[x,y,z-w/2],uv,mat);
+ else b.picture([x-w/2,y+h,z],[x+w/2,y+h,z],[x+w/2,y,z],[x-w/2,y,z],uv,mat);
+}
 export function buildStation(){
   let b=new Mesh();
   // Platform and tracks
@@ -48,7 +53,8 @@ export function buildStation(){
   // Long canopy and repeating columns
   b.box(0,4.3,0,9,.22,24,dark,2);
   for(let z=-11;z<12;z+=4){
-    b.box(3.9,2.1,z,.23,4.2,.23,trim);
+    spriteStation(b,3.9,0,z,.46,4.2,1,29,'z');
+    spriteStation(b,3.9,0,z,.46,4.2,1,29,'x');
     b.box(0,4.05,z,8.8,.18,.16,metal);
     b.box(2.2,4.0,z,1.1,.07,.19,[.98,.78,.47],4);
     b.box(-5.4,2,z,.24,4,.24,trim);
@@ -59,29 +65,15 @@ export function buildStation(){
   b.box(4.29,.35,0,.22,.7,24,trim,3);
   b.box(4.25,3.55,0,.28,.16,24,trim,3);
   for(let z=-10;z<12;z+=3.8){
-    b.box(4.28,1.94,z,.16,2.35,2.45,trim);
-    b.box(4.17,1.96,z,.08,2.04,2.12,glass,5);
-    for(const zz of [z-.7,z,z+.7])b.box(4.10,1.96,zz,.07,2.08,.055,metal);
-    b.box(4.10,2.2,z,.07,.07,2.15,metal);
-    b.box(4.12,.84,z,.48,.14,2.6,stone,3);
-    b.box(4.15,2.05,z+1.67,.42,4.1,.42,stone,3);
+    spriteStation(b,4.20,.78,z,2.5,2.65,4,29,'z');
+    spriteStation(b,4.15,0,z+1.67,.42,4.1,1,29,'z');
   }
-  // Train on adjacent track
-  b.box(-4.3,1.35,-1,1.6,2.7,20,[.55,.59,.59],0);
-  b.box(-3.48,.63,-1,.035,.28,19.8,[.34,.13,.12]);
-  for(let z=-10;z<9;z+=1.55)b.box(-3.47,1.83,z,.045,.75,1.05,glass,5);
-  // Silver roof, window frames, doors and carriage joints.
-  b.oval(-4.3,2.64,-1,.81,.34,10,[.53,.56,.54],0);
-  for(let z=-10;z<9;z+=1.55){
-    b.box(-3.43,1.83,z,.07,.84,1.15,metal);
-    b.box(-3.38,1.84,z,.045,.69,1.00,glass,5);
-    b.box(-3.35,2.05,z,.035,.035,1.0,metal);
-  }
-  for(const z of [-8,1,8]){
-    b.box(-3.39,1.32,z,.10,2.25,.78,trim);
-    b.box(-3.32,1.78,z,.06,.70,.58,glass,5);
-    b.box(-3.28,1.15,z+.25,.055,.27,.055,gold);
-  }
+  // Carriage volume with painted side panels and aligned door illustrations.
+  b.box(-4.3,1.35,-1,1.6,2.7,20,[.55,.59,.59]);
+  for(let z=-10.95;z<8.9;z+=3.32)
+   spriteStation(b,-3.485,.08,z+1.66,3.32,2.57,0,30,'z');
+  for(const z of [-8,1,8])
+   spriteStation(b,-3.46,.06,z,.82,2.32,1,30,'z');
   // Parked consist on the third track.
   b.box(-13.9,1.28,-1,1.8,2.65,20,[.49,.53,.52]);
   b.box(-13.9,2.65,-1,1.85,.22,19.8,metal);
@@ -113,9 +105,7 @@ export function buildStation(){
   }
   // Waiting room seats and the folded newspaper, on the right of the passage.
   for(const z of [18,20,22]){
-    b.box(2.8,.52,z,1.05,.14,1.65,[.34,.23,.16]);
-    b.box(3.28,.88,z,.14,.66,1.65,[.38,.26,.17]);
-    for(const zz of [z-.55,z+.55]) b.box(2.8,.25,zz,.72,.50,.10,metal);
+    spriteStation(b,2.8,0,z,1.85,1.05,0,29,'z');
   }
   b.box(2.65,.615,20,.52,.045,.72,[.76,.70,.57]);
   b.box(2.65,.642,19.77,.44,.012,.07,[.22,.19,.16]);
@@ -124,9 +114,7 @@ export function buildStation(){
   // Glass roof panels and clock above the exit
   b.box(4.5,5.43,25,5.5,.07,24,[.40,.51,.55],5);
   for(let z=13;z<37;z+=1.4)b.box(4.5,5.36,z,5.5,.06,.055,metal);
-  b.oval(0,4.65,37.76,.52,.52,.08,[.73,.69,.59]);
-  b.box(0,4.67,37.64,.045,.34,.035,dark);
-  b.box(.13,4.65,37.63,.28,.045,.035,dark);
+  spriteStation(b,0,4.12,37.68,1.04,1.04,2,30);
   // Forecourt
   b.box(0,-.16,45,24,.32,14,[.36,.37,.35],1);
   b.box(-12,1.1,45,.28,2.2,14,stone,3);
@@ -156,13 +144,7 @@ export function buildStation(){
     b.box(x,2.5,51.62,1.8,3.1,.1,glass,5);
     b.box(x,2.5,51.55,.07,3.1,.09,metal);
   }
-  b.box(4,.07,46,.65,.14,.65,metal);
-  b.box(4,.25,46,.37,.38,.37,metal);
-  b.box(4,1.72,46,.12,3.4,.12,metal);
-  b.box(4,3.42,46,.47,.12,.47,metal);
-  b.box(4,3.72,46,.34,.50,.34,[.85,.64,.34],4);
-  b.box(4,4.0,46,.56,.12,.56,metal);
-  b.oval(4,4.13,46,.14,.19,.14,metal);
+  streetLamp(b,4,46);
   // Printed sheet fixed to the pole
   b.box(4,1.62,45.89,.48,.60,.025,[.76,.68,.53],3);
   b.box(4,1.67,45.87,.36,.40,.018,[.33,.29,.24]);
@@ -182,28 +164,13 @@ export function buildStation(){
   b.box(7.48,4.84,24,.42,.18,13.6,stone,3);
   b.box(7.48,.10,24,.44,.2,13.6,trim);
   // Wall clock and departure board above the exit.
-  b.oval(0,4.68,37.67,.67,.67,.12,metal);
-  b.quad([-.55,4.13,37.52],[.55,4.13,37.52],[.55,5.23,37.52],[-.55,5.23,37.52],[.7,.6,.4],8);
-  b.box(-4.9,3.55,37.72,3.4,1.3,.16,metal);
-  b.quad([-6.52,2.98,37.61],[-3.28,2.98,37.61],[-3.28,4.12,37.61],[-6.52,4.12,37.61],[.5,.4,.3],9);
+  spriteStation(b,-4.9,2.9,37.60,3.4,1.3,1,30);
+  for(const x of [-9,-5,5,9])spriteStation(b,x,.35,51.48,1.9,3.3,3,29);
   // Planters and clipped hedges along the edge of the forecourt.
-  for(let z=40;z<51;z+=2.2){
-    b.box(-9.8,.26,z,1.2,.52,1.95,stone,3);
-    b.box(-9.8,.53,z,1.28,.13,2.02,trim);
-    b.box(-9.8,.87,z,1.02,.65,1.75,[.19,.28,.16],10);
-    for(let i=0;i<5;i++){
-      let zz=z-.66+i*.33;
-      b.oval(-9.8,.99,zz,.52,.33,.32,[.24,.33,.18],10);
-    }
-  }
+  for(let z=40;z<51;z+=2.2)spriteSide(b,-9.8,0,z,2.1,1.55,8,'z');
   // Seats and waste bins on the platform.
-  for(const z of [-5,3]){
-    b.box(3.12,.52,z,.75,.13,1.65,[.39,.24,.14]);
-    b.box(3.48,.87,z,.12,.65,1.65,[.38,.23,.14]);
-    for(const zz of [z-.55,z+.55])b.box(3.12,.25,zz,.54,.5,.1,metal);
-  }
-  b.box(3.15,.42,8,.50,.84,.50,metal);
-  b.box(3.15,.86,8,.56,.10,.56,trim);
+  for(const z of [-5,3])spriteStation(b,3.12,0,z,1.8,1.05,0,29,'z');
+  spriteStation(b,3.15,0,8,.5,.9,5,30,'z');
   b.box(-9.1,-.4,-34,3.8,.16,92,[.22,.23,.22],1);
   for(const x of [-10.15,-8.05])b.box(x,-.25,-34,.1,.12,92,metal);
   // Island platforms and the transverse head concourse, behind the buffers.
@@ -233,13 +200,9 @@ export function buildStation(){
   // Platform number signs, readable from the head concourse.
   const segments=[[0,1,1,0],[.5,.5,0,1],[.5,-.5,0,1],[0,-1,1,0],[-.5,-.5,0,1],[-.5,.5,0,1],[0,0,1,0]];
   const digits=[[1,2],[0,1,6,4,3],[0,1,6,2,3],[5,6,1,2]];
-  for(const [i,x] of [-1,-6.7,-11.5,-16.3].entries()){
-   b.box(x,2.9,10.5,.62,.75,.10,[.12,.20,.27]);
+  for(const x of [-1,-6.7,-11.5,-16.3]){
+   spriteStation(b,x,2.52,10.56,.68,.82,5,29);
    b.box(x,3.8,10.5,.045,1.1,.045,metal);
-   for(const k of digits[i]){
-    const [dx,dy,h,v]=segments[k];
-    b.box(x+dx*.27,2.9+dy*.24,10.57,h?.27:.055,v?.24:.055,.025,[.9,.8,.55]);
-   }
   }
   // Buffer stops at the terminal end. Tracks never enter the forecourt.
   for(const x of [-4.3,-9.1,-13.9,-18.7]){
@@ -248,11 +211,6 @@ export function buildStation(){
    b.box(x,.83,10.95,2.65,.23,.38,[.57,.14,.10]);
   }
   function ironColor(){return [.22,.23,.22];}
-  // Slatted timber seats on cast iron supports.
-  for(const z of [18,20,22]){
-   for(let i=0;i<5;i++)b.box(2.38+i*.19,.605,z,.15,.035,1.62,[.39+i*.012,.23+i*.009,.13]);
-   for(let i=0;i<3;i++)b.box(3.19,.78+i*.18,z,.035,.13,1.62,[.42,.25,.14]);
-  }
   // Continuous ground beneath the street blocks.
   b.box(0,-.43,78,72,.4,54,[.35,.32,.28],1);
   // The main street and cross street use three reusable building types.
@@ -330,8 +288,7 @@ export function buildStation(){
   for(let z=55;z<94;z+=8){
    if(z>73&&z<83)continue;
    for(const x of [-3.7,3.7]){
-    b.box(x,.12,z,.48,.24,.48,metal);b.box(x,1.65,z,.10,3.1,.10,metal);
-    b.box(x,3.3,z,.32,.5,.32,[.83,.64,.34],4);b.box(x,3.58,z,.5,.1,.5,metal);
+    streetLamp(b,x,z);
    }
   }
   return b.data();
@@ -457,40 +414,18 @@ function facadeBox(b,x,z,w,h,d,index){
  b.picture([a,h,g],[a,h,f],[a,0,f],[a,0,g],uv,20);
  b.picture([c,h,f],[c,h,g],[c,0,g],[c,0,f],uv,20);
 }
-function carMesh(b,x,z,dir=1,tone=0){
- for(let side of [-1,1])spriteSide(b,x,0,z+side*.78,3.8,1.65,tone%2?4:3);
- const colors=[[.40,.22,.17],[.24,.34,.37],[.57,.49,.35],[.29,.31,.23]];
- const c=colors[tone%4], glassCar=[.20,.29,.32], rubber=[.13,.14,.14];
- const box=(dx,y,dz,w,h,d,col,m=16)=>b.box(x+dx*dir,y,z+dz*dir,w,h,d,col,m);
- box(0,.48,0,3.55,.47,1.48,c);
- box(-.12,.87,0,1.85,.56,1.32,c);
- for(let side of [-1,1]){
-  box(-.12,.91,side*.672,1.56,.36,.025,glassCar,5);
-  box(-.12,.91,side*.69,.055,.38,.03,c);
-  for(let dx of [-1.12,1.12])box(dx,.29,side*.72,.48,.48,.19,rubber);
- }
- box(.82,.92,0,.035,.35,1.17,glassCar,5);
- box(-1.06,.92,0,.035,.35,1.17,glassCar,5);
- for(let dz of [-.49,.49]){
-  box(1.79,.52,dz,.04,.16,.29,[.86,.73,.43],4);
-  box(-1.79,.52,dz,.04,.14,.26,[.55,.15,.10],4);
- }
+const cell=(i,cols,rows)=>[(i%cols+.008)/cols,(Math.floor(i/cols)+.008)/rows,((i%cols)+.992)/cols,(Math.floor(i/cols)+.992)/rows];
+function spriteFace(b,x,y,z,w,h,uv,mat,rightX=1,rightZ=0){
+ const l=w/2;
+ b.picture([x-rightX*l,y+h,z-rightZ*l],[x+rightX*l,y+h,z+rightZ*l],
+  [x+rightX*l,y,z+rightZ*l],[x-rightX*l,y,z-rightZ*l],uv,mat);
 }
 function streetLamp(b,x,z){
  spriteSide(b,x,0,z,1.7,3.8,0);
  spriteSide(b,x,0,z,1.7,3.8,0,'z');
- b.box(x,.12,z,.48,.24,.48,metal,16);
- b.box(x,.38,z,.25,.35,.25,metal,16);
- b.box(x,1.75,z,.105,2.7,.105,metal,16);
- b.box(x,3.02,z,.34,.12,.34,metal,16);
- b.box(x,3.30,z,.28,.48,.28,[.78,.61,.32],4);
- for(let dx of [-.16,.16])for(let dz of [-.16,.16])
-  b.box(x+dx,3.3,z+dz,.035,.5,.035,metal,16);
- b.box(x,3.56,z,.42,.13,.42,metal,16);
- b.box(x,3.66,z,.18,.12,.18,metal,16);
 }
 function cityFurniture(b){
- parkedCars.forEach((c,i)=>carMesh(b,c.x,c.z,1,i));
+
  for(let z=123;z<=183;z+=20)for(let x=-64;x<=64;x+=20){
   streetLamp(b,x,z-3.65);
   b.box(x+1.1,.38,z-3.75,.12,.76,.12,metal,16);
@@ -511,26 +446,42 @@ function cityFurniture(b){
   }
  });
 }
-export function cityLifeMesh(time){
- const b=new Mesh();
- // Traffic runs along the east-west streets, within their road width.
+export function cityLifeMesh(time,eye={x:0,z:0,yaw:0}){
+ const b=new Mesh(),rx=Math.cos(eye.yaw),rz=-Math.sin(eye.yaw);
+ function car(x,z,dir){
+  const vx=eye.x-x,vz=eye.z-z,front=vx*dir,side=vz*dir;
+  const facing=dir*rx;
+  let index;
+  if(Math.abs(front)>Math.hypot(vx,vz)*.88)index=front>0?0:4;
+  else if(Math.abs(front)<Math.hypot(vx,vz)*.38)index=facing>=0?2:6;
+  else index=front>0?(facing>=0?7:1):(facing>=0?3:5);
+  const width=index===0||index===4?1.8:Math.abs(front)>Math.abs(side)?2.7:3.8;
+  spriteFace(b,x,0,z,width,1.6,cell(index,4,2),26,rx,rz);
+ }
+ // Scooters sit between the parked cars on the curb.
+ for(let z=123;z<=183;z+=20)for(let x=-50;x<=50;x+=32)
+  spriteFace(b,x,0,z+2.55,1.65,1.15,cell((Math.round(x+50)/32)%2?7:6,3,3),29,rx,rz);
+ // Painted street benches at the squares.
+ for(const q of cityPlaces.filter(q=>q.kind==='square'))
+  spriteFace(b,q.x+3,0,q.z-4,1.9,1.05,cell(0,3,3),29,rx,rz);
+ for(const c of parkedCars)car(c.x,c.z,1);
  for(let i=0;i<4;i++){
-  let phase=(time*(2.2+i*.35)+i*31)%136;
-  let dir=i%2?-1:1, x=dir*(phase-68);
-  carMesh(b,x,123+i*20-.8,dir,i);
+  const phase=(time*(2.2+i*.35)+i*31)%136,dir=i%2?-1:1;
+  car(dir*(phase-68),123+i*20-.8,dir);
  }
- // Small articulated pigeons, with wings changing angle in flight.
  for(let i=0;i<9;i++){
-  let a=time*.42+i*2.39,x=20+Math.cos(a)*(3+i*.55),
-      z=153+Math.sin(a)*(3+i*.4), y=1.5+(i%3)*.65+Math.sin(a*2)*.24;
-  spriteSide(b,x,y-.25,z, .75,.65,6);
-  let f=Math.sin(time*10+i)*.22, c=[.32,.34,.34];
-  b.box(x,y,z,.17,.12,.30,c,16);
-  b.box(x,y+.045,z-.15,.10,.10,.10,[.24,.31,.28],16);
-  for(let side of [-1,1])
-   b.quad([x+side*.06,y,z-.09],[x+side*.36,y+f,z-.04],
-     [x+side*.31,y+f*.85,z+.11],[x+side*.06,y,z+.10],c,16);
+  const a=time*.42+i*2.39,x=20+Math.cos(a)*(3+i*.55),
+   z=153+Math.sin(a)*(3+i*.4),y=1.5+(i%3)*.65+Math.sin(a*2)*.24;
+  let uv=cell((Math.floor(time*10)+i)%8,4,2);
+  if(-Math.sin(a)*rx<0)uv=[uv[2],uv[1],uv[0],uv[3]];
+  spriteFace(b,x,y-.22,z,.75,.48,uv,28,rx,rz);
  }
+ // The sculpture is attached to the same corner as the masonry bracket.
+ const p=cityPlaces.find(p=>p.name==='Palazzo Vecchietti');
+ const bx=p.x+p.w/2+.20,bz=p.z-p.d/2-.18;
+ const ang=Math.atan2(eye.z-bz,eye.x-bx);
+ const view=Math.abs(ang)>2.35?0:Math.abs(ang)<.75?2:1;
+ spriteFace(b,bx,3.72,bz,1.12,1.32,cell(view,3,2),27,rx,rz);
  return b.data();
 }
 function buildCity(b,only=null){
@@ -577,14 +528,11 @@ function buildCity(b,only=null){
    b.quad([-5.5,y0,z0],[5.5,y0,z0],[5.5,y1,z1],[-5.5,y1,z1],bridgeStone,3);
   }
  }
- for(let xx of [-5.53,5.53]){
-  b.picture([xx,4.8,185.5],[xx,4.8,200.5],[xx,-3.6,200.5],[xx,-3.6,185.5],tile(1,2),22);
- }
  for(let xx of [-4.6,4.6]){
   b.box(xx,.36,193,.42,.72,15,stone,3);
   for(let zz=187.8;zz<=198.5;zz+=2.7){
    let h=2.1+Math.abs(Math.sin(zz))*1.4;
-   b.box(xx,h/2+.12,zz,1.65,h,2.55,[.58,.39,.21],14);
+   facadeBox(b,xx,zz,1.65,h+.12,2.55,1);
    b.box(xx,1.45,zz,1.74,1.1,1.45,[.26,.19,.12]);
    b.box(xx,h+.23,zz,1.95,.28,2.8,roof);
   }
@@ -600,14 +548,6 @@ function buildCity(b,only=null){
   let {x,z,w,d,h,kind}=p;
   if(kind==='bridge')continue;
   b.box(x,-.015,z,w+1.6,.16,d+1.6,[.52,.46,.36],1);
-  const storyArt={
-   'Santa Maria Maggiore':0,'Palazzo Pucci · finestra murata':1,
-   'Ospedale degli Innocenti':2,'Colonna della Giustizia':3
-  };
-  if(p.name in storyArt){
-   const f=z-d/2-.45,top=kind==='square'?8:h*1.25;
-   b.picture([x-w/2,top,f],[x+w/2,top,f],[x+w/2,0,f],[x-w/2,0,f],tile(storyArt[p.name],2),25);
-  }
   if(kind==='square'){
    for(let xx of [x-w/2+1,x+w/2-1])for(let zz of [z-d/2+1,z+d/2-1]){
     b.box(xx,.15,zz,.5,.3,.5,metal);b.box(xx,1.5,zz,.1,2.7,.1,metal);b.box(xx,2.9,zz,.35,.45,.35,gold);
@@ -625,14 +565,17 @@ function buildCity(b,only=null){
   // Lamp posts at the edge of each sidewalk.
   for(let zz of [z-d/2-.55,z+d/2+.55]){
    let xx=x+w/2+.55;
-   b.box(xx,.12,zz,.38,.24,.38,metal);
-   b.box(xx,1.5,zz,.09,2.8,.09,metal);
-   b.box(xx,2.92,zz,.28,.40,.28,gold);
-   b.box(xx,3.15,zz,.39,.10,.39,metal);
+   streetLamp(b,xx,zz);
   }
   let col=kind==='dome'||kind==='church'?[.68,.61,.49]:walls[Math.abs(Math.round(x+z))%3];
   if(kind==='house')facadeBox(b,x,z,w,h,d,Math.abs(Math.round(x/20+z))%4);
-  else b.box(x,h/2,z,w,h,d,col,14);
+  else if(kind==='palace')facadeBox(b,x,z,w,h,d,0);
+  else if(kind==='church'||kind==='loggia'||kind==='tower')facadeBox(b,x,z,w,h,d,3);
+  else if(kind==='dome'){
+   b.box(x,h/2,z,w,h,d,col,14);
+   b.picture([x-w/2,h,z-d/2-.02],[x+w/2,h,z-d/2-.02],
+    [x+w/2,0,z-d/2-.02],[x-w/2,0,z-d/2-.02],[.124,.273,.469,.487],31);
+  }else b.box(x,h/2,z,w,h,d,col,14);
   b.box(x,h,z,w+.45,.35,d+.45,stone);
   b.box(x,h+.4,z,w+.3,.45,d+.3,roof);
   if(kind==='house'||kind==='palace'){
@@ -646,7 +589,7 @@ function buildCity(b,only=null){
     b.box(x+w*.24,h+1.62,z+d*.22,.74,.18,.74,roof);
    }
   }
-  for(let yy=3.5;kind!=='house'&&yy<h-1;yy+=3){
+  for(let yy=3.5;kind!=='house'&&kind!=='palace'&&kind!=='church'&&kind!=='loggia'&&kind!=='tower'&&kind!=='dome'&&yy<h-1;yy+=3){
    for(let xx=x-w/2+1;xx<x+w/2-.5;xx+=2){
     for(let side of [-1,1]){
      b.box(xx,yy,z+side*(d/2+.05),1.1,1.8,.12,trim);
@@ -661,7 +604,7 @@ function buildCity(b,only=null){
     b.box(x+side*(w/2+.14),yy,zz,.1,1.5,.8,glass,5);
    }
   }
-  if(kind!=='house')b.box(x,1.4,z-d/2-.08,1.8,2.8,.18,[.27,.17,.10]);
+  if(kind==='dome')b.box(x,1.4,z-d/2-.08,1.8,2.8,.18,[.27,.17,.10]);
   if(kind==='dome'){
    b.box(x,h+1,z,w*.65,2,d*.7,stone);
    // Octagonal terracotta dome with stone ribs and a lantern.
@@ -669,7 +612,7 @@ function buildCity(b,only=null){
    const point=(i,y,r)=>[x+w*.21+Math.cos(i*Math.PI/4)*w*.25*r,h+2+y*1.35,z+Math.sin(i*Math.PI/4)*d*.33*r];
    for(let i=0;i<8;i++)for(let j=0;j<levels.length-1;j++){
     let [y,r]=levels[j],[yy,rr]=levels[j+1];
-    b.quad(point(i,y,r),point(i+1,y,r),point(i+1,yy,rr),point(i,yy,rr),[.58,.31,.19]);
+    b.quad(point(i,y,r),point(i+1,y,r),point(i+1,yy,rr),point(i,yy,rr),[.58,.31,.19],24);
     let a=point(i,y,r*1.005),d1=point(i+.035,y,r*1.005),c=point(i+.035,yy,rr*1.005),e=point(i,yy,rr*1.005);
     b.quad(a,d1,c,e,stone);
    }
@@ -688,12 +631,6 @@ function buildCity(b,only=null){
   }else if(kind==='tower'){
    b.box(x-w*.25,h+2,z,2.5,4,2.5,stone);
    b.box(x-w*.25,h+4.1,z,2.9,.4,2.9,roof);
-  }
-  if(p.name==='Palazzo Vecchietti'||p.name==='Duomo'||p.name==='Palazzo Pitti'){
-   const k=p.name==='Duomo'?0:p.name==='Palazzo Vecchietti'?2:3;
-   const top=p.name==='Duomo'?h+13:h+.6;
-   const f=z-d/2-.4;
-   b.picture([x-w/2,top,f],[x+w/2,top,f],[x+w/2,0,f],[x-w/2,0,f],tile(k,2),22);
   }
   if(kind==='loggia'){
    const f=z-d/2-.65;
@@ -722,26 +659,13 @@ function buildCity(b,only=null){
      b.quad(v(rad,a),v(rad+.21,a),v(rad+.21,aa),v(rad,aa),stone,3);
     }
    }
-   for(let yy=3.5;kind!=='house'&&yy<h-1;yy+=3){
+   for(let yy=3.5;kind!=='house'&&kind!=='palace'&&kind!=='church'&&kind!=='loggia'&&kind!=='tower'&&kind!=='dome'&&yy<h-1;yy+=3){
     for(let xx=x-w/2+1;xx<x+w/2-.5;xx+=2)arch(xx,yy+.65,.43,0);
     for(let zz=z-d/2+1;zz<z+d/2-.5;zz+=2)arch(zz,yy+.65,.43,1);
    }
-   const bx=x+w/2+.20,bz=z-d/2-.18,bronze=[.25,.25,.15];
-   b.box(bx,3.8,bz,.7,.25,.7,stone,3);
-   b.oval(bx,4.27,bz,.22,.35,.19,bronze);
-   b.oval(bx,4.65,bz,.16,.17,.16,bronze);
-   for(let s of [-1,1]){
-    b.oval(bx+s*.15,4.78,bz,.06,.15,.06,bronze);
-    b.oval(bx+s*.19,4.05,bz-.09,.12,.19,.15,bronze);
-   }
+
   }
-  if(kind==='church'||kind==='dome'){
-   for(let yy=1;yy<h;yy+=1.3){
-    b.box(x,yy,z-d/2-.04,w,.14,.10,[.30,.38,.32]);
-    b.box(x+w/2+.04,yy,z,.10,.14,d,[.30,.38,.32]);
-   }
-   b.oval(x, h*.66,z-d/2-.13,.85,.85,.12,[.24,.32,.30],5);
-  }
+
  }
 }
 
