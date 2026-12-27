@@ -489,6 +489,21 @@ for(let i=0;i<detachedHouses.length;i++){
   }
  }
 }
+// Close gaps along street fronts with adjoining buildings, keeping routes clear.
+for(const [ri,r] of cityStreets.entries())for(let j=1;j<r.points.length;j++){
+ const a=r.points[j-1],c=r.points[j],dx=c.x-a.x,dz=c.z-a.z,len=Math.hypot(dx,dz);
+ if(len<12)continue;
+ for(let t=4;t<len-3;t+=8.2)for(const side of [-1,1]){
+  const w=7.8,d=7.8,nx=dz/len,nz=-dx/len;
+  const off=r.width/2+2.2+(Math.abs(nx)*w+Math.abs(nz)*d)/2;
+  const x=a.x+dx*t/len+nx*side*off,z=a.z+dz*t/len+nz*side*off;
+  if(z<120||lineDist(x,z,river.points)<river.width/2+7)continue;
+  if(cityStreets.some(v=>roadHitsBox(x,z,w,d,v)))continue;
+  if([...cityPlaces,...cityExtras,...cityBlocks].some(v=>Math.abs(x-v.x)<(w+v.w)/2+.15&&Math.abs(z-v.z)<(d+v.d)/2+.15))continue;
+  if(urbanPlazas.some(pl=>inPlaza(x,z,pl)))continue;
+  cityBlocks.push({x,z,w,d,h:9+((ri+j+Math.floor(t))%4)*1.5,kind:'house'});
+ }
+}
 // Keep the full designed piazza footprint clear of procedural infill.
 for(let i=cityBlocks.length-1;i>=0;i--){
  const b=cityBlocks[i];
@@ -856,11 +871,24 @@ function squareDetails(b){
     b.oval(p.x+dx,.39,p.z,1.5,.06,1.5,[.24,.39,.42],5);
    }
   }else if(p.name==='Piazza della Repubblica'){
-   // The triumphal arch and central column give the square a clear silhouette.
-   const x=p.x-p.w*.37,z=p.z;
-   for(const dz of [-3.1,3.1])b.box(x,3.4,z+dz,2.4,6.8,2,stone,3);
-   b.box(x,7.1,z,2.8,1.7,8.5,stone,3);
-   b.box(x,8.1,z,3.2,.35,9,trim);
+   // The Arcone belongs to a continuous frontage at the eastern end.
+   const x=p.x,z=p.z+p.d/2+2.8,w=p.w+8,opening=7,depth=4,top=12;
+   for(const side of [-1,1]){
+    const wing=(w-opening)/2,xx=x+side*(opening/2+wing/2);
+    facadeBox(b,xx,z,wing,top,depth,0,0,'palace');
+    roof(b,xx,top+.15,z,wing+.4,depth+.4,1.1);
+    b.box(xx,.22,z,wing+.15,.44,depth+.15,stone,3);
+   }
+   b.box(x,10.4,z,opening,3.2,depth,stone,3);
+   b.box(x,12.2,z,opening+.8,.45,depth+.5,trim);
+   for(let j=0;j<20;j++){
+    const a=j*Math.PI/20,c=(j+1)*Math.PI/20;
+    const xx=t=>x-opening/2*Math.cos(t),yy=t=>5.3+3.4*Math.sin(t);
+    for(const zz of [z-depth/2,z+depth/2])
+     b.quad([xx(a),yy(a),zz],[xx(c),yy(c),zz],[xx(c),8.9,zz],[xx(a),8.9,zz],stone,3);
+    b.quad([xx(a),yy(a),z-depth/2],[xx(c),yy(c),z-depth/2],
+     [xx(c),yy(c),z+depth/2],[xx(a),yy(a),z+depth/2],stone,3);
+   }
    paintedStatue(b,p.x,p.z,0,4.7,4.2);
   }else if(p.name==='Santa Croce'||p.name==='San Lorenzo'){
    paintedStatue(b,p.x-p.w/2-2,p.z,0,4.2,3.2);
