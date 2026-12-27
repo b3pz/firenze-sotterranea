@@ -41,7 +41,8 @@ void main(){
  vec3 f=vec3(sin(angles.x)*cos(angles.y),sin(angles.y),cos(angles.x)*cos(angles.y));
  vec3 r=vec3(cos(angles.x),0.,-sin(angles.x));
  vec3 u=vec3(-sin(angles.x)*sin(angles.y),cos(angles.y),-cos(angles.x)*sin(angles.y));
- vec3 ray=normalize(f+r*screen.x*aspect/1.35+u*screen.y/1.35);
+ float zoom=max(1.,aspect/1.777)*1.025;
+ vec3 ray=normalize(f+r*screen.x*aspect/(1.35*zoom)+u*screen.y/(1.35*zoom));
  float hit=100.;
  // Intersections with the floor, canopy, wall, train and end wall.
  if(abs(ray.y)>.0001){
