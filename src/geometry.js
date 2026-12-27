@@ -649,7 +649,7 @@ function buildCity(b,only=null){
   }
   if(kind==='palace'){
    // Rusticated courses, arched window heads and a projecting corner sculpture.
-   for(let yy=3;yy<h;yy+=3)b.box(x,yy,z,w+.22,.15,d+.22,stone,3);
+   // The painted stone courses are already part of the facade artwork.
    function arch(cx,base,rad,side){
     const P=(u,y)=>side===0?[cx+u,y,z-d/2-.23]:[x+w/2+.23,y,cx+u];
     for(let i=0;i<10;i++){
