@@ -4,7 +4,7 @@
 header,aside,footer{position:absolute;text-shadow:0 2px 6px #100e0b;pointer-events:none}header{top:18px;left:20px}small{color:#dfbb83;letter-spacing:.13em;font-weight:700;font-size:10px}h1{font:500 27px Georgia;margin:3px 0}aside{bottom:68px;left:20px;background:#1a1715d9;border-left:2px solid #d5ab73;padding:10px 15px;max-width:380px}footer{bottom:14px;left:20px;font-size:12px;background:#191615b8;padding:8px}nav{position:absolute;right:16px;top:16px;display:flex;gap:8px}button{background:#28211d;color:#f2e3ca;border:1px solid #957a59;border-radius:4px;padding:9px 13px;cursor:pointer;font:inherit}button:focus-visible,button.selected{outline:2px solid #f0c482;background:#4b3828}#action{position:absolute;right:18px;bottom:18px}#overlay{position:absolute;inset:0;background:#100e10a8;display:grid;place-items:center;padding:16px}#overlay[hidden]{display:none}article{width:min(490px,100%);background:#211c19;border:1px solid #8b7051;padding:25px;box-shadow:0 10px 60px #0008}article h2{font:500 27px Georgia;margin:8px 0}article p{line-height:1.55}#detail{height:150px;background-size:240%;border:1px solid #806344;margin:12px 0}#detail[hidden]{display:none}#choices{display:grid;gap:8px;margin-top:18px}#touch{display:none;position:absolute;right:16px;bottom:65px;gap:6px}#touch button{touch-action:none}@media(pointer:coarse){#touch{display:flex}footer{display:none}aside{bottom:18px;max-width:53%;font-size:12px}nav{top:65px}#action{bottom:18px}}
 </style></head><body>
 <canvas id="view" tabindex="0" aria-label="Ambiente illustrato interattivo"></canvas>
-<header><small>FIRENZE SOTTERRANEA · CAPITOLO ZERO</small><h1 id="zone">Banchina</h1></header>
+<header><small><span id="chapter">FIRENZE SOTTERRANEA · CAPITOLO ZERO</span></small><h1 id="zone">Banchina</h1></header>
 <nav><button id="hint">Virgilio</button><button id="reset">Ricomincia</button></nav>
 <aside><small>INCARICO</small><div id="objective">Raggiungi la sala d’attesa.</div></aside>
 <footer>WASD · cammina · Shift accelera · Frecce · guarda / scegli · Spazio · azione</footer>
@@ -32,7 +32,7 @@ void main(){
  vec3 u=vec3(-sin(angles.x)*sin(angles.y),cos(angles.y),-cos(angles.x)*sin(angles.y));
  float zoom=max(1.,aspect/1.777)*1.025;
  float horizon=zone<.5?.59:(zone<1.5?.60:(zone<2.5?.67:.65));
- vec3 ray=normalize(f+r*screen.x*aspect/(1.35*zoom)+u*((screen.y/zoom-(2.*horizon-1.))/1.35));
+ vec3 ray=normalize(f+r*screen.x*aspect/(1.35*zoom)+u*((screen.y/zoom+(zone>=2.5?1.:-1.)*(2.*horizon-1.))/1.35));
  float hit=100.;
  if(abs(ray.y)>.0001){
  float t=-eye.y/ray.y;if(t>.05)hit=min(hit,t);
@@ -49,7 +49,7 @@ void main(){
  vec3 color=texture2D(plate,clamp(uv,vec2(.001),vec2(.999))).rgb;
  if(abs(world.y)<.02){
  vec2 tile=1.-abs(mod(world.xz*vec2(.33,.30),2.)-1.);
- vec3 paint=texture2D(plate,vec2(.35+tile.x*.30,.80+tile.y*.18)).rgb;
+ vec3 paint=texture2D(plate,zone>=2.5?vec2(.59+tile.x*.25,.94+tile.y*.055):vec2(.35+tile.x*.30,.80+tile.y*.18)).rgb;
  float edge=max(max(uv.y-.94,0.)/.06,max(max(-uv.x,uv.x-1.),0.)/.035);
  color=mix(color,paint,smoothstep(0.,1.,edge));
  float shadow=length((world.xz-npc.xy)/vec2(.40,.32));
@@ -117,7 +117,7 @@ let zone=0,stage=0,p={x:0,z:-9,yaw:0,pitch:0},keys=new Set(),modal=false,choices
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 const names=['Banchina','Sala d’attesa','Piazzale della stazione','Via degli Strozzi','Palazzo Vecchietti'];
 function ui(){
- $('#zone').textContent=names[zone];
+ $('#zone').textContent=names[zone];$('#chapter').textContent='FIRENZE SOTTERRANEA · '+(zone>=3?'CAPITOLO 1':'CAPITOLO ZERO');
  $('#objective').textContent=zone===0?'Raggiungi la sala d’attesa.':zone===1?(stage<1?'Trova il giornale sulla panca a destra.':'Prosegui verso l’uscita.'):zone===2?(stage<2?'Esamina la fotografia sul lampione.':stage<3?'Comunica l’indizio alla polizia.':'Segui la pista verso Via degli Strozzi.'):zone===3?(observed?'Raggiungi Palazzo Vecchietti.':'Osserva il diavolino. Premi Spazio.'):solved?'Capitolo 1 completato.':!envelope?'Esamina la busta nella porta.':'Confronta gli indizi e scegli la prossima destinazione.';
 }
 function close(){modal=false;$('#overlay').hidden=true;keys.clear();canvas.focus()}
