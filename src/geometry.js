@@ -42,46 +42,31 @@ function spriteStation(b,x,y,z,w,h,index,mat,axis='x'){
 }
 export function buildStation(){
   let b=new Mesh();
-  // Platform and tracks
-  b.box(1.1,-.17,0,6.8,.32,24,[.38,.36,.33],1);
-  b.box(-4.3,-.4,0,4.0,.15,24,[.21,.20,.19],1);
-  for(let z=-11.8;z<12;z+=.7){
-    b.box(-4.3,-.29,z,2.4,.09,.16,[.28,.23,.19]);
-    b.box(-1.5,.008,z,.12,.018,.58,[.76,.59,.22]);
+  // Terminal platforms extend away from the head concourse.
+  b.box(1.1,-.17,-30,6.8,.32,84,[.38,.36,.33],1);
+  b.box(-4.3,-.4,-30,4,.15,84,[.21,.20,.19],1);
+  for(let z=-71.8;z<12;z+=.7){
+   b.box(-4.3,-.29,z,2.4,.09,.16,[.28,.23,.19]);
+   b.box(-1.5,.008,z,.12,.018,.58,[.76,.59,.22]);
   }
-  for(let x of [-5.3,-3.3])b.box(x,-.20,0,.09,.12,24,metal);
-  // Long canopy and repeating columns
-  b.box(0,4.3,0,9,.22,24,dark,2);
-  for(let z=-11;z<12;z+=4){
-    spriteStation(b,3.9,0,z,.46,4.2,1,29,'z');
-    spriteStation(b,3.9,0,z,.46,4.2,1,29,'x');
-    b.box(0,4.05,z,8.8,.18,.16,metal);
-    b.box(2.2,4.0,z,1.1,.07,.19,[.98,.78,.47],4);
-    b.box(-5.4,2,z,.24,4,.24,trim);
-    b.box(-5.4,3.7,z,.32,.2,3.9,metal);
+  for(const x of [-5.3,-3.3])b.box(x,-.20,-30,.09,.12,84,metal);
+  b.box(0,4.3,-30,9,.22,84,dark,2);
+  for(let z=-70;z<12;z+=4){
+   b.box(3.9,2.1,z,.16,4.2,.16,metal);
+   b.box(0,4.05,z,8.8,.18,.16,metal);
+   b.box(2.2,4.0,z,1.1,.07,.19,[.98,.78,.47],4);
   }
-  // Platform facade, with recessed windows and stone pilasters.
-  b.box(4.5,2.1,0,.28,4.2,24,stone,3);
-  b.box(4.29,.35,0,.22,.7,24,trim,3);
-  b.box(4.25,3.55,0,.28,.16,24,trim,3);
-  for(let z=-10;z<12;z+=3.8){
-    spriteStation(b,4.20,.78,z,2.5,2.65,4,29,'z');
-    spriteStation(b,4.15,0,z+1.67,.42,4.1,1,29,'z');
+  // Separate train bodies, doors and windows on the rail side only.
+  for(const x of [-4.3,-9.1,-13.9,-18.7]){
+   for(let z=-69;z<8;z+=19){
+    b.box(x,1.35,z+9,1.65,2.7,18,[.55,.59,.59]);
+    b.box(x,2.69,z+9,1.68,.16,17.9,metal);
+    for(let u=z+.05;u+3.32<z+18;u+=3.32){
+     spriteStation(b,x+.835,.08,u+1.66,3.32,2.57,0,30,'z');
+     spriteStation(b,x-.835,.08,u+1.66,3.32,2.57,0,30,'z');
+    }
+   }
   }
-  // Carriage volume with painted side panels and aligned door illustrations.
-  b.box(-4.3,1.35,-1,1.6,2.7,20,[.55,.59,.59]);
-  for(let z=-10.95;z<8.9;z+=3.32)
-   spriteStation(b,-3.485,.08,z+1.66,3.32,2.57,0,30,'z');
-  for(const z of [-8,1,8])
-   spriteStation(b,-3.46,.06,z,.82,2.32,1,30,'z');
-  // Parked consist on the third track.
-  b.box(-13.9,1.28,-1,1.8,2.65,20,[.49,.53,.52]);
-  b.box(-13.9,2.65,-1,1.85,.22,19.8,metal);
-  for(let z=-10;z<9;z+=1.55){
-   b.box(-12.98,1.83,z,.07,.82,1.16,metal);
-   b.box(-12.93,1.83,z,.045,.67,1.02,glass,5);
-  }
-  b.box(-12.95,.62,-1,.04,.22,19.8,[.34,.13,.12]);
   // Main hall, alternating stone floor bands
   b.box(0,-.15,25,16,.3,26,[.68,.59,.48],6);
   b.box(-8.1,2.8,26.5,.3,5.6,23,stone,3);
@@ -105,7 +90,7 @@ export function buildStation(){
   }
   // Waiting room seats and the folded newspaper, on the right of the passage.
   for(const z of [18,20,22]){
-    spriteStation(b,2.8,0,z,1.85,1.05,0,29,'z');
+    spriteFace(b,2.8,0,z,1.85,1.05,cell(5,3,3),21,0,1);
   }
   b.box(2.65,.615,20,.52,.045,.72,[.76,.70,.57]);
   b.box(2.65,.642,19.77,.44,.012,.07,[.22,.19,.16]);
@@ -114,7 +99,7 @@ export function buildStation(){
   // Glass roof panels and clock above the exit
   b.box(4.5,5.43,25,5.5,.07,24,[.40,.51,.55],5);
   for(let z=13;z<37;z+=1.4)b.box(4.5,5.36,z,5.5,.06,.055,metal);
-  spriteStation(b,0,4.12,37.68,1.04,1.04,2,30);
+  b.quad([-.55,5.23,37.60],[.55,5.23,37.60],[.55,4.13,37.60],[-.55,4.13,37.60],stone,8);
   // Forecourt
   b.box(0,-.16,45,24,.32,14,[.36,.37,.35],1);
   b.box(-12,1.1,45,.28,2.2,14,stone,3);
@@ -166,33 +151,32 @@ export function buildStation(){
   // Wall clock and departure board above the exit.
   b.box(-4.9,4.69,37.70,3.4,1.2,.12,metal);
   b.quad([-6.52,5.26,37.60],[-3.28,5.26,37.60],[-3.28,4.12,37.60],[-6.52,4.12,37.60],stone,9);
-  for(const x of [-9,-5,5,9])spriteStation(b,x,.35,51.48,1.9,3.3,3,29);
+
   // Planters and clipped hedges along the edge of the forecourt.
-  for(let z=40;z<51;z+=2.2)spriteFace(b,-9.8,0,z,2.1,1.55,cell(8,3,3),29,0,1);
+  for(let z=40;z<51;z+=2.2)spriteFace(b,-9.8,0,z,2.1,1.55,cell(8,3,3),21,0,1);
   // Seats and waste bins on the platform.
-  for(const z of [-5,3])spriteStation(b,3.12,0,z,1.8,1.05,0,29,'z');
-  spriteStation(b,3.15,0,8,.5,.9,5,30,'z');
-  b.box(-9.1,-.4,-34,3.8,.16,92,[.22,.23,.22],1);
-  for(const x of [-10.15,-8.05])b.box(x,-.25,-34,.1,.12,92,metal);
+  for(const z of [-5,3])spriteFace(b,3.12,0,z,1.8,1.05,cell(5,3,3),21,0,1);
+  b.box(3.15,.45,8,.45,.9,.45,metal);
+
   // Island platforms and the transverse head concourse, behind the buffers.
   for(const x of [-6.7,-11.5,-16.3,-21.2]){
    const width=x===-21.2?2.4:1.3;
-   b.box(x,-.17,0,width,.32,24,[.38,.36,.33],1);
-   for(let z=-11.7;z<12;z+=.75){
+   b.box(x,-.17,-30,width,.32,84,[.38,.36,.33],1);
+   for(let z=-71.7;z<12;z+=.75){
     b.box(x+width/2-.11,.008,z,.10,.018,.58,[.76,.59,.22]);
     b.box(x-width/2+.11,.008,z,.10,.018,.58,[.76,.59,.22]);
    }
-   for(const z of [-8,-2,4,9]){
+   for(let z=-68;z<12;z+=6){
     b.box(x,2.12,z,.13,4.2,.13,metal);
     b.box(x,4.23,z,1.3,.14,.18,metal);
    }
-   b.box(x,4.35,0,width+.4,.18,24,dark,2);
+   b.box(x,4.35,-30,width+.4,.18,84,dark,2);
   }
   for(const x of [-13.9,-18.7]){
-   b.box(x,-.4,0,3.4,.16,24,[.22,.23,.22],1);
-   for(const xx of [x-1,x+1])b.box(xx,-.24,0,.1,.12,24,metal);
+   b.box(x,-.4,-30,3.4,.16,84,[.22,.23,.22],1);
+   for(const xx of [x-1,x+1])b.box(xx,-.24,-30,.1,.12,84,metal);
   }
-  b.box(-9.1,-.4,0,3.7,.16,24,[.22,.23,.22],1);
+
   b.box(-8.9,-.185,13.55,27.2,.32,3.1,[.39,.36,.32],1);
   b.box(-14.6,4.35,12.05,15.8,.18,.55,metal);
   for(const x of [-21.2,-16.3,-11.5,-6.7])b.box(x,2.1,12.1,.14,4.2,.14,metal);
@@ -231,8 +215,14 @@ export function buildStation(){
    for(let z=57;z<103;z+=12)streetLamp(b,side*7.1,z);
   }
   for(let z=54;z<103;z+=3)b.box(0,.01,z,.12,.02,1.3,[.73,.63,.40]);
-  // The crossing remains open to pedestrians.
-  for(let x=-4;x<4;x+=1)b.box(x,.025,79,.45,.025,2.4,[.70,.65,.53]);
+  // A zebra crossing links both pavements.
+  for(let z=77.5;z<81;z+=.8)b.box(0,.028,z,8.5,.025,.42,[.76,.71,.60]);
+  for(const side of [-1,1]){
+   b.box(side*4.8,1.8,76,.10,3.6,.10,metal);
+   b.box(side*4.8,3.35,76,.38,.85,.35,dark);
+   for(let j=0;j<3;j++)b.oval(side*4.8,3.60-j*.25,75.81,.10,.10,.04,
+    j===0?[.65,.18,.12]:j===1?[.38,.29,.12]:[.16,.44,.28]);
+  }
   buildCity(b);
   return b.data();
 }
@@ -270,7 +260,7 @@ export function peopleMesh(time){
 export function stationStand(x,z){
  if(z >= 95.5 && z < 104)return Math.abs(x)<4.2;
  if(z >= 104)return cityStand(x,z);
- if(z < -11)return false;
+ if(z < -72)return false;
  if(z<12){
   if(x>=-2.15&&x<=3.65)return true;
   return [-6.7,-11.5,-16.3,-21.2].some(c=>Math.abs(x-c)<(c===-21.2?1.05:.52));
@@ -439,8 +429,8 @@ function roof(b,x,y,z,w,d,rise,col=[.38,.22,.15]){
  b.quad([a,y,g],[x,y+rise,g],[c,y,g],[c,y,g],col);
 }
 function streetLamp(b,x,z){
- spriteFace(b,x,0,z,1.4,4,cell(0,3,3),29);
- spriteFace(b,x,0,z,1.4,4,cell(0,3,3),29,0,1);
+ spriteFace(b,x,0,z,1.4,4,cell(0,3,3),21);
+ spriteFace(b,x,0,z,1.4,4,cell(0,3,3),21,0,1);
 }
 function cathedral(b,p){
  const {x,z}=p, marble=[.70,.69,.60],green=[.27,.39,.33],terra=[.56,.27,.15];
@@ -511,9 +501,8 @@ export function cityLifeMesh(time,eye={x:0,z:0,yaw:0},carViews=new Map()){
  // Fixed parking positions and continuous traffic on the station approach.
  for(const side of [-1,1]){
   for(let z=59;z<101;z+=13)car('station-park-'+side+'-'+z,side*3.65,z,side>0?0:Math.PI);
-  const t=(time*2.6+(side>0?0:19))%92;
-  const forward=t<46,along=forward?t:92-t;
-  car('station-moving-'+side,side*1.7,55+along,forward?0:Math.PI);
+  const t=(time*2.6+(side>0?0:19))%46;
+  car('station-moving-'+side,side*1.7,55+(side>0?t:46-t),side>0?0:Math.PI);
  }
  for(const [i,r] of cityStreets.entries()){
   if(r.name==='Ponte Vecchio'||r.name.startsWith('Piazza'))continue;
@@ -532,8 +521,8 @@ export function cityLifeMesh(time,eye={x:0,z:0,yaw:0},carViews=new Map()){
    }
   }
   if(i%4===0){
-   const phase=(time*(2+i%4)+i*19)%(2*len),forward=phase<len,t=forward?phase:2*len-phase;
-   car('moving-'+i,a.x+dx*t/len,a.z+dz*t/len,heading+(forward?0:Math.PI));
+   const t=(time*(2+i%4)+i*19)%len;
+   car('moving-'+i,a.x+dx*t/len,a.z+dz*t/len,heading);
   }
  }
  for(const p of cityPlaces.filter(p=>p.kind==='square')){
@@ -542,9 +531,13 @@ export function cityLifeMesh(time,eye={x:0,z:0,yaw:0},carViews=new Map()){
    spriteFace(b,x,1.8+Math.sin(a*2)*.3,z,.7,.45,cell((Math.floor(time*9)+i)%8,4,2),28,rx,rz);
   }
  }
- const p=cityPlaces[0],bx=p.x+p.w/2+.15,bz=p.z-p.d/2-.15;
- const ang=Math.atan2(eye.z-bz,eye.x-bx),view=Math.abs(ang)>2.35?0:Math.abs(ang)<.75?2:1;
- if(close(bx,bz))spriteFace(b,bx,3.7,bz,1.1,1.4,cell(view,3,2),27,rx,rz);
+ const p=cityPlaces[0],bx=p.x+p.w/2+.06,bz=p.z-p.d/2+.85;
+ if(close(bx,bz)){
+  // Wall-mounted figure, fixed to the elevation when the player turns.
+  b.box(bx,3.55,bz,.18,.20,1.05,metal);
+  b.box(bx+.20,3.55,bz,.52,.12,.65,metal);
+  spriteFace(b,bx+.24,3.60,bz,.85,1.25,cell(0,3,2),27,0,1);
+ }
  return b.data();
 }
 export function cityWalkers(time,eye){
@@ -667,6 +660,15 @@ function buildCity(b,only=null){
    }
   }else roof(b,x,h+.3,z,w+.5,d+.5,kind==='house'?2:3);
   if(kind==='house'){
+   // Street-level shopfronts are painted onto the actual wall, on both sides.
+   if(z<430 && x<390 && Math.abs(Math.sin(x*3+z))>.35){
+    for(const side of [-1,1]){
+     const xx=x+side*(w/2+.025),lo=z-d*.42,hi=z+d*.42;
+     const uv=[.01,.01,.99,.99];
+     b.picture([xx,3.45,lo],[xx,3.45,hi],[xx,.22,hi],[xx,.22,lo],uv,38);
+     b.box(xx,3.55,z,.28,.18,d*.88,trim);
+    }
+   }
    b.box(x+w*.23,h+2,z+d*.2,.75,2,.75,stone,3);
    b.box(x+w*.23,h+3,z+d*.2,1,.25,1,trim);
   }
