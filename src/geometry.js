@@ -1,3 +1,4 @@
+import {makeStreetNetwork,Traffic,vehiclePosition,signalPhase,sidewalkWalkers} from './urban-mobility.js';
 // Vertex layout: position, normal, color, surface type.
 const sub=(a,b)=>a.map((v,i)=>v-b[i]);
 const cross=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]];
@@ -247,22 +248,33 @@ export function buildStation(){
    b.box(side*6,.015,78,3.3,.19,52,[.58,.53,.44],1);
    b.box(side*4.45,.09,78,.22,.21,52,stone,3);
    for(const z of [58,70,89,101]){
+    if(side===1&&z>=89)continue;
     const x=side*15;
     facadeBox(b,x,z,12,10+(z%3)*1.5,11,0,0,'house');
     roof(b,x,10+(z%3)*1.5+.2,z,12.5,11.5,1.6);
    }
    for(let z=57;z<103;z+=12)streetLamp(b,side*7.1,z);
   }
+  // Garden and diagonal paths in front of the terminal.
+  b.box(16,.00,88,16,.20,18,[.55,.47,.36],42);
+  b.box(16,.105,88,14.4,.08,16.4,[.29,.40,.22],17);
+  for(const z of [82,94])b.box(16,.16,z,14.5,.04,1.3,[.60,.49,.38],42);
+  b.quad([9,.19,80],[10.5,.19,80],[23,.19,96],[21.5,.19,96],[.60,.49,.38],42);
+  b.quad([21.5,.19,80],[23,.19,80],[10.5,.19,96],[9,.19,96],[.60,.49,.38],42);
+  for(const zz of [82,94]){
+   bench(b,9.3,zz);
+   b.box(22.7,.32,zz,.5,.5,.5,stone,3);
+  }
+  // Low planted beds leave the crossing and the pavement clear.
+  for(const [xx,zz] of [[16,82],[16,94],[10,88],[22,88]]){
+   b.box(xx,.26,zz,1.2,.22,1.1,stone,3);
+   b.oval(xx,.51,zz,.57,.30,.51,[.27,.39,.19],17);
+  }
   for(let z=54;z<103;z+=3)b.box(0,.01,z,.12,.02,1.3,[.73,.63,.40]);
   // A zebra crossing links both pavements.
   for(let z=77.5;z<81;z+=.8)b.box(0,.028,z,8.5,.025,.42,[.76,.71,.60]);
-  for(const side of [-1,1]){
-   b.box(side*4.8,1.8,76,.10,3.6,.10,metal);
-   b.box(side*4.8,3.35,76,.38,.85,.35,dark);
-   for(let j=0;j<3;j++)b.oval(side*4.8,3.60-j*.25,75.81,.10,.10,.04,
-    j===0?[.65,.18,.12]:j===1?[.38,.29,.12]:[.16,.44,.28]);
-  }
   buildCity(b);
+  shopRoom(b);
   return b.data();
 }
 const skins=[[.59,.39,.27],[.71,.51,.37],[.40,.28,.21]];
@@ -310,7 +322,13 @@ export function stationStand(x,z){
  if(z<38)return Math.abs(x)<7.6 && !(x>2.1&&x<3.6&&z>17&&z<23.2);
  if(z<51)return Math.abs(x)<11.6 && Math.hypot(x-4,z-46)>.55 && x> -9.1;
  if(z<52.6)return Math.abs(x)<2.6;
- if(z<104)return Math.abs(x)<7.6||(z>74.3&&z<81.7&&Math.abs(x)<23.6);
+ if(z<104){
+  if(x>8&&x<24&&z>79&&z<97){
+   const diagonal=Math.min(Math.abs((x-9)-(z-80)*12.5/16),Math.abs((23-x)-(z-80)*12.5/16));
+   return z<83||z>93||diagonal<1.3;
+  }
+  return Math.abs(x)<7.6||(z>74.3&&z<81.7&&Math.abs(x)<23.6);
+ }
  return Math.abs(x)<4.35 || (z>74.3&&z<81.7&&Math.abs(x)<23.6);
 }
 
@@ -396,7 +414,7 @@ export const cityStreets=[
 // Shared street classifications and plaza outlines for rendering, movement and map.
 const pedestrianNames=new Set(['Via Calzaiuoli','Via dei Calzaiuoli','Via Roma','Via del Corso','Via dei Pecori','Via de’ Panzani','Via de’ Cerretani','Piazza del Duomo','Via Por Santa Maria','Ponte Vecchio','Via degli Strozzi']);
 export const roadMode=r=>pedestrianNames.has(r.name)||r.name.startsWith('Piazza')?'pedestrian':
- ['Via della Scala','Via Cavour','Via Ghibellina','Lungarno degli Acciaiuoli','Lungarno degli Archibusieri','Via de’ Guicciardini'].includes(r.name)?'traffic':'shared';
+ ['Via della Scala','Via Cavour','Via Ghibellina','Lungarno degli Acciaiuoli','Lungarno degli Archibusieri','Via de’ Guicciardini','Via dei Banchi','Via de’ Tornabuoni','Via della Vigna Nuova','Via delle Terme','Via del Proconsolo','Borgo degli Albizi','Via dell’Oriuolo','Via Maggio'].includes(r.name)?'traffic':'shared';
 function outline(x,z,w,d){
  const a=w/2,b=d/2,k=Math.min(3,a*.20,b*.20);
  return [[x-a+k,z-b],[x+a-k,z-b],[x+a,z-b+k],[x+a,z+b-k],
@@ -567,6 +585,48 @@ export function cityStand(x,z){
   cityPlaces.some(p=>near(x,z,p,p.kind==='square'?5:4))||onBridge;
 }
 // A spawn must have room to move in every direction, including diagonals.
+// Shop entrances are selected on accessible street frontages.
+export const shopEntrances=(()=>{
+ const out=[];
+ for(const p of cityBlocks){
+  if(out.length>=8)break;
+  const candidates=[
+   {x:p.x+p.w/2+.85,z:p.z,axis:'x',sign:1},
+   {x:p.x-p.w/2-.85,z:p.z,axis:'x',sign:-1},
+   {x:p.x,z:p.z+p.d/2+.85,axis:'z',sign:1},
+   {x:p.x,z:p.z-p.d/2-.85,axis:'z',sign:-1}
+  ].filter(q=>cityStand(q.x,q.z));
+  const nearest=q=>Math.min(...cityStreets.map(r=>lineDist(q.x,q.z,r.points)));
+  candidates.sort((a,b)=>nearest(a)-nearest(b));
+  const q=candidates[0];
+  if(!q||nearest(q)>12||out.some(v=>Math.hypot(v.x-q.x,v.z-q.z)<35))continue;
+  out.push({...q,name:['Libreria','Bottega del cuoio','Caffè','Antiquario'][out.length%4],id:out.length});
+ }
+ return out;
+})();
+export function shopRoomStand(x,z){
+ return Math.abs(x-1500)<3.65&&z> -4.65&&z<4.65&&
+  !(z>2.65&&Math.abs(x-1500)<2.6)&&
+  !(Math.abs(x-1500)>2.8&&z>-.5&&z<3.8);
+}
+function shopRoom(b){
+ const x=1500,wall=[.56,.43,.29],wood=[.32,.19,.10];
+ b.box(x,-.10,0,8.3,.20,10.3,wood,16);
+ for(const side of [-1,1]){
+  b.box(x+side*4,1.8,0,.25,3.6,10,wall,3);
+  b.box(x+side*2.65,1.8,-5,2.7,3.6,.25,wall,3);
+  b.box(x+side*3.35,.8,1.6,.65,1.6,4.2,wood,16);
+  for(let z=0;z<3.7;z+=.55)for(let y of [1.1,1.55,2.0])
+   b.box(x+side*3.25,y,z,.32,.30,.31,[.38+(Math.floor(z*4)%3)*.10,.28,.16],16);
+ }
+ b.box(x,1.8,5,8,3.6,.25,wall,3);
+ b.box(x,3.45,-5,2.6,.30,.25,wall,3);
+ b.box(x,3.65,0,8.2,.20,10.2,wood,16);
+ b.box(x,.55,3.4,4.8,1.1,1.5,wood,16);
+ b.box(x,1.15,3.4,5,.13,1.6,[.47,.31,.16],16);
+ b.box(x,2.3,4.82,3.8,1.3,.12,wood,16);
+ b.picture([x-1.7,2.85,4.74],[x+1.7,2.85,4.74],[x+1.7,1.75,4.74],[x-1.7,1.75,4.74],cell(2,4,3),45);
+}
 export function safeSpawn(x,z,stand=stationStand){
  const clear=(a,b)=>stand(a,b)&&Array.from({length:8},(_,i)=>
   stand(a+Math.cos(i*Math.PI/4)*1.1,b+Math.sin(i*Math.PI/4)*1.1)).every(Boolean);
@@ -662,77 +722,79 @@ export function carView(angle,previous){
  if(previous===undefined)return nearest;
  return Math.abs(wrap(angle-previous*step))>step/2+.14?nearest:previous;
 }
-export function cityLifeMesh(time,eye={x:0,z:0,yaw:0},carViews=new Map(),night=false){
- const b=new Mesh(),rx=Math.cos(eye.yaw),rz=-Math.sin(eye.yaw);
- const close=(x,z)=>Math.hypot(x-eye.x,z-eye.z)<95;
- // Four painted elevations share a fixed world-space pivot. Angular hysteresis
- // prevents flicker at sector boundaries when walking beside a statue.
- for(let i=0;i<signoriaStatues.length;i++){
-  const p=signoriaStatues[i];if(!close(p.x,p.z))continue;
-  const angle=Math.atan2(eye.x-p.x,eye.z-p.z);
-  const key='statue-'+i,step=Math.PI/2,wrap=a=>Math.atan2(Math.sin(a),Math.cos(a));
-  const nearest=((Math.round(angle/step)%4)+4)%4,previous=carViews.get(key);
-  const view=previous===undefined||Math.abs(wrap(angle-previous*step))>step/2+.10?nearest:previous;
-  carViews.set(key,view);
-  const row=p.type===2?1:p.type===1?2:p.type===3?3:-1;
-  const dims=[[3.2,3.2],[5.3,5.3],[6.8,7.0],[3.6,3.6],[4.4,3.6],[2.5,2.5]][p.type];
-  if(row>=0) spriteFace(b,p.x,.04,p.z,dims[0],dims[1],cell(row*4+view,4,4),40,rx,rz);
-  else spriteFace(b,p.x,.04,p.z,dims[0],dims[1],cell(p.type,3,2),39,rx,rz);
+export const urbanNetwork=makeStreetNetwork(cityStreets,roadMode);
+const traffic=new Traffic(urbanNetwork);
+// Fixed world-space planes, with different paintings on each elevation.
+function fixedViews(b,x,y,z,w,h,d,heading,uvs,mat){
+ const fx=Math.sin(heading),fz=Math.cos(heading),sx=fz,sz=-fx;
+ const pt=(u,v,yy)=>[x+sx*u+fx*v,y+yy,z+sz*u+fz*v];
+ for(const [a,c,k] of [
+  [[-w/2,d/2],[w/2,d/2],0],[[w/2,-d/2],[-w/2,-d/2],2],
+  [[w/2,d/2],[w/2,-d/2],1],[[-w/2,-d/2],[-w/2,d/2],3]
+ ]){
+  const side=k===1||k===3;
+  // Face dimensions are the physical dimensions of the object.
+  b.picture(pt(a[0],a[1],h),pt(c[0],c[1],h),pt(c[0],c[1],0),pt(a[0],a[1],0),uvs(k,side),mat);
  }
-
+}
+export function cityLifeMesh(time,eye={x:0,z:0},carViews=new Map(),night=false){
+ const b=new Mesh(),close=(x,z)=>Math.hypot(x-eye.x,z-eye.z)<110;
  function car(id,x,z,heading){
-  if(!close(x,z)||urbanPlazas.some(pl=>inPlaza(x,z,pl)))return;
-  const angle=Math.atan2(eye.x-x,eye.z-z)-heading;
-  const idx=carView(angle,carViews.get(id));carViews.set(id,idx);
-  const width=Math.abs(Math.sin(angle))*3.6+Math.abs(Math.cos(angle))*1.75;
-  // Keep the wheels above the curb plane and ground the car with a contact shadow.
+  if(!close(x,z))return;
   const fx=Math.sin(heading),fz=Math.cos(heading),sx=fz,sz=-fx;
-  const pt=(u,v)=>[x+sx*u+fx*v,.125,z+sz*u+fz*v];
-  b.quad(pt(-.89,-1.85),pt(.89,-1.85),pt(.89,1.85),pt(-.89,1.85),[.19,.18,.16]);
-  spriteFace(b,x,.14,z,width,1.55,cell(idx,4,2),26,rx,rz);
+  const pt=(u,v)=>[x+sx*u+fx*v,.10,z+sz*u+fz*v];
+  b.quad(pt(-.87,-1.8),pt(.87,-1.8),pt(.87,1.8),pt(-.87,1.8),[.19,.18,.16]);
+  // The atlas has front, right side, rear and left side in cells 0,2,4,6.
+  fixedViews(b,x,.11,z,1.75,1.55,3.6,heading,k=>cell(k*2,4,2),48+(Math.abs(id)%4));
  }
- // Fixed parking positions and continuous traffic on the station approach.
  for(const side of [-1,1]){
-  for(let z=59;z<101;z+=13)car('station-park-'+side+'-'+z,side*3.05,z,side>0?0:Math.PI);
-  const t=(time*2.6+(side>0?0:19))%46;
-  car('station-moving-'+side,side*1.7,55+(side>0?t:46-t),side>0?0:Math.PI);
- }
- for(const [i,r] of cityStreets.entries()){
-  if(roadMode(r)!=='traffic')continue;
-  const a=r.points[0],end=r.points[1],dx=end.x-a.x,dz=end.z-a.z,len=Math.hypot(dx,dz);
-  if(!len)continue;
-  const heading=Math.atan2(dx,dz);
-  for(let t=14;t<len;t+=33){
-   const x=a.x+dx*t/len+dz/len*(r.width/2+1),z=a.z+dz*t/len-dx/len*(r.width/2+1);
-   if(close(x,z)&&cityStand(x,z)){
-    spriteFace(b,x,0,z,1.4,4,cell(0,3,3),21,rx,rz);
-    if(night){
-     b.oval(x,3.55,z,.22,.28,.22,[1,.72,.36],4);
-     b.oval(x,.045,z,1.65,.018,1.65,[.58,.42,.23],4);
-    }
-   }
-  }
-  // Parked cars stay fixed beside the pavement.
-  if(i%2===0&&len>13){
-   for(let t=8,k=0;t<len-4;t+=12,k++){
-    const x=a.x+dx*t/len+dz/len*(r.width/2-1.15),z=a.z+dz*t/len-dx/len*(r.width/2-1.15);
-    car('park-'+i+'-'+k,x,z,heading);
-   }
-  }
-  if(i%4===0){
-   const t=(time*(2+i%4)+i*19)%len;
-   car('moving-'+i,a.x+dx*t/len,a.z+dz*t/len,heading);
+  const x=side*4.8,z=76;
+  b.box(x,1.8,z,.10,3.6,.10,metal);b.box(x,3.35,z,.38,.95,.35,dark);
+  const phase=signalPhase(time,0);
+  for(let j=0;j<3;j++){
+   const active=['red','amber','green'][j]===phase;
+   b.oval(x,3.65-j*.28,z-.19,.105,.105,.04,
+    active?[[.8,.15,.1],[.9,.6,.1],[.15,.7,.25]][j]:[.22,.21,.17],active?4:0);
   }
  }
- for(const p of cityPlaces.filter(p=>p.kind==='square')){
-  if(close(p.x,p.z))for(let i=0;i<4;i++){
-   const a=time*.35+i*1.57,x=p.x+Math.cos(a)*5,z=p.z+Math.sin(a)*5;
-   spriteFace(b,x,1.8+Math.sin(a*2)*.3,z,.7,.45,cell((Math.floor(time*9)+i)%8,4,2),28,rx,rz);
+ for(const side of [-1,1]){
+  const t=(time+side*7+64)%32;
+  // Hold before the pedestrian crossing during the red interval.
+  const start=side>0?54:101,end=side>0?101:54,dir=side>0?1:-1;
+  const stop=side>0?73:82,wait=side>0?Math.abs(stop-start):Math.abs(stop-start);
+  const approach=wait/3.5,release=Math.max(approach,side>0?16:16);
+  const d=t<approach?t*3.5:t<release?wait:wait+(t-release)*3.5;
+  car('station-'+side,side*1.65,start+dir*Math.min(47,d),side>0?0:Math.PI);
+ }
+ for(const c of traffic.update(time)){
+  const q=vehiclePosition(c.edge,c.d);car(c.id,q.x,q.z,q.heading);
+ }
+ for(const [i,s] of urbanNetwork.segments.entries()){
+  if(s.mode!=='traffic'||s.len<18||s.width/2-.90-Math.min(s.width*.22,1.35)<1.85)continue;
+  for(let t=8;t<s.len-5;t+=18){
+   const x=s.a.x+s.dx/s.len*t+s.dz/s.len*(s.width/2-.90);
+   const z=s.a.z+s.dz/s.len*t-s.dx/s.len*(s.width/2-.90);
+   if(urbanPlazas.some(pl=>inPlaza(x,z,pl)))continue;
+   car(i+Math.floor(t),x,z,Math.atan2(s.dx,s.dz));
+  }
+
+ }
+ for(const n of urbanNetwork.nodes){
+  if(n.axes.size<2||n.out.length<4||!close(n.x,n.z))continue;
+  for(const axis of [0,1]){
+   const x=n.x+(axis?3.5:-3.5),z=n.z+(axis?-3.5:3.5);
+   b.box(x,1.65,z,.10,3.3,.10,metal);
+   b.box(x,3.05,z,.46,1.15,.42,dark);
+   const phase=signalPhase(time,axis);
+   for(let j=0;j<3;j++){
+    const active=['red','amber','green'][j]===phase;
+    const col=[[.78,.16,.10],[.91,.62,.15],[.17,.71,.31]][j];
+    b.oval(x,3.4-j*.34,z,.15,.15,.25,active?col:[.19,.20,.18],active?4:0);
+   }
   }
  }
  const p=cityPlaces[0],bx=p.x+p.w/2+.06,bz=p.z-p.d/2+.85;
  if(close(bx,bz)){
-  // Wall-mounted figure, fixed to the elevation when the player turns.
   b.box(bx,3.55,bz,.18,.20,1.05,metal);
   b.box(bx+.20,3.55,bz,.52,.12,.65,metal);
   spriteFace(b,bx+.24,3.60,bz,.85,1.25,cell(0,3,2),27,0,1);
@@ -740,17 +802,7 @@ export function cityLifeMesh(time,eye={x:0,z:0,yaw:0},carViews=new Map(),night=f
  return b.data();
 }
 export function cityWalkers(time,eye){
- const out=[];
- for(const [i,r] of cityStreets.entries()){
-  const a=r.points[0],b=r.points[1],dx=b.x-a.x,dz=b.z-a.z,len=Math.hypot(dx,dz);
-  if(!len)continue;
-  for(let k=0;k<2;k++){
-   const phase=time*.8+i*12+k*23,t=phase%(2*len),forward=t<len,u=(forward?t:2*len-t)/len,side=k?1:-1;
-   const x=a.x+dx*u+side*dz/len*(r.width/2+1),z=a.z+dz*u-side*dx/len*(r.width/2+1);
-   if(Math.hypot(x-eye.x,z-eye.z)<70)out.push({x,z,heading:Math.atan2(dx*(forward?1:-1),dz*(forward?1:-1))});
-  }
- }
- return out;
+ return sidewalkWalkers(urbanNetwork,time,eye,cityStand);
 }
 // Screen the edges of the walkable district with planted masonry boundaries.
 // Every segment is checked against the same collision map used by the player.
@@ -976,6 +1028,25 @@ function sanLorenzoMarket(b,p){
   urbanCutout(b,xx,.90,zz-.55,1.9,1.15,2,'z',-1);
  }
 }
+function fixedCityArt(b){
+ for(const p of signoriaStatues){
+  const row=p.type===2?1:p.type===1?2:p.type===3?3:-1;
+  const dims=[[3.2,3.2],[5.3,5.3],[6.8,7.0],[3.6,3.6],[4.4,3.6],[2.5,2.5]][p.type];
+  fixedViews(b,p.x,.04,p.z,dims[0]*.78,dims[1],dims[0]*.78,0,
+   k=>row>=0?cell(row*4+k,4,4):cell(p.type,3,2),row>=0?40:39);
+ }
+
+ for(const s of urbanNetwork.segments){
+  if(s.mode!=='traffic'||s.len<18)continue;
+  for(let t=12;t<s.len-5;t+=32){
+   const x=s.a.x+s.dx/s.len*t+s.dz/s.len*(s.width/2+1);
+   const z=s.a.z+s.dz/s.len*t-s.dx/s.len*(s.width/2+1);
+   if(!cityStand(x,z))continue;
+   spriteFace(b,x,0,z,1.4,4,cell(0,3,3),21,1,0);
+   spriteFace(b,x,0,z,1.4,4,cell(0,3,3),21,0,1);
+  }
+ }
+}
 function squareDetails(b){
  signoriaScene(b);
  for(const p of cityPlaces){
@@ -1058,7 +1129,13 @@ function streetFurnishings(b){
  }
 }
 function buildCity(b,only=null){
- if(!only){cityBoundaries(b);citySigns(b);squareDetails(b);streetFurnishings(b);}
+ if(!only){
+  cityBoundaries(b);citySigns(b);squareDetails(b);streetFurnishings(b);fixedCityArt(b);
+  for(const q of shopEntrances){
+   const ax=q.axis==='x',xx=q.x-(ax?q.sign*.80:0),zz=q.z-(!ax?q.sign*.80:0);
+   b.box(xx,2.9,zz,ax?.95:2.7,.18,ax?2.7:.95,[.35,.29,.19],16);
+  }
+ }
  // The river is below the embankments. Split the ground at both banks.
  const waterY=-3.1,groundY=-.08,half=river.width/2;
  const rp=river.points;
