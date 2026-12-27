@@ -380,14 +380,18 @@ function spriteFace(b,x,y,z,w,h,uv,mat,rx=1,rz=0){
  b.picture([x-rx*w/2,y+h,z-rz*w/2],[x+rx*w/2,y+h,z+rz*w/2],
  [x+rx*w/2,y,z+rz*w/2],[x-rx*w/2,y,z-rz*w/2],uv,mat);
 }
-function facadeBox(b,x,z,w,h,d,index=0,y=0){
- const uv=tile(index,2),a=x-w/2,c=x+w/2,f=z-d/2,g=z+d/2,top=y+h;
- b.picture([a,top,f],[c,top,f],[c,y,f],[a,y,f],uv,20);
- b.picture([c,top,g],[a,top,g],[a,y,g],[c,y,g],uv,20);
- b.picture([a,top,g],[a,top,f],[a,y,f],[a,y,g],uv,20);
- b.picture([c,top,f],[c,top,g],[c,y,g],[c,y,f],uv,20);
+// Each elevation has its own painted panel. The same corner coordinates
+// are shared by adjacent walls so the artwork remains attached while turning.
+export function facadeBox(b,x,z,w,h,d,index=0,y=0,style=index===3?'church':'palace'){
+ const a=x-w/2,c=x+w/2,f=z-d/2,g=z+d/2,top=y+h;
+ const mat=style==='house'?32:style==='church'?34:33;
+ b.picture([a,top,f],[c,top,f],[c,y,f],[a,y,f],tile(0,2),mat);
+ b.picture([c,top,g],[a,top,g],[a,y,g],[c,y,g],tile(2,2),mat);
+ b.picture([a,top,g],[a,top,f],[a,y,f],[a,y,g],tile(3,2),mat);
+ b.picture([c,top,f],[c,top,g],[c,y,g],[c,y,f],tile(1,2),mat);
  b.box(x,top,z,w,.16,d,stone);
 }
+
 function roof(b,x,y,z,w,d,rise,col=[.38,.22,.15]){
  const a=x-w/2,c=x+w/2,f=z-d/2,g=z+d/2;
  b.quad([a,y,f],[a,y,g],[x,y+rise,g],[x,y+rise,f],col,24);
@@ -409,7 +413,7 @@ function cathedral(b,p){
   const pt=(i,y,r)=>[ax+Math.cos((i+.5)*Math.PI/4)*r,y,az+Math.sin((i+.5)*Math.PI/4)*r];
   for(let i=0;i<8;i++){
    for(const [lo,hi,col] of [[0,3,marble],[3,4,green],[4,12,marble],[12,12.5,green],[12.5,24,marble],[24,25,green],[25,28,marble]])
-    b.quad(pt(i,lo,18),pt(i+1,lo,18),pt(i+1,hi,18),pt(i,hi,18),col,lo===0?3:0);
+    b.picture(pt(i,hi,18),pt(i+1,hi,18),pt(i+1,lo,18),pt(i,lo,18),tile(3,2),34);
    b.quad(pt(i,28,18),pt(i+1,28,18),pt(i+1,33,3),pt(i,33,3),terra,24);
   }
  }
@@ -433,7 +437,8 @@ function cathedral(b,p){
  for(let i=0;i<8;i++){
   for(let j=0;j<levels.length-1;j++){
    const [y,r]=levels[j],[yy,rr]=levels[j+1];
-   b.quad(ring(y,r,i),ring(y,r,i+1),ring(yy,rr,i+1),ring(yy,rr,i),j<2?marble:terra,j<2?3:24);
+   if(j<2)b.picture(ring(yy,rr,i),ring(yy,rr,i+1),ring(y,r,i+1),ring(y,r,i),tile(1,2),34);
+   else b.quad(ring(y,r,i),ring(y,r,i+1),ring(yy,rr,i+1),ring(yy,rr,i),terra,24);
    if(j>=2)b.quad(ring(y,r*1.003,i),ring(y,r*1.003,i+.045),ring(yy,rr*1.003,i+.045),ring(yy,rr*1.003,i),marble);
   }
   b.quad(ring(35,23.1,i+.4),ring(35,23.1,i+.6),ring(45,23.1,i+.6),ring(45,23.1,i+.4),green);
@@ -535,7 +540,7 @@ function buildCity(b,only=null){
   for(let u=-bw/2+3;u<bw/2-2;u+=4.5){
    if(Math.abs(u)<7)continue;
    const x=bridge.x+u,h=3.1+Math.abs(Math.sin(u))*.9;
-   facadeBox(b,x,z,4.2,h,3.2,1);
+   facadeBox(b,x,z,4.2,h,3.2,1,0,'house');
    roof(b,x,h+.12,z,4.5,3.6,.8);
   }
  }
@@ -574,12 +579,12 @@ function buildCity(b,only=null){
    const pt=(i,y,r)=>[x+Math.cos((i+.5)*Math.PI/4)*r,y,z+Math.sin((i+.5)*Math.PI/4)*r];
    for(let i=0;i<8;i++){
     for(const [lo,hi,col] of [[0,2,stone],[2,3,[.27,.39,.33]],[3,11,[.70,.69,.60]],[11,12,[.27,.39,.33]],[12,21,[.70,.69,.60]],[21,22,[.27,.39,.33]]])
-     b.quad(pt(i,lo,14),pt(i+1,lo,14),pt(i+1,hi,14),pt(i,hi,14),col,3);
+     b.picture(pt(i,hi,14),pt(i+1,hi,14),pt(i+1,lo,14),pt(i,lo,14),tile(i%2?1:3,2),34);
     b.quad(pt(i,22,14.4),pt(i+1,22,14.4),pt(i+1,26,2),pt(i,26,2),[.48,.29,.19],24);
    }
    continue;
   }
-  facadeBox(b,x,z,w,h,d,kind==='house'?Math.abs(Math.round(x+z))%4:kind==='palace'?0:3);
+  facadeBox(b,x,z,w,h,d,kind==='house'?1:kind==='palace'?0:3,0,kind==='house'?'house':kind==='palace'?'palace':'church');
   b.box(x,h,z,w+.7,.5,d+.7,stone);
   if(kind==='tower'){
    facadeBox(b,x-w*.25,z-d*.2,13,44,13,3,h);
