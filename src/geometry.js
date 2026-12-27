@@ -343,6 +343,7 @@ export const cityPlaces=[
 ];
 // Additional landmarks orient exploration without changing the case sequence.
 export const cityExtras=[
+ place('Loggia del Mercato Nuovo','Riferimento urbano',43.769992,11.254294,27,19,10,'market'),
  place('Palazzo Strozzi','Riferimento urbano',43.7713028,11.2523917,49,49,27,'palace'),
  place('Badia Fiorentina','Riferimento urbano',43.7704333,11.2577167,24,34,25,'abbey'),
  place('Museo del Bargello','Riferimento urbano',43.7703981,11.2580081,33,38,23,'bargello'),
@@ -538,6 +539,12 @@ export function cityStand(x,z){
  if(signoriaStatues.some(p=>Math.hypot(x-p.x,z-p.z)<p.r+.35))return false;
  if(cityBlocks.some(p=>near(x,z,p,.4)))return false;
  if([...cityPlaces,...cityExtras].some(p=>{
+  if(p.kind==='market'){
+   const ax=Math.abs(x-p.x),az=Math.abs(z-p.z);
+   if(ax>p.w/2+.5||az>p.d/2+.5)return false;
+   return (ax>p.w/2-1.1&&az>p.d/2-1.1)||
+    (Math.abs(ax-p.w/6)<.7&&az>p.d/2-1.1);
+  }
   if(p.name==='Battistero di San Giovanni')return Math.hypot(x-p.x,z-p.z)<8.6+.4;
   if(p.name==='Duomo'){
    const k=cityScale;
@@ -861,6 +868,63 @@ function signoriaScene(b){
   b.oval(p.x,.07,p.z,p.r,.025,p.r,[.27,.23,.18],0);
  }
 }
+// Open Renaissance market with stone piers and a bronze boar fountain.
+function marketLoggia(b,p){
+ const {x,z,w,d}=p,base=.28,top=4.5,arch=2.8;
+ b.box(x,.07,z,w+1,.14,d+1,stone,3);
+ b.box(x,.21,z,w+.5,.14,d+.5,stone,3);
+ const pier=(xx,zz,r)=>{
+  b.box(xx,base+.14,zz,r+.25,.28,r+.25,stone,3);
+  b.box(xx,(base+arch)/2,zz,r,arch-base,r,stone,3);
+  b.box(xx,arch-.05,zz,r+.22,.22,r+.22,stone,3);
+ };
+ const edge=(ax,az,cx,cz,n)=>{
+  const dx=(cx-ax)/n,dz=(cz-az)/n;
+  for(let i=0;i<n;i++){
+   const ux=ax+dx*i,uz=az+dz*i;
+   for(let j=0;j<14;j++){
+    const t=j*Math.PI/14,u=(j+1)*Math.PI/14;
+    const a=(1-Math.cos(t))/2,c=(1-Math.cos(u))/2;
+    const y0=arch+1.35*Math.sin(t),y1=arch+1.35*Math.sin(u);
+    for(const off of [-.24,.24]){
+     const ox=dz===0?0:off,oz=dx===0?0:off;
+     b.quad([ux+dx*a+ox,y0,uz+dz*a+oz],[ux+dx*c+ox,y1,uz+dz*c+oz],
+      [ux+dx*c+ox,top,uz+dz*c+oz],[ux+dx*a+ox,top,uz+dz*a+oz],stone,3);
+    }
+   }
+  }
+ };
+ for(const sx of [-1,1])for(const sz of [-1,1])pier(x+sx*(w/2-.48),z+sz*(d/2-.48),.96);
+ for(const sz of [-1,1]){
+  const zz=z+sz*(d/2-.48);
+  for(const dx of [-w/6,w/6])pier(x+dx,zz,.52);
+  edge(x-w/2+.48,zz,x+w/2-.48,zz,3);
+ }
+ for(const sx of [-1,1]){
+  const xx=x+sx*(w/2-.48);
+  pier(xx,z,.52);
+  edge(xx,z-d/2+.48,xx,z+d/2-.48,2);
+ }
+ b.box(x,top+.12,z,w+.45,.32,d+.45,stone,3);
+ roof(b,x,top+.3,z,w+.7,d+.7,1.3);
+ // Stalls leave a central passage open.
+ for(const side of [-1,1])for(const dx of [-w*.28,w*.28]){
+  const xx=x+dx,zz=z+side*d*.24;
+  b.box(xx,.81,zz,1.65,.18,.85,[.36,.24,.14]);
+  for(const s of [-1,1])b.box(xx+s*.64,.52,zz,.09,.48,.65,metal);
+  for(let i=0;i<4;i++)b.box(xx-.57+i*.38,1.04,zz,.29,.26,.56,[.38+i*.055,.23,.13]);
+ }
+ const fx=x-w/2-1.2,fz=z;
+ b.box(fx,.18,fz,1.7,.35,2.1,stone,3);
+ b.box(fx,.43,fz,1.45,.18,1.85,trim);
+ // Four painted elevations share the same fixed fountain position.
+ const uv=i=>cell(i,2,2);
+ const y=.50,h=1.65,r=.82;
+ b.picture([fx-r,y+h,fz-r],[fx+r,y+h,fz-r],[fx+r,y,fz-r],[fx-r,y,fz-r],uv(0),46);
+ b.picture([fx+r,y+h,fz+r],[fx-r,y+h,fz+r],[fx-r,y,fz+r],[fx+r,y,fz+r],uv(2),46);
+ b.picture([fx-r,y+h,fz+r],[fx-r,y+h,fz-r],[fx-r,y,fz-r],[fx-r,y,fz+r],uv(1),46);
+ b.picture([fx+r,y+h,fz-r],[fx+r,y+h,fz+r],[fx+r,y,fz+r],[fx+r,y,fz-r],uv(3),46);
+}
 function squareDetails(b){
  signoriaScene(b);
  for(const p of cityPlaces){
@@ -1030,9 +1094,18 @@ function buildCity(b,only=null){
     b.box(x,5.8,z,1.4,.4,1.4,stone,3);b.oval(x,6.6,z,.4,.7,.35,gold);
    }else{
     // Bronze plaque flush with the paving at the execution site.
-    b.oval(x,.085,z,1.15,.035,1.15,[.48,.34,.19],14);
-    b.oval(x,.12,z,.88,.018,.88,[.30,.24,.15],14);
+    b.oval(x,.085,z,1.15,.018,1.15,[.40,.35,.29],3);
+    b.oval(x,.104,z,.88,.012,.88,[.65,.53,.42],3);
+    // Fine engraved lines on the stone face.
+    for(let i=0;i<7;i++){
+     const zz=z-.48+i*.16,ww=.64-Math.abs(i-3)*.10;
+     b.box(x,.12,zz,ww,.006,.016,[.35,.29,.23],3);
+    }
    }
+   continue;
+  }
+  if(kind==='market'){
+   marketLoggia(b,p);
    continue;
   }
   if(kind==='abbey'||kind==='bargello'||kind==='chapel'){
