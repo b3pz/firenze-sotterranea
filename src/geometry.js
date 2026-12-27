@@ -167,7 +167,7 @@ export function buildStation(){
   spriteStation(b,-4.9,2.9,37.60,3.4,1.3,1,30);
   for(const x of [-9,-5,5,9])spriteStation(b,x,.35,51.48,1.9,3.3,3,29);
   // Planters and clipped hedges along the edge of the forecourt.
-  for(let z=40;z<51;z+=2.2)spriteSide(b,-9.8,0,z,2.1,1.55,8,'z');
+  for(let z=40;z<51;z+=2.2)spriteFace(b,-9.8,0,z,2.1,1.55,cell(8,3,3),29,0,1);
   // Seats and waste bins on the platform.
   for(const z of [-5,3])spriteStation(b,3.12,0,z,1.8,1.05,0,29,'z');
   spriteStation(b,3.15,0,8,.5,.9,5,30,'z');
@@ -211,86 +211,9 @@ export function buildStation(){
    b.box(x,.83,10.95,2.65,.23,.38,[.57,.14,.10]);
   }
   function ironColor(){return [.22,.23,.22];}
-  // Continuous ground beneath the street blocks.
-  b.box(0,-.43,78,72,.4,54,[.35,.32,.28],1);
-  // The main street and cross street use three reusable building types.
-  b.box(0,-.17,73,9,.32,42,[.38,.35,.30],1);
-  b.box(0,-.19,78,48,.32,8,[.38,.35,.30],1);
-  for(const x of [-4.3,4.3])for(let z=53;z<96;z+=1.2){
-   if(z>73&&z<83)continue;
-   b.box(x,.04,z,.36,.15,1.15,stone,3);
-  }
-  const facades=[[.53,.39,.27],[.48,.44,.35],[.56,.43,.33]];
-  function house(x,z,w,d,type){
-   let c=facades[type],h=8+type*1.6;
-   b.box(x,h/2,z,w,h,d,c,14);
-   b.box(x,h+.12,z,w+.45,.26,d+.45,trim);
-   b.box(x,h+.44,z,w+.25,.38,d+.25,[.32,.19,.13]);
-   for(let y=3.7;y<h-.8;y+=2.6){
-    b.box(x,y-.95,z-d/2-.06,w+.12,.12,.17,stone);
-    for(let xx=x-w/2+1;xx<x+w/2-.5;xx+=1.9){
-     b.box(xx,y,z-d/2-.08,1.06,1.75,.16,trim);
-     b.box(xx,y,z-d/2-.18,.81,1.48,.09,glass,5);
-     b.box(xx,y-.85,z-d/2-.25,1.24,.13,.43,stone);
-     for(const sx of [-.64,.64])b.box(xx+sx,y,z-d/2-.14,.22,1.7,.1,[.20,.27,.20]);
-    }
-   }
-   for(let zz=z-d/2+1;zz<z+d/2-.4;zz+=1.9)
-    for(let y=3.7;y<h-.8;y+=2.6){
-     let side=x<0?x+w/2:x-w/2,sg=x<0?1:-1;
-     b.box(side+sg*.06,y,zz,.14,1.75,1.06,trim);
-     b.box(side+sg*.15,y,zz,.08,1.48,.81,glass,5);
-     b.box(side+sg*.21,y-.85,zz,.4,.13,1.24,stone);
-    }
-  }
-  for(const side of [-1,1]){
-   for(let i=0;i<3;i++)house(side*8.6,56.5+i*6.2,7.3,6.1,i%3);
-   for(let i=0;i<2;i++)house(side*17,69+i*18,9,7,(i+1)%3);
-  }
-  // Three recessed 3D shop entrances on the street.
-  for(const [x,z,kind] of [[-4.86,56.5,0],[4.86,62.7,1],[-4.86,68.9,2]]){
-   let dir=x<0?1:-1;
-   b.box(x,1.5,z,.16,3,3.8,trim);
-   b.box(x+dir*.09,1.4,z,.10,2.45,3.35,[.20,.16,.12]);
-   b.box(x+dir*.15,.62,z,.20,.64,3.15,[.38,.22,.13]);
-   for(const zz of [z-1.6,z,z+1.6])b.box(x+dir*.22,1.55,zz,.20,2.8,.11,[.34,.21,.13]);
-   b.box(x+dir*.38,2.96,z,.9,.18,4.05,[.32,.14,.10]);
-   b.box(x+dir*.20,3.25,z,.22,.48,3.85,[.30,.16,.10]);
-   b.quad([x+dir*.33,3.05,z-1.85],[x+dir*.33,3.45,z-1.85],[x+dir*.33,3.45,z+1.85],[x+dir*.33,3.05,z+1.85],[.5,.4,.2],11+kind);
-  }
-  house(-13,100,13,7,0);house(13,100,13,7,0);
-  b.box(0,-.17,100,9,.32,10,[.38,.35,.30],1);
+  // The station exit joins the geographic street network.
+  b.box(0,-.17,78,10,.32,54,[.38,.35,.30],1);
   buildCity(b);
-  house(-29,78,9,8,1);house(29,78,9,8,2);
-  // Shelves, bottles and projecting awnings give the street shops depth.
-  for(const [x,z,kind] of [[-4.86,56.5,0],[4.86,62.7,1],[-4.86,68.9,2]]){
-   const d=x<0?1:-1;
-   for(const y of [1.05,1.65,2.25]){
-    b.box(x+d*.23,y,z,.32,.07,3.05,[.36,.22,.13]);
-    for(let i=0;i<8;i++){
-     let zz=z-1.28+i*.36;
-     if(kind===0)b.box(x+d*.29,y+.20,zz,.12,.33,.23,[.65-i*.025,.55-i*.018,.39]);
-     else{
-      b.box(x+d*.26,y+.17,zz,.13,.27,.12,[.24,.31,.16]);
-      b.box(x+d*.26,y+.33,zz,.07,.07,.07,[.51,.35,.17]);
-     }
-    }
-   }
-   for(let i=0;i<12;i++)
-    b.box(x+d*.58,2.91,z-1.85+i*.335,.9,.09,.32,i%2?[.64,.52,.33]:[.34,.16,.12]);
-  }
-  // Outdoor tables beside the tavern.
-  for(const z of [67.5,70.3]){
-   b.box(-3.75,.39,z,.10,.78,.10,metal);
-   b.box(-3.75,.78,z,.72,.10,.72,[.42,.25,.14]);
-   b.box(-3.75,.05,z,.46,.10,.46,metal);
-  }
-  for(let z=55;z<94;z+=8){
-   if(z>73&&z<83)continue;
-   for(const x of [-3.7,3.7]){
-    streetLamp(b,x,z);
-   }
-  }
   return b.data();
 }
 const skins=[[.59,.39,.27],[.71,.51,.37],[.40,.28,.21]];
@@ -341,334 +264,313 @@ export function stationStand(x,z){
  return Math.abs(x)<4.35 || (z>74.3&&z<81.7&&Math.abs(x)<23.6);
 }
 
-// A compressed, fictionalized street grid for the playable city prototype.
+// Local metric coordinates. +x is south, +z is east.
+export const geoPoint=(lat,lon)=>({x:(43.77595-lat)*111132,z:104+(lon-11.24810)*80300});
+const point=(lat,lon)=>geoPoint(lat,lon);
+const place=(name,chapter,lat,lon,w,d,h,kind)=>({name,chapter,...point(lat,lon),w,d,h,kind});
 export const cityPlaces=[
- {name:'Palazzo Vecchietti',chapter:'I · Ira',x:0,z:113,w:12,d:10,h:15,kind:'palace'},
- {name:'Santa Maria Maggiore',chapter:'III · Lussuria',x:-40,z:133,w:13,d:12,h:17,kind:'tower'},
- {name:'Piazza della Repubblica',chapter:'Raccordo',x:20,z:133,w:12,d:12,h:0,kind:'square'},
- {name:'Duomo',chapter:'Riferimento urbano',x:40,z:153,w:15,d:13,h:19,kind:'dome'},
- {name:'Santissima Annunziata',chapter:'VIII · Frode',x:60,z:133,w:13,d:12,h:16,kind:'church'},
- {name:'Piazza della Signoria',chapter:'VI · Violenza',x:20,z:173,w:13,d:12,h:0,kind:'square'},
- {name:'Palazzo Vecchio',chapter:'Riferimento urbano',x:40,z:173,w:12,d:12,h:18,kind:'tower'},
- {name:'Ponte Vecchio',chapter:'V · Avarizia',x:0,z:193,w:14,d:12,h:8,kind:'bridge'},
- {name:'Santa Trinita',chapter:'IX · Tradimento',x:-20,z:173,w:13,d:12,h:14,kind:'church'},
- {name:'Santa Croce',chapter:'Riferimento urbano',x:60,z:173,w:14,d:12,h:17,kind:'church'},
- {name:'San Lorenzo',chapter:'Riferimento urbano',x:-60,z:133,w:13,d:12,h:15,kind:'church'},
- {name:'Galleria degli Uffizi',chapter:'Riferimento urbano',x:20,z:153,w:12,d:12,h:14,kind:'palace'},
- {name:'Palazzo Pucci · finestra murata',chapter:'II · Invidia',x:40,z:133,w:12,d:12,h:13,kind:'palace'},
- {name:'Ospedale degli Innocenti',chapter:'IV · Accidia',x:60,z:153,w:12,d:12,h:11,kind:'loggia'},
- {name:'Chiostrino dei Voti',chapter:'La Madonna senza volto',x:60,z:113,w:12,d:12,h:10,kind:'loggia'},
- {name:'Piazzetta del Giglio',chapter:'XXVI · La sposa resuscitata',x:0,z:153,w:12,d:12,h:0,kind:'square'},
- {name:'Rogo di Savonarola',chapter:'XXXIV · Il rogo',x:0,z:173,w:12,d:12,h:0,kind:'square'},
- {name:'Colonna della Giustizia',chapter:'LI · La giustizia',x:-20,z:153,w:12,d:12,h:0,kind:'square'},
- {name:'Palazzo Pitti',chapter:'Oltrarno',x:0,z:213,w:16,d:12,h:17,kind:'palace'},
- {name:'Santo Spirito',chapter:'Oltrarno',x:-40,z:213,w:13,d:12,h:14,kind:'church'}
+ place('Palazzo Vecchietti','I · Ira',43.7716167,11.2529639,20,23,19,'palace'),
+ place('Palazzo Pucci · finestra murata','II · Invidia',43.77485,11.25815,23,26,21,'palace'),
+ place('Santa Maria Maggiore','III · Lussuria',43.7732,11.2527,23,35,24,'church'),
+ place('Ospedale degli Innocenti','IV · Accidia',43.7760097,11.2611131,20,68,17,'loggia'),
+ place('Ponte Vecchio','V · Avarizia',43.76798,11.25328,90,27,0,'bridge'),
+ place('Piazza della Signoria','VI · Violenza',43.76958,11.25595,40,65,0,'square'),
+ place('Colonna della Giustizia','LI · Giustizia',43.77007,11.2512,3,3,7,'marker'),
+ place('Duomo','Riferimento urbano',43.77305,11.25645,90,153,92,'dome'),
+ place('Palazzo Vecchio','Riferimento urbano',43.76929,11.25614,48,54,94,'tower'),
+ place('Rogo di Savonarola','XXXIV · Il rogo',43.7695,11.25582,3,3,0,'marker'),
+ place('Piazzetta del Giglio','XXVI · La sposa resuscitata',43.77184,11.2556,16,16,0,'square'),
+ place('Piazza della Repubblica','Raccordo',43.77151,11.25402,45,65,0,'square'),
+ place('Santissima Annunziata','Riferimento urbano',43.77659,11.26032,48,48,0,'square'),
+ place('Santa Croce','Riferimento urbano',43.76836,11.26289,33,90,35,'church'),
+ place('San Lorenzo','Riferimento urbano',43.77507,11.25406,55,80,30,'church'),
+ place('Galleria degli Uffizi','Riferimento urbano',43.76795,11.25575,75,25,26,'palace'),
+ place('Chiostrino dei Voti','XIV · La Madonna senza volto',43.7763,11.2600,20,24,14,'loggia'),
+ place('Palazzo Pitti','Oltrarno',43.76506,11.24982,45,100,30,'palace'),
+ place('Santo Spirito','Oltrarno',43.76715,11.2502,36,55,26,'church'),
+ place('Battistero di San Giovanni','Riferimento urbano',43.77314,11.25518,27,27,27,'baptistery')
 ];
-export const cityBlocks=[];
-for(let z=113;z<=213;z+=20)for(let x=-60;x<=60;x+=20){
- if(z===193||z===113&&x===0)continue;
- if(cityPlaces.some(p=>p.x===x&&p.z===z))continue;
- cityBlocks.push({x,z,w:12,d:12,h:8+Math.abs(Math.sin(x*2+z)*3),kind:'house'});
-}
-export const river={south:186,north:200,bridgeHalfWidth:6};
+const P=point;
+const station={x:0,z:104};
+const smn=P(43.7740,11.2496), scala=P(43.77425,11.2505),
+ banchi=P(43.77225,11.2519), vec=P(43.77162,11.25296),
+ rep=P(43.77151,11.25402), roma=P(43.7723,11.2549),
+ bapt=P(43.77312,11.25545), duomo=P(43.77305,11.25645),
+ sign=P(43.76958,11.25595), ponte=P(43.76798,11.25328),
+ trin=P(43.77007,11.2512), ann=P(43.77659,11.26032);
+const road=(name,width,...points)=>({name,width,points});
 export const cityStreets=[
- {name:'Via dei Vecchietti',x:0,z:113,w:12,d:20},
- {name:'Via degli Strozzi',x:0,z:123,w:138,d:7},
- {name:'Via Roma',x:10,z:138,w:7,d:29},
- {name:'Via dei Cerretani',x:-35,z:143,w:68,d:7},
- {name:'Via dei Servi',x:50,z:163,w:7,d:25},
- {name:'Via Calzaiuoli',x:30,z:166,w:7,d:42},
- {name:'Lungarno',x:0,z:183,w:138,d:6},
- {name:'Ponte Vecchio',x:0,z:193,w:12,d:14}
+ road('Piazza della Stazione',15,station,P(43.7750,11.2489),smn),
+ road('Piazza Santa Maria Novella',20,smn,P(43.7735,11.2500),scala),
+ road('Via della Scala',10,scala,P(43.7732,11.2527)),
+ road('Via dei Banchi',9,smn,P(43.7730,11.2509),banchi,vec),
+ road('Via degli Strozzi',10,vec,rep),
+ road('Via de’ Panzani',10,P(43.7732,11.2527),P(43.77315,11.2544)),
+ road('Via de’ Cerretani',10,P(43.77315,11.2544),bapt),
+ road('Piazza del Duomo',25,bapt,duomo),
+ road('Via Roma',10,bapt,roma,rep),
+ road('Via Calzaiuoli',8,roma,P(43.77065,11.2552),sign),
+ road('Via dei Pecori',8,rep,roma),
+ road('Via de’ Tornabuoni',11,vec,trin),
+ road('Via della Vigna Nuova',9,trin,P(43.7706,11.2490)),
+ road('Via delle Terme',8,rep,P(43.7705,11.2532),P(43.7690,11.2535)),
+ road('Via Por Santa Maria',9,P(43.7690,11.2535),ponte),
+ road('Lungarno degli Acciaiuoli',10,P(43.7687,11.2512),P(43.7689,11.2534),P(43.7688,11.2550)),
+ road('Lungarno degli Archibusieri',9,P(43.7688,11.2550),P(43.7688,11.2575)),
+ road('Ponte Vecchio',14,P(43.76855,11.25328),P(43.76740,11.25328)),
+ road('Via de’ Guicciardini',11,P(43.76740,11.25328),P(43.7658,11.2508),P(43.76506,11.24982)),
+ road('Via dei Servi',10,P(43.7735,11.2578),ann),
+ road('Via dei Pucci',8,roma,P(43.77485,11.25815),P(43.7758,11.2597)),
+ road('Via dei Calzaiuoli',8,sign,P(43.7688,11.2550)),
+ road('Via dei Gondi',9,sign,P(43.76929,11.25614)),
+ road('Borgo degli Albizi',10,roma,P(43.7721,11.2594),P(43.7711,11.2620)),
+ road('Via del Proconsolo',10,duomo,P(43.7718,11.2575),sign),
+ road('Via dell’Oriuolo',9,P(43.7730,11.2576),P(43.7711,11.2620)),
+ road('Via Ghibellina',10,sign,P(43.7701,11.2590),P(43.7691,11.2630)),
+ road('Piazza Santa Croce',24,P(43.76836,11.26289),P(43.7691,11.2630)),
+ road('Via Cavour',13,P(43.7739,11.2553),P(43.7761,11.2546)),
+ road('Piazza San Lorenzo',20,P(43.77507,11.25406),P(43.7739,11.2553)),
+ road('Via dei Ginori',9,P(43.77507,11.25406),P(43.77315,11.2544)),
+ road('Via Maggio',10,P(43.76740,11.25328),P(43.7669,11.2511),P(43.76715,11.2502))
 ];
+export const river={width:90,points:[P(43.7685,11.2475),P(43.76798,11.25328),P(43.7678,11.2565),P(43.7668,11.2645)]};
+const segDist=(x,z,a,b)=>{
+ const dx=b.x-a.x,dz=b.z-a.z,t=Math.max(0,Math.min(1,((x-a.x)*dx+(z-a.z)*dz)/(dx*dx+dz*dz||1)));
+ return Math.hypot(x-a.x-t*dx,z-a.z-t*dz);
+};
+const lineDist=(x,z,pts)=>Math.min(...pts.slice(1).map((b,i)=>segDist(x,z,pts[i],b)));
+const near=(x,z,p,pad=0)=>Math.abs(x-p.x)<p.w/2+pad&&Math.abs(z-p.z)<p.d/2+pad;
+const bridge=cityPlaces.find(p=>p.kind==='bridge');
+const roadBounds=cityStreets.map(r=>({...r,minX:Math.min(...r.points.map(p=>p.x))-r.width/2-5,maxX:Math.max(...r.points.map(p=>p.x))+r.width/2+5,minZ:Math.min(...r.points.map(p=>p.z))-r.width/2-5,maxZ:Math.max(...r.points.map(p=>p.z))+r.width/2+5}));
+const onRoad=(x,z,r,pad=0)=>lineDist(x,z,r.points)<=r.width/2+pad;
+export const cityBlocks=[];
+// Repeated infill follows the street edges, with deterministic variation.
+for(const [ri,r] of cityStreets.entries())for(let j=1;j<r.points.length;j++){
+ const a=r.points[j-1],b=r.points[j],dx=b.x-a.x,dz=b.z-a.z,len=Math.hypot(dx,dz);
+ for(let t=12;t<len-8;t+=20)for(const side of [-1,1]){
+  const seed=Math.abs(Math.sin(ri*31+j*13+t*7+side)),w=12+seed*4,d=12+(1-seed)*4;
+  const off=r.width/2+Math.hypot(w,d)/2+1;
+  const x=a.x+dx*t/len+side*dz/len*off,z=a.z+dz*t/len-side*dx/len*off;
+  const p={x,z,w,d,h:9+Math.floor(seed*4)*2.8,kind:'house'};
+  const rad=Math.hypot(w,d)/2;
+  if(z<120||lineDist(x,z,river.points)<river.width/2+rad+3||
+   cityPlaces.some(q=>near(x,z,q,rad+3))||cityBlocks.some(q=>near(x,z,q,rad+1))||
+   cityStreets.some(q=>lineDist(x,z,q.points)<q.width/2+rad))continue;
+  cityBlocks.push(p);
+ }
+}
 export function streetAt(x,z){
  if(z<104)return 'Strade di Firenze';
- return cityStreets.find(s=>Math.abs(x-s.x)<=s.w/2&&Math.abs(z-s.z)<=s.d/2)?.name||'Centro storico';
+ if(Math.abs(x-bridge.x)<45&&Math.abs(z-bridge.z)<12)return 'Ponte Vecchio';
+ return cityStreets.reduce((best,r)=>onRoad(x,z,r,2)&&(!best||lineDist(x,z,r.points)<lineDist(x,z,best.points))?r:best,null)?.name||'Centro storico';
 }
 export function cityStand(x,z){
- if(x < -69 || x > 69 || z < 104 || z > 222)return false;
- if(z>=river.south&&z<=river.north&&Math.abs(x)>river.bridgeHalfWidth)return false;
- // The bridge is a walkway with shops along its two edges.
- if(z>=river.south&&z<=river.north)return Math.abs(x)<3.2;
- if(parkedCars.some(c=>Math.abs(x-c.x)<2.05&&Math.abs(z-c.z)<.95))return false;
- return ![...cityBlocks,...cityPlaces].some(p=>p.kind!=='square'&&p.kind!=='bridge'&&Math.abs(x-p.x)<p.w/2+.3&&Math.abs(z-p.z)<p.d/2+.3);
+ if(!Number.isFinite(x)||!Number.isFinite(z)||z<104||z>1450||x< -220||x>1450)return false;
+ const onBridge=Math.abs(z-bridge.z)<12&&Math.abs(x-bridge.x)<65;
+ if(lineDist(x,z,river.points)<river.width/2&&!onBridge)return false;
+ if(cityBlocks.some(p=>near(x,z,p,.4)))return false;
+ if(cityPlaces.some(p=>p.kind!=='square'&&p.kind!=='marker'&&p.kind!=='bridge'&&near(x,z,p,.4)))return false;
+ // The open ground between the street-front buildings is also traversable.
+ return true;
 }
-// Street furniture is anchored to the same ground as the buildings.
-export const parkedCars=[];
-for(let z=123;z<=183;z+=20)for(let x=-58;x<=58;x+=16)
- parkedCars.push({x,z:z+2.55,angle:0});
 const tile=(i,n)=>[(i%n)/n+.002,Math.floor(i/n)/n+.002,((i%n)+1)/n-.002,(Math.floor(i/n)+1)/n-.002];
-function spriteSide(b,x,y,z,w,h,index,axis='x'){
- let a,b1,c,d;
- if(axis==='x'){
-  a=[x-w/2,y+h,z];b1=[x+w/2,y+h,z];c=[x+w/2,y,z];d=[x-w/2,y,z];
- }else{
-  a=[x,y+h,z-w/2];b1=[x,y+h,z+w/2];c=[x,y,z+w/2];d=[x,y,z-w/2];
- }
- b.picture(a,b1,c,d,tile(index,3),21);
+const cell=(i,cols,rows)=>[(i%cols+.008)/cols,(Math.floor(i/cols)+.008)/rows,(i%cols+.992)/cols,(Math.floor(i/cols)+.992)/rows];
+function spriteFace(b,x,y,z,w,h,uv,mat,rx=1,rz=0){
+ b.picture([x-rx*w/2,y+h,z-rz*w/2],[x+rx*w/2,y+h,z+rz*w/2],
+ [x+rx*w/2,y,z+rz*w/2],[x-rx*w/2,y,z-rz*w/2],uv,mat);
 }
-function facadeBox(b,x,z,w,h,d,index){
- const uv=tile(index,2),a=x-w/2,c=x+w/2,f=z-d/2,g=z+d/2;
- b.picture([a,h,f],[c,h,f],[c,0,f],[a,0,f],uv,20);
- b.picture([c,h,g],[a,h,g],[a,0,g],[c,0,g],uv,20);
- b.picture([a,h,g],[a,h,f],[a,0,f],[a,0,g],uv,20);
- b.picture([c,h,f],[c,h,g],[c,0,g],[c,0,f],uv,20);
+function facadeBox(b,x,z,w,h,d,index=0,y=0){
+ const uv=tile(index,2),a=x-w/2,c=x+w/2,f=z-d/2,g=z+d/2,top=y+h;
+ b.picture([a,top,f],[c,top,f],[c,y,f],[a,y,f],uv,20);
+ b.picture([c,top,g],[a,top,g],[a,y,g],[c,y,g],uv,20);
+ b.picture([a,top,g],[a,top,f],[a,y,f],[a,y,g],uv,20);
+ b.picture([c,top,f],[c,top,g],[c,y,g],[c,y,f],uv,20);
+ b.box(x,top,z,w,.16,d,stone);
 }
-const cell=(i,cols,rows)=>[(i%cols+.008)/cols,(Math.floor(i/cols)+.008)/rows,((i%cols)+.992)/cols,(Math.floor(i/cols)+.992)/rows];
-function spriteFace(b,x,y,z,w,h,uv,mat,rightX=1,rightZ=0){
- const l=w/2;
- b.picture([x-rightX*l,y+h,z-rightZ*l],[x+rightX*l,y+h,z+rightZ*l],
-  [x+rightX*l,y,z+rightZ*l],[x-rightX*l,y,z-rightZ*l],uv,mat);
+function roof(b,x,y,z,w,d,rise,col=[.38,.22,.15]){
+ const a=x-w/2,c=x+w/2,f=z-d/2,g=z+d/2;
+ b.quad([a,y,f],[a,y,g],[x,y+rise,g],[x,y+rise,f],col,24);
+ b.quad([x,y+rise,f],[x,y+rise,g],[c,y,g],[c,y,f],col,24);
+ b.quad([a,y,f],[x,y+rise,f],[c,y,f],[c,y,f],col);
+ b.quad([a,y,g],[x,y+rise,g],[c,y,g],[c,y,g],col);
 }
 function streetLamp(b,x,z){
- spriteSide(b,x,0,z,1.7,3.8,0);
- spriteSide(b,x,0,z,1.7,3.8,0,'z');
+ spriteFace(b,x,0,z,1.4,4,cell(0,3,3),29);
+ spriteFace(b,x,0,z,1.4,4,cell(0,3,3),29,0,1);
 }
-function cityFurniture(b){
-
- for(let z=123;z<=183;z+=20)for(let x=-64;x<=64;x+=20){
-  streetLamp(b,x,z-3.65);
-  b.box(x+1.1,.38,z-3.75,.12,.76,.12,metal,16);
- }
- // Shops occupy the ground floor of selected houses.
- cityBlocks.filter((p,i)=>i%5===0).forEach((p,i)=>{
-  let x=p.x,z=p.z-p.d/2-.20, timber=[.27,.17,.10];
-  spriteSide(b,x,0,z-.95,4.8,3.3,1);
-  b.box(x,1.48,z,4.7,2.95,.28,timber,16);
-  b.box(x,1.35,z-.17,4.12,1.95,.08,[.25,.36,.39],5);
-  for(let dx of [-2.18,-.72,.72,2.18])
-   b.box(x+dx,1.35,z-.23,.11,2.15,.12,timber,16);
-  b.box(x,2.64,z-.20,4.7,.45,.18,[[.38,.22,.15],[.24,.32,.26],[.44,.28,.17]][i%3],16);
-  b.box(x,2.94,z-.28,4.95,.13,.46,stone,16);
-  for(let j=0;j<5;j++){
-   let xx=x-2.25+j*.9;
-   b.quad([xx,2.43,z-.23],[xx+.9,2.43,z-.23],[xx+.9,2.18,z-.85],[xx,2.18,z-.85],j%2?[.69,.55,.35]:[.34,.27,.19],16);
+function cathedral(b,p){
+ const {x,z}=p, marble=[.70,.69,.60],green=[.27,.39,.33],terra=[.56,.27,.15];
+ // Nave, crossing and apses follow the cathedral's east-west axis.
+ facadeBox(b,x,z-28,39,26,96,3);
+ facadeBox(b,x,z+32,46,33,50,3);
+ // Three polygonal apses around the crossing.
+ for(const [ax,az] of [[x-28,z+32],[x+28,z+32],[x,z+61]]){
+  const pt=(i,y,r)=>[ax+Math.cos((i+.5)*Math.PI/4)*r,y,az+Math.sin((i+.5)*Math.PI/4)*r];
+  for(let i=0;i<8;i++){
+   for(const [lo,hi,col] of [[0,3,marble],[3,4,green],[4,12,marble],[12,12.5,green],[12.5,24,marble],[24,25,green],[25,28,marble]])
+    b.quad(pt(i,lo,18),pt(i+1,lo,18),pt(i+1,hi,18),pt(i,hi,18),col,lo===0?3:0);
+   b.quad(pt(i,28,18),pt(i+1,28,18),pt(i+1,33,3),pt(i,33,3),terra,24);
   }
- });
+ }
+ b.picture([x-19.5,26,z-76.08],[x+19.5,26,z-76.08],[x+19.5,0,z-76.08],[x-19.5,0,z-76.08],[.124,.273,.469,.487],31);
+ roof(b,x,26,z-28,40,97,5,terra);
+ for(const side of [-1,1])for(const y of [2,6,12,22,25]){
+  b.box(x+side*19.56,y,z-28,.22,.38,96,green);
+ }
+ // Marble bands and pointed windows on the nave elevations.
+ for(const side of [-1,1])for(let zz=z-68;zz<z+12;zz+=12){
+  const xx=x+side*19.72;
+  b.box(xx,15.4,zz,.24,7.8,2.1,green);
+  b.box(xx+side*.14,15.3,zz,.12,6.8,1.35,[.20,.26,.24]);
+  b.box(xx+side*.18,15.3,zz,.12,6.8,.14,marble);
+  b.box(xx,10.8,zz,.45,.35,2.6,marble);
+  b.box(xx,13,zz+5,.3,23,.4,green);
+ }
+ const cx=x,cz=z+32;
+ function ring(y,r,i){let a=(i+.5)*Math.PI/4;return [cx+Math.cos(a)*r,y,cz+Math.sin(a)*r];}
+ const levels=[[33,23],[48,23],[50,24],[59,22],[69,17.7],[78,11.5],[84,4.7]];
+ for(let i=0;i<8;i++){
+  for(let j=0;j<levels.length-1;j++){
+   const [y,r]=levels[j],[yy,rr]=levels[j+1];
+   b.quad(ring(y,r,i),ring(y,r,i+1),ring(yy,rr,i+1),ring(yy,rr,i),j<2?marble:terra,j<2?3:24);
+   if(j>=2)b.quad(ring(y,r*1.003,i),ring(y,r*1.003,i+.045),ring(yy,rr*1.003,i+.045),ring(yy,rr*1.003,i),marble);
+  }
+  b.quad(ring(35,23.1,i+.4),ring(35,23.1,i+.6),ring(45,23.1,i+.6),ring(45,23.1,i+.4),green);
+ }
+ b.box(cx,86.5,cz,7,5,7,marble,3);
+ roof(b,cx,89,cz,8,8,3,marble);
+ // Giotto's campanile stands separately on the south side.
+ const tx=x+31,tz=z-58;
+ facadeBox(b,tx,tz,15,84,15,3);
+ for(let y=4;y<84;y+=8)b.box(tx,y,tz,15.3,.55,15.3,green);
+ b.box(tx,84,tz,17,1.4,17,marble,3);
 }
 export function cityLifeMesh(time,eye={x:0,z:0,yaw:0}){
  const b=new Mesh(),rx=Math.cos(eye.yaw),rz=-Math.sin(eye.yaw);
- function car(x,z,dir){
-  const vx=eye.x-x,vz=eye.z-z,front=vx*dir,side=vz*dir;
-  const facing=dir*rx;
-  let index;
-  if(Math.abs(front)>Math.hypot(vx,vz)*.88)index=front>0?0:4;
-  else if(Math.abs(front)<Math.hypot(vx,vz)*.38)index=facing>=0?2:6;
-  else index=front>0?(facing>=0?7:1):(facing>=0?3:5);
-  const width=index===0||index===4?1.8:Math.abs(front)>Math.abs(side)?2.7:3.8;
-  spriteFace(b,x,0,z,width,1.6,cell(index,4,2),26,rx,rz);
+ const close=(x,z)=>Math.hypot(x-eye.x,z-eye.z)<95;
+ for(const [i,r] of cityStreets.entries()){
+  if(r.name==='Ponte Vecchio')continue;
+  const a=r.points[0],end=r.points[1],dx=end.x-a.x,dz=end.z-a.z,len=Math.hypot(dx,dz);
+  if(!len)continue;
+  for(let t=14;t<len;t+=33){
+   const x=a.x+dx*t/len+dz/len*(r.width/2+1),z=a.z+dz*t/len-dx/len*(r.width/2+1);
+   if(close(x,z))spriteFace(b,x,0,z,1.4,4,cell(0,3,3),29,rx,rz);
+  }
+  if(i%3===0){
+   const t=(time*(2+i%4)+i*19)%len,x=a.x+dx*t/len,z=a.z+dz*t/len;
+   if(close(x,z)){
+    const front=(eye.x-x)*dx/len+(eye.z-z)*dz/len;
+    const idx=front>8?0:front< -8?4:2;
+    spriteFace(b,x,0,z,idx===2?3.8:1.8,1.6,cell(idx,4,2),26,rx,rz);
+   }
+  }
  }
- // Scooters sit between the parked cars on the curb.
- for(let z=123;z<=183;z+=20)for(let x=-50;x<=50;x+=32)
-  spriteFace(b,x,0,z+2.55,1.65,1.15,cell((Math.round(x+50)/32)%2?7:6,3,3),29,rx,rz);
- // Painted street benches at the squares.
- for(const q of cityPlaces.filter(q=>q.kind==='square'))
-  spriteFace(b,q.x+3,0,q.z-4,1.9,1.05,cell(0,3,3),29,rx,rz);
- for(const c of parkedCars)car(c.x,c.z,1);
- for(let i=0;i<4;i++){
-  const phase=(time*(2.2+i*.35)+i*31)%136,dir=i%2?-1:1;
-  car(dir*(phase-68),123+i*20-.8,dir);
+ for(const p of cityPlaces.filter(p=>p.kind==='square')){
+  if(close(p.x,p.z))for(let i=0;i<4;i++){
+   const a=time*.35+i*1.57,x=p.x+Math.cos(a)*5,z=p.z+Math.sin(a)*5;
+   spriteFace(b,x,1.8+Math.sin(a*2)*.3,z,.7,.45,cell((Math.floor(time*9)+i)%8,4,2),28,rx,rz);
+  }
  }
- for(let i=0;i<9;i++){
-  const a=time*.42+i*2.39,x=20+Math.cos(a)*(3+i*.55),
-   z=153+Math.sin(a)*(3+i*.4),y=1.5+(i%3)*.65+Math.sin(a*2)*.24;
-  let uv=cell((Math.floor(time*10)+i)%8,4,2);
-  if(-Math.sin(a)*rx<0)uv=[uv[2],uv[1],uv[0],uv[3]];
-  spriteFace(b,x,y-.22,z,.75,.48,uv,28,rx,rz);
- }
- // The sculpture is attached to the same corner as the masonry bracket.
- const p=cityPlaces.find(p=>p.name==='Palazzo Vecchietti');
- const bx=p.x+p.w/2+.20,bz=p.z-p.d/2-.18;
- const ang=Math.atan2(eye.z-bz,eye.x-bx);
- const view=Math.abs(ang)>2.35?0:Math.abs(ang)<.75?2:1;
- spriteFace(b,bx,3.72,bz,1.12,1.32,cell(view,3,2),27,rx,rz);
+ const p=cityPlaces[0],bx=p.x+p.w/2+.15,bz=p.z-p.d/2-.15;
+ const ang=Math.atan2(eye.z-bz,eye.x-bx),view=Math.abs(ang)>2.35?0:Math.abs(ang)<.75?2:1;
+ if(close(bx,bz))spriteFace(b,bx,3.7,bz,1.1,1.4,cell(view,3,2),27,rx,rz);
  return b.data();
 }
+export function cityWalkers(time,eye){
+ const out=[];
+ for(const [i,r] of cityStreets.entries()){
+  const a=r.points[0],b=r.points[1],dx=b.x-a.x,dz=b.z-a.z,len=Math.hypot(dx,dz);
+  if(!len)continue;
+  for(let k=0;k<2;k++){
+   const phase=time*.8+i*12+k*23,t=phase%(2*len),forward=t<len,u=(forward?t:2*len-t)/len,side=k?1:-1;
+   const x=a.x+dx*u+side*dz/len*(r.width/2+1),z=a.z+dz*u-side*dx/len*(r.width/2+1);
+   if(Math.hypot(x-eye.x,z-eye.z)<70)out.push({x,z,heading:Math.atan2(dx*(forward?1:-1),dz*(forward?1:-1))});
+  }
+ }
+ return out;
+}
 function buildCity(b,only=null){
- const walls=[[.55,.40,.27],[.49,.42,.33],[.57,.45,.32]],roof=[.36,.20,.14];
- if(!only){
- b.box(0,-.35,144.5,140,.55,83,[.36,.33,.28],1);
- b.box(0,-.35,211,140,.55,22,[.36,.33,.28],1);
- // Street surfaces follow the gaps between blocks.
- for(let x=-70;x<=70;x+=20){
-  b.box(x,-.06,144,6.8,.10,82,[.32,.30,.27],1);
- }
- for(let z=123;z<=183;z+=20){
-  b.box(0,-.055,z,138,.10,6.8,[.32,.30,.27],1);
-
- }
-
-
- for(let x=-70;x<=70;x+=20)b.box(x,-.06,212,6.8,.10,20,[.32,.30,.27],1);
- b.box(0,-.055,203,138,.10,5,[.32,.30,.27],1);
- // The Arno sits below the street. Only the bridge spans the water.
- b.box(0,-3.85,193,140,.18,14,[.27,.39,.40],5);
- for(let zz of [185.8,200.2]){
-  for(let xx=-69;xx<69;xx+=2){
-   if(Math.abs(xx)<7)continue;
-   b.box(xx,-1.85,zz,1.98,3.8,.65,stone,3);
-   b.box(xx,.08,zz,1.98,.32,.72,stone,3);
+ b.box(550,-.48,750,1800,.8,1500,[.40,.36,.30],1);
+ // Street surfaces are connected ribbons, with a wider sidewalk below.
+ function ribbon(pts,width,y,col,mat){
+  for(let i=1;i<pts.length;i++){
+   const a=pts[i-1],c=pts[i],dx=c.x-a.x,dz=c.z-a.z,l=Math.hypot(dx,dz)||1,ox=dz/l*width/2,oz=-dx/l*width/2;
+   b.quad([a.x-ox,y,a.z-oz],[a.x+ox,y,a.z+oz],[c.x+ox,y,c.z+oz],[c.x-ox,y,c.z-oz],col,mat);
   }
  }
- // Ponte Vecchio. Three open arches run below the walking deck.
- const bridgeStone=[.53,.43,.31], deck=-.06;
- b.box(0,deck-.16,193,11,.32,16,[.48,.42,.33],1);
- for(let zz of [186.2,190.6,195.1,199.8]){
-  b.box(0,-2.05,zz,11,3.8,1.05,bridgeStone,3);
+ ribbon(river.points,river.width+7,-.025,[.45,.40,.32],3);
+ ribbon(river.points,river.width,-.012,[.25,.36,.37],5);
+ for(const r of cityStreets){
+  ribbon(r.points,r.width+7,.005,[.52,.46,.36],1);
+  ribbon(r.points,r.width,.015,[.34,.32,.28],1);
  }
- for(let [start,end] of [[186.72,190.08],[191.12,194.58],[195.62,199.28]]){
-  const n=14;
-  for(let i=0;i<n;i++){
-   let t=i/n,tt=(i+1)/n,z0=start+(end-start)*t,z1=start+(end-start)*tt;
-   let y0=-3.65+2.9*Math.sin(Math.PI*t)**.65,y1=-3.65+2.9*Math.sin(Math.PI*tt)**.65;
-   for(let x of [-5.5,5.5]){
-    b.quad([x,y0,z0],[x,y1,z1],[x,-.30,z1],[x,-.30,z0],bridgeStone,3);
-    b.quad([x*1.003,y0,z0],[x*1.003,y1,z1],[x*1.003,y1+.22,z1],[x*1.003,y0+.22,z0],[.65,.53,.38],3);
-   }
-   b.quad([-5.5,y0,z0],[5.5,y0,z0],[5.5,y1,z1],[-5.5,y1,z1],bridgeStone,3);
+ for(const p of cityPlaces.filter(p=>p.kind==='square'))b.box(p.x,.02,p.z,p.w,.06,p.d,[.56,.49,.39],1);
+ // Ponte Vecchio spans the river north-south, its deck meets both banks.
+ b.box(bridge.x,.04,bridge.z,90,.16,27,stone,3);
+ for(const side of [-1,1]){
+  const z=bridge.z+side*10;
+  b.box(bridge.x,.4,z,87,.8,1,stone,3);
+  for(let x=bridge.x-39;x<bridge.x+40;x+=6){
+   facadeBox(b,x,z,5.7,4.5+Math.abs(Math.sin(x))*2,5,1);
+   roof(b,x,6.6,z,6,5.3,1.1);
   }
  }
- for(let xx of [-4.6,4.6]){
-  b.box(xx,.36,193,.42,.72,15,stone,3);
-  for(let zz=187.8;zz<=198.5;zz+=2.7){
-   let h=2.1+Math.abs(Math.sin(zz))*1.4;
-   facadeBox(b,xx,zz,1.65,h+.12,2.55,1);
-   b.box(xx,1.45,zz,1.74,1.1,1.45,[.26,.19,.12]);
-   b.box(xx,h+.23,zz,1.95,.28,2.8,roof);
+ // Arches are below the deck, across the water.
+ for(let x=bridge.x-43;x<bridge.x+43;x+=21){
+  b.box(x,-2,bridge.z,2.4,4,27,stone,3);
+  for(let j=0;j<12;j++){
+   const t=j*Math.PI/12,tt=(j+1)*Math.PI/12;
+   const xx=x+10.5-9*Math.cos(t),xxx=x+10.5-9*Math.cos(tt);
+   const y=-4+3.4*Math.sin(t),yy=-4+3.4*Math.sin(tt);
+   for(const z of [bridge.z-13.5,bridge.z+13.5])
+    b.quad([xx,y,z],[xxx,yy,z],[xxx,0,z],[xx,0,z],stone,3);
   }
  }
- // Contact shadows and raised stone foundations anchor painted landmarks.
- for(const q of cityPlaces.filter(q=>['Palazzo Vecchietti','Duomo'].includes(q.name))){
-  b.oval(q.x,.012,q.z,q.w*.54,.008,q.d*.54,[.30,.27,.23],15);
- }
- cityFurniture(b);
- } // Ground and street furniture belong to the static city.
- for(let p of [...cityBlocks,...cityPlaces]){
-  if(only && p.name!==only)continue;
-  let {x,z,w,d,h,kind}=p;
-  if(kind==='bridge')continue;
-  b.box(x,-.015,z,w+1.6,.16,d+1.6,[.52,.46,.36],1);
-  if(kind==='square'){
-   for(let xx of [x-w/2+1,x+w/2-1])for(let zz of [z-d/2+1,z+d/2-1]){
-    b.box(xx,.15,zz,.5,.3,.5,metal);b.box(xx,1.5,zz,.1,2.7,.1,metal);b.box(xx,2.9,zz,.35,.45,.35,gold);
-   }
+ for(const p of [...cityBlocks,...cityPlaces]){
+  if(only&&p.name!==only)continue;
+  const {x,z,w,d,h,kind}=p;
+  if(kind==='bridge'||kind==='square')continue;
+  if(kind==='marker'){
    if(p.name==='Colonna della Giustizia'){
-    b.box(x,.24,z,1.7,.48,1.7,stone,3);
-    b.box(x,2.9,z,.72,5.3,.72,stone,3);
-    b.box(x,5.55,z,1.15,.28,1.15,stone,3);
-    b.oval(x,6.35,z,.32,.72,.28,[.30,.26,.18],16);
-   }else if(p.name==='Rogo di Savonarola'){
-    b.oval(x,.035,z,1.1,.035,1.1,[.39,.31,.21],16);
+    b.box(x,.25,z,2,.5,2,stone,3);b.box(x,3,z,.85,5.5,.85,stone,3);
+    b.box(x,5.8,z,1.4,.4,1.4,stone,3);b.oval(x,6.6,z,.4,.7,.35,gold);
+   }else b.oval(x,.06,z,1.1,.04,1.1,stone,3);
+   continue;
+  }
+  if(kind==='dome'){cathedral(b,p);continue;}
+  if(kind==='baptistery'){
+   const pt=(i,y,r)=>[x+Math.cos((i+.5)*Math.PI/4)*r,y,z+Math.sin((i+.5)*Math.PI/4)*r];
+   for(let i=0;i<8;i++){
+    for(const [lo,hi,col] of [[0,2,stone],[2,3,[.27,.39,.33]],[3,11,[.70,.69,.60]],[11,12,[.27,.39,.33]],[12,21,[.70,.69,.60]],[21,22,[.27,.39,.33]]])
+     b.quad(pt(i,lo,14),pt(i+1,lo,14),pt(i+1,hi,14),pt(i,hi,14),col,3);
+    b.quad(pt(i,22,14.4),pt(i+1,22,14.4),pt(i+1,26,2),pt(i,26,2),[.48,.29,.19],24);
    }
    continue;
   }
-  // Lamp posts at the edge of each sidewalk.
-  for(let zz of [z-d/2-.55,z+d/2+.55]){
-   let xx=x+w/2+.55;
-   streetLamp(b,xx,zz);
-  }
-  let col=kind==='dome'||kind==='church'?[.68,.61,.49]:walls[Math.abs(Math.round(x+z))%3];
-  if(kind==='house')facadeBox(b,x,z,w,h,d,Math.abs(Math.round(x/20+z))%4);
-  else if(kind==='palace')facadeBox(b,x,z,w,h,d,0);
-  else if(kind==='church'||kind==='loggia'||kind==='tower')facadeBox(b,x,z,w,h,d,3);
-  else if(kind==='dome'){
-   b.box(x,h/2,z,w,h,d,col,14);
-   b.picture([x-w/2,h,z-d/2-.02],[x+w/2,h,z-d/2-.02],
-    [x+w/2,0,z-d/2-.02],[x-w/2,0,z-d/2-.02],[.124,.273,.469,.487],31);
-  }else b.box(x,h/2,z,w,h,d,col,14);
-  b.box(x,h,z,w+.45,.35,d+.45,stone);
-  b.box(x,h+.4,z,w+.3,.45,d+.3,roof);
-  if(kind==='house'||kind==='palace'){
-   let a=x-w/2-.22,c=x+w/2+.22,f=z-d/2-.22,g=z+d/2+.22,r=h+.48;
-   b.quad([a,r,f],[a,r,g],[x,r+.95,g],[x,r+.95,f],roof,24);
-   b.quad([x,r+.95,f],[x,r+.95,g],[c,r,g],[c,r,f],[.43,.23,.15],24);
-   b.quad([a,r,f],[x,r+.95,f],[c,r,f],[c,r,f],roof);
-   b.quad([a,r,g],[x,r+.95,g],[c,r,g],[c,r,g],roof);
-   if(kind==='house'){
-    b.box(x+w*.24,h+1.02,z+d*.22,.55,1.15,.55,stone,3);
-    b.box(x+w*.24,h+1.62,z+d*.22,.74,.18,.74,roof);
-   }
-  }
-  for(let yy=3.5;kind!=='house'&&kind!=='palace'&&kind!=='church'&&kind!=='loggia'&&kind!=='tower'&&kind!=='dome'&&yy<h-1;yy+=3){
-   for(let xx=x-w/2+1;xx<x+w/2-.5;xx+=2){
-    for(let side of [-1,1]){
-     b.box(xx,yy,z+side*(d/2+.05),1.1,1.8,.12,trim);
-     b.box(xx,yy,z+side*(d/2+.14),.8,1.5,.1,glass,5);
-     b.box(xx,yy-.91,z+side*(d/2+.22),1.25,.12,.38,stone,3);
-     if(kind==='house')for(let dx of [-.64,.64])
-      b.box(xx+dx,yy,z+side*(d/2+.12),.23,1.55,.10,[.23,.29,.19]);
-    }
-   }
-   for(let zz=z-d/2+1;zz<z+d/2-.5;zz+=2)for(let side of [-1,1]){
-    b.box(x+side*(w/2+.05),yy,zz,.12,1.8,1.1,trim);
-    b.box(x+side*(w/2+.14),yy,zz,.1,1.5,.8,glass,5);
-   }
-  }
-  if(kind==='dome')b.box(x,1.4,z-d/2-.08,1.8,2.8,.18,[.27,.17,.10]);
-  if(kind==='dome'){
-   b.box(x,h+1,z,w*.65,2,d*.7,stone);
-   // Octagonal terracotta dome with stone ribs and a lantern.
-   const levels=[[0,1],[1.7,.95],[3.6,.76],[5.2,.43],[6,.14]];
-   const point=(i,y,r)=>[x+w*.21+Math.cos(i*Math.PI/4)*w*.25*r,h+2+y*1.35,z+Math.sin(i*Math.PI/4)*d*.33*r];
-   for(let i=0;i<8;i++)for(let j=0;j<levels.length-1;j++){
-    let [y,r]=levels[j],[yy,rr]=levels[j+1];
-    b.quad(point(i,y,r),point(i+1,y,r),point(i+1,yy,rr),point(i,yy,rr),[.58,.31,.19],24);
-    let a=point(i,y,r*1.005),d1=point(i+.035,y,r*1.005),c=point(i+.035,yy,rr*1.005),e=point(i,yy,rr*1.005);
-    b.quad(a,d1,c,e,stone);
-   }
-   b.box(x+w*.21,h+10.9,z,1.25,1.4,1.25,stone,3);
-   b.box(x+w*.21,h+11.7,z,1.5,.22,1.5,roof);
-   // Giotto's campanile, beside the cathedral.
-   let tx=x-w*.39,tz=z-d*.28,th=h+5;
-   b.box(tx,th/2,tz,2.4,th,2.4,stone,3);
-   for(let yy=3;yy<th;yy+=2.5){
-    b.box(tx,yy,tz,2.52,.16,2.52,[.29,.37,.31]);
-    b.box(tx,yy+1,tz-1.23,1.1,1.3,.12,[.24,.29,.26]);
-    b.box(tx+1.23,yy+1,tz,.12,1.3,1.1,[.24,.29,.26]);
-   }
-   b.box(tx,th+.15,tz,2.8,.3,2.8,stone,3);
-
-  }else if(kind==='tower'){
-   b.box(x-w*.25,h+2,z,2.5,4,2.5,stone);
-   b.box(x-w*.25,h+4.1,z,2.9,.4,2.9,roof);
+  facadeBox(b,x,z,w,h,d,kind==='house'?Math.abs(Math.round(x+z))%4:kind==='palace'?0:3);
+  b.box(x,h,z,w+.7,.5,d+.7,stone);
+  if(kind==='tower'){
+   facadeBox(b,x-w*.25,z-d*.2,13,44,13,3,h);
+   b.box(x-w*.25,h+44,z-d*.2,15,1.5,15,stone,3);
+  }else roof(b,x,h+.3,z,w+.5,d+.5,kind==='house'?2:3);
+  if(kind==='house'){
+   b.box(x+w*.23,h+2,z+d*.2,.75,2,.75,stone,3);
+   b.box(x+w*.23,h+3,z+d*.2,1,.25,1,trim);
   }
   if(kind==='loggia'){
-   const f=z-d/2-.65;
-   b.box(x,.13,f,w+.5,.25,1.5,stone,3);
-   b.box(x,h*.38,f,w+.3,.22,1.45,stone,3);
-   for(let xx=x-w/2+.5;xx<x+w/2;xx+=1.55){
-    b.box(xx,h*.18,f,.22,h*.35,.22,stone,3);
-    b.box(xx,.27,f,.40,.25,.40,stone,3);
-    b.box(xx,h*.34,f,.42,.18,.42,stone,3);
-    b.oval(xx,h*.43,f,.17,.17,.13,[.22,.39,.52],16);
+   const f=z-d/2-1;
+   b.box(x,.16,f,w+.5,.32,3,stone,3);
+   for(let xx=x-w/2+1;xx<x+w/2;xx+=3){
+    b.box(xx,2.8,f,.52,5.4,.52,stone,3);
+    b.box(xx,.45,f,.8,.5,.8,stone,3);
+    b.box(xx,5.45,f,.85,.4,.85,stone,3);
    }
+   b.box(x,5.9,f,w+1,.7,3,stone,3);
   }
   if(p.name==='Palazzo Pucci · finestra murata'){
-   b.box(x,1.5,z-d/2-.22,1.65,2.7,.16,stone,3);
-   b.box(x,1.5,z-d/2-.32,1.34,2.35,.08,[.46,.39,.29],14);
+   b.box(x,1.6,z-d/2-.10,2.2,3.2,.25,stone,3);
+   b.box(x,1.6,z-d/2-.25,1.8,2.8,.12,[.47,.39,.29],14);
   }
-  if(kind==='palace'){
-   // Rusticated courses, arched window heads and a projecting corner sculpture.
-   // The painted stone courses are already part of the facade artwork.
-   function arch(cx,base,rad,side){
-    const P=(u,y)=>side===0?[cx+u,y,z-d/2-.23]:[x+w/2+.23,y,cx+u];
-    for(let i=0;i<10;i++){
-     let a=Math.PI*i/10,aa=Math.PI*(i+1)/10;
-     let v=(r,t)=>P(Math.cos(t)*r,base+Math.sin(t)*r);
-     b.quad(P(0,base),v(rad,a),v(rad,aa),P(0,base),[.25,.25,.21]);
-     b.quad(v(rad,a),v(rad+.21,a),v(rad+.21,aa),v(rad,aa),stone,3);
-    }
-   }
-   for(let yy=3.5;kind!=='house'&&kind!=='palace'&&kind!=='church'&&kind!=='loggia'&&kind!=='tower'&&kind!=='dome'&&yy<h-1;yy+=3){
-    for(let xx=x-w/2+1;xx<x+w/2-.5;xx+=2)arch(xx,yy+.65,.43,0);
-    for(let zz=z-d/2+1;zz<z+d/2-.5;zz+=2)arch(zz,yy+.65,.43,1);
-   }
-
-  }
-
  }
 }
-
-export function landmarkMesh(name){
- const b=new Mesh();buildCity(b,name);return b.data();
-}
+export function landmarkMesh(name){const b=new Mesh();buildCity(b,name);return b.data();}
