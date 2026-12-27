@@ -7,31 +7,22 @@
 <footer>WASD cammina · Frecce / trascina guarda · Shift corri <button id="act">Spazio · Azione</button></footer>
 <div id="touch"><button data-k="w">▲</button><button data-k="a">◀</button><button data-k="s">▼</button><button data-k="d">▶</button></div>
 <div id="modal"><article><small>PROVA DI MOVIMENTO</small><h2 id="title"></h2><p id="body"></p><button id="next">Continua</button></article></div>
-<section id="mapPanel" hidden style="position:fixed;inset:0;background:#171719ed;z-index:5;overflow:auto;padding:20px">
-<article style="margin:2vh auto;max-width:620px"><small>FIRENZE SOTTERRANEA</small><h2>Mappa di esplorazione</h2>
-<p>Percorso di prova ispirato alla mappa di Firenze. Le strade e le distanze sono indicative. Il centro storico oltre l’incrocio è ancora da costruire.</p>
-<svg viewBox="0 0 360 420" style="width:100%;max-height:58vh;background:#342e28" role="img" aria-label="Mappa schematica della stazione e delle strade">
-<g fill="#685441" stroke="#998168" stroke-width="1">
-<rect x="132" y="8" width="96" height="74"/>
-<rect x="18" y="137" width="135" height="98"/><rect x="207" y="137" width="135" height="98"/>
-<rect x="18" y="275" width="135" height="40"/><rect x="207" y="275" width="135" height="40"/>
-<rect x="18" y="352" width="105" height="53"/><rect x="237" y="352" width="105" height="53"/>
-</g>
-<g fill="none" stroke="#c1a477" stroke-width="20" stroke-linejoin="round"><path d="M180 110 V385 M45 288 H315"/></g>
-<g stroke="#c1a477" stroke-width="5">
-<path d="M140 16 V84 M158 16 V84 M176 16 V84 M194 16 V84 M212 16 V84 M140 84 H228"/>
-</g>
-<g fill="#f3e5cc" font-size="8"><text x="146" y="25">4</text><text x="164" y="25">3</text><text x="182" y="25">2</text><text x="200" y="25">1</text></g>
-<rect x="120" y="86" width="120" height="47" rx="4" fill="#846947"/>
-<g fill="#f3e5cc" font-size="10" font-family="system-ui"><text x="180" y="30" text-anchor="middle">Binari tronchi</text>
-<text x="180" y="111" text-anchor="middle">Stazione / piazzale</text>
-<text x="188" y="186">Edicola</text><text x="130" y="220" text-anchor="end">Caffè</text>
-<text x="188" y="250">Osteria</text><text x="46" y="278">Incrocio</text>
-<text x="180" y="157" text-anchor="middle" fill="#382819">Via Panzani</text>
-<text x="188" y="205">Via delle botteghe</text>
-<text x="38" y="302">Palazzo</text><text x="38" y="314">Vecchietti*</text>
-<text x="280" y="304">Verso il Duomo*</text>
-<text x="180" y="410" text-anchor="middle">Verso il centro*</text></g>
-<circle id="mapPlayer" cx="180" cy="50" r="6" fill="#fff1a7" stroke="#39291b" stroke-width="2"/>
-</svg><p><span style="color:#fff1a7">●</span> Posizione attuale · * riferimenti narrativi da sviluppare</p><p><a href="./mappa.html" target="_blank" rel="noopener" style="color:#e9bd7a">Apri atlante completo della storia ↗</a> · <a href="./citta.html" target="_blank" rel="noopener" style="color:#e9bd7a">Firenze dall’alto ↗</a></p><button id="mapClose">Chiudi mappa</button></article></section>
+<div id="radarWrap"><button id="radarButton" aria-label="Apri la mappa, tasto M"><canvas id="radar" width="220" height="220"></canvas></button><span>MAPPA · M</span></div>
+<section id="mapPanel" hidden>
+<article id="mapArticle"><small>FIRENZE SOTTERRANEA</small><h2>Mappa di esplorazione</h2>
+<canvas id="bigMap" width="660" height="680"></canvas>
+<p>● Tu · ◇ Monumenti · ◆ Obiettivo</p>
+<p style="font-size:13px">Scala urbana compressa per il prototipo. I luoghi sotterranei sono immaginari.</p>
+<button id="mapClose">Chiudi · M</button></article></section>
+<style>
+#radarWrap{position:fixed;right:16px;bottom:16px;text-align:center;z-index:2;pointer-events:none}
+#radarButton{pointer-events:auto;padding:0;width:150px;height:150px;border-radius:50%;overflow:hidden;border:2px solid #b89a65;background:#25221e;box-shadow:0 3px 16px #0008}
+#radar,#bigMap{display:block;width:100%;height:auto;touch-action:auto}
+#radarWrap span{display:block;font-size:10px;letter-spacing:.14em;color:#e5c798;text-shadow:0 1px 3px black}
+#mapPanel{position:fixed;inset:0;background:#171719ed;z-index:5;overflow:auto;display:grid;place-items:center;padding:12px}
+#mapPanel[hidden]{display:none}
+#mapArticle{width:min(600px,96vw);max-width:600px;margin:0;padding:16px}
+#bigMap{max-height:62vh;object-fit:contain;background:#29251f;border-radius:8px}
+@media(max-width:600px){#radarButton{width:100px;height:100px}#radarWrap{right:8px;bottom:8px}}
+</style>
 <script type="module" src="./src/real-3d.js"></script></html>
