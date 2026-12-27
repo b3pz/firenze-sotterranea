@@ -2,6 +2,7 @@
 <style>
 *{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#171619;color:#eee3cf;font:15px system-ui,sans-serif}canvas{width:100%;height:100%;display:block;touch-action:none;outline:none}
 header,aside,footer{position:absolute;text-shadow:0 2px 6px #100e0b;pointer-events:none}header{top:18px;left:20px}small{color:#dfbb83;letter-spacing:.13em;font-weight:700;font-size:10px}h1{font:500 27px Georgia;margin:3px 0}aside{bottom:68px;left:20px;background:#1a1715d9;border-left:2px solid #d5ab73;padding:10px 15px;max-width:380px}footer{bottom:14px;left:20px;font-size:12px;background:#191615b8;padding:8px}nav{position:absolute;right:16px;top:16px;display:flex;gap:8px}button{background:#28211d;color:#f2e3ca;border:1px solid #957a59;border-radius:4px;padding:9px 13px;cursor:pointer;font:inherit}button:focus-visible,button.selected{outline:2px solid #f0c482;background:#4b3828}#action{position:absolute;right:18px;bottom:18px}#overlay{position:absolute;inset:0;background:#100e10a8;display:grid;place-items:center;padding:16px}#overlay[hidden]{display:none}article{width:min(490px,100%);background:#211c19;border:1px solid #8b7051;padding:25px;box-shadow:0 10px 60px #0008}article h2{font:500 27px Georgia;margin:8px 0}article p{line-height:1.55}#detail{height:150px;background-size:240%;border:1px solid #806344;margin:12px 0}#detail[hidden]{display:none}#choices{display:grid;gap:8px;margin-top:18px}#touch{display:none;position:absolute;right:16px;bottom:65px;gap:6px}#touch button{touch-action:none}@media(pointer:coarse){#touch{display:flex}footer{display:none}aside{bottom:18px;max-width:53%;font-size:12px}nav{top:65px}#action{bottom:18px}}
+#veil{position:absolute;inset:0;background:#171619;opacity:0;pointer-events:none;z-index:10;transition:opacity 260ms ease-in-out}#veil.dark{opacity:1}@media(prefers-reduced-motion:reduce){#veil{transition-duration:80ms}}
 </style></head><body>
 <canvas id="view" tabindex="0" aria-label="Ambiente illustrato interattivo"></canvas>
 <header><small><span id="chapter">FIRENZE SOTTERRANEA · CAPITOLO ZERO</span></small><h1 id="zone">Banchina</h1></header>
@@ -11,6 +12,7 @@ header,aside,footer{position:absolute;text-shadow:0 2px 6px #100e0b;pointer-even
 <button id="action">Spazio · Azione</button>
 <div id="touch"><button data-key="w">▲</button><button data-key="s">▼</button></div>
 <div id="overlay" hidden><article role="dialog" aria-modal="true" aria-labelledby="dialogTitle"><small id="speaker"></small><h2 id="dialogTitle"></h2><p id="dialogText"></p><div id="detail" hidden></div><div id="choices"></div></article></div>
+<div id="veil" aria-hidden="true"></div>
 <script>const ASSETS=/*LEVEL_ASSETS*/null;</script>
 <script>
 (()=>{
@@ -44,16 +46,17 @@ void main(){
  }
  if(ray.z>.0001){float t=((zone<.5?12.:22.)-eye.z)/ray.z;if(t>.05)hit=min(hit,t);}
  vec3 world=eye+ray*hit;
- vec3 ref=world-vec3(0.,1.62,-9.);
- // All zones share one camera and ray geometry. Calibrate only the painted projection.
- float plateCenter=horizon-(zone>=2.5?1.:-1.)*(2.*horizon-1.)/2.-.09;
- vec2 uv=vec2(.5+ref.x/max(.01,ref.z)*1.35/(2.*1.777),plateCenter-ref.y/max(.01,ref.z)*1.35/2.);
- vec3 color=texture2D(plate,clamp(uv,vec2(.001),vec2(.999))).rgb;
+ // Reproject a continuous floor and distant surface from the reference painting.
+ float wallT=(1.-eye.z)/max(.01,ray.z);
+ float floorT=ray.y<-.0001?-eye.y/ray.y:1000.;
+ float depthT=min(wallT,floorT);
+ vec3 ref=eye+ray*depthT-vec3(0.,1.62,-9.);
+ vec2 uv=vec2(.5+ref.x/max(.01,ref.z)*1.35/(2.*1.777),.41-ref.y/max(.01,ref.z)*1.35/2.);
+ float margin=1.10+abs(eye.x)*.24+abs(eye.z+9.)*.16+abs(angles.x)*1.05+abs(angles.y)*1.05;
+ uv=.5+(uv-.5)/margin;
+ vec2 safeUV=1.-abs(mod(uv,2.)-1.);
+ vec3 color=texture2D(plate,safeUV).rgb;
  if(abs(world.y)<.02){
- vec2 tile=1.-abs(mod(world.xz*vec2(.33,.30),2.)-1.);
- vec3 paint=texture2D(plate,zone>=2.5?vec2(.59+tile.x*.25,.94+tile.y*.055):vec2(.35+tile.x*.30,.80+tile.y*.18)).rgb;
- float edge=max(max(uv.y-.94,0.)/.06,max(max(-uv.x,uv.x-1.),0.)/.035);
- color=mix(color,paint,smoothstep(0.,1.,edge));
  float shadow=length((world.xz-npc.xy)/vec2(.40,.32));
  color*=1.-.30*(1.-smoothstep(.2,1.3,shadow));
  }
@@ -115,6 +118,7 @@ Promise.all([image(ASSETS.plate),image(ASSETS.hall),image(ASSETS.square),image(A
  plates=[a,b,c,street,palace];sprites=[atlas(cl),atlas(ins)];plateTex=upload(a,0);upload(trim(col),1);peopleTex=upload(sprites[0],2);ready=true;intro();
 }).catch(()=>$('#objective').textContent='Caricamento delle immagini non riuscito.');
 let observed=false,envelope=false,solved=false;
+let transitioning=false;
 let zone=0,stage=0,p={x:0,z:-9,yaw:0,pitch:0},keys=new Set(),modal=false,choices=[],selected=0,last=0,clock=0,drag=null,activeSprite=0;
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 const names=['Banchina','Sala d’attesa','Piazzale della stazione','Via degli Strozzi','Palazzo Vecchietti'];
@@ -162,7 +166,7 @@ function action(){if(modal){$('#choices').children[selected]?.click();return}
 }
 $('#action').onclick=action;
 $('#hint').onclick=()=>dialog('VIRGILIO · RADIO','Suggerimento',zone>=3?(zone===3?'Osserva il bronzo con Spazio e prosegui.':envelope?'La Berta è legata a una campana che richiamava gli ortolani. Usa Spazio per confrontare le destinazioni.':'Cerca la busta nella porta del palazzo. Premi Spazio.'):zone===0?'Avanza lungo la banchina. La sala d’attesa è davanti a te.':zone===1?(stage<1?'Cerca il giornale sulla panca a destra. Premi Spazio per leggerlo.':'Ora puoi proseguire verso il piazzale.'):(stage<2?'La fotografia è fissata al lampione. Premi Spazio.':'Parla con l’ispettrice usando Spazio.'),[['Continua',()=>{}]]);
-function reset(){zone=0;stage=0;observed=false;envelope=false;solved=false;p={x:0,z:-9,yaw:0,pitch:0};keys.clear();ui();intro()}
+function reset(){setZone(0);stage=0;observed=false;envelope=false;solved=false;p={x:0,z:-9,yaw:0,pitch:0};keys.clear();ui();intro()}
 $('#reset').onclick=()=>dialog('CAPITOLO ZERO','Ricominciare?','Il sopralluogo ripartirà dalla banchina.',[['Ricomincia',reset],['Annulla',()=>{}]]);
 const controls=['w','a','s','d','arrowleft','arrowright','arrowup','arrowdown','shift'];
 window.addEventListener('keydown',e=>{let k=e.key.toLowerCase();
@@ -174,17 +178,22 @@ window.addEventListener('keydown',e=>{let k=e.key.toLowerCase();
 window.addEventListener('keyup',e=>keys.delete(e.key.toLowerCase()));
 window.addEventListener('blur',()=>{keys.clear();drag=null});
 canvas.onpointerdown=e=>{if(modal)return;canvas.focus();drag=[e.clientX,e.clientY];canvas.setPointerCapture(e.pointerId)};
-canvas.onpointermove=e=>{if(!drag)return;p.yaw=clamp(p.yaw+(e.clientX-drag[0])*.003,-.38,.38);p.pitch=clamp(p.pitch-(e.clientY-drag[1])*.003,-.18,.18);drag=[e.clientX,e.clientY]};
+canvas.onpointermove=e=>{if(!drag)return;p.yaw=clamp(p.yaw+(e.clientX-drag[0])*.003,-.22,.22);p.pitch=clamp(p.pitch-(e.clientY-drag[1])*.003,-.12,.12);drag=[e.clientX,e.clientY]};
 canvas.onpointerup=canvas.onpointercancel=()=>drag=null;
 document.querySelectorAll('[data-key]').forEach(b=>{b.onpointerdown=e=>{b.setPointerCapture(e.pointerId);keys.add(b.dataset.key)};b.onpointerup=b.onpointercancel=()=>keys.delete(b.dataset.key)});
-function change(n,back=false){zone=n;p={x:0,z:back?-6.95:-9,yaw:0,pitch:0};ui();
+function setZone(n,back=false){zone=n;p={x:0,z:back?-6.95:-9,yaw:0,pitch:0};ui();
  if(ready){gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,plateTex);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,plates[zone]);}}
+function change(n,back=false){
+ if(transitioning||n<0||n>4)return;
+ transitioning=true;keys.clear();$('#veil').classList.add('dark');
+ setTimeout(()=>{setZone(n,back);setTimeout(()=>{$('#veil').classList.remove('dark');setTimeout(()=>{transitioning=false;},280);},70);},270);
+}
 function frame(ms){
  let dt=last?Math.min(.04,(ms-last)/1000):0;last=ms;if(!modal)clock+=dt;
  let k=s=>Number(keys.has(s));
- if(!modal){
- p.yaw=clamp(p.yaw+(k('arrowright')-k('arrowleft'))*dt*.8,-.38,.38);
- p.pitch=clamp(p.pitch+(k('arrowup')-k('arrowdown'))*dt*.6,-.18,.18);
+ if(!modal&&!transitioning){
+ p.yaw=clamp(p.yaw+(k('arrowright')-k('arrowleft'))*dt*.8,-.22,.22);
+ p.pitch=clamp(p.pitch+(k('arrowup')-k('arrowdown'))*dt*.6,-.12,.12);
  let f=k('w')-k('s'),s=k('d')-k('a'),speed=k('shift')?2.3:1.25;
  p.x=clamp(p.x+(Math.sin(p.yaw)*f+Math.cos(p.yaw)*s)*dt*speed,-.65,.65);
  p.z=clamp(p.z+(Math.cos(p.yaw)*f-Math.sin(p.yaw)*s)*dt*speed,-9.6,-6.7);
