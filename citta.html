@@ -33,6 +33,10 @@ for(let x=2;x<40;x+=2.2)for(let y=3;y<32;y+=2.25){
  if((x<12&&y<14)||Math.abs(y-(12+(x-12)*.17))<1.2||Math.abs(x-26)<1.2||Math.abs(y-23)<1.15||landmarks.some(p=>x+w>p.x-1&&x<p.x+p.w+1&&y+h>p.y-1&&y<p.y+p.h+1))continue;
  buildings.push({x,y,w,h,hgt:1.6+rnd(x,y)*1.6,kind:'house'});
 }
+const painted={};
+for(const [id,file] of Object.entries({vec:'vecchietti',ponte:'ponte-vecchio',duomo:'duomo'})){
+ let im=new Image();im.onload=()=>{painted[id]=im;render()};im.src='./public/landmarks/'+file+'.webp';
+}
 let angle=0,zoom=1,pan={x:0,y:0},layer=false,selected=landmarks[0],scale=1,origin={x:0,y:0},hits=[],cache=new Map();
 function rot(x,y){x-=21;y-=19;for(let i=0;i<angle;i++) [x,y]=[-y,x];return [x,y]}
 function project(x,y,z=0){let [a,b]=rot(x,y);return [(a-b)*1.45,(a+b)*.72-z*1.65]}
@@ -91,7 +95,14 @@ function render(){
  for(let i=0;i<100;i++){let x=rnd(i,2)*41,y=31.2+rnd(i,8)*5.1;let a=P(x,y),b=P(x+.65,y);ctx.strokeStyle='#86a19d';ctx.lineWidth=.06;ctx.beginPath();ctx.moveTo(...a);ctx.lineTo(...b);ctx.stroke()}
  for(let p of landmarks.filter(p=>p.kind==='square'))poly(ctx,[P(p.x-.5,p.y-.5),P(p.x+p.w+.5,p.y-.5),P(p.x+p.w+.5,p.y+p.h+.5),P(p.x-.5,p.y+p.h+.5)],'#d0b894','#aa916d');
  let sorted=buildings.slice().sort((a,b)=>{let aa=rot(a.x+a.w/2,a.y+a.h/2),bb=rot(b.x+b.w/2,b.y+b.h/2);return aa[0]+aa[1]-bb[0]-bb[1]});
- for(let b of sorted){let s=sprite(b),p=P(b.x,b.y);ctx.drawImage(s.c,p[0]+s.minX,p[1]+s.minY,s.width,s.height)}
+ for(let b of sorted){
+ let p=P(b.x,b.y),im=painted[b.id];
+ if(im&&angle===0){
+  let base=P(b.x+b.w/2,b.y+b.h/2),width=b.kind==='bridge'?17:b.kind==='dome'?16:9;
+  let height=width*im.height/im.width;
+  ctx.drawImage(im,base[0]-width/2,base[1]-height*.87,width,height);
+ }else{let s=sprite(b);ctx.drawImage(s.c,p[0]+s.minX,p[1]+s.minY,s.width,s.height)}
+}
  hits=[];
  for(let p of landmarks){let [x,y]=P(p.x+p.w/2,p.y+p.h/2,(p.hgt||0)+1);let r=1.05;ctx.beginPath();ctx.arc(x,y,r,0,7);ctx.fillStyle=p.id===selected.id?'#efcf83':'#53392b';ctx.fill();ctx.strokeStyle='#f6deaa';ctx.lineWidth=.13;ctx.stroke();ctx.fillStyle=p.id===selected.id?'#382719':'#fff1d2';ctx.font='bold .85px system-ui';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(p.n||'•',x,y);hits.push({x,y,p})}
  if(layer){
