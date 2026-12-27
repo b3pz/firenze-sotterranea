@@ -1,7 +1,7 @@
 <!doctype html><html lang="it"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Firenze Sotterranea · Capitolo zero</title>
 <style>
 *{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#171619;color:#eee3cf;font:15px system-ui,sans-serif}canvas{width:100%;height:100%;display:block;touch-action:none;outline:none}
-header,aside,footer{position:absolute;text-shadow:0 2px 6px #100e0b;pointer-events:none}header{top:18px;left:20px}small{color:#dfbb83;letter-spacing:.13em;font-weight:700;font-size:10px}h1{font:500 27px Georgia;margin:3px 0}aside{bottom:68px;left:20px;background:#1a1715d9;border-left:2px solid #d5ab73;padding:10px 15px;max-width:380px}footer{bottom:14px;left:20px;font-size:12px;background:#191615b8;padding:8px}nav{position:absolute;right:16px;top:16px;display:flex;gap:8px}button{background:#28211d;color:#f2e3ca;border:1px solid #957a59;border-radius:4px;padding:9px 13px;cursor:pointer;font:inherit}button:focus-visible,button.selected{outline:2px solid #f0c482;background:#4b3828}#action{position:absolute;right:18px;bottom:18px}#overlay{position:absolute;inset:0;background:#100e10a8;display:grid;place-items:center;padding:16px}#overlay[hidden]{display:none}article{width:min(490px,100%);background:#211c19;border:1px solid #8b7051;padding:25px;box-shadow:0 10px 60px #0008}article h2{font:500 27px Georgia;margin:8px 0}article p{line-height:1.55}#choices{display:grid;gap:8px;margin-top:18px}#touch{display:none;position:absolute;right:16px;bottom:65px;gap:6px}#touch button{touch-action:none}@media(pointer:coarse){#touch{display:flex}footer{display:none}aside{bottom:18px;max-width:53%;font-size:12px}nav{top:65px}#action{bottom:18px}}
+header,aside,footer{position:absolute;text-shadow:0 2px 6px #100e0b;pointer-events:none}header{top:18px;left:20px}small{color:#dfbb83;letter-spacing:.13em;font-weight:700;font-size:10px}h1{font:500 27px Georgia;margin:3px 0}aside{bottom:68px;left:20px;background:#1a1715d9;border-left:2px solid #d5ab73;padding:10px 15px;max-width:380px}footer{bottom:14px;left:20px;font-size:12px;background:#191615b8;padding:8px}nav{position:absolute;right:16px;top:16px;display:flex;gap:8px}button{background:#28211d;color:#f2e3ca;border:1px solid #957a59;border-radius:4px;padding:9px 13px;cursor:pointer;font:inherit}button:focus-visible,button.selected{outline:2px solid #f0c482;background:#4b3828}#action{position:absolute;right:18px;bottom:18px}#overlay{position:absolute;inset:0;background:#100e10a8;display:grid;place-items:center;padding:16px}#overlay[hidden]{display:none}article{width:min(490px,100%);background:#211c19;border:1px solid #8b7051;padding:25px;box-shadow:0 10px 60px #0008}article h2{font:500 27px Georgia;margin:8px 0}article p{line-height:1.55}#detail{height:150px;background-size:240%;border:1px solid #806344;margin:12px 0}#detail[hidden]{display:none}#choices{display:grid;gap:8px;margin-top:18px}#touch{display:none;position:absolute;right:16px;bottom:65px;gap:6px}#touch button{touch-action:none}@media(pointer:coarse){#touch{display:flex}footer{display:none}aside{bottom:18px;max-width:53%;font-size:12px}nav{top:65px}#action{bottom:18px}}
 </style></head><body>
 <canvas id="view" tabindex="0" aria-label="Ambiente illustrato interattivo"></canvas>
 <header><small>FIRENZE SOTTERRANEA · CAPITOLO ZERO</small><h1 id="zone">Banchina</h1></header>
@@ -10,7 +10,7 @@ header,aside,footer{position:absolute;text-shadow:0 2px 6px #100e0b;pointer-even
 <footer>WASD · cammina · Shift accelera · Frecce · guarda / scegli · Spazio · azione</footer>
 <button id="action">Spazio · Azione</button>
 <div id="touch"><button data-key="w">▲</button><button data-key="s">▼</button></div>
-<div id="overlay" hidden><article role="dialog" aria-modal="true" aria-labelledby="dialogTitle"><small id="speaker"></small><h2 id="dialogTitle"></h2><p id="dialogText"></p><div id="choices"></div></article></div>
+<div id="overlay" hidden><article role="dialog" aria-modal="true" aria-labelledby="dialogTitle"><small id="speaker"></small><h2 id="dialogTitle"></h2><p id="dialogText"></p><div id="detail" hidden></div><div id="choices"></div></article></div>
 <script>const ASSETS=/*LEVEL_ASSETS*/null;</script>
 <script>
 (()=>{
@@ -31,7 +31,7 @@ void main(){
  vec3 r=vec3(cos(angles.x),0.,-sin(angles.x));
  vec3 u=vec3(-sin(angles.x)*sin(angles.y),cos(angles.y),-cos(angles.x)*sin(angles.y));
  float zoom=max(1.,aspect/1.777)*1.025;
- float horizon=zone<.5?.59:(zone<1.5?.60:.67);
+ float horizon=zone<.5?.59:(zone<1.5?.60:(zone<2.5?.67:.65));
  vec3 ray=normalize(f+r*screen.x*aspect/(1.35*zoom)+u*((screen.y/zoom-(2.*horizon-1.))/1.35));
  float hit=100.;
  if(abs(ray.y)>.0001){
@@ -109,19 +109,20 @@ function trim(img){
  let out=document.createElement('canvas');out.width=x1-x0+1;out.height=y1-y0+1;out.getContext('2d').drawImage(c,x0,y0,out.width,out.height,0,0,out.width,out.height);return out;
 }
 let plates=[],sprites=[],plateTex,peopleTex,ready=false;
-Promise.all([image(ASSETS.plate),image(ASSETS.hall),image(ASSETS.square),image(ASSETS.column),image(ASSETS.cleaner),image(ASSETS.inspector)]).then(([a,b,c,col,cl,ins])=>{
- plates=[a,b,c];sprites=[atlas(cl),atlas(ins)];plateTex=upload(a,0);upload(trim(col),1);peopleTex=upload(sprites[0],2);ready=true;intro();
+Promise.all([image(ASSETS.plate),image(ASSETS.hall),image(ASSETS.square),image(ASSETS.column),image(ASSETS.cleaner),image(ASSETS.inspector),image(ASSETS.strozzi),image(ASSETS.vecchietti)]).then(([a,b,c,col,cl,ins,street,palace])=>{
+ plates=[a,b,c,street,palace];sprites=[atlas(cl),atlas(ins)];plateTex=upload(a,0);upload(trim(col),1);peopleTex=upload(sprites[0],2);ready=true;intro();
 }).catch(()=>$('#objective').textContent='Caricamento delle immagini non riuscito.');
+let observed=false,envelope=false,solved=false;
 let zone=0,stage=0,p={x:0,z:-9,yaw:0,pitch:0},keys=new Set(),modal=false,choices=[],selected=0,last=0,clock=0,drag=null,activeSprite=0;
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
-const names=['Banchina','Sala d’attesa','Piazzale della stazione'];
+const names=['Banchina','Sala d’attesa','Piazzale della stazione','Via degli Strozzi','Palazzo Vecchietti'];
 function ui(){
  $('#zone').textContent=names[zone];
- $('#objective').textContent=zone===0?'Raggiungi la sala d’attesa.':zone===1?(stage<1?'Trova il giornale sulla panca a destra.':'Prosegui verso l’uscita.'):stage<2?'Esamina la fotografia sul lampione.':stage<3?'Comunica l’indizio alla polizia.':'Capitolo zero completato.';
+ $('#objective').textContent=zone===0?'Raggiungi la sala d’attesa.':zone===1?(stage<1?'Trova il giornale sulla panca a destra.':'Prosegui verso l’uscita.'):zone===2?(stage<2?'Esamina la fotografia sul lampione.':stage<3?'Comunica l’indizio alla polizia.':'Segui la pista verso Via degli Strozzi.'):zone===3?(observed?'Raggiungi Palazzo Vecchietti.':'Osserva il diavolino. Premi Spazio.'):solved?'Capitolo 1 completato.':!envelope?'Esamina la busta nella porta.':'Confronta gli indizi e scegli la prossima destinazione.';
 }
 function close(){modal=false;$('#overlay').hidden=true;keys.clear();canvas.focus()}
 function dialog(s,t,body,opts){
- modal=true;keys.clear();$('#speaker').textContent=s;$('#dialogTitle').textContent=t;$('#dialogText').textContent=body;
+ modal=true;keys.clear();$('#detail').hidden=true;$('#speaker').textContent=s;$('#dialogTitle').textContent=t;$('#dialogText').textContent=body;
  choices=opts;selected=0;$('#choices').replaceChildren();
  opts.forEach(([label,fn],i)=>{let b=document.createElement('button');b.textContent=label;b.onclick=()=>{close();fn()};$('#choices').append(b)});
  $('#overlay').hidden=false;select(0);
@@ -132,14 +133,34 @@ function newspaper(){stage=Math.max(stage,1);ui();dialog('TACCUINO · GIORNALE',
 function photo(){stage=Math.max(stage,2);ui();dialog('INDIZIO · FOTOGRAFIA','Una foto sul lampione','La foto mostra un angolo di Palazzo Vecchietti e il suo diavolino di bronzo. Sul retro, a matita, c’è scritto “Guarda in alto”. La stampa è stata fissata con nastro fresco.',[['Conserva la foto',()=>{}]])}
 function police(){if(stage<2){dialog('ISPETTRICE VANNI','Il sopralluogo','«C’è una fotografia fissata al lampione. Controllala, poi dimmi cosa vedi.»',[['Va bene',()=>{}]]);return}
  stage=3;ui();dialog('ISPETTRICE VANNI','Il prossimo luogo','«Palazzo Vecchietti. Conosco quel diavolino. Ti autorizzo a seguire la pista. Virgilio resterà in contatto con te.» Il caso prosegue nel centro di Firenze.',[['Fine del capitolo zero',()=>{}]])}
+function detail(key,pos){
+ let d=$('#detail');d.style.backgroundImage='url("'+ASSETS[key]+'")';d.style.backgroundPosition=pos;d.hidden=false;
+}
+function devil(){
+ observed=true;ui();dialog('TACCUINO · OSSERVAZIONE','Il diavolino','Una piccola figura di bronzo sporge dall’angolo del palazzo. La fotografia indicava proprio questa facciata. Più in basso, una busta è infilata nella porta.',[['Continua verso il palazzo',()=>{}]]);
+ detail('vecchietti','65% 0%');
+}
+function readEnvelope(){
+ envelope=true;ui();dialog('INDIZIO · BUSTA','Una nota senza firma','Dentro la busta trovi un disegno di una testa di donna su un campanile. Sul foglio sono segnati una campana e il tramonto. Una breve nota cita un’ortolana che voleva richiamare chi lavorava fuori dalle mura.',[['Confronta gli indizi',deduce],['Conserva la nota',()=>{}]]);
+}
+function deduce(){
+ dialog('VIRGILIO · RADIO','Dove ci porta la nota?','Confronta la testa femminile, la campana e il riferimento all’ortolana. Quale luogo corrisponde alla leggenda?',[
+ ['Santa Maria Maggiore · la Berta',finish],
+ ['Piazza della Signoria · Savonarola',()=>wrong()],
+ ['Piazza Santa Trinita · Colonna della Giustizia',()=>wrong()]]);
+}
+function wrong(){dialog('VIRGILIO · RADIO','Rileggi gli indizi','Il luogo scelto non spiega insieme la testa della donna e la campana al tramonto. La nota parla di un’ortolana.',[['Riprova',deduce]])}
+function finish(){solved=true;ui();dialog('ISPETTRICE VANNI','La pista della Berta','«Santa Maria Maggiore. Ti mando il riferimento e avviso la squadra. Se Neri ha lasciato un’altra traccia, la troveremo lì.» Il nome della Berta è cerchiato sul taccuino. Per ora il campanile resta immobile.',[['Fine del Capitolo 1',()=>{}],['Rileggi la nota',readEnvelope]])}
 function action(){if(modal){$('#choices').children[selected]?.click();return}
  if(zone===1&&stage<1){newspaper();return}
  if(zone===2){if(stage<2)photo();else police();return}
- dialog('VIRGILIO','Indicazioni',zone===0?'Segui la banchina verso la sala d’attesa. Usa W per avanzare.':'Il giornale è sulla panca a destra. Premi Spazio per esaminarlo.',[['Continua',()=>{}]])
+ if(zone===3){devil();return}
+ if(zone===4){if(!observed){change(3,true);devil()}else if(!envelope)readEnvelope();else if(!solved)deduce();else finish();return}
+ dialog('VIRGILIO','Indicazioni',zone>=3?(zone===3?'Osserva il bronzo sull’angolo del palazzo. Premi Spazio.':'La busta è nella porta. Confronta la testa e la campana con le leggende di Firenze.'):zone===0?'Segui la banchina verso la sala d’attesa. Usa W per avanzare.':'Il giornale è sulla panca a destra. Premi Spazio per esaminarlo.',[['Continua',()=>{}]])
 }
 $('#action').onclick=action;
-$('#hint').onclick=()=>dialog('VIRGILIO · RADIO','Suggerimento',zone===0?'Avanza lungo la banchina. La sala d’attesa è davanti a te.':zone===1?(stage<1?'Cerca il giornale sulla panca a destra. Premi Spazio per leggerlo.':'Ora puoi proseguire verso il piazzale.'):(stage<2?'La fotografia è fissata al lampione. Premi Spazio.':'Parla con l’ispettrice usando Spazio.'),[['Continua',()=>{}]]);
-function reset(){zone=0;stage=0;p={x:0,z:-9,yaw:0,pitch:0};keys.clear();ui();intro()}
+$('#hint').onclick=()=>dialog('VIRGILIO · RADIO','Suggerimento',zone>=3?(zone===3?'Osserva il bronzo con Spazio e prosegui.':envelope?'La Berta è legata a una campana che richiamava gli ortolani. Usa Spazio per confrontare le destinazioni.':'Cerca la busta nella porta del palazzo. Premi Spazio.'):zone===0?'Avanza lungo la banchina. La sala d’attesa è davanti a te.':zone===1?(stage<1?'Cerca il giornale sulla panca a destra. Premi Spazio per leggerlo.':'Ora puoi proseguire verso il piazzale.'):(stage<2?'La fotografia è fissata al lampione. Premi Spazio.':'Parla con l’ispettrice usando Spazio.'),[['Continua',()=>{}]]);
+function reset(){zone=0;stage=0;observed=false;envelope=false;solved=false;p={x:0,z:-9,yaw:0,pitch:0};keys.clear();ui();intro()}
 $('#reset').onclick=()=>dialog('CAPITOLO ZERO','Ricominciare?','Il sopralluogo ripartirà dalla banchina.',[['Ricomincia',reset],['Annulla',()=>{}]]);
 const controls=['w','a','s','d','arrowleft','arrowright','arrowup','arrowdown','shift'];
 window.addEventListener('keydown',e=>{let k=e.key.toLowerCase();
@@ -165,7 +186,7 @@ function frame(ms){
  let f=k('w')-k('s'),s=k('d')-k('a'),speed=k('shift')?2.3:1.25;
  p.x=clamp(p.x+(Math.sin(p.yaw)*f+Math.cos(p.yaw)*s)*dt*speed,-.65,.65);
  p.z=clamp(p.z+(Math.cos(p.yaw)*f-Math.sin(p.yaw)*s)*dt*speed,-9.6,-6.7);
- if(p.z>=-6.71&&f>0){if(zone===0)change(1);else if(zone===1&&stage>=1)change(2);else if(zone===1)action();}
+ if(p.z>=-6.71&&f>0){if(zone===0)change(1);else if(zone===1&&stage>=1)change(2);else if(zone===1)action();else if(zone===3&&observed)change(4);else if(zone===3)action();}
  if(p.z<=-9.59&&f<0&&zone>0)change(zone-1,true);
  }
  let dpr=Math.min(devicePixelRatio||1,1.25),w=Math.max(1,Math.floor(canvas.clientWidth*dpr)),h=Math.max(1,Math.floor(canvas.clientHeight*dpr));
@@ -173,7 +194,7 @@ function frame(ms){
  if(ready){
  let a=clock*.65;
  // Cleaner walks a closed oval. Select the view from the observer's relative bearing.
- let nx=zone===0?1.35*Math.cos(a):(zone===1?-2.0:-1.45);
+ let nx=zone===0?1.35*Math.cos(a):(zone===1?-2.0:zone===2?-1.45:1000);
  let nz=zone===0?1+2*Math.sin(a):(zone===1?4:3);
  let dir=zone===0?Math.atan2(-1.35*Math.sin(a),2*Math.cos(a)):Math.PI;
  let bearing=Math.atan2(p.x-nx,p.z-nz);
