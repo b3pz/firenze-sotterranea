@@ -11,10 +11,10 @@ for(const name of ['vecchietti','ponte-vecchio','duomo']){
  landmarks[name]='data:image/webp;base64,'+(await readFile(new URL('public/landmarks/'+name+'.webp',root))).toString('base64');
 }
 let art={};
-for(const name of ['facades','props','landmarks','surfaces','places']){
+for(const name of ['facades','props','landmarks','surfaces','places','cars','devil','birds','station','rail']){
  const raw=await read('public/illustrated/'+name+'.b64');
  art[name]='data:image/jpeg;base64,'+raw.replace(/\s/g,'');
 }
-html=html.replace('<script type="module" src="./src/real-3d.js"></script>','<script>const SURFACE_ART='+JSON.stringify(art.surfaces)+';const PLACE_ART='+JSON.stringify(art.places)+';const FACADE_ART='+JSON.stringify(art.facades)+';const PROP_ART='+JSON.stringify(art.props)+';const LAND_ART='+JSON.stringify(art.landmarks)+';const LANDMARK_ASSETS='+JSON.stringify(landmarks)+';const CLEANER_ASSET='+JSON.stringify(cleaner)+';const SHOP_ASSET='+JSON.stringify(shop)+';const PAINT_ASSET='+JSON.stringify(paint)+';const INSPECTOR_ASSET='+JSON.stringify(asset)+';\n'+js.replaceAll('</script','<\\/script')+'\n</script>');
+html=html.replace('<script type="module" src="./src/real-3d.js"></script>','<script>const CAR_ART='+JSON.stringify(art.cars)+';const DEVIL_ART='+JSON.stringify(art.devil)+';const BIRD_ART='+JSON.stringify(art.birds)+';const STATION_ART='+JSON.stringify(art.station)+';const RAIL_ART='+JSON.stringify(art.rail)+';const SURFACE_ART='+JSON.stringify(art.surfaces)+';const PLACE_ART='+JSON.stringify(art.places)+';const FACADE_ART='+JSON.stringify(art.facades)+';const PROP_ART='+JSON.stringify(art.props)+';const LAND_ART='+JSON.stringify(art.landmarks)+';const LANDMARK_ASSETS='+JSON.stringify(landmarks)+';const CLEANER_ASSET='+JSON.stringify(cleaner)+';const SHOP_ASSET='+JSON.stringify(shop)+';const PAINT_ASSET='+JSON.stringify(paint)+';const INSPECTOR_ASSET='+JSON.stringify(asset)+';\n'+js.replaceAll('</script','<\\/script')+'\n</script>');
 await mkdir(new URL('dist/',root),{recursive:true});
 await writeFile(new URL('dist/real-3d.html',root),html);
