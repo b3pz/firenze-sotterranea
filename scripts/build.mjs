@@ -1,5 +1,10 @@
 import {readFile,writeFile,mkdir} from 'node:fs/promises';
 const root=new URL('../',import.meta.url);
+for(const name of ['vecchietti','ponte-vecchio','duomo']){
+ const data=await readFile(new URL('public/landmarks/'+name+'.b64',root),'utf8');
+ await writeFile(new URL('public/landmarks/'+name+'.webp',root),Buffer.from(data,'base64'));
+}
+
 const read=p=>readFile(new URL(p,root),'utf8');
 let html=await read('index.html');
 html=html.replace('<link rel="stylesheet" href="./style.css">','<style>\n'+await read('style.css')+'\n</style>');
@@ -26,3 +31,5 @@ await import('./build-real-3d.mjs');
 await (await import('node:fs/promises')).copyFile(new URL('mappa.html',root),new URL('dist/mappa.html',root));
 
 await (await import('node:fs/promises')).copyFile(new URL('citta.html',root),new URL('dist/citta.html',root));
+
+await (await import('node:fs/promises')).cp(new URL('public/landmarks/',root),new URL('dist/public/landmarks/',root),{recursive:true});
