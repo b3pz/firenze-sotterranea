@@ -236,10 +236,10 @@ function init(){
  gl.linkProgram(sp);if(!gl.getProgramParameter(sp,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(sp));
  const su=Object.fromEntries(['eye','rightV','upV','forwardV','aspect'].map(n=>[n,gl.getUniformLocation(sp,n)]));
  const sa=gl.getAttribLocation(sp,'pos'),ta=gl.getAttribLocation(sp,'uv');
- // Painted landmark impostors at distance, with geometric models up close.
+ // Painted landmarks remain anchored at every viewing distance.
  const artSpecs=[
   ['Palazzo Vecchietti','vecchietti',20,18],
-  ['Duomo','duomo',32,26],
+  ['Duomo','duomo',29.3,26],
   ['Ponte Vecchio','ponte-vecchio',20,10]
  ];
  const landmarkArt=artSpecs.map(([name,key,width,height])=>{
@@ -251,7 +251,9 @@ function init(){
   gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);
   gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR);
   gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR);
-  const item={place,texture,nearBuf,count:mesh.length/10,width,height,ready:false};
+  const uv=key==='duomo'?[112/768,4/512,684/768,511/512]:
+   key==='vecchietti'?[12/768,5/702,758/768,690/702]:[6/768,6/384,761/768,378/384];
+  const item={place,texture,nearBuf,count:mesh.length/10,width,height,uv,ready:false};
   const im=new Image();im.onload=()=>{
    gl.bindTexture(gl.TEXTURE_2D,texture);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,im);item.ready=true;
   };
@@ -261,21 +263,22 @@ function init(){
  function nearLandmarks(){
   for(const a of landmarkArt){
    if(a.place.kind==='bridge')continue;
-   if(a.ready&&Math.hypot(p.x-a.place.x,p.z-a.place.z)>=24)continue;
+   if(a.ready)continue;
    bindStatic();gl.uniform3f(u.offsetV,0,0,0);gl.bindBuffer(gl.ARRAY_BUFFER,a.nearBuf);gl.drawArrays(gl.TRIANGLES,0,a.count);
   }
  }
- function distantLandmarks(w,h,sy,cy,spitch,cp){
+ function paintedLandmarks(w,h,sy,cy,spitch,cp){
   gl.useProgram(sp);gl.bindBuffer(gl.ARRAY_BUFFER,sb);
   for(const [a,n,off] of [[sa,3,0],[ta,2,12]]){gl.enableVertexAttribArray(a);gl.vertexAttribPointer(a,n,gl.FLOAT,false,20,off);}
   gl.uniform3f(su.eye,p.x,1.65,p.z);gl.uniform3f(su.rightV,cy,0,-sy);
   gl.uniform3f(su.upV,-sy*spitch,cp,-cy*spitch);gl.uniform3f(su.forwardV,sy*cp,spitch,cy*cp);gl.uniform1f(su.aspect,w/h);
   for(const a of landmarkArt){
-   if(!a.ready||Math.hypot(p.x-a.place.x,p.z-a.place.z)<24)continue;
+   if(!a.ready)continue;
    // Place the painted silhouette just in front of its footprint.
    let x=a.place.x,z=a.place.z,dx=cy*a.width/2,dz=-sy*a.width/2;
-   let pts=[[x-dx,a.height,z-dz,0,0],[x+dx,a.height,z+dz,1,0],
-    [x+dx,0,z+dz,1,1],[x-dx,0,z-dz,0,1]],v=[];
+   const [u0,v0,u1,v1]=a.uv,ground=.09;
+   let pts=[[x-dx,a.height+ground,z-dz,u0,v0],[x+dx,a.height+ground,z+dz,u1,v0],
+    [x+dx,ground,z+dz,u1,v1],[x-dx,ground,z-dz,u0,v1]],v=[];
    for(const i of [0,1,2,0,2,3])v.push(...pts[i]);
    gl.bindTexture(gl.TEXTURE_2D,a.texture);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(v),gl.DYNAMIC_DRAW);
    gl.drawArrays(gl.TRIANGLES,0,6);
@@ -346,7 +349,7 @@ function init(){
   gl.uniform3f(u.offsetV,0,0,-1.6-35.2*(1+Math.cos(time*.12)));
   gl.drawArrays(gl.TRIANGLES,0,trainData.length/10);
   nearLandmarks();
-  distantLandmarks(w,h,sy,cy,sp,cp);
+  paintedLandmarks(w,h,sy,cy,sp,cp);
   sprites(w,h,sy,cy,sp,cp,time);
  };
 }
