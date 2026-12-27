@@ -427,6 +427,34 @@ for(const [ri,r] of cityStreets.entries())for(let j=1;j<r.points.length;j++){
   cityBlocks.push(p);
  }
 }
+// Join neighbouring houses along shared party walls. Keep roads, squares,
+// waterways and landmark approaches clear.
+const detachedHouses=cityBlocks.slice();
+for(let i=0;i<detachedHouses.length;i++){
+ const a=detachedHouses[i];
+ for(let j=i+1;j<detachedHouses.length;j++){
+  const c=detachedHouses[j];
+  if(Math.abs(a.x-c.x)>22||Math.abs(a.z-c.z)>22)continue;
+  for(const axis of ['x','z']){
+   const other=axis==='x'?'z':'x',size=axis==='x'?'w':'d',crossSize=axis==='x'?'d':'w';
+   const first=a[axis]<c[axis]?a:c,last=first===a?c:a;
+   const lo=first[axis]+first[size]/2,hi=last[axis]-last[size]/2,gap=hi-lo;
+   const nearEdge=Math.max(a[other]-a[crossSize]/2,c[other]-c[crossSize]/2);
+   const farEdge=Math.min(a[other]+a[crossSize]/2,c[other]+c[crossSize]/2);
+   if(gap<.15||gap>5.5||farEdge-nearEdge<Math.min(a[crossSize],c[crossSize])*.65)continue;
+   const center=(lo+hi)/2,depth=farEdge-nearEdge,mid=(nearEdge+farEdge)/2;
+   const p={x:axis==='x'?center:mid,z:axis==='z'?center:mid,
+    w:axis==='x'?gap+.12:depth,d:axis==='z'?gap+.12:depth,
+    h:Math.min(a.h,c.h)*.96,kind:'house'};
+   const rad=Math.hypot(p.w,p.d)/2;
+   if(cityPlaces.some(q=>near(p.x,p.z,q,rad+2))||
+      lineDist(p.x,p.z,river.points)<river.width/2+rad+2||
+      cityStreets.some(r=>roadHitsBox(p.x,p.z,p.w,p.d,r))||
+      cityBlocks.some(q=>q!==a&&q!==c&&Math.abs(p.x-q.x)<(p.w+q.w)/2+.05&&Math.abs(p.z-q.z)<(p.d+q.d)/2+.05))continue;
+   cityBlocks.push(p);
+  }
+ }
+}
 export function streetAt(x,z){
  if(z<104)return 'Strade di Firenze';
  if(Math.abs(x-bridge.x)<bridge.w/2&&Math.abs(z-bridge.z)<bridge.d/2)return 'Ponte Vecchio';
