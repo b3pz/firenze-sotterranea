@@ -1,0 +1,117 @@
+<!doctype html><html lang="it"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Firenze Sotterranea · Firenze dall’alto</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#19191c;color:#f1dfc3;font:15px system-ui}canvas{display:block;width:100vw;height:100dvh;touch-action:none;cursor:grab}canvas:active{cursor:grabbing}header,aside,footer{position:absolute;background:#211e1bed;border:1px solid #806c50;border-radius:10px;padding:12px 16px}header{top:12px;left:12px;max-width:48vw}small{color:#d8aa6d;letter-spacing:.13em}h1,h2{font-family:Georgia,serif;font-weight:normal;margin:5px 0}aside{right:12px;top:12px;width:255px;max-width:42vw}p{line-height:1.45}footer{bottom:12px;left:12px;right:12px;display:flex;gap:8px;align-items:center;flex-wrap:wrap}button,select{background:#40352a;color:#f6e5c9;border:1px solid #947b58;border-radius:6px;padding:8px;cursor:pointer;font:inherit}button[aria-pressed=true]{background:#76543a}a{color:#f0c17f}.hint{font-size:12px;color:#c6b59b}#detail{font-size:14px} @media(max-width:650px){header{max-width:58vw}aside{top:auto;bottom:110px;width:180px;max-width:45vw;font-size:12px}footer{font-size:12px}}
+</style>
+<canvas id="city" aria-label="Mappa isometrica interattiva di Firenze"></canvas>
+<header><small>FIRENZE SOTTERRANEA</small><h1>Firenze dall’alto</h1><a href="./mappa.html">Atlante della storia</a></header>
+<aside><small id="kind">PUNTO DELLA STORIA</small><h2 id="name"></h2><p id="detail"></p><select id="points" aria-label="Seleziona un luogo" style="width:100%"></select></aside>
+<footer><button id="minus" aria-label="Riduci">−</button><button id="plus" aria-label="Ingrandisci">+</button><button id="rotate">Ruota 90°</button><button id="reset">Centra</button><button id="layer" aria-pressed="false">Sotterraneo</button><span class="hint">Trascina per spostare · rotella per zoom · seleziona un punto</span></footer>
+<script>
+const canvas=document.querySelector('canvas'),ctx=canvas.getContext('2d');
+const landmarks=[
+{id:'station',n:'0',name:'Santa Maria Novella',x:3,y:9,w:7,h:4,hgt:2.1,kind:'station',desc:'Prologo. Binari tronchi, atrio, sala d’attesa e fotografia sul piazzale.'},
+{id:'basilica',n:'A',name:'Santa Maria Novella · basilica',x:10,y:15,w:3,h:4,hgt:4,kind:'church',desc:'Piazza di passaggio verso il centro.'},
+{id:'vec',n:'I',name:'Palazzo Vecchietti',x:22,y:15,w:2.3,h:2.2,hgt:3.4,kind:'palace',desc:'Il Diavolino e il riflesso della scala immaginaria conducono alla corte.'},
+{id:'mag',n:'III',name:'Santa Maria Maggiore',x:19,y:10,w:2,h:3,hgt:3.5,kind:'tower',desc:'La leggenda della Berta ispira le sale degli specchi.'},
+{id:'rep',n:'B',name:'Piazza della Repubblica',x:25,y:18,w:3,h:3,hgt:0,kind:'square',desc:'Piazza di collegamento verso il Duomo.'},
+{id:'duomo',n:'D',name:'Duomo e Battistero',x:28,y:9,w:5,h:4,hgt:5,kind:'dome',desc:'Riferimento urbano principale. Via dei Servi conduce all’Annunziata.'},
+{id:'ann',n:'VIII',name:'Santissima Annunziata',x:36,y:3,w:4,h:3,hgt:3.4,kind:'church',desc:'Il Chiostrino dei Voti ispira il chiostro dipinto di Frode.'},
+{id:'sign',n:'VI',name:'Piazza della Signoria',x:31,y:25,w:5,h:4,hgt:0,kind:'square',desc:'La camera della folla richiama il rogo di Savonarola.'},
+{id:'pal',n:'',name:'Palazzo Vecchio',x:34,y:27,w:3,h:3,hgt:4.7,kind:'tower',desc:'Punto di riferimento della piazza.'},
+{id:'ponte',n:'V',name:'Ponte Vecchio',x:25,y:34,w:2,h:6,hgt:1.9,kind:'bridge',desc:'Le botteghe ispirano le camere di custodia di Avarizia.'},
+{id:'trini',n:'IX',name:'Santa Trinita',x:17,y:27,w:3,h:3,hgt:2.5,kind:'church',desc:'La Colonna della Giustizia ispira la sala finale.'}
+];
+const underground=[
+['II','Limbo',22,17],['IV','Gola',25,20],['VII','Eresia',29,22]
+];
+const colors=['#bb9567','#c7a477','#ae885d','#c3a887','#a97d58'];
+let buildings=[...landmarks.filter(p=>p.kind!=='square')];
+function rnd(x,y){let v=Math.sin(x*127.1+y*311.7)*43758.5453;return v-Math.floor(v)}
+// Urban blocks are deliberately compressed around the landmarks.
+for(let x=2;x<40;x+=2.2)for(let y=3;y<32;y+=2.25){
+ let w=1.65,h=1.65;
+ if((x<12&&y<14)||Math.abs(y-(12+(x-12)*.17))<1.2||Math.abs(x-26)<1.2||Math.abs(y-23)<1.15||landmarks.some(p=>x+w>p.x-1&&x<p.x+p.w+1&&y+h>p.y-1&&y<p.y+p.h+1))continue;
+ buildings.push({x,y,w,h,hgt:1.6+rnd(x,y)*1.6,kind:'house'});
+}
+let angle=0,zoom=1,pan={x:0,y:0},layer=false,selected=landmarks[0],scale=1,origin={x:0,y:0},hits=[],cache=new Map();
+function rot(x,y){x-=21;y-=19;for(let i=0;i<angle;i++) [x,y]=[-y,x];return [x,y]}
+function project(x,y,z=0){let [a,b]=rot(x,y);return [(a-b)*1.45,(a+b)*.72-z*1.65]}
+function poly(c,pts,fill,stroke='#594331'){c.beginPath();pts.forEach(([x,y],i)=>i?c.lineTo(x,y):c.moveTo(x,y));c.closePath();c.fillStyle=fill;c.fill();if(stroke){c.strokeStyle=stroke;c.lineWidth=.055;c.stroke()}}
+function shade(hex,k){let n=parseInt(hex.slice(1),16);return 'rgb('+[n>>16,(n>>8)&255,n&255].map(v=>Math.round(Math.min(255,v*k))).join(',')+')'}
+function sprite(b){
+ let key=[b.kind,b.w,b.h,b.hgt||b.h,b.x,b.y,angle].join('|');if(cache.has(key))return cache.get(key);
+ let h=b.hgt||b.h, w=b.w,d=b.h;
+ let c=document.createElement('canvas'),cx=c.getContext('2d'),P=(x,y,z=0)=>project(b.x+x,b.y+y,z);
+ let pts=[P(0,0),P(w,0),P(w,d),P(0,d),P(0,0,h+3),P(w,d,h+3)];
+ let minX=Math.min(...pts.map(p=>p[0]))-2,maxX=Math.max(...pts.map(p=>p[0]))+2,minY=Math.min(...pts.map(p=>p[1]))-2,maxY=Math.max(...pts.map(p=>p[1]))+2;
+ let res=18;c.width=Math.ceil((maxX-minX)*res);c.height=Math.ceil((maxY-minY)*res);cx.scale(res,res);cx.translate(-minX,-minY);
+ let base=colors[Math.floor(rnd(b.x,b.y)*colors.length)];
+ if(b.kind==='station')base='#c5aa80';if(['church','dome'].includes(b.kind))base='#d2c2a0';
+ let corners=[[0,0],[w,0],[w,d],[0,d]],faces=[];
+ for(let i=0;i<4;i++){let a=corners[i],q=corners[(i+1)%4],pa=P(...a),pq=P(...q);faces.push({a,q,depth:(pa[1]+pq[1])/2})}
+ faces.sort((a,b)=>a.depth-b.depth);
+ for(let f of faces){
+ let {a,q}=f,pt=(t,z)=>P(a[0]+(q[0]-a[0])*t,a[1]+(q[1]-a[1])*t,z);
+ poly(cx,[pt(0,0),pt(1,0),pt(1,h),pt(0,h)],shade(base,.72+Math.max(0,f.depth/(Math.abs(f.depth)+2))*.21));
+ let len=Math.hypot(q[0]-a[0],q[1]-a[1]),cols=Math.max(1,Math.floor(len*1.7)),rows=Math.max(1,Math.floor(h*1.1));
+ for(let row=0;row<rows;row++)for(let col=0;col<cols;col++){
+ let t=(col+.23)/cols,u=(col+.73)/cols,z=(row+.27)*h/rows,zz=(row+.79)*h/rows;
+ poly(cx,[pt(t,z),pt(u,z),pt(u,zz),pt(t,zz)],'#424b49','#9f896a');
+ }
+ }
+ let roof=b.kind==='station'?'#77766d':'#925d42';
+ poly(cx,[P(0,0,h),P(w,0,h),P(w,d,h),P(0,d,h)],roof);
+ if(b.kind!=='station'){
+ let ridge1=P(w*.5,0,h+.5),ridge2=P(w*.5,d,h+.5);
+ poly(cx,[P(0,0,h),ridge1,ridge2,P(0,d,h)],'#a66e4d');
+ poly(cx,[ridge1,P(w,0,h),P(w,d,h),ridge2],'#784b36');
+ }
+ if(b.kind==='dome'){
+ let [xx,yy]=P(w*.53,d*.5,h+.3);cx.save();cx.translate(xx,yy);cx.scale(1,.95);
+ let r=2.1,g=cx.createLinearGradient(-r,0,r,0);g.addColorStop(0,'#71452f');g.addColorStop(.45,'#bc8057');g.addColorStop(1,'#835035');
+ cx.beginPath();cx.ellipse(0,0,r,r*.44,0,0,Math.PI*2);cx.fillStyle='#b5a080';cx.fill();
+ cx.beginPath();cx.moveTo(-r,0);cx.quadraticCurveTo(-r*.8,-2.5,0,-3.15);cx.quadraticCurveTo(r*.8,-2.5,r,0);cx.quadraticCurveTo(0,r*.75,-r,0);cx.fillStyle=g;cx.fill();cx.strokeStyle='#69432d';cx.lineWidth=.07;cx.stroke();
+ for(let t of [-.6,0,.6]){cx.beginPath();cx.moveTo(0,-3.15);cx.quadraticCurveTo(t*r,-1.7,t*r*1.55,.18);cx.stroke()}
+ cx.fillStyle='#c9b797';cx.fillRect(-.23,-3.65,.46,.6);cx.restore();
+ }
+ if(b.kind==='tower'){let [xx,yy]=P(w*.25,d*.3,h+.25);poly(cx,[[xx-.6,yy],[xx+.6,yy],[xx+.6,yy-2.7],[xx-.6,yy-2.7]],'#a88e6b');poly(cx,[[xx-.7,yy-2.7],[xx,yy-3.1],[xx+.7,yy-2.7],[xx,yy-2.35]],'#80523a')}
+ let result={c,minX,minY,width:c.width/res,height:c.height/res};cache.set(key,result);return result;
+}
+function render(){
+ let W=canvas.clientWidth,H=canvas.clientHeight,ratio=Math.min(devicePixelRatio||1,2);
+ if(canvas.width!==Math.round(W*ratio)||canvas.height!==Math.round(H*ratio)){canvas.width=Math.round(W*ratio);canvas.height=Math.round(H*ratio)}
+ ctx.setTransform(ratio,0,0,ratio,0,0);ctx.fillStyle='#292724';ctx.fillRect(0,0,W,H);
+ scale=Math.min(W/118,H/77)*zoom;origin={x:W*.48+pan.x,y:H*.53+pan.y};
+ ctx.translate(origin.x,origin.y);ctx.scale(scale,scale);
+ const P=(x,y,z=0)=>project(x,y,z);
+ poly(ctx,[P(0,0),P(42,0),P(42,41),P(0,41)],'#b9a17c','#776347');
+ // Paving and the Arno, drawn on the ground.
+ for(let x=0;x<42;x+=1.1)for(let y=0;y<41;y+=1.1){let f=rnd(x,y);poly(ctx,[P(x,y),P(x+1.1,y),P(x+1.1,y+1.1),P(x,y+1.1)],f>.6?'#bca780':'#b8a27e','#ae9774')}
+ poly(ctx,[P(0,31),P(42,31),P(42,36.7),P(0,36.7)],'#66868a','#8e7656');
+ for(let i=0;i<100;i++){let x=rnd(i,2)*41,y=31.2+rnd(i,8)*5.1;let a=P(x,y),b=P(x+.65,y);ctx.strokeStyle='#86a19d';ctx.lineWidth=.06;ctx.beginPath();ctx.moveTo(...a);ctx.lineTo(...b);ctx.stroke()}
+ for(let p of landmarks.filter(p=>p.kind==='square'))poly(ctx,[P(p.x-.5,p.y-.5),P(p.x+p.w+.5,p.y-.5),P(p.x+p.w+.5,p.y+p.h+.5),P(p.x-.5,p.y+p.h+.5)],'#d0b894','#aa916d');
+ let sorted=buildings.slice().sort((a,b)=>{let aa=rot(a.x+a.w/2,a.y+a.h/2),bb=rot(b.x+b.w/2,b.y+b.h/2);return aa[0]+aa[1]-bb[0]-bb[1]});
+ for(let b of sorted){let s=sprite(b),p=P(b.x,b.y);ctx.drawImage(s.c,p[0]+s.minX,p[1]+s.minY,s.width,s.height)}
+ hits=[];
+ for(let p of landmarks){let [x,y]=P(p.x+p.w/2,p.y+p.h/2,(p.hgt||0)+1);let r=1.05;ctx.beginPath();ctx.arc(x,y,r,0,7);ctx.fillStyle=p.id===selected.id?'#efcf83':'#53392b';ctx.fill();ctx.strokeStyle='#f6deaa';ctx.lineWidth=.13;ctx.stroke();ctx.fillStyle=p.id===selected.id?'#382719':'#fff1d2';ctx.font='bold .85px system-ui';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(p.n||'•',x,y);hits.push({x,y,p})}
+ if(layer){
+ let nodes=[['I','Ira',22,15],['II','Limbo',22,17],['III','Lussuria',19,10],['IV','Gola',25,20],['V','Avarizia',25,34],['VI','Violenza',31,25],['VII','Eresia',29,22],['VIII','Frode',36,3],['IX','Tradimento',17,27]];
+ ctx.beginPath();nodes.forEach((n,i)=>{let p=P(n[2],n[3],.3);i?ctx.lineTo(...p):ctx.moveTo(...p)});ctx.strokeStyle='#bca2e0';ctx.lineWidth=.4;ctx.setLineDash([.7,.45]);ctx.stroke();ctx.setLineDash([]);
+ for(let n of nodes){let [x,y]=P(n[2],n[3],.4);let point=[...landmarks,...extra].find(p=>p.n===n[0]);if(point)hits.push({x,y,p:point});ctx.fillStyle='#61447b';ctx.beginPath();ctx.arc(x,y,.8,0,7);ctx.fill();ctx.fillStyle='white';ctx.font='bold .65px system-ui';ctx.fillText(n[0],x,y)}
+ }
+}
+function select(p){selected=p;document.querySelector('#name').textContent=p.name;document.querySelector('#detail').textContent=p.desc;document.querySelector('#kind').textContent=p.depth?'AMBIENTE IMMAGINARIO':'PUNTO DELLA STORIA';document.querySelector('#points').value=p.id;render()}
+const extra=[['II','Limbo',22,17],['IV','Gola',25,20],['VII','Eresia',29,22]].map(([n,name,x,y])=>({id:'depth'+n,n,name,x,y,w:0,h:0,depth:true,desc:'Ambiente sotterraneo immaginario. Posizione proposta da verificare nella progettazione.'}));
+const options=document.querySelector('#points');for(let p of [...landmarks,...extra]){let o=document.createElement('option');o.value=p.id;o.textContent=(p.n?p.n+' · ':'')+p.name;options.append(o)}options.onchange=()=>{let p=[...landmarks,...extra].find(p=>p.id===options.value);if(p.depth){layer=true;document.querySelector('#layer').setAttribute('aria-pressed','true')}select(p)};
+document.querySelector('#plus').onclick=()=>{zoom=Math.min(5,zoom*1.2);render()};document.querySelector('#minus').onclick=()=>{zoom=Math.max(.45,zoom/1.2);render()};
+document.querySelector('#rotate').onclick=()=>{angle=(angle+1)%4;cache.clear();render()};
+document.querySelector('#reset').onclick=()=>{zoom=1;pan={x:0,y:0};angle=0;cache.clear();render()};
+document.querySelector('#layer').onclick=e=>{layer=!layer;e.currentTarget.setAttribute('aria-pressed',String(layer));render()};
+let drag=null,moved=false;
+canvas.onpointerdown=e=>{drag={x:e.clientX,y:e.clientY,px:pan.x,py:pan.y};moved=false;canvas.setPointerCapture(e.pointerId)};
+canvas.onpointermove=e=>{if(!drag)return;let dx=e.clientX-drag.x,dy=e.clientY-drag.y;if(Math.hypot(dx,dy)>4)moved=true;if(moved){pan={x:drag.px+dx,y:drag.py+dy};render()}};
+canvas.onpointerup=e=>{if(drag&&!moved){let x=(e.clientX-origin.x)/scale,y=(e.clientY-origin.y)/scale;let hit=hits.find(q=>Math.hypot(q.x-x,q.y-y)<Math.max(1.3,12/scale));if(hit)select(hit.p)}drag=null};
+canvas.onpointercancel=()=>drag=null;
+canvas.addEventListener('wheel',e=>{e.preventDefault();zoom=Math.max(.45,Math.min(5,zoom*Math.exp(-e.deltaY*.001)));render()},{passive:false});
+window.addEventListener('resize',render);select(landmarks[0]);
+</script></html>
