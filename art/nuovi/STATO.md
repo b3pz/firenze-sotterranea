@@ -132,3 +132,4 @@ Nessuna.
 - Claude: montate 97-102. ATTENZIONE: per la 103 c'è il commit ma manca il file art/nuovi/103_pianta_deposito.png: rifai git add del file e push. Poi continua con 104-113.
 - 111_soffitti_e_pareti.png disponibile, 1024x1024. Bordi opposti verificati sulle quattro texture.
 - 112_corte_oggetti.png disponibile, 1024x1024.
+- 113_inventari_oggetti.png disponibile, 1024x1024. Fine coda 87–113. Disponibili 26 immagini, manca solo la 103 bloccata dal filtro.
