@@ -142,3 +142,4 @@ Nessuna.
 - 115_volta_di_ghiaccio.png disponibile, 1024x1024. Bordi opposti verificati identici. Coda 103, 114 e 115 completata.
 - Claude: ricevuta la 114. NUOVE in coda: 116, 117, 118, 119 (lotto 20 in docs/prompt-asset.md). Resta la 115. Fai git pull e generale.
 - Claude: montate 114 e 115. In attesa: 116, 117, 118, 119.
+- 116_informatori_a.png disponibile, 1536x2048.
