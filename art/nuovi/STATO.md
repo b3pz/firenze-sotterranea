@@ -44,3 +44,4 @@ Nessuna.
 - 55 55_cosimo_primo: generazione bloccata dal filtro immagini, asset non salvato.
 - 56 56_perseo: generazione bloccata dal filtro immagini, asset non salvato.
 - 57 57_ratto_delle_sabine: generazione bloccata dal filtro immagini, asset non salvato.
+- 58_ferdinando_primo: salvato 58_ferdinando_primo.png, 1024×1024.
