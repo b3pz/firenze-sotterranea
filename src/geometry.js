@@ -596,9 +596,9 @@ function routeStreetAroundLandmarks(r){
 }
 for(const road of cityStreets)routeStreetAroundLandmarks(road);
 // Shared street classifications and plaza outlines for rendering, movement and map.
-const pedestrianNames=new Set(['Via Calzaiuoli','Via dei Calzaiuoli','Via Roma','Via del Corso','Via dei Pecori','Via de’ Panzani','Via de’ Cerretani','Piazza del Duomo','Via Por Santa Maria','Ponte Vecchio','Via degli Strozzi']);
+const pedestrianNames=new Set(['Via di Calimala','Via delle Terme','Via Calzaiuoli','Via dei Calzaiuoli','Via Roma','Via del Corso','Via dei Pecori','Via de’ Panzani','Via de’ Cerretani','Piazza del Duomo','Via Por Santa Maria','Ponte Vecchio','Via degli Strozzi']);
 export const roadMode=r=>pedestrianNames.has(r.name)||r.name.startsWith('Piazza')?'pedestrian':
- ['Via della Scala','Via Cavour','Via Ghibellina','Lungarno degli Acciaiuoli','Lungarno degli Archibusieri','Via de’ Guicciardini','Via dei Banchi','Via de’ Tornabuoni','Via della Vigna Nuova','Via delle Terme','Via del Proconsolo','Borgo degli Albizi','Via dell’Oriuolo','Via Maggio'].includes(r.name)?'traffic':'shared';
+ ['Via della Scala','Via Cavour','Via Ghibellina','Lungarno degli Acciaiuoli','Lungarno degli Archibusieri','Via de’ Guicciardini','Via dei Banchi','Via de’ Tornabuoni','Via della Vigna Nuova','Via del Proconsolo','Borgo degli Albizi','Via dell’Oriuolo','Via Maggio'].includes(r.name)?'traffic':'shared';
 function outline(x,z,w,d){
  const a=w/2,b=d/2,k=Math.min(3,a*.20,b*.20);
  return [[x-a+k,z-b],[x+a-k,z-b],[x+a,z-b+k],[x+a,z+b-k],
@@ -871,6 +871,8 @@ export function streetAt(x,z){
  if(z<104)return 'Strade di Firenze';
  if(Math.abs(x-bridge.x)<bridge.w/2&&Math.abs(z-bridge.z)<bridge.d/2)return 'Ponte Vecchio';
  if(Math.abs(x-santaBridge.x)<santaBridge.w/2&&Math.abs(z-santaBridge.z)<santaBridge.d/2)return 'Ponte Santa Trinita';
+ const square=urbanPlazas.find(p=>p.name==='Piazza della Repubblica');
+ if(inPlaza(x,z,square))return square.name;
  return cityStreets.reduce((best,r)=>onRoad(x,z,r,2)&&(!best||lineDist(x,z,r.points)<lineDist(x,z,best.points))?r:best,null)?.name||'Centro storico';
 }
 const marketStalls=[];
@@ -1235,13 +1237,13 @@ function cityBoundaries(b){
  const placed=[];
  const solid=(x,z)=>cityBlocks.some(q=>near(x,z,q,1.3))||[...cityPlaces,...cityExtras].some(q=>!['square','marker'].includes(q.kind)&&near(x,z,q,1.3))||
   streetFronts.some(q=>{const dx=x-q.x,dz=z-q.z;return Math.abs(dx*q.ux+dz*q.uz)<q.w/2+1.3&&Math.abs(dx*q.uz-dz*q.ux)<q.d/2+1.3;});
+ // Niente spezzoni di muretto attorno a piazza della Repubblica.
+ const square=cityPlaces.find(p=>p.name==='Piazza della Repubblica');
+ const nearSquare=(x,z)=>near(x,z,square,8);
  const wallAt=(x,z,tx,tz)=>{
-  if(z<130||lineDist(x,z,river.points)<river.width/2+1||walkableGround(x,z)||solid(x,z))return;
+  if(z<130||lineDist(x,z,river.points)<river.width/2+1||walkableGround(x,z)||solid(x,z)||nearSquare(x,z))return;
   if(placed.some(q=>Math.hypot(x-q.x,z-q.z)<2.6))return;
-  placed.push({x,z});
-  const nx=tz,nz=-tx,at=(u,v,y)=>[x+tx*u+nx*v,y,z+tz*u+nz*v],wall=[.44,.37,.28];
-  for(const v of [-.2,.2])b.quad(at(-1.6,v,0),at(1.6,v,0),at(1.6,v,1.05),at(-1.6,v,1.05),wall,3);
-  b.quad(at(-1.65,-.27,1.08),at(1.65,-.27,1.08),at(1.65,.27,1.08),at(-1.65,.27,1.08),stone,3);
+  placed.push({x,z,tx,tz});
  };
  for(const r of openStreets)for(let k=1;k<r.points.length;k++){
   const a=r.points[k-1],c=r.points[k],dx=c.x-a.x,dz=c.z-a.z,len=Math.hypot(dx,dz);
@@ -1258,6 +1260,20 @@ function cityBoundaries(b){
   const tx=(cx-ax)/len,tz=(cz-az)/len;
   for(let t=1.5;t<len;t+=3)for(const side of [-1,1])
    wallAt(ax+tx*t+tz*side*.5,az+tz*t-tx*side*.5,tx,tz);
+ }
+ // Solo tratti continui: gli spezzoni isolati sembrano staccionate messe a caso.
+ const seen=new Set();
+ for(const first of placed){
+  if(seen.has(first))continue;
+  const run=[first];seen.add(first);
+  for(let i=0;i<run.length;i++)for(const q of placed)
+   if(!seen.has(q)&&Math.hypot(q.x-run[i].x,q.z-run[i].z)<3.6){seen.add(q);run.push(q);}
+  if(run.length<4)continue;
+  for(const {x,z,tx,tz} of run){
+  const nx=tz,nz=-tx,at=(u,v,y)=>[x+tx*u+nx*v,y,z+tz*u+nz*v],wall=[.44,.37,.28];
+  for(const v of [-.2,.2])b.quad(at(-1.6,v,0),at(1.6,v,0),at(1.6,v,1.05),at(-1.6,v,1.05),wall,3);
+  b.quad(at(-1.65,-.27,1.08),at(1.65,-.27,1.08),at(1.65,.27,1.08),at(-1.65,.27,1.08),stone,3);
+  }
  }
 }
 // Painted street signs use the same world coordinates in both lighting modes.
@@ -1303,7 +1319,7 @@ function citySigns(b){
    const tx=(c.x-a.x)/len,tz=(c.z-a.z)/len;
    for(let t=6;t<len-4;t+=30){
     const x=a.x+tx*t+tz*(r.width/2+.85),z=a.z+tz*t-tx*(r.width/2+.85);
-    if(cityStand(x,z)){
+    if(cityStand(x,z)&&!urbanPlazas.some(pl=>inPlaza(x,z,pl))){
      streetSign(b,x,z,tx,tz,label);
      if(t===6 && i%3===0 && cityStand(x+tz*1.1,z-tx*1.1))
       bench(b,x+tz*1.1,z-tx*1.1);
@@ -1707,17 +1723,17 @@ function buildCity(b,only=null){
  }
  // Through streets continue across squares. Lay them out first, then
  // subtract their footprints from each square and from subsequent surfaces.
+ // Le piazze si pavimentano per intere; le strade si fermano al loro bordo.
  const through=validRoads.filter(q=>!q.r.name.startsWith('Piazza'));
- const priorRoad=[];
- for(const q of through){
-  const mode=roadMode(q.r);
-  drawCut(q.poly,priorRoad,.065,mode==='traffic'?[.25,.25,.23]:[.55,.49,.39],mode==='traffic'?41:43);
-  priorRoad.push({poly:q.poly,box:q.box});
- }
- const priorPlazas=[...priorRoad];
+ const priorPlazas=[];
  for(const pl of plazas){
   drawCut(pl.poly,priorPlazas,.065,[.55,.49,.39],43);
   priorPlazas.push(pl);
+ }
+ for(const q of through){
+  const mode=roadMode(q.r);
+  drawCut(q.poly,priorPlazas,.065,mode==='traffic'?[.25,.25,.23]:[.55,.49,.39],mode==='traffic'?41:43);
+  priorPlazas.push({poly:q.poly,box:q.box});
  }
  for(const q of validRoads.filter(q=>q.r.name.startsWith('Piazza')))
   drawCut(q.poly,priorPlazas,.065,[.55,.49,.39],43);
