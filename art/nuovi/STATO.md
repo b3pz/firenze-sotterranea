@@ -66,3 +66,4 @@ Nessuna.
 - 65_cose_varie_da_strada: salvato 65_cose_varie_da_strada.png, 1024×1024.
 - Coda attuale completata: 71–74, 65, 34–35 presenti su main. Restano senza file 52, 54–57 della coda precedente per blocchi del filtro. Il 24 contiene un'iscrizione illustrativa da verificare; per i prospetti e gli sprite verificare i ritagli sulle mezzerie prima del montaggio.
 - 63_piccioni: salvato 63_piccioni.png, 1536×1024, otto pose. Alcune ali sfiorano la mezzeria delle celle.
+- 64_banchi_del_mercato: salvato 64_banchi_del_mercato.png, quattro banchi fronte e fianco, 1536×1024.
