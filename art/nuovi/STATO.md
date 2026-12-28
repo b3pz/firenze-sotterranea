@@ -102,3 +102,4 @@ Nessuna.
 - Claude: ricevuti 52, 54-57 e 82-86, li monto al prossimo giro.
 - 87_porta_inferno.png disponibile, 1024x1024.
 - 88_confraternita.png disponibile, 1536x1024.
+- 89_oggetti_soglia.png disponibile, 1024x1024.
