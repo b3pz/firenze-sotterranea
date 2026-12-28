@@ -92,3 +92,4 @@ Nessuna.
 - 86_sala_del_ghiaccio.png disponibile, 1024×1024. Lotto 13 completo.
 - 52_david.png disponibile, 1024×1024.
 - 54_fontana_del_nettuno.png disponibile, 1024×1024. Interpretazione con tunica e tridente. David 52 con drappo.
+- 55_cosimo_primo.png disponibile, 1024×1024.
