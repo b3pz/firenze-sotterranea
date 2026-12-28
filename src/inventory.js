@@ -1,6 +1,6 @@
 // Zaino e voci dei dialoghi: logica senza DOM.
 export function speaker(title,text){
- for(const [re,id,name] of [[/Vieri/,'vieri','Leone Vieri'],[/Paolo Neri/,'neri','Paolo Neri'],[/Vanni/,'vanni','Commissaria Vanni'],[/Virgilio/,'virgilio','Virgilio']])if(re.test(title))return {id,name};
+ for(const [re,id,name] of [[/Vieri/,'vieri','Leone Vieri'],[/Paolo Neri/,'neri','Paolo Neri'],[/Vanni/,'vanni','Commissaria Vanni'],[/Virgilio/,'virgilio','Virgilio'],[/scheda 0614/,'lucia','Lucia Rinaldi']])if(re.test(title))return {id,name};
  return /^«.*Virgilio|Virgilio[^«.]*:\s*«/.test(text)?{id:'virgilio',name:'Virgilio'}:null;
 }
 const SPECIAL={manovella:['La manovella','Di Marco Santi. Si monta sulla cassetta.'],lanterna:['Lanterna','Il corpo della lanterna, vuoto.'],olio:['Olio','Un’ampolla d’olio.'],vetro:['Vetro','Un vetro da rimettere al suo posto.']};

@@ -1,4 +1,4 @@
-# Interfaccia: ritratti dei dialoghi (92, per ora 27 e 28 per Neri e Vieri) e icone dello zaino (90, 91).
+# Interfaccia: ritratti dei dialoghi (92, 93, 94) e icone dello zaino (90, 91).
 from PIL import Image,ImageDraw
 import base64,io,json
 def apri(n):
@@ -10,14 +10,11 @@ def uri(im):
 def soggetto(im):
  return im.crop(im.convert('L').point(lambda v:255 if v<244 else 0).getbbox())
 ritratti={}
-a=apri('92_ritratti_a')
-for k,i in (('andrea',0),('vanni',4)):
- p=soggetto(a.crop(((i%4)*384,(i//4)*512,(i%4+1)*384,(i//4+1)*512)))
- ritratti[k]=uri(p.crop((0,0,p.width,p.width)).resize((192,192),Image.LANCZOS))
-for k,n in (('neri','27_paolo_neri'),('vieri','28_leone_vieri')):
- im=apri(n);p=soggetto(im.crop((0,0,im.width//4,im.height//5)))  # la prima posa di fronte
- side=int(p.height*.36);cx=p.width//2
- white=Image.new('RGB',(side,side),'white');white.paste(p,(side//2-cx,0));ritratti[k]=uri(white.resize((192,192),Image.LANCZOS))
+def volto(foglio,i):
+ p=soggetto(foglio.crop(((i%4)*384,(i//4)*512,(i%4+1)*384,(i//4+1)*512)))
+ return uri(p.crop((0,0,p.width,p.width)).resize((192,192),Image.LANCZOS))
+a,b,c=apri('92_ritratti_a'),apri('93_ritratti_b'),apri('94_ritratti_c')
+for k,f,i in (('andrea',a,0),('vanni',a,4),('neri',b,0),('vieri',b,4),('virgilio',c,0),('lucia',c,4)):ritratti[k]=volto(f,i)
 def icona(im):
  # lo sfondo bianco diventa trasparente partendo dai bordi
  im=im.convert('RGBA');w,h=im.size
