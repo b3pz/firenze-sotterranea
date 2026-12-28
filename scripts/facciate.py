@@ -409,6 +409,14 @@ for i in range(6):
   for s in [(x,y) for x in range(0,w,9) for y in (0,h-1)]+[(x,y) for y in range(0,h,9) for x in (0,w-1)]:
    c=p.getpixel(s)
    if c[3] and min(c[:3])>236: ImageDraw.floodfill(p,s,(0,0,0,0),thresh=30)
+  if i==3: # Loggia: dentro ci si cammina, gli archi devono essere vuoti
+   dr=ImageDraw.Draw(p)
+   archi=(([(188,355),(405,572),(618,787)],388,880),([(1273,1453),(1505,1665)],388,880),
+          ([(188,355),(405,572),(618,787)],1358,1848),([(1270,1450),(1505,1665)],1358,1848))[f]
+   for x0,x1 in archi[0]:
+    a,c,t,g=[v*1.06 for v in (x0,x1,archi[1],archi[2])]
+    a-=(f%2)*w;c-=(f%2)*w;t-=(f//2)*h;g-=(f//2)*h
+    dr.ellipse((a,t,c,t+(c-a)),fill=(0,0,0,0));dr.rectangle((a,t+(c-a)/2,c,g),fill=(0,0,0,0))
   p=p.crop(p.getchannel('A').point(lambda v:255 if v>40 else 0).getbbox()).resize((512,512),Image.LANCZOS)
   monu.paste(p,((i%4)*1024+(f%2)*512,(i//4)*1024+(f//2)*512))
 # Bargello: il quadrante "retro" mostra il cortile interno; al suo posto il fianco senza torre.

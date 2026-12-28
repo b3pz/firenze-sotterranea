@@ -478,6 +478,9 @@ export const cityExtras=[
 const P=point;
 // Badia e Bargello, a due passi l'una dall'altro, si compenetravano: li scostiamo lungo Via del Proconsolo.
 for(const [name,dz,depth] of [['Badia Fiorentina',-2.6,28],['Museo del Bargello',2.6,32]]){const q=[...cityPlaces,...cityExtras].find(p=>p.name===name);q.z+=dz;q.d=depth*cityScale;}
+// La basilica della Santissima Annunziata chiude la piazza a nord: le case generiche le lasciano il posto.
+{const sq=cityPlaces.find(p=>p.name==='Santissima Annunziata'),w=22,d=11;
+ cityExtras.push({name:'Basilica della Santissima Annunziata',chapter:'Riferimento urbano',x:sq.x,z:sq.z-sq.d/2-d/2,w,d,h:14.4,kind:'basilica'});}
 const station={x:0,z:104};
 const smn=P(43.7740,11.2496), scala=P(43.77425,11.2505),
  banchi=P(43.77225,11.2519), vec=P(43.77162,11.25296),
@@ -1071,9 +1074,9 @@ export function heroBox(b,x,z,w,h,d,slot,gable=0,flip=false){
 
 // Monumenti dipinti (120-125), materiale 95: riquadro i, faccia 0 fronte, 1 destra, 2 retro, 3 sinistra.
 // Il disegno si stende fra i punti a sinistra e a destra di chi guarda; s0..s1 ne prende una fetta.
-function painted(b,i,face,[ax,az],[cx,cz],h,s0=0,s1=1){
+function painted(b,i,face,[ax,az],[cx,cz],h,s0=0,s1=1,t0=0){
  const u=((i%4)*1024+(face%2)*512+1)/4096,v=(Math.floor(i/4)*1024+Math.floor(face/2)*512+1)/2048;
- b.picture([ax,h,az],[cx,h,cz],[cx,0,cz],[ax,0,az],[u+s0*510/4096,v,u+s1*510/4096,v+510/2048],95);
+ b.picture([ax,h,az],[cx,h,cz],[cx,0,cz],[ax,0,az],[u+s0*510/4096,v+t0*510/2048,u+s1*510/4096,v+510/2048],95);
 }
 function roof(b,x,y,z,w,d,rise,col=[.38,.22,.15]){
  const a=x-w/2,c=x+w/2,f=z-d/2,g=z+d/2;
@@ -1454,6 +1457,12 @@ function monument(b,eye,slot,x,z,size,y=0,face=Math.PI){
 }
 function cityMonuments(b,eye,close){
  const place=n=>cityPlaces.concat(cityExtras).find(q=>q.name===n);
+ const cm=place('Cappelle Medicee');
+ if(cm){ // cupola: simmetrica, basta il disegno rivolto a chi guarda
+  const dx=eye.x-cm.x,dz=eye.z-cm.z,len=Math.hypot(dx,dz)||1,rx=dz/len*cm.w/2,rz=-dx/len*cm.w/2,low=cm.h*.49;
+  const u=1/4096+512/4096,v=1024/2048+1/2048;
+  b.picture([cm.x-rx,cm.h,cm.z-rz],[cm.x+rx,cm.h,cm.z+rz],[cm.x+rx,low,cm.z+rz],[cm.x-rx,low,cm.z-rz],[u,v,u+510/4096,v+.51*510/2048],95);
+ }
  const list=[['Colonna della Giustizia',0,q=>[q.x,q.z,7.5]],['Loggia del Mercato Nuovo',1,q=>[q.x-q.w/2-1.2,q.z,2.2]],
   ['Santissima Annunziata',3,q=>[q.x,q.z,6.4]],['Santa Croce',4,q=>[q.x-q.w/2-2,q.z,5.6]],['Piazza della Repubblica',5,q=>[q.x,q.z,7.2]]];
  // Giovanni dalle Bande Nere (61): una sola sagoma, con la vista del lato da cui la guardi.
@@ -1569,43 +1578,14 @@ function signoriaScene(b){
 }
 // Open Renaissance market with stone piers and a bronze boar fountain.
 function marketLoggia(b,p){
- const {x,z,w,d}=p,base=.28,top=4.5,arch=2.8;
+ const {x,z,w,d}=p,top=7,a=x-w/2,c=x+w/2,f=z-d/2,g=z+d/2;
  b.box(x,.07,z,w+1,.14,d+1,stone,3);
  b.box(x,.21,z,w+.5,.14,d+.5,stone,3);
- const pier=(xx,zz,r)=>{
-  b.box(xx,base+.14,zz,r+.25,.28,r+.25,stone,3);
-  b.box(xx,(base+arch)/2,zz,r,arch-base,r,stone,3);
-  b.box(xx,arch-.05,zz,r+.22,.22,r+.22,stone,3);
- };
- const edge=(ax,az,cx,cz,n)=>{
-  const dx=(cx-ax)/n,dz=(cz-az)/n;
-  for(let i=0;i<n;i++){
-   const ux=ax+dx*i,uz=az+dz*i;
-   for(let j=0;j<14;j++){
-    const t=j*Math.PI/14,u=(j+1)*Math.PI/14;
-    const a=(1-Math.cos(t))/2,c=(1-Math.cos(u))/2;
-    const y0=arch+1.35*Math.sin(t),y1=arch+1.35*Math.sin(u);
-    for(const off of [-.24,.24]){
-     const ox=dz===0?0:off,oz=dx===0?0:off;
-     b.quad([ux+dx*a+ox,y0,uz+dz*a+oz],[ux+dx*c+ox,y1,uz+dz*c+oz],
-      [ux+dx*c+ox,top,uz+dz*c+oz],[ux+dx*a+ox,top,uz+dz*a+oz],stone,3);
-    }
-   }
-  }
- };
- for(const sx of [-1,1])for(const sz of [-1,1])pier(x+sx*(w/2-.48),z+sz*(d/2-.48),.96);
- for(const sz of [-1,1]){
-  const zz=z+sz*(d/2-.48);
-  for(const dx of [-w/6,w/6])pier(x+dx,zz,.52);
-  edge(x-w/2+.48,zz,x+w/2-.48,zz,3);
- }
- for(const sx of [-1,1]){
-  const xx=x+sx*(w/2-.48);
-  pier(xx,z,.52);
-  edge(xx,z-d/2+.48,xx,z+d/2-.48,2);
- }
+ // Disegno 123: gli archi sono trasparenti, si passa e si vede attraverso.
+ painted(b,3,0,[a,f],[c,f],top,0,1,.18);painted(b,3,1,[c,f],[c,g],top,0,1,.18);
+ painted(b,3,2,[c,g],[a,g],top,0,1,.18);painted(b,3,3,[a,g],[a,f],top,0,1,.18);
  b.box(x,top+.12,z,w+.45,.32,d+.45,stone,3);
- roof(b,x,top+.3,z,w+.7,d+.7,1.3);
+ roof(b,x,top+.3,z,w+.7,d+.7,2.2);
  // Stalls leave a central passage open.
  for(const side of [-1,1])for(const dx of [-w*.28,w*.28]){
   const xx=x+dx,zz=z+side*d*.24;
@@ -2154,6 +2134,21 @@ function buildCity(b,only=null){
   }
   if(kind==='market'){
    marketLoggia(b,p);
+   continue;
+  }
+  if(kind==='basilica'){
+   const a=x-w/2,c=x+w/2,f=z-d/2,g=z+d/2;
+   painted(b,5,0,[c,g],[a,g],h);painted(b,5,1,[a,g],[a,f],h);
+   painted(b,5,2,[a,f],[c,f],h);painted(b,5,3,[c,f],[c,g],h);
+   b.box(x,h*.55,z,w-.4,.16,d-.4,[.45,.25,.16],24);
+   continue;
+  }
+  if(kind==='chapel'){
+   // Disegno 124: i muri fino all'imposta del tamburo; la cupola segue lo sguardo (vedi cityMonuments).
+   const a=x-w/2,c=x+w/2,f=z-d/2,g=z+d/2,low=h*.49;
+   painted(b,4,0,[c,g],[a,g],low,0,1,.51);painted(b,4,1,[a,g],[a,f],low,0,1,.51);
+   painted(b,4,2,[a,f],[c,f],low,0,1,.51);painted(b,4,3,[c,f],[c,g],low,0,1,.51);
+   b.box(x,low*.8,z,w*.6,.16,d*.6,[.46,.33,.2]);
    continue;
   }
   if(kind==='abbey'||kind==='bargello'){
