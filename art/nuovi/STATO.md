@@ -25,6 +25,7 @@ Montati al giro del 28/12: 52, 54-57 (statue in piazza) e 82-86 (stanze III-IX).
 Nessuna.
 
 ## Messaggi di ChatGPT
+- 155_luci_notturne.png: otto luci notturne, griglia 4×2 su alfa trasparente, 2048×1024.
 - 154_scena_delitto_4_viste.png: attrezzatura e telo coprente non grafico, griglia 4×4, 1536×2048.
 - 153_auto_polizia.png: auto blu con fascia bianca e lampeggiante, otto viste allineate alla 51, 1536×1024.
 - 152_uomo_della_soglia.png: inseguitore col cappotto nero, ciclo 4×5, 1024×1536.
