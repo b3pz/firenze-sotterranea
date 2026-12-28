@@ -182,7 +182,7 @@ open('public/facade-sheets/case.b64','w').write(base64.b64encode(out.getvalue())
 case.save('/tmp/fsqa/case.png')
 
 # vita.b64 (2048x2048): banchi del mercato (64) e cose sull'Arno (66)
-vita=Image.new('RGBA',(2048,2048),(0,0,0,0))
+vita=Image.new('RGBA',(2048,4096),(0,0,0,0))
 def pezzo(im,box,dest,size):
  p=im.crop(box);p=p.crop(p.getbbox()).resize(size,Image.LANCZOS);vita.paste(p,dest)
 m=Image.open('art/nuovi/64_banchi_del_mercato.png').convert('RGBA').resize((1536,1024),Image.LANCZOS)
@@ -195,6 +195,20 @@ pezzo(r,(0,0,511,511),(0,800),(1024,400))
 pezzo(r,(512,0,1024,511),(1024,800),(384,472))
 pezzo(r,(0,600,511,1000),(0,1280),(768,320))
 pezzo(r,(560,600,960,1000),(800,1280),(240,300))
+# auto d'epoca (51): 3 colori x 8 viste, caselle 384x256 da y=1600, quattro per riga
+for c,name in enumerate(('rosso','turchese','avorio')):
+ a=Image.open(f'art/nuovi/51_auto_epoca_{name}.png').convert('RGBA').resize((1536,1024),Image.LANCZOS)
+ clear(a,[(u,v) for u in range(0,1536,6) for v in (0,511,1023)]+[(u,v) for v in range(0,1024,6) for u in (0,1535)],225)
+ righe=(((40,328),(362,728),(750,1158),(1168,1528)),((30,310),(340,695),(712,1128),(1150,1515)))
+ for r,(y0,y1) in enumerate(((100,450),(590,940))):
+  for i,(l,rr) in enumerate(righe[r]):
+   p=a.crop((l,y0,rr,y1));p=p.crop(p.getbbox());k=.775;p=p.resize((round(p.width*k),round(p.height*k)),Image.LANCZOS)
+   n=c*8+r*4+i
+   vita.paste(p,((n%4)*384+(384-p.width)//2,1600+(n//4)*256+254-p.height))
+# arcone di Piazza della Repubblica (49)
+arco=Image.open('art/nuovi/49_arcone_piazza_della_repubblica.png').convert('RGBA')
+box=arco.getchannel('A').point(lambda v:255 if v>128 else 0).getbbox()
+vita.paste(arco.crop(box).resize((1024,920),Image.LANCZOS),(0,3144))
 out=io.BytesIO();vita.save(out,'WEBP',quality=84)
 open('public/facade-sheets/vita.b64','w').write(base64.b64encode(out.getvalue()).decode())
 vita.save('/tmp/fsqa/vita.png')

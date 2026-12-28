@@ -1258,6 +1258,15 @@ export function cityLifeMesh(time,eye={x:0,z:0},carViews=new Map(),night=false){
   const fx=Math.sin(heading),fz=Math.cos(heading),sx=fz,sz=-fx;
   const pt=(u,v)=>[x+sx*u+fx*v,.10,z+sz*u+fz*v];
   b.quad(pt(-.87,-1.8),pt(.87,-1.8),pt(.87,1.8),pt(-.87,1.8),[.19,.18,.16]);
+  const who=String(id),mix=Array.from(who).reduce((v,c)=>(v*31+c.charCodeAt(0))>>>0,7)%7;
+  if(mix<3){
+   // Utilitaria d'epoca (51), tre colori, otto viste.
+   const view=carView(Math.atan2(eye.x-x,eye.z-z)-heading,carViews.get(who));carViews.set(who,view);
+   const l=Math.hypot(eye.x-x,eye.z-z)||1,ux=(eye.z-z)/l,uz=-(eye.x-x)/l,n=mix*8+view;
+   const q=(u,y)=>[x+ux*u,y,z+uz*u];
+   b.picture(q(-1.25,1.76),q(1.25,1.76),q(1.25,.10),q(-1.25,.10),vitaUV((n%4)*384,1600+Math.floor(n/4)*256,384,256),91);
+   return;
+  }
   // One camera-facing painted view, anchored at the vehicle's position.
   // Never draw the four elevations simultaneously.
   const key=String(id),hash=Array.from(key).reduce((v,c)=>(v*31+c.charCodeAt(0))>>>0,0);
@@ -1673,15 +1682,11 @@ function squareDetails(b){
     roof(b,xx,top+.15,z,wing+.4,depth+.4,1.1);
     b.box(xx,.22,z,wing+.15,.44,depth+.15,stone,3);
    }
-   b.box(x,10.4,z,opening,3.2,depth,stone,3);
-   b.box(x,12.2,z,opening+.8,.45,depth+.5,trim);
-   for(let j=0;j<20;j++){
-    const a=j*Math.PI/20,c=(j+1)*Math.PI/20;
-    const xx=t=>x-opening/2*Math.cos(t),yy=t=>5.3+3.4*Math.sin(t);
-    for(const zz of [z-depth/2,z+depth/2])
-     b.quad([xx(a),yy(a),zz],[xx(c),yy(c),zz],[xx(c),8.9,zz],[xx(a),8.9,zz],stone,3);
-    b.quad([xx(a),yy(a),z-depth/2],[xx(c),yy(c),z-depth/2],
-     [xx(c),yy(c),z+depth/2],[xx(a),yy(a),z+depth/2],stone,3);
+   // L'arcone disegnato (49) sulle due facce, con l'apertura larga quanto il passaggio.
+   const half=8,high=14.4;
+   for(const s of [-1,1]){
+    const zz=z+s*(depth/2+.12);
+    b.picture([x+s*-half,high,zz],[x+s*half,high,zz],[x+s*half,0,zz],[x+s*-half,0,zz],vitaUV(0,3144,1024,920),91);
    }
   }else if(p.name==='San Lorenzo'){
    sanLorenzoMarket(b,p);
@@ -2280,7 +2285,7 @@ for(const name of ['Piazza della Repubblica','Santissima Annunziata','Piazzetta 
 }
 export {marketStalls};
 // Casella dell'atlante vita (64 e 66), materiale 91.
-const vitaUV=(x,y,w,h)=>[(x+1)/2048,(y+1)/2048,(x+w-1)/2048,(y+h-1)/2048];
+const vitaUV=(x,y,w,h)=>[(x+1)/2048,(y+1)/4096,(x+w-1)/2048,(y+h-1)/4096];
 function marketScene(b){
  for(const [i,p] of marketStalls.entries()){
   const {x,z,w,d}=p,t=i%4,half=w/2+.15,front=z+d/2+.1,back=z-d/2-.2,h=2.45;
