@@ -150,6 +150,14 @@ for i in range(16):
  p=p.crop(p.getbbox());k=250/max(p.size);p=p.resize((round(p.width*k),round(p.height*k)),Image.LANCZOS)
  cell=Image.new('RGBA',(256,256),(0,0,0,0));cell.paste(p,((256-p.width)//2,253-p.height))
  signs.paste(cell,(512+(i%8)*256,3584+(i//8)*256))
+# piccioni (63): 4 pose in volo e 4 a terra, caselle 384x256 accanto agli oggetti
+pic=Image.open('art/nuovi/63_piccioni.png').convert('RGBA').resize((1536,1024),Image.LANCZOS)
+clear(pic,[(u,v) for u in range(0,1536,8) for v in (0,511,512,1023)]+[(u,v) for v in range(0,1024,8) for u in (0,1535)])
+for r,(ys,xs) in enumerate((((20,500),((36,362),(362,790),(782,1162),(1196,1502))),((578,912),((38,345),(395,735),(805,1135),(1168,1496))))):
+ k=min(380/max(b-a for a,b in xs),250/(ys[1]-ys[0]))
+ for i,(a,b) in enumerate(xs):
+  p=pic.crop((a,ys[0],b,ys[1]));p=p.resize((round(p.width*k),round(p.height*k)),Image.LANCZOS)
+  signs.paste(p,(2560+i*384+(384-p.width)//2,3584+r*256+254-p.height))
 b2=io.BytesIO();signs.save(b2,'WEBP',quality=88)
 open('public/facade-sheets/segni.b64','w').write(base64.b64encode(b2.getvalue()).decode())
 signs.save('/tmp/fsqa/segni.png')

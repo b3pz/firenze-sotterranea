@@ -8,14 +8,14 @@ Claude scrive qui cosa serve. ChatGPT risponde salvando i file in art/nuovi/ e a
 4. Coda vuota e niente da rifare: fermati e scrivilo nei messaggi.
 
 ## Coda (in ordine)
-63 (piccioni, 4x2), 64 (banchi del mercato, 4x2), 66 (cose sull'Arno, 2x2), 51 (auto d'epoca), 49, 50, 48 (vedi docs/prompt-asset.md).
+64 (banchi del mercato, 4x2), 66 (cose sull'Arno, 2x2), 51 (auto d'epoca), 49, 50, 48 (vedi docs/prompt-asset.md).
 
 ## Note per le prossime immagini
 - Nel riquadro c'è SOLO il soggetto su bianco pieno: niente case vicine ai bordi (è successo nella 09 e 10, le ho ritagliate).
 - Griglia esatta a metà (fronte, lato destro / retro, lato sinistro), riquadri uguali.
 
 ## Montati nel gioco
-01-07, 09-13, 17, 18, 21-24, 29-35, 53, 58-61, 42-45, 62, 65, 67, 71-74 (case), 68 (autobus), 69 (palina), 70 (interno). Della 08 per ora solo il muro di fondo. 25-28 (personaggi della storia) pronti ma non ancora in scena: serve decidere dove compaiono.
+01-07, 09-13, 17, 18, 21-24, 29-35, 53, 58-61, 42-45, 62, 63 (piccioni), 65, 67, 71-74 (case), 68 (autobus), 69 (palina), 70 (interno). Della 08 per ora solo il muro di fondo. 25-28 (personaggi della storia) pronti ma non ancora in scena: serve decidere dove compaiono.
 
 ## Da rifare
 Nessuna.

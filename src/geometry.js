@@ -1236,6 +1236,7 @@ export function cityLifeMesh(time,eye={x:0,z:0},carViews=new Map(),night=false){
   }else{uv=cell(p.type===0?3:p.type,3,2);mat=39;}
   b.picture(pt(-w/2,h),pt(w/2,h),pt(w/2,0),pt(-w/2,0),uv,mat);
  }
+ pigeons(b,time,eye);
  cityMonuments(b,eye,close);
  // Palina e pensilina disegnate: stanno sul bordo esterno, parallele alla strada.
  for(const s of busStops()){
@@ -1398,6 +1399,36 @@ const decoUV=i=>signUV(3072+(i%4)*256+3,Math.floor(i/4)*256+3,250,250);
 // Cose da strada (65): 0 carretto, 1 carriola, 2 cassette, 3 botte, 4 sacchi, 5 scala, 6 transenna,
 // 7 cono, 8 cestone, 9 vaso, 10 ombrellone chiuso, 11 aperto, 12 cabina, 13 buca, 14 idrante, 15 orologio.
 const propUV=i=>signUV(512+(i%8)*256+2,3584+Math.floor(i/8)*256+2,252,252);
+// Piccioni (63): beccano in piazza e si alzano in volo se ti avvicini.
+const scared=new Map();
+let flockSpots=null;
+function pigeons(b,time,eye){
+ flockSpots||=openPlazas.map(pl=>{
+  const xs=pl.points.map(p=>p[0]),zs=pl.points.map(p=>p[1]),x0=Math.min(...xs),x1=Math.max(...xs),z0=Math.min(...zs),z1=Math.max(...zs);
+  return [x0+(x1-x0)*.36,z0+(z1-z0)*.62];
+ }).filter(([x,z])=>cityStand(x,z));
+ for(const [f,[cx,cz]] of flockSpots.entries()){
+  if(Math.hypot(eye.x-cx,eye.z-cz)>40)continue;
+  let t=time-(scared.get(f)??-99);
+  if((t<0||t>16)&&Math.hypot(eye.x-cx,eye.z-cz)<3.6){scared.set(f,time);t=0;}
+  if(t>=4&&t<16)continue; // sono volati via
+  const flying=t>=0&&t<4;
+  for(let n=0;n<7;n++){
+   const a=f*3+n*2.4,r=.5+(n%4)*.45,phase=time*(1.3+n%3*.35)+n*1.7;
+   let x=cx+Math.cos(a)*r+Math.sin(phase*.23)*.25,z=cz+Math.sin(a)*r+Math.cos(phase*.19)*.25,y=.02,frame,mx=Math.cos(phase*.23),mz=-Math.sin(phase*.19);
+   if(flying){
+    mx=Math.cos(a);mz=Math.sin(a);x+=mx*t*(2.4+n%3*.5);z+=mz*t*(2.4+n%3*.5);y+=t*(1.3+n%4*.25);
+    frame=Math.floor(time*11+n)%4;
+   }else frame=Math.sin(phase)>0?2+Math.floor(phase*1.6)%2:Math.floor(phase*.5)%2;
+   const dx=eye.x-x,dz=eye.z-z,len=Math.hypot(dx,dz)||1;
+   let rx=dz/len,rz=-dx/len;
+   // il disegno guarda a destra: si specchia se il piccione va dall'altra parte
+   if(rx*mx+rz*mz<0){rx=-rx;rz=-rz;}
+   const w=flying?.34:.27,h=w*2/1.5,at=(u,v)=>[x+rx*u,v,z+rz*u];
+   b.picture(at(-w,y+h),at(w,y+h),at(w,y),at(-w,y),signUV(2560+frame*384+2,3584+(flying?0:256)+2,380,252),86);
+  }
+ }
+}
 // Monumento disegnato: mostra la vista del lato da cui lo si guarda.
 function monument(b,eye,slot,x,z,size,y=0,face=Math.PI){
  const dx=eye.x-x,dz=eye.z-z,len=Math.hypot(dx,dz)||1;
