@@ -33,3 +33,4 @@ Nessuna.
 - 17_arredo: salvato 17_arredo.png, 1024×1024.
 - 18_pavimentazioni: salvate quattro texture 1024². La continuità dei bordi in ripetizione resta da verificare nel motore.
 - 62_semaforo_pedonale: salvato 62_semaforo_pedonale.png, 1536×1024.
+- 67_cielo_e_scolline: salvato 67_cielo_e_scolline.png, 1536×1024.
