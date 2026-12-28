@@ -61,15 +61,9 @@ export function buildStation(){
   // Terminal platforms extend away from the head concourse.
   // Continuous subgrade closes the view below and beside the station.
   b.box(-12,-.83,-3,160,.32,214,[.33,.32,.29],1);
-  // Glazed service frontage along the platform.
-  b.box(4.55,2.1,-30,.25,4.2,84,[.31,.34,.33],3);
-  b.box(4.37,.32,-30,.22,.64,84,[.35,.34,.30],3);
-  for(let z=-70;z<12;z+=3.8){
-   b.box(4.37,2.25,z,.15,3.0,3.40,metal);
-   b.box(4.27,2.25,z,.10,2.76,3.14,[.27,.36,.38],5);
-   b.box(4.19,2.25,z,.08,2.76,.065,metal);
-   b.box(4.19,3.05,z,.08,.07,3.16,metal);
-  }
+  // The train shed is open along the platforms. Its glass and steel
+  // roof spans the tracks, with supports on the platforms only.
+  b.box(4.45,-.04,-30,.24,.14,84,[.50,.48,.42],42);
 
   b.box(1.1,-.17,-30,6.8,.32,84,[.38,.36,.33],1);
   b.box(-4.3,-.4,-30,4,.15,84,[.21,.20,.19],1);
@@ -78,14 +72,22 @@ export function buildStation(){
    b.box(-1.5,.008,z,.12,.018,.58,[.76,.59,.22]);
   }
   for(const x of [-5.3,-3.3])b.box(x,-.20,-30,.09,.12,84,metal);
-  b.box(0,4.3,-30,9,.22,84,dark,2);
+  for(let z=-72;z<12;z+=3){
+   for(let x=-22.5;x<4.4;x+=3){
+    const tint=(Math.round(z+72)/3+Math.round(x+22.5)/3)%3;
+    b.box(x+1.5,4.48,z+1.5,2.96,.07,2.96,
+     tint===0?[.40,.49,.50]:[.34,.43,.45],5);
+   }
+   b.box(-9,4.37,z,27.2,.15,.13,metal);
+  }
+  for(const x of [-22.5,-19.5,-16.5,-13.5,-10.5,-7.5,-4.5,-1.5,1.5,4.5])
+   b.box(x,4.4,-30,.07,.11,84,metal);
   for(let z=-70;z<12;z+=4){
    b.box(3.9,2.1,z,.16,4.2,.16,metal);
-   b.box(0,4.05,z,8.8,.18,.16,metal);
-   b.box(2.2,4.0,z,1.1,.07,.19,[.98,.78,.47],4);
+   b.box(2.2,4.22,z,1.1,.07,.19,[.98,.78,.47],4);
   }
   // Separate train bodies, doors and windows on the rail side only.
-  for(const x of [-4.3,-13.9,-18.7]){
+  for(const x of [-4.3,-9.1,-13.9,-18.7]){
    for(let z=-69;z+18<=9;z+=19){
     b.box(x,1.35,z+9,1.65,2.7,18,[.55,.59,.59]);
     b.box(x,2.69,z+9,1.68,.16,17.9,metal);
@@ -140,35 +142,35 @@ export function buildStation(){
   b.box(4.5,5.43,25,5.5,.07,24,[.40,.51,.55],5);
   for(let z=13;z<37;z+=1.4)b.box(4.5,5.36,z,5.5,.06,.055,metal);
   b.quad([-.55,5.23,37.60],[.55,5.23,37.60],[.55,4.13,37.60],[-.55,4.13,37.60],stone,8);
-  // Forecourt
-  b.box(0,-.16,45,24,.32,14,[.36,.37,.35],1);
-  b.box(-12,1.1,45,.28,2.2,14,stone,3);
-  b.box(12,1.1,45,.28,2.2,14,stone,3);
-  for(let z=39;z<52;z+=2.6){
-    b.box(-10.8,.35,z,1.2,.7,1.2,trim);
-    b.oval(-10.8,.95,z,.7,.75,.7,[.19,.25,.20]);
+  // Rationalist travertine frontage, with a low horizontal profile.
+  // The head building is parallel to the transverse concourse.
+  const trav=[.72,.66,.54],joint=[.48,.44,.36],frame=[.24,.27,.25];
+  for(const [cx,width] of [[-21,18],[13,10]]){
+   b.box(cx,2.65,33,width,5.3,10,trav,3);
+   b.box(cx,5.36,33,width+.25,.22,10.25,joint,3);
   }
-  // Stone frontage of the square and framed station entrance.
-  b.box(-7.5,3.1,38,9,6.2,.36,stone,3);
-  b.box(7.5,3.1,38,9,6.2,.36,stone,3);
-  b.box(0,5.15,38,6,2.1,.36,stone,3);
-  b.box(0,5.9,38,24.3,.28,.62,trim,3);
-  b.box(0,3.97,38,6,.12,.65,trim);
-  for(const x of [-10,-7.3,-4.6,4.6,7.3,10]){
-    b.box(x,2.15,38.24,2.1,3.55,.18,trim,3);
-    b.box(x,2.18,38.36,1.77,3.20,.12,glass,5);
-    b.box(x,2.18,38.45,.07,3.2,.08,metal);
-    b.box(x,2.9,38.45,1.8,.08,.08,metal);
-    b.box(x,.46,38.42,2.2,.17,.55,stone,3);
+  b.box(0,-.16,45,64,.32,14,[.52,.49,.42],42);
+  // Replace the former courtyard walls with an open station square.
+  for(const [cx,width] of [[-21,18],[13,10]]){
+   b.box(cx,.32,38.07,width,.64,.20,joint,3);
+   for(let x=cx-width/2+.6;x<cx+width/2-.6;x+=1.55){
+    b.box(x,2.6,38.11,1.15,3.8,.12,frame);
+    b.box(x,2.6,38.19,1.02,3.60,.07,glass,5);
+    b.box(x,2.6,38.24,.045,3.60,.06,frame);
+    b.box(x,3.72,38.24,1.05,.06,.06,frame);
+   }
   }
-  b.box(-7.5,2.7,51.9,9,5.4,.25,stone,3);
-  b.box(7.5,2.7,51.9,9,5.4,.25,stone,3);
-  b.box(0,4.8,51.9,6,1.2,.25,stone,3);
-  for(const x of [-9,-5,5,9]){
-    b.box(x,2.5,51.72,2.1,3.4,.13,trim,3);
-    b.box(x,2.5,51.62,1.8,3.1,.1,glass,5);
-    b.box(x,2.5,51.55,.07,3.1,.09,metal);
+  b.box(-3.9,5.98,38,24.3,.28,.62,joint,3);
+  b.box(0,4.0,38.18,6,.12,.65,frame);
+  // Sloping glass cascade over the main entrance.
+  for(let x=-3;x<3;x+=.75){
+   b.quad([x,6.12,35.8],[x+.75,6.12,35.8],
+    [x+.75,4.12,38.25],[x,4.12,38.25],[.38,.49,.51],5);
+   b.quad([x,6.12,35.8],[x+.035,6.12,35.8],
+    [x+.035,4.12,38.25],[x,4.12,38.25],frame);
   }
+  // Expansion joints and a border distinguish the square from the road.
+  for(const x of [-15,15])b.box(x,.01,45,.18,.025,13,joint,42);
   streetLamp(b,4,46);
   // Printed sheet fixed to the pole
   b.box(4,1.62,45.89,.48,.60,.025,[.76,.68,.53],3);
@@ -191,7 +193,7 @@ export function buildStation(){
   b.quad([-6.52,5.26,37.60],[-3.28,5.26,37.60],[-3.28,4.12,37.60],[-6.52,4.12,37.60],stone,9);
 
   // Planters and clipped hedges along the edge of the forecourt.
-  for(let z=40;z<51;z+=2.2)spriteFace(b,-9.8,0,z,2.1,1.55,cell(8,3,3),21,0,1);
+  for(let z=41;z<50;z+=3.2)spriteFace(b,-14.5,0,z,2.1,1.55,cell(8,3,3),21,0,1);
   // Seats and waste bins on the platform.
   for(const z of [-5,3])bench(b,3.12,z);
   b.box(3.15,.45,8,.45,.9,.45,metal);
@@ -208,9 +210,9 @@ export function buildStation(){
     b.box(x,2.12,z,.13,4.2,.13,metal);
     b.box(x,4.23,z,1.3,.14,.18,metal);
    }
-   b.box(x,4.35,-30,width+.4,.18,84,dark,2);
+
   }
-  for(const x of [-13.9,-18.7]){
+  for(const x of [-9.1,-13.9,-18.7]){
    b.box(x,-.4,-30,3.4,.16,84,[.22,.23,.22],1);
    for(const xx of [x-1,x+1])b.box(xx,-.24,-30,.1,.12,84,metal);
   }
@@ -318,7 +320,7 @@ export function stationStand(x,z){
  if(z<15)return false;
  if(z>37.5&&z<38.6)return Math.abs(x)<2.7;
  if(z<38)return Math.abs(x)<7.6 && !(x>2.1&&x<3.6&&z>17&&z<23.2);
- if(z<51)return Math.abs(x)<11.6 && Math.hypot(x-4,z-46)>.55 && x> -9.1;
+ if(z<51)return Math.abs(x)<11.6 && Math.hypot(x-4,z-46)>.55;
  if(z<52.6)return Math.abs(x)<2.6;
  if(z<104){
   if(x>8&&x<24&&z>79&&z<97){
