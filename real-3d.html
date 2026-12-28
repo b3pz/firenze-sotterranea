@@ -2,13 +2,17 @@
 <title>La Sesta Stanza · Un mistero a Firenze</title>
 <style>
 #busRide{position:fixed;inset:0;z-index:30;background:#1d1712;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px}#busRide[hidden]{display:none}#busRide .win{position:relative;width:min(900px,96vw,108vh);aspect-ratio:3/2;border-radius:14px;overflow:hidden;background:linear-gradient(#7fa6c4,#e8cfa4 55%,#4a443c 55%)}#busRide img{position:absolute;inset:0;width:100%;height:100%}#busRide .far,#busRide .near{position:absolute;left:0;bottom:45%;width:300%;height:30%;background:repeating-linear-gradient(90deg,#a56a3f 0 70px,#c99457 70px 130px,#8f5236 130px 215px,#d3ab6b 215px 260px);animation:bus 2.6s linear}#busRide .far{opacity:.55;bottom:52%;animation-duration:4.5s}#busRide .near{height:22%;clip-path:polygon(0 20%,9% 20%,9% 0,21% 0,21% 30%,37% 30%,37% 8%,52% 8%,52% 25%,70% 25%,70% 0,83% 0,83% 18%,100% 18%,100% 100%,0 100%)}@keyframes bus{to{transform:translateX(-60%)}}#caseChoices button{display:block;width:100%;margin:6px 0}
-*{box-sizing:border-box}body{margin:0;background:#171719;color:#f1e4ce;font:16px system-ui}canvas{display:block;width:100vw;height:100dvh;touch-action:none}header,footer,aside{position:fixed;pointer-events:none;background:#19191bdc;padding:12px 16px;border:1px solid #82735c;border-radius:8px}header{top:12px;left:12px}footer{bottom:12px;left:12px;font-size:13px}aside{top:12px;right:12px;max-width:290px}small{color:#d7ad71;display:block;letter-spacing:.13em}button{background:#40372d;color:#fff0d6;border:1px solid #a68b66;border-radius:6px;padding:10px 15px;cursor:pointer}aside,footer button{pointer-events:auto}#modal{position:fixed;inset:0;background:#161414a8;display:grid;place-items:center}#modal[hidden]{display:none}article #body{white-space:pre-line}article{max-height:92dvh;overflow:auto;background:#25211e;border:1px solid #917858;border-radius:12px;padding:25px;max-width:450px;margin:16px}#ret{position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);pointer-events:none;color:white}#touch{position:fixed;bottom:80px;left:14px;display:none;gap:5px}#touch button{touch-action:none}@media(pointer:coarse){#touch{display:flex}}
-#presence{position:fixed;inset:0;pointer-events:none;opacity:0}#presenceText{position:fixed;left:50%;bottom:130px;transform:translateX(-50%);pointer-events:none;color:#ffd9b0;font-weight:600;text-align:center;text-shadow:0 0 6px #000;width:92vw}#radarWrap[hidden]{display:none}
+*{box-sizing:border-box}body{margin:0;background:#171719;color:#f1e4ce;font:16px system-ui}canvas{display:block;width:100vw;height:100dvh;touch-action:none}header,aside{position:fixed;pointer-events:none;background:#19191bdc;padding:12px 16px;border:1px solid #82735c;border-radius:8px}header{top:12px;left:12px}aside{top:78px;left:12px;max-width:290px}small{color:#d7ad71;display:block;letter-spacing:.13em}button{background:#40372d;color:#fff0d6;border:1px solid #a68b66;border-radius:6px;padding:10px 15px;cursor:pointer}#modal{position:fixed;inset:0;background:#161414a8;display:grid;place-items:center}#modal[hidden]{display:none}article #body{white-space:pre-line}article{max-height:92dvh;overflow:auto;background:#25211e;border:1px solid #917858;border-radius:12px;padding:25px;max-width:450px;margin:16px}#ret{position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);pointer-events:none;color:white}#touch{position:fixed;bottom:80px;left:14px;display:none;gap:5px}#touch button{touch-action:none}@media(pointer:coarse){#touch{display:flex}}
+#presence{position:fixed;inset:0;pointer-events:none;opacity:0}#presenceText{position:fixed;left:50%;bottom:220px;transform:translateX(-50%);pointer-events:none;color:#ffd9b0;font-weight:600;text-align:center;text-shadow:0 0 6px #000;width:92vw}#radarWrap[hidden]{display:none}
 @media(max-width:600px){
-header{top:6px;left:6px;right:6px;padding:5px 10px}header small{display:none}
-aside{top:44px;left:6px;right:6px;max-width:none;padding:5px 8px}aside small{display:none}#goal{font-size:13px;margin-bottom:4px}
-aside button{padding:4px 8px;font-size:12px;min-height:30px}#shareView,#nightBtn{display:none}
-footer{font-size:0;padding:6px;left:auto;right:118px;bottom:8px}footer button{font-size:14px}
+header{top:6px;left:6px;padding:4px 9px}header small{display:none}
+aside{top:58px;left:6px;max-width:62vw;padding:5px 9px}#goal{font-size:13px}
+body #bar{top:6px;right:6px;gap:6px;flex-direction:column}body #bar button,body #menu summary{width:42px;height:42px}body #menu div{right:48px;top:0;margin:0}
+header{max-width:calc(100vw - 62px)}
+body #prompt{bottom:206px}#prompt kbd{display:none}body #act{left:auto;right:36px;transform:none;bottom:150px;width:62px;height:62px}
+body #touch{bottom:14px;left:10px;display:grid;grid-template-columns:repeat(3,48px);grid-template-rows:repeat(2,48px);gap:5px}
+#touch button{width:48px;height:48px;padding:0;border-radius:50%;background:#2b241dd0}
+#touch [data-k=w]{grid-area:1/2}#touch [data-k=a]{grid-area:2/1}#touch [data-k=s]{grid-area:2/2}#touch [data-k=d]{grid-area:2/3}
 }
 #puzzle{position:fixed;inset:0;z-index:6;background:#0d0c0bd9;display:grid;place-items:center;padding:10px;overflow:auto}#puzzle[hidden]{display:none}
 #puzzle article{width:min(440px,100%);max-height:94dvh;overflow:auto;text-align:center;background:#24201d;border:1px solid #82735c;border-radius:12px;padding:14px}
@@ -26,31 +30,40 @@ footer{font-size:0;padding:6px;left:auto;right:118px;bottom:8px}footer button{fo
 #modal article.talk #body{color:#2a2018;margin:0 0 4px;border-style:solid;border-width:34px 30px 62px 46px;border-image:var(--balloon) 92 84 150 130 fill stretch;padding:0;background:none}
 #modal article.bagopen{border-style:solid;border-width:40px 16px 16px;border-image:var(--panel) 120 50 50 50 fill stretch;background:none;border-radius:0;padding:6px 8px 20px}
 #caseChoices.bag{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:8px;margin:0 0 12px}#caseChoices.bag button{background:var(--slot) center/100% 100% no-repeat;border:0;min-height:130px;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:6px;margin:0;width:auto;font-size:12px;text-align:center;padding:8px 4px}.bag img{display:block;width:56px;height:56px;margin:10px auto 0}#caseChoices.bag button{padding:8px 14px 14px;line-height:1.15}#modal article.talk{width:min(92vw,420px)}
+#bar{position:fixed;top:12px;right:12px;display:flex;gap:8px;z-index:3}
+#bar button,#menu summary{width:52px;height:52px;padding:0;border-radius:50%;border:2px solid #b89a65;background:radial-gradient(circle at 35% 30%,#4d4133,#221d18);color:#f4dfb4;display:grid;place-items:center;cursor:pointer;box-shadow:0 3px 10px #0007;list-style:none}
+#bar svg,#act svg{width:58%;height:58%;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+#bar>button span{position:absolute;opacity:0;pointer-events:none;margin-top:84px;font-size:12px;white-space:nowrap;background:#19191be8;border-radius:5px;padding:3px 7px}#bar>button:hover span,#bar>button:focus-visible span{opacity:1}
+#sound.off{opacity:.55}#sound.off .wave{display:none}
+#menu summary::-webkit-details-marker{display:none}#menu div{position:absolute;right:0;margin-top:8px;width:230px;display:flex;flex-direction:column;gap:6px;padding:10px;background:#201c18f2;border:1px solid #82735c;border-radius:10px}#menu p{margin:4px 0 0;font-size:12px;color:#cdb690}
+#prompt{position:fixed;left:50%;transform:translateX(-50%);bottom:104px;z-index:2;display:flex;gap:10px;align-items:center;max-width:86vw;background:#1c1813ee;border:2px solid #d0a75c;border-radius:999px;padding:8px 18px;font-size:14px}#prompt[hidden]{display:none}#prompt kbd{font:600 11px system-ui;border:1px solid #c9ac78;border-bottom-width:3px;border-radius:5px;padding:2px 7px}
+#act{position:fixed;left:50%;transform:translateX(-50%);bottom:20px;z-index:2;width:68px;height:68px;padding:0;border-radius:50%;border:2px solid #d0a75c;background:radial-gradient(circle at 35% 30%,#6a5232,#2a2016);display:grid;place-items:center;box-shadow:0 4px 14px #0008}
 </style>
 <canvas id="view"></canvas><div id="ret">·</div><div id="presence"></div><div id="presenceText" role="status"></div><header><small>LA SESTA STANZA</small><b id="zone">Banchina · 09:47</b></header>
-<aside><small>OBIETTIVO</small><div id="goal"></div><button id="hint">Virgilio</button> <button id="reset">Ricomincia</button> <button id="mapBtn">Mappa</button> <button id="notes">Taccuino</button> <button id="bag">Zaino</button> <button id="shareView">Copia vista</button> <button id="nightBtn" aria-pressed="false">Anteprima notte</button> <button id="sound" aria-pressed="true">Audio attivo</button></aside>
-<footer>WASD cammina · Frecce / trascina guarda · Shift corri <button id="act">Spazio · Azione</button></footer>
+<aside><div id="obj"><small>OBIETTIVO</small><div id="goal"></div></div></aside>
+<nav id="bar"><button id="hint" title="Virgilio" aria-label="Virgilio"><svg viewBox='0 0 24 24' aria-hidden='true'><path d='M12 21c-5-2-8-6-8-11 3 0 5 1 6 3M12 21c5-2 8-6 8-11-3 0-5 1-6 3M12 21V9M12 9c-2-2-2-4 0-6 2 2 2 4 0 6z'/></svg><span>Virgilio</span></button><button id="mapBtn" title="Mappa" aria-label="Mappa"><svg viewBox='0 0 24 24' aria-hidden='true'><path d='M3 6l6-2 6 2 6-2v14l-6 2-6-2-6 2zM9 4v14M15 6v14'/></svg><span>Mappa</span></button><button id="notes" title="Taccuino" aria-label="Taccuino"><svg viewBox='0 0 24 24' aria-hidden='true'><path d='M6 3h13v18H6zM6 3c-2 0-2 18 0 18M10 8h5M10 12h5'/></svg><span>Taccuino</span></button><button id="bag" title="Zaino" aria-label="Zaino"><svg viewBox='0 0 24 24' aria-hidden='true'><path d='M5 9h14l-1 12H6zM9 9V6a3 3 0 016 0v3M9 14h6'/></svg><span>Zaino</span></button><button id="sound" title="Audio" aria-label="Audio" aria-pressed="true"><svg viewBox='0 0 24 24' aria-hidden='true'><path d='M4 9h4l5-4v14l-5-4H4z'/><path class='wave' d='M16 9c1 2 1 4 0 6M19 6c3 4 3 8 0 12'/></svg><span>Audio</span></button><details id="menu"><summary title="Menu" aria-label="Menu"><svg viewBox='0 0 24 24' aria-hidden='true'><path d='M4 7h16M4 12h16M4 17h16'/></svg></summary><div><button id="reset">Ricomincia</button><button id="shareView">Copia vista</button><button id="nightBtn" aria-pressed="false">Anteprima notte</button><p>WASD cammina · frecce o trascina per guardare · Shift corre · Spazio agisce · M mappa</p></div></details></nav>
+<button id="prompt" hidden><kbd>Spazio</kbd><b id="promptText"></b></button>
+<button id="act" title="Azione (Spazio)" aria-label="Azione"><svg viewBox='0 0 24 24' aria-hidden='true'><path d='M9 12V5a1.5 1.5 0 013 0v6V4a1.5 1.5 0 013 0v7V6a1.5 1.5 0 013 0v8c0 4-2 7-6 7s-5-2-8-7c-1-2 1-3 2.5-1.5L9 14'/></svg></button>
 <div id="touch"><button data-k="w">▲</button><button data-k="a">◀</button><button data-k="s">▼</button><button data-k="d">▶</button></div>
 <div id="busRide" hidden><div class="win"><div class="far"></div><div class="near"></div><img id="busInside" alt=""></div><p>In viaggio verso <b id="busTo"></b></p></div>
 <div id="modal"><article><small>CAPITOLO ZERO</small><h2 id="title"></h2><p id="body"></p><div id="face" hidden></div><button id="next">Continua</button></article></div>
-<div id="puzzle" hidden></div><div id="radarWrap"><button id="radarButton" aria-label="Apri la mappa, tasto M"><canvas id="radar" width="220" height="220"></canvas></button><span>MAPPA · M</span></div>
-<section id="mapPanel" hidden>
-<article id="mapArticle"><small>LA SESTA STANZA</small><h2>Mappa di esplorazione</h2>
-<canvas id="bigMap" width="660" height="680"></canvas>
-<p><small>Per spostarti in fretta usa l’autobus: le fermate hanno il disco arancione.</small></p>
-<p>● Tu · ◇ Monumenti · ◆ Obiettivo</p>
-<p style="font-size:13px"><span style="color:#e0b887">■ Zona pedonale</span> · <span style="color:#8b8e94">■ Carreggiata (auto)</span></p>
-<p style="font-size:13px">Scala urbana compressa per il prototipo. I luoghi sotterranei sono immaginari.</p>
-<button id="mapClose">Chiudi · M</button></article></section>
+<div id="puzzle" hidden></div><div id="radarWrap"><button id="radarButton" aria-label="Apri la mappa, tasto M"><canvas id="radar" width="300" height="300"></canvas></button><span id="dist">MAPPA</span></div>
+<section id="mapPanel" hidden><canvas id="bigMap"></canvas>
+<div id="mapTop"><h2>Firenze</h2><p id="mapInfo"></p></div>
+<div id="mapTools"><button id="mapClose" title="Chiudi (M)" aria-label="Chiudi">✕</button><button id="zoomIn" aria-label="Ingrandisci">+</button><button id="zoomOut" aria-label="Rimpicciolisci">−</button><button id="mapCenter" title="Dove sono" aria-label="Dove sono">◎</button></div>
+<button id="pinClear" hidden>Togli il segnaposto</button>
+<p id="mapKey"><i style="background:#ffc04d"></i>Obiettivo <i style="background:#56c3ff"></i>Segnaposto <i style="background:#e0b887"></i>Pedoni <i style="background:#4a4c50"></i>Auto</p></section>
 <style>
 #radarWrap{position:fixed;right:16px;bottom:16px;text-align:center;z-index:2;pointer-events:none}
-#radarButton{pointer-events:auto;padding:0;width:150px;height:150px;border-radius:50%;overflow:hidden;border:2px solid #b89a65;background:#25221e;box-shadow:0 3px 16px #0008}
+#radarButton{pointer-events:auto;padding:0;width:190px;height:190px;border-radius:50%;overflow:hidden;border:2px solid #b89a65;background:#25221e;box-shadow:0 3px 16px #0008}
 #radar,#bigMap{display:block;width:100%;height:auto;touch-action:auto}
-#radarWrap span{display:block;font-size:10px;letter-spacing:.14em;color:#e5c798;text-shadow:0 1px 3px black}
-#mapPanel{position:fixed;inset:0;background:#171719ed;z-index:5;overflow:auto;display:grid;place-items:center;padding:12px}
-#mapPanel[hidden]{display:none}
-#mapArticle{width:min(600px,96vw);max-width:600px;margin:0;padding:16px}
-#bigMap{max-height:62vh;object-fit:contain;background:#29251f;border-radius:8px}
-@media(max-width:600px){#radarButton{width:100px;height:100px}#radarWrap{right:8px;bottom:8px}}
+#radarWrap span{display:block;font-size:13px;font-weight:700;letter-spacing:.14em;color:#e5c798;text-shadow:0 1px 3px black}
+#mapPanel{position:fixed;inset:0;background:#29251f;z-index:5}#mapPanel[hidden]{display:none}
+#mapPanel #bigMap{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:crosshair}
+#mapTop{position:absolute;left:12px;top:12px;right:76px;max-width:420px;padding:8px 14px;background:#19191be0;border:1px solid #82735c;border-radius:10px;pointer-events:none}#mapTop h2{margin:0;font-size:18px}#mapTop p{margin:2px 0 0;font-size:14px;color:#e8d3ae}
+#mapTools{position:absolute;right:12px;top:12px;display:flex;flex-direction:column;gap:8px}#mapTools button{width:48px;height:48px;border-radius:50%;padding:0;font-size:22px;background:#2b241de8}
+#pinClear{position:absolute;left:50%;transform:translateX(-50%);bottom:52px;white-space:nowrap}#pinClear[hidden]{display:none}
+#mapKey{position:absolute;left:50%;transform:translateX(-50%);width:max-content;max-width:96vw;bottom:6px;margin:0;background:#19191be8;border-radius:8px;padding:4px 10px 4px 2px;text-align:center;font-size:12px;text-shadow:0 1px 3px #000;pointer-events:none}#mapKey i{display:inline-block;width:10px;height:10px;border-radius:3px;margin:0 4px 0 10px}
+@media(max-width:600px){#radarButton{width:128px;height:128px}#radarWrap{right:8px;bottom:8px}}
 </style>
 <script type="module" src="./src/real-3d.js"></script></html>
