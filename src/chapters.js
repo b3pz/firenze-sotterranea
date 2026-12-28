@@ -354,17 +354,17 @@ const USE={
  9(G,st,c){
   const p=PROPS[9];
   if(near(G,c,p.neri,1.8)){
-   G.say('Paolo Neri',st.solved?'«La squadra sta arrivando. Ce la faccio.»':'«Rinaldi? Il registro l’ho copiato nel taccuino. La stanza che manca è la sesta: il numero che hanno tolto. Lo dica alla polizia, non a lui.»');st.stage=Math.max(st.stage,1);return;
+   G.say('Paolo Neri',st.solved?'«La squadra sta arrivando. Ce la faccio.»':'«Rinaldi? Siamo nella sesta stanza, quella che hanno tolto dalle piante: da sopra nessuno la trova. Dica a Vanni dove siamo, non a lui. Ha ucciso Giulia e Marco per le loro carte. Io sono vivo perché non ha ancora la mia.»');st.stage=Math.max(st.stage,1);return;
   }
   if(near(G,c,p.vieri,2)){
-   G.say('Leone Vieri',st.solved?'Si siede e non dice più nulla. Aspetta.':'«Sua madre aveva le chiavi di quel deposito. Lo scriva lei, Rinaldi. Mi dia la copia di Neri e le lascio il suo bel finale.»','Non rispondere');return;
+   G.say('Leone Vieri',st.solved?'Si siede e non dice più nulla. Aspetta.':'«Nel 2006 quelle carte mi servivano altrove, poi è arrivato il fuoco. Sua madre voleva parlarne. Ora lo scriverà lei, Rinaldi: il deposito era di Lucia. Per questo le ho lasciato la sua foto, e tutte quelle scene. Mi dia la copia di Neri.»','Non rispondere');return;
   }
   if(near(G,c,p.desk,1.8)&&!st.solved){
    const all=[['report','Segnalazione di Lucia'],['transfers','Registro dei trasferimenti'],['altered','Verbale alterato'],['mirror','La sala degli specchi'],['santi','Il tesserino di Santi'],['neri-page','La pagina di Neri']].filter(([k])=>G.has(k));
-   const room=()=>G.ask('La posizione','Quale stanza mancante comunichi a Vanni?',[
+   const room=()=>G.ask('La posizione','Vanni: «Non vi vedo su nessuna pianta. Dove siete?»',[
      ['La sesta, dietro la bilancia',()=>{G.note('position');verdict(G,st);}],
      ['La nona, sotto il ghiaccio',()=>G.say('Vanni','«In pianta la nona c’è già. Ricontrolli il taccuino di Neri.»','Riprova')],
-     ['La corte del Diavolino',()=>G.say('Vanni','«Lì siamo già. Serve la stanza dove si trova adesso.»','Riprova')]],'Aspetta');
+     ['La corte del Diavolino',()=>G.say('Vanni','«La corte l’abbiamo trovata. Mi serve la stanza dove siete adesso.»','Riprova')]],'Aspetta');
    if(all.length<3){room();return;}
    pick(G,'Il dossier','Scegli i tre documenti che dimostrano la falsificazione.',all,3,got=>{
     const good=['report','transfers','altered'].every(k=>got.includes(k));st.proof=good;
@@ -390,8 +390,8 @@ function verdict(G,st){
   ['Chiedo altre verifiche prima di accusare',()=>{st.solved=true;G.end('open',missing);}]],'Ci penso');
 }
 export function ending(kind,has,missing){
- let text=kind==='truth'?'La squadra raggiunge la sesta stanza. Neri viene portato su. Segnalazione, registro e verbale mostrano che Vieri trasferì i documenti e falsificò gli atti; Bellini e Santi ne avevano le prove. Il nome di Lucia torna dov’era: tra chi aveva denunciato. Che l’incendio lo abbia provocato lui, nessuno può dirlo.':
-  'La squadra raggiunge la sesta stanza e Neri viene soccorso. Vieri resta sotto indagine: il fascicolo è ancora aperto.'+(missing.length?' Manca: '+missing.join(' '):' Le verifiche richieste sono in corso.');
+ let text=kind==='truth'?'La squadra raggiunge la sesta stanza. Neri viene portato su. Vieri viene fermato. Segnalazione, registro e verbale mostrano che nel 2006 trasferì i documenti e falsificò gli atti. Bellini e Santi avevano ritrovato quelle prove: li ha uccisi per non farle uscire, ha sequestrato Neri per avere la sua copia e ha messo in scena i cerchi, con la foto al piazzale, per far ricadere tutto su Lucia. Il nome di Lucia torna dov’era: tra chi aveva denunciato. Che l’incendio lo abbia provocato lui, nessuno può dirlo.':
+  'La squadra raggiunge la sesta stanza e Neri viene soccorso. Vieri viene fermato per il sequestro, ma senza prove complete non si può dire perché abbia ucciso Bellini e Santi: il fascicolo è ancora aperto.'+(missing.length?' Manca: '+missing.join(' '):' Le verifiche richieste sono in corso.');
  if(has('retraction'))text+=' Agli atti resta anche la tua rettifica su Lucia.';
  return {title:kind==='truth'?'La verità agli atti':'Il fascicolo aperto',text};
 }
@@ -404,7 +404,7 @@ export const INTRO={
  6:'Buio, voci sovrapposte, ombre che rifanno una scena del 2006. Tre punti a terra sono chiari.',
  7:'La biblioteca delle versioni ufficiali. Ogni leggio racconta lo stesso fatto in modo diverso.',
  8:'Un chiostro che non torna con la pianta. In fondo a destra, un corridoio troppo perfetto.',
- 9:'Gelo. Una bilancia, un uomo seduto in fondo e uno in piedi che ti aspettava.'
+ 9:'Gelo. Questa stanza non è in nessuna pianta. Una bilancia, Neri seduto in fondo, e Leone Vieri in piedi che ti aspettava.'
 };
 export function chapterGoal(n,st){
  if(n===3)return st.solved?'Raggiungi la porta':st.aligned?'Indica il riflesso vero':'Allinea la cornice';

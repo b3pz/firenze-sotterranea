@@ -176,6 +176,13 @@ function archiveInteract(){
  if(atGap){say('Uno spazio vuoto','Tra il faldone 05 e il 07 c’è un vuoto, troppo in alto per vedere che cosa c’è in fondo.');return;}
  say('Faldoni','Ricevute, bollette, contratti di affitto di un altro secolo. Li rimetti a posto.');
 }
+// Perché si va avanti: la traccia che chiude ogni capitolo.
+const LEADS={
+ 4:'Sotto l’ultima copia c’è un’etichetta di consegna: «Originali in camera di custodia, Ponte Vecchio».',
+ 5:'Nella cassa di Santi c’è un suo biglietto: «Per rifare quella sera, scendere dove bruciarono il frate».',
+ 7:'Sulla copia B c’è un timbro di deposito. Virgilio: «È del chiostro della Santissima Annunziata. L’originale della denuncia potrebbe essere lì».',
+ 8:'Sul retro della scheda, a matita fresca: «Ho Neri. Colonna della Giustizia. Porti la sua copia. L. V.». Vanni: «Scenda, ma non tratti. Mi serve solo la posizione».'
+};
 // Ordine della storia: il primo capitolo non ancora chiuso.
 const roman=n=>['','I','II','III','IV','V','VI','VII','VIII','IX'][n]||'IX';
 function nextChapter(){for(let n=1;n<=9;n++)if(!caseNotes.has('chapter'+n))return n;return 10;}
@@ -207,7 +214,7 @@ const G={
   const n=chapterHere();caseNotes.add('chapter'+n);
   if(n<9&&!CHAPTERS[n+1].entry){save();enterChapter(n+1);return;}
   surface();save();
-  say('Fine del capitolo '+roman(n),'Sei di nuovo in superficie. Prossima tappa: '+entryName(n+1)+'. Puoi andarci a piedi o in autobus, dalle fermate in città.','In cammino');
+  say('Fine del capitolo '+roman(n),(LEADS[n]||'')+' Prossima tappa: '+entryName(n+1)+'. Puoi andarci a piedi o in autobus, dalle fermate in città.','In cammino');
  },
  end(kind,missing){
   const e=ending(kind,id=>caseNotes.has(id),missing);caseNotes.add('chapter9');surface();save();
@@ -279,7 +286,7 @@ function underTick(dt,t){
   say('Fiato corto','Gli zoccoli ti passano addosso e tutto si spegne. Riapri gli occhi ai piedi della scala. Torna al fascicolo e poi resta nella nicchia finché il rumore non si allontana.','Riprova');
  }else if(s.phase==='done'&&!caseNotes.has('chapter1')){
   caseNotes.add('chapter1');visited.add('Palazzo Vecchietti');save();
-  say('Silenzio','Gli zoccoli si allontanano. In fondo alla corte una porta si è aperta. Comunichi a Vanni la posizione di Giulia Bellini: «Non tocchi altro, Rinaldi. La squadra cerca l’accesso dall’alto. Vada avanti solo se è sicuro».','Alla porta');
+  say('Silenzio','Gli zoccoli si allontanano. In fondo alla corte una porta si è aperta. Comunichi a Vanni la posizione di Giulia Bellini: «Non tocchi altro, Rinaldi. La squadra cerca l’accesso dall’alto. Vada avanti solo se è sicuro». Virgilio, sottovoce: «Il telo, il cavallo… qualcuno ha messo in scena l’Ira, come nell’Inferno di Dante. Vuole che leggiamo una storia scritta da lui. Guardiamo quello che ha tolto, non quello che mostra».','Alla porta');
  }
 }
 function inspectVecchietti(){
@@ -348,7 +355,7 @@ function interact(){
  }
  if(stage===3&&onMark()>=0){lookInWindow(onMark());return;}
  if(stage>=1&&stage<3&&Math.hypot(p.x-VANNI.x,p.z-VANNI.z)<2.2){
-  say('Commissaria Vanni',stage===1?'«Rinaldi, la aspettavo. Il telefono di Neri è stato repertato. Guardi quel lampione: c’è una stampa che non abbiamo messo noi.»':'«Palazzo Vecchietti, 2006. Me la mandi: ne conservo una copia. Poi vada, e mi dica tutto quello che vede.»');return;
+  say('Commissaria Vanni',stage===1?'«Rinaldi, la aspettavo. In auricolare avrà Virgilio, il nostro storico: conosce Firenze e conosceva Neri. Il telefono di Neri è stato repertato. Guardi quel lampione: c’è una stampa che non abbiamo messo noi.»':'«Palazzo Vecchietti, 2006. Me la mandi: ne conservo una copia. Poi vada, e mi dica tutto quello che vede.»');return;
  }
  if(stage===0){
   const shop=stationShopEntrances.find(q=>Math.hypot(q.x-p.x,q.z-p.z)<1.9);
@@ -380,7 +387,7 @@ function interact(){
  }
  if(distance()>2.5){dialog('Troppo lontano','Avvicinati al punto indicato dalla freccia.','Continua');return;}
  if(stage===0){
- stage=1;dialog('Il giornale','La cronaca parla della scomparsa dello storico Paolo Neri. Un appunto rimanda al fascicolo della Questura. Vanni conferma l’incarico. Sul margine leggi «Non sto più seguendo la mappa. Seguo solo quello che manca.»','Esci sul piazzale');
+ stage=1;dialog('Il giornale','Due archivisti, Giulia Bellini e Marco Santi, sono stati uccisi nelle ultime settimane; ora è scomparso anche lo storico Paolo Neri. Tutti studiavano l’incendio di un deposito di documenti, nel 2006: ci lavorava tua madre, Lucia, morta nel 2011. Vanni lo sa ed è agli atti. Un appunto rimanda al fascicolo della Questura. Vanni conferma l’incarico. Sul margine leggi «Non sto più seguendo la mappa. Seguo solo quello che manca.»','Esci sul piazzale');
  }else if(stage===1){
  stage=2;dialog('Una foto sul lampione','Una stampa è fissata al palo. In lontananza, davanti alla stazione, c’è qualcuno con il tuo cappotto. Sembri tu, appena arrivato. In alto, sull’angolo di un palazzo, una figura cornuta. Giri la foto: «Palazzo Vecchietti, 2006».','Comunica a Vanni',()=>{stage=3;dialog('Fine del prologo','Vanni ha ricevuto l’indirizzo. Segui la strada oltre il piazzale per esplorare Firenze.','Torna alla scena');});
  }else dialog('Prologo concluso','Hai comunicato l’indirizzo a Vanni. Puoi ancora esplorare la scena.','Esplora');
