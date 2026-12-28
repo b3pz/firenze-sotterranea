@@ -47,3 +47,4 @@ Nessuna.
 - 58_ferdinando_primo: salvato 58_ferdinando_primo.png, 1024×1024.
 - 59_dante: salvato 59_dante.png, 1024×1024.
 - 60_colonna_dell_abbondanza: salvato 60_colonna_dell_abbondanza.png, 1024×1024.
+- 61_giovanni_dalle_bande_nere: salvato 61_giovanni_dalle_bande_nere.png, 1024×1024.
