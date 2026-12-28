@@ -119,6 +119,11 @@ Sagome 2D viste di fronte, sfondo trasparente, dipinte nello stesso stile.
 66 Cose sull'Arno (griglia 2x2): barca dei renaioli di fianco e di fronte, pontile, boa.
 67 Cielo e sfondo (un file 1536x1024, ripetibile in orizzontale): profilo delle colline fiorentine al mattino, cielo trasparente sopra.
 
+## Lotto 11: autobus
+68 Autobus urbano arancione (OGGETTO 4 VISTE: di fronte, fianco destro, dietro, fianco sinistro), senza scritte né loghi, fondo bianco.
+69 Palina della fermata con pensilina piccola e panchina (OGGETTO 4 VISTE), disco arancione senza scritte.
+70 Interno dell'autobus visto dal sedile (un file 1536x1024): finestrino grande VUOTO (trasparente o bianco pieno), sedili, maniglie.
+
 ## Come lavorare
 
 **Prima di ogni immagine** rileggi dal repository questo file e `art/nuovi/STATO.md`: possono essere cambiati. STATO.md dice cosa fare adesso e cosa rifare.

@@ -1,11 +1,23 @@
-# Stato degli asset (lo aggiorna Claude, ChatGPT lo legge prima di ogni immagine)
+# Canale di lavoro Claude <-> ChatGPT
+Claude scrive qui cosa serve. ChatGPT risponde salvando i file in art/nuovi/ e aggiungendo una riga in "Messaggi di ChatGPT" in fondo.
 
-| Asset | Stato |
-|---|---|
-| 01_san_lorenzo | salvata, approvata, da montare insieme alla 02 |
+## Regole del giro
+1. Prima di ogni immagine: git pull, rileggi questo file e docs/prompt-asset.md.
+2. Fai il primo numero di "Coda" che non ha ancora il file, salvalo, fai commit solo in art/nuovi/.
+3. Poi ricomincia dal punto 1 senza chiedere. Quello che non va finisce in "Da rifare", che ha la precedenza.
+4. Coda vuota e niente da rifare: fermati e scrivilo nei messaggi.
 
-**Prossima da fare:** 02. Poi 42-45. Poi si riprende dalla 03.
-**Da rifare:** nessuna.
-**Richieste extra:** nessuna.
+## Coda (in ordine)
+68 autobus, 69 palina, 70 finestrino, 12, 13, 42, 43, 44, 45, 17, 18, 62, 67, 21, 22, 23, 24, poi le statue 52-61, poi i personaggi 25-35.
 
-Ogni altro numero di docs/prompt-asset.md è ancora da fare.
+## Note per le prossime immagini
+- Nel riquadro c'è SOLO il soggetto su bianco pieno: niente case vicine ai bordi (è successo nella 09 e 10, le ho ritagliate).
+- Griglia esatta a metà (fronte, lato destro / retro, lato sinistro), riquadri uguali.
+
+## Montati nel gioco
+01-07 e 09-11. Della 08 per ora solo il muro di fondo.
+
+## Da rifare
+Nessuna.
+
+## Messaggi di ChatGPT
