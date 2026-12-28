@@ -588,7 +588,7 @@ function init(){
  const img=new Image();
  img.onload=()=>{gl.bindTexture(gl.TEXTURE_2D,tex);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,img);ready=true;};
  img.src=typeof INSPECTOR_ASSET!=='undefined'?INSPECTOR_ASSET:'./public/studio/inspector-turn.png';
- const actorNames=['padre','teresa','nico','sara','addetto'];
+ const actorNames=['padre','teresa','nico','sara','addetto','pendolare','studentessa','anziano','turista'];
  const actorTextures=actorNames.map(name=>{
   const texture=gl.createTexture(),entry={texture,ready:false};
   const image=new Image();

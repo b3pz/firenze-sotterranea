@@ -2254,7 +2254,7 @@ export function sceneWalkers(time,eye){
  for(const [i,[x,base,range]] of [[2.3,-4,5],[-.7,3,5],[-6.7,-23,14],[-11.5,-25,15],[-16.3,-24,14],[-2,18,8],[-3,28,8],[-5,43,3],[2,62,7]].entries()){
   const phase=time*.23+i*1.7,z=base+Math.sin(phase)*range;
   if(stationStand(x,z)&&Math.hypot(eye.x-x,eye.z-z)<45)
-   out.push({x,z,heading:Math.cos(phase)>0?0:Math.PI,type:i%4,step:time*5+i,walking:true});
+   out.push({x,z,heading:Math.cos(phase)>0?0:Math.PI,type:[0,5,1,6,2,7,3,8][i%8],step:time*5+i,walking:true});
  }
  // People also cross the squares, following short paths clear of stalls
  // and monuments rather than appearing only along the connecting streets.
@@ -2265,7 +2265,7 @@ export function sceneWalkers(time,eye){
    const t=time*.045+i*.19+j*.25,phase=t%2,u=phase<1?phase:2-phase;
    const x=x0+(x1-x0)*(.23+.54*u),z=z0+(z1-z0)*(.36+j*.13);
    if(Math.hypot(eye.x-x,eye.z-z)<55&&inPlaza(x,z,pl)&&cityStand(x,z))
-    out.push({x,z,heading:phase<1?Math.PI/2:-Math.PI/2,type:(i+j)%4,step:time*5+i+j,walking:true});
+    out.push({x,z,heading:phase<1?Math.PI/2:-Math.PI/2,type:[0,1,2,3,5,6,7,8][(i*4+j)%8],step:time*5+i+j,walking:true});
   }
  }
  // Gli addetti alle pulizie spazzano piano l'atrio e le prime piazze.
