@@ -1,5 +1,5 @@
 import {bounds as actorBounds} from './actor-bounds.js';
-import {buildStation,Mesh,stationStand,cityPlaces,cityBlocks,streetAt,river,landmarkMesh,cityLifeMesh,cityStreets,cityWalkers,urbanPlazas,roadMode,safeSpawn,cityExtras,shopEntrances,stationShopEntrances,shopRoomStand} from './geometry.js';
+import {buildStation,Mesh,stationStand,cityPlaces,cityBlocks,streetFronts,streetAt,river,landmarkMesh,cityLifeMesh,cityStreets,cityWalkers,urbanPlazas,roadMode,safeSpawn,cityExtras,shopEntrances,stationShopEntrances,shopRoomStand} from './geometry.js';
 const $=s=>document.querySelector(s), canvas=$('#view');
 const gl=canvas.getContext('webgl',{antialias:true});
 const modal=$('#modal'),goal=$('#goal');
@@ -191,7 +191,7 @@ function drawMap(el,large=false){
   c.closePath();c.fillStyle=color;c.fill();
  }
  function line(pts,width,color){
-  c.beginPath();pts.forEach((p,i)=>{const [a,b]=screen(mapP.x,mapP.z);i?c.lineTo(a,b):c.moveTo(a,b);});
+  c.beginPath();pts.forEach((p,i)=>{const [a,b]=screen(p.x,p.z);i?c.lineTo(a,b):c.moveTo(a,b);});
   c.lineWidth=width*scale;c.lineJoin='round';c.lineCap='round';c.strokeStyle=color;c.stroke();
  }
  line(river.points,river.width+7,'#998363');line(river.points,river.width,'#557478');
@@ -204,6 +204,11 @@ function drawMap(el,large=false){
  rect(0,26,16,30,'#ab987a');rect(0,45,24,14,'#c5b28e');
  rect(-9,0,27,24,'#675d50');
  for(let x of [-21.2,-16.3,-11.5,-6.7,-1])rect(x,0,1.3,24,'#c8b694');
+ for(const q of streetFronts){
+  const pts=[[-1,-1],[1,-1],[1,1],[-1,1]].map(([u,v])=>
+   [q.x+q.ux*u*q.w/2+q.uz*v*q.d/2,q.z+q.uz*u*q.w/2-q.ux*v*q.d/2]);
+  polygon(pts,'#71523b');
+ }
  for(let q of [...cityBlocks,...cityPlaces,...cityExtras]){
   rect(q.x,q.z,q.w,q.d,q.kind==='square'?'#d6c19a':q.kind==='house'?'#71523b':'#8c6144');
  }
