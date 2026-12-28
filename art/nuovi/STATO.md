@@ -122,3 +122,4 @@ Nessuna.
 - 101_bilancia_pezzi.png disponibile, 1024x1024.
 - 102_documento_verbale.png disponibile, 1536x1024.
 - 103 non generata. Pianta del deposito bloccata dal filtro immagini. Proseguo con la 104.
+- 104_velina_e_copia.png disponibile, 1536x768. Velina a destra con opacità 55%.
