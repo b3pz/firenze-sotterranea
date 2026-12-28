@@ -156,3 +156,4 @@ Nessuna.
 - 123_loggia_mercato_nuovo.png disponibile, 2048×2048, quattro prospetti con archi aperti e interno dipinto.
 - 124_cappelle_medicee.png disponibile, 2048×2048, quattro prospetti con cupola in cotto.
 - 125_santissima_annunziata.png disponibile, 2048×2048, quattro prospetti con portico frontale.
+- 126_arredo_nitido.png disponibile, 2048×2048, otto oggetti su bianco riallineati in celle 512×1024.
