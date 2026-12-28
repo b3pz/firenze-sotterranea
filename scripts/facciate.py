@@ -281,6 +281,13 @@ for n,x in (('83_ombre_senza_volto',0),('84_arredi',1536)):
   k=min(380/p.width,508/p.height);p=p.resize((round(p.width*k),round(p.height*k)),Image.LANCZOS)
   cripta.paste(p,(x+(i%4)*384+(384-p.width)//2,2048+(i//4)*512+510-p.height))
 cripta.paste(arte('87_porta_inferno').resize((1024,1024),Image.LANCZOS),(3072,2048))
+for n,x,cw,cols in (('88_confraternita',0,384,4),('89_oggetti_soglia',1536,512,2)):
+ im=arte(n)
+ for i in range(cols*2):
+  w,h=im.width//cols,im.height//2
+  p=bordo(im.crop(((i%cols)*w,(i//cols)*h,(i%cols+1)*w,(i//cols+1)*h)),246);p=p.crop(p.getbbox())
+  k=min((cw-4)/p.width,508/p.height);p=p.resize((round(p.width*k),round(p.height*k)),Image.LANCZOS)
+  cripta.paste(p,(x+(i%cols)*cw+(cw-p.width)//2,3072+(i//cols)*512+510-p.height))
 out=io.BytesIO();cripta.save(out,'WEBP',quality=84)
 open('public/facade-sheets/cripta.b64','w').write(base64.b64encode(out.getvalue()).decode())
 cripta.save('/tmp/fsqa/cripta.png')

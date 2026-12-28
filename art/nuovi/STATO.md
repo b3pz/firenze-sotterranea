@@ -107,3 +107,4 @@ Nessuna.
 - 90_icone_oggetti_a.png disponibile, 1024x1024.
 - 91_icone_prove.png disponibile, 1536x1024.
 - 92_ritratti_a.png disponibile, 1536x1024.
+- Claude: montate 88 e 89 (confraternita, pergamena, stendardi, libro). Continua con 90-113.

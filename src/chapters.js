@@ -234,8 +234,14 @@ export function chapterDynamic(b,eye,st,time){
   b.picture([x+2.3,4.6,z],[x-2.3,4.6,z],[x-2.3,0,z],[x+2.3,0,z],cuv(3072,2048,1024,1024),92);
   for(let i=0;i<14;i++){const h=(time*.7+i*.29)%1;b.box(x+((i*7)%13-6)*.2,h*4,c.hz-.16,.05,.1*(1-h)+.03,.02,[1,.5*(1-h)+.15,.08]);}
  }
+ // la Confraternita (88): accorre quando la porta si apre; lo stendardo (89) e il libro incatenato restano in sala
+ if(n===9){
+  if(st.door)for(const [i,[fx,fz]] of [[-3.6,9],[-2.3,10.2],[2.3,10.2],[3.6,9]].entries())figure(b,eye,x+fx,fz,1.5,2,cuv(((i*3)%4)*384,3072+(i%2)*512,384,512));
+  for(const s of [-1,1])figure(b,eye,x+s*3.4,c.hz-.5,2.2,2.2,cuv(1536,3584,512,512),1);
+  figure(b,eye,x+p.desk[0]+.3,p.desk[1]-.05,.38,.38,cuv(2048,3584,512,512),.97);
+ }
  // il foglio di Dante, se non è già nel taccuino
- if(PAGE_AT[n]&&!st.pageTaken){const [fx,fz]=PAGE_AT[n],y=.3+Math.sin(time*2)*.06;b.oval(x+fx,.03,fz,.36,.015,.36,[.75,.20,.12]);b.box(x+fx,y,fz,.3,.02,.4,[.90,.80,.55]);}
+ if(PAGE_AT[n]&&!st.pageTaken){const [fx,fz]=PAGE_AT[n],y=.3+Math.sin(time*2)*.06;b.oval(x+fx,.03,fz,.36,.015,.36,[.75,.20,.12]);figure(b,eye,x+fx,fz,.55,.55,cuv(1536,3072,512,512),y-.1);}
  // oggetti ancora da raccogliere
  for(const [id,ix,iz,,tone] of p.items){
   if(got(st,id))continue;
