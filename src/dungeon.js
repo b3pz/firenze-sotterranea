@@ -112,9 +112,18 @@ export const ART={
  inventari:i=>auv(1024+i*256,1664,256,256),
  liscio:i=>i===4?[1536,256]:[1280+(i%2)*384,640+Math.floor(i/2)*384]
 };
+// Nessun oggetto segue più chi gioca: due piani incrociati, fermi nel mondo.
+function crossed(b,x,y,z,w,h,uv,mat){
+ for(const [ux,uz] of [[w/2,0],[0,w/2]])b.picture([x-ux,y+h,z-uz],[x+ux,y+h,z+uz],[x+ux,y,z+uz],[x-ux,y,z-uz],uv,mat);
+}
 export function billboard(b,eye,x,z,w,h,uv,y=0){
- const l=Math.hypot(eye.x-x,eye.z-z)||1,ux=(eye.z-z)/l*w/2,uz=-(eye.x-x)/l*w/2;
- b.picture([x-ux,y+h,z-uz],[x+ux,y+h,z+uz],[x+ux,y,z+uz],[x-ux,y,z-uz],uv,93);
+ // il telo sulla lastra è steso in un verso solo
+ if(uv===ART.telo)b.picture([x-w/2,y+h,z],[x+w/2,y+h,z],[x+w/2,y,z],[x-w/2,y,z],uv,93);
+ else crossed(b,x,y,z,w,h,uv,93);
+ if(y<.2&&h>.6)shadow(b,x,z,w);
+}
+export function prop(b,eye,x,z,w,h,uv,y=0){
+ crossed(b,x,y,z,w,h,uv,92);
  if(y<.2&&h>.6)shadow(b,x,z,w);
 }
 // Arredi da quattro lati (119): riga 0 leggio, 1 schedario, 2 pozzo; facing è la direzione del davanti.
@@ -160,11 +169,8 @@ export function roomTiles(b,x,hx,hz,height,cell){
  tiled(b,[x-hx,0,hz-.01],[2*hx,0,0],h,cell);tiled(b,[x+hx,0,-hz+.01],[-2*hx,0,0],h,cell);
  tiled(b,[x+hx-.01,0,hz],[0,0,-2*hz],h,cell);tiled(b,[x-hx+.01,0,-hz],[0,0,2*hz],h,cell);
 }
-// Oggetto piatto che guarda sempre chi gioca.
-export function sprite(b,eye,x,y,z,w,h,uv){
- const l=Math.hypot(eye.x-x,eye.z-z)||1,ux=(eye.z-z)/l*w/2,uz=-(eye.x-x)/l*w/2;
- b.picture([x-ux,y+h,z-uz],[x+ux,y+h,z+uz],[x+ux,y,z+uz],[x-ux,y,z-uz],uv,91);
-}
+// Oggetto di scena dipinto, fermo al suo posto.
+export function sprite(b,eye,x,y,z,w,h,uv){crossed(b,x,y,z,w,h,uv,91);}
 // Oggetti (79): 0 leggio, 1 sedia, 2 tavolo col telo, 3 lanterna, 4 pozzo, 5 botte, 6 cassa, 7 faldone rosso.
 export const thing=i=>vUV(2048+(i%4)*384,1024+Math.floor(i/4)*512,384,512);
 // Carrello (78) visto da otto lati.

@@ -1,7 +1,7 @@
 // Capitoli III-IX: stanze, enigmi, dialoghi e finali.
 import {iconFor} from './inventory.js';
 import {traceBeam,newJigsaw,jigsawSolved,wheelsMatch,crafted,aligned} from './mechanics.js';
-import {cuv,auv,ART,billboard,decal,smooth,panels,figure,furniture,shelfPanel,vUV,floorTiles,roomTiles,sprite,thing,cartSprite,turned,still} from './dungeon.js';
+import {cuv,auv,ART,billboard,decal,smooth,panels,figure,furniture,shelfPanel,vUV,floorTiles,roomTiles,sprite,thing,cartSprite,turned,still,prop} from './dungeon.js';
 // La logica parla con il gioco solo attraverso G (say, ask, note, has, chime, finish, end).
 
 export const NOTES={
@@ -245,12 +245,12 @@ export function chapterDynamic(b,eye,st,time){
  // la Confraternita (88): accorre quando la porta si apre; lo stendardo (89) e il libro incatenato restano in sala
  if(n===9){
   if(st.door)for(const [i,[fx,fz]] of [[-3.6,9],[-2.3,10.2],[2.3,10.2],[3.6,9]].entries())figure(b,eye,x+fx,fz,1.5,2,cuv(((i*3)%4)*384,3072+(i%2)*512,384,512));
-  for(const s of [-1,1])figure(b,eye,x+s*3.4,c.hz-.5,2.2,2.2,cuv(1536,3584,512,512),1);
-  figure(b,eye,x+p.desk[0]+.3,p.desk[1]-.05,.38,.38,cuv(2048,3584,512,512),.97);
+  for(const s of [-1,1])prop(b,eye,x+s*3.4,c.hz-.5,2.2,2.2,cuv(1536,3584,512,512),1);
+  prop(b,eye,x+p.desk[0]+.3,p.desk[1]-.05,.38,.38,cuv(2048,3584,512,512),.97);
  }
  for(const [sx,sz,w,h,uv,y] of STAND[n]||[])still(b,sx,sz,w,h,uv,y,x,c.hx,c.hz);
  // il foglio di Dante, se non è già nel taccuino
- if(PAGE_AT[n]&&!st.pageTaken){const [fx,fz]=PAGE_AT[n],y=.3+Math.sin(time*2)*.06;decal(b,x+fx,fz,.45,ART.segno(3),.035);figure(b,eye,x+fx,fz,.55,.55,cuv(1536,3072,512,512),y-.1);}
+ if(PAGE_AT[n]&&!st.pageTaken){const [fx,fz]=PAGE_AT[n],y=.3+Math.sin(time*2)*.06;decal(b,x+fx,fz,.45,ART.segno(3),.035);prop(b,eye,x+fx,fz,.55,.55,cuv(1536,3072,512,512),y-.1);}
  // oggetti ancora da raccogliere
  for(const [id,ix,iz,,tone] of p.items){
   if(got(st,id))continue;
@@ -259,8 +259,8 @@ export function chapterDynamic(b,eye,st,time){
   billboard(b,eye,x+ix,iz,.6,.6,ART.oggetto(iconFor(n,id)),y-.2);
  }
  if(n===9){
-  for(const side of [-1,1])for(let z=-8;z<=8;z+=4)figure(b,eye,x+side*4.9,z+.9,2.4,2.6,cuv(3584,1024,512,512));
-  figure(b,eye,x+p.scales[0],p.scales[1]+1,3.6,3.6,cuv(3072,1536,512,512));
+  for(const side of [-1,1])for(let z=-8;z<=8;z+=4)prop(b,eye,x+side*4.9,z+.9,2.4,2.6,cuv(3584,1024,512,512));
+  prop(b,eye,x+p.scales[0],p.scales[1]+1,3.6,3.6,cuv(3072,1536,512,512));
  }
  if(n===8)turned(b,eye,x+p.catalog[0],p.catalog[1],1.75,1,Math.PI/2);
  if(n===3){
@@ -293,7 +293,7 @@ export function chapterDynamic(b,eye,st,time){
   // la cassetta con la manovella e le quattro ghiere
   const [dx,dz]=p.desk;
   still(b,x+dx,dz-.12,1,1,st.solved?ART.cassettaAperta:ART.cassettaChiusa,.8,x,c.hx,c.hz);
-  if(st.crank){const k=st.solved?2:Math.floor(time*3)%8;figure(b,eye,x+dx-.6,dz-.25,.55,.55,cuv(3584+(k%4)*128,3072+Math.floor(k/4)*128,128,128),1.05);}
+  if(st.crank){const k=st.solved?2:Math.floor(time*3)%8;prop(b,eye,x+dx-.6,dz-.25,.55,.55,cuv(3584+(k%4)*128,3072+Math.floor(k/4)*128,128,128),1.05);}
  }else if(n===6){
   if(st.escape==='idle')for(let i=0;i<9;i++){
    const zz=-13+(i*2.9)%13,xx=((i*37)%7-3)*1.2+Math.sin(time*.6+i)*.25;
@@ -318,7 +318,7 @@ export function chapterDynamic(b,eye,st,time){
    b.box(x+wx-.14,1.25,wz,.02,2.5,1.5,[.20,.14,.09]);
    for(const dz of [-.8,.8])b.box(x+wx-.18,1.3,wz+dz,.1,2.6,.12,WOOD,16);
    b.box(x+wx-.18,2.62,wz,.1,.12,1.72,WOOD,16);billboard(b,eye,x+wx-.3,wz,.6,.8,ART.colonne(2),1.8);
-   figure(b,eye,x+wx-.45,wz,.8,1.05,furniture(7),.6);
+   prop(b,eye,x+wx-.45,wz,.8,1.05,furniture(7),.6);
   }
  }
 }

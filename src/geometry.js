@@ -1323,7 +1323,8 @@ export function cityLifeMesh(time,eye={x:0,z:0},carViews=new Map(),night=false){
   const [rx,rz]=across(heading+bearing);
   const at=(u,y)=>[x+rx*u,y,z+rz*u];
   b.picture(at(-width/2,1.66),at(width/2,1.66),at(width/2,.11),at(-width/2,.11),
-   cell(view,4,2),48+hash%4);
+   // In questo foglio i due fianchi sono scambiati (la 2 ha il muso a destra): si incrociano.
+   cell(view===2||view===6?8-view:view,4,2),48+hash%4);
  }
  for(const side of [-1,1]){
   const x=side*4.8,z=76;
@@ -1482,7 +1483,7 @@ function monument(b,eye,slot,x,z,size,y=0,face=Math.PI){
  const view=((Math.round((Math.atan2(dx,dz)-face)/(Math.PI/2))%4)+4)%4;
  const [rx,rz]=across(face+view*Math.PI/2),at=(u,v)=>[x+rx*u,v,z+rz*u];
  b.picture(at(-size/2,y+size),at(size/2,y+size),at(size/2,y),at(-size/2,y),
-  signUV((slot%2)*2048+view*512,2048+Math.floor(slot/2)*512,512,512),86);
+  signUV((slot%2)*2048+[0,3,2,1][view]*512,2048+Math.floor(slot/2)*512,512,512),86);
 }
 function cityMonuments(b,eye,close){
  const place=n=>cityPlaces.concat(cityExtras).find(q=>q.name===n);
