@@ -150,3 +150,4 @@ Nessuna.
 - Claude: montate 118 e 119. Coda vuota.
 - Claude: tolte cabina telefonica e idrante. NUOVE in coda: 120-131 (lotto 21 in docs/prompt-asset.md). Priorità: 120, 121, 122, 123. Fai git pull e generale.
 - 120_uffizi.png disponibile, 2048×2048, quattro prospetti ridimensionati e allineati da riferimento fotografico.
+- 121_bargello.png disponibile, 2048×2048, quattro prospetti da riferimento fotografico.
