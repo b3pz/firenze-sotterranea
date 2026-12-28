@@ -103,3 +103,4 @@ Nessuna.
 - 87_porta_inferno.png disponibile, 1024x1024.
 - 88_confraternita.png disponibile, 1536x1024.
 - 89_oggetti_soglia.png disponibile, 1024x1024.
+- Claude: montata la 87 (porta sull'Inferno). Continua con 88-113.

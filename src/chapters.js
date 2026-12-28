@@ -229,9 +229,10 @@ export function chapterDynamic(b,eye,st,time){
  const c=CHAPTERS[n],x=c.x,p=PROPS[n];
  if(n!==9)door(b,c,st.solved,n===5);
  else if(st.door){
-  b.box(x,2.3,c.hz-.06,3.4,4.4,.04,[.05,0,0]);
-  for(let i=0;i<14;i++){const h=(time*.7+i*.29)%1;b.box(x+((i*7)%13-6)*.24,h*4.2,c.hz-.12,.12,.3*(1-h)+.05,.03,[1,.35*(1-h),.05]);}
-  for(const s of [-1,1])b.box(x+s*1.82,2.3,c.hz-.2,.24,4.6,.24,[.45,.10,.08]);
+  // la porta dipinta (87), con le braci che salgono
+  const z=c.hz-.09;
+  b.picture([x+2.3,4.6,z],[x-2.3,4.6,z],[x-2.3,0,z],[x+2.3,0,z],cuv(3072,2048,1024,1024),92);
+  for(let i=0;i<14;i++){const h=(time*.7+i*.29)%1;b.box(x+((i*7)%13-6)*.2,h*4,c.hz-.16,.05,.1*(1-h)+.03,.02,[1,.5*(1-h)+.15,.08]);}
  }
  // il foglio di Dante, se non è già nel taccuino
  if(PAGE_AT[n]&&!st.pageTaken){const [fx,fz]=PAGE_AT[n],y=.3+Math.sin(time*2)*.06;b.oval(x+fx,.03,fz,.36,.015,.36,[.75,.20,.12]);b.box(x+fx,y,fz,.3,.02,.4,[.90,.80,.55]);}
