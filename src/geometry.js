@@ -1665,6 +1665,10 @@ function urbanCutout(b,x,y,z,w,h,index,axis,sign=1){
  b.picture(pt(-w/2,h),pt(w/2,h),pt(w/2,0),pt(-w/2,0),uv,45);
 }
 function streetFurnishings(b){
+ // Niente oggetti davanti ai monumenti.
+ const keep=cityPlaces.concat(cityExtras).flatMap(q=>q.name==='Loggia del Mercato Nuovo'?[[q.x-q.w/2-1.2,q.z]]:
+  ['Colonna della Giustizia','Santissima Annunziata','Piazza della Repubblica','Rogo di Savonarola'].includes(q.name)?[[q.x,q.z]]:
+  q.name==='Santa Croce'?[[q.x-q.w/2-2,q.z]]:q.name==='San Lorenzo'?[[q.x+q.w*.42,q.z-q.d/2-4.1]]:[]);
  const kinds=[[10,1.7,1.5],[11,2.4,2.8],[6,.95,1.9],[10,1.7,1.5],[15,1.8,.75],[7,1.7,1.15],
   [100,2,2],[111,2.8,2.8],[109,1.3,1.3],[115,3.8,3.8],[10,1.7,1.5],[112,2.6,2.6],[102,1.4,1.4],[6,.95,1.9],
   [108,1.3,1.3],[110,2.5,2.5],[114,.9,.9],[106,1.5,1.5],[107,.75,.75]];
@@ -1676,7 +1680,7 @@ function streetFurnishings(b){
    for(let t=5;t<len-4;t+=9){
     const x=ax+(bx-ax)*t/len,z=az+(bz-az)*t/len,dl=Math.hypot(cx-x,cz-z)||1;
     const px=x+(cx-x)/dl*2.2,pz=z+(cz-z)/dl*2.2;
-    if(!cityStand(px,pz)||busStops().some(q=>Math.hypot(q.x-px,q.z-pz)<4))continue;
+    if(!cityStand(px,pz)||busStops().some(q=>Math.hypot(q.x-px,q.z-pz)<4)||keep.some(([x,z])=>Math.hypot(x-px,z-pz)<8))continue;
     const [i,w,h]=kinds[n++%kinds.length];
     deco(b,i,px,pz,(bx-ax)/len,(bz-az)/len,w,h,0,[11,6,111,115,112,110,109,114,107].includes(i));
    }

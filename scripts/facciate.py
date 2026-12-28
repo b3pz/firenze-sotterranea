@@ -1,7 +1,7 @@
 # Monta le facciate di art/nuovi in un atlante 4x4 (ogni casella: fronte, destra, retro, sinistra).
 # Uso: python3 scripts/facciate.py   (richiede Pillow)
 import base64,io
-from PIL import Image,ImageDraw
+from PIL import Image,ImageDraw,ImageFilter,ImageFont
 def q(x0,y0,x1,y1): return (x0,y0,x1,y1)
 # riquadri misurati su una miniatura 530x530 del foglio
 SHEETS=[
@@ -40,16 +40,16 @@ for i,(name,boxes) in enumerate(SHEETS):
     if c[3] and min(c[:3])>232: ImageDraw.floodfill(p,s,(0,0,0,0),thresh=40)
    if i==1: p=p.crop(p.getbbox())
   atlas.paste(p.resize((512,512),Image.LANCZOS),((i%4)*1024+(f%2)*512,(i//4)*1024+(f//2)*512))
-def clear(p,seeds):
+def clear(p,seeds,white=232):
  for s in seeds:
   c=p.getpixel(s)
-  if c[3] and min(c[:3])>232: ImageDraw.floodfill(p,s,(0,0,0,0),thresh=40)
-def views(name):
+  if c[3] and min(c[:3])>white: ImageDraw.floodfill(p,s,(0,0,0,0),thresh=40)
+def views(name,white=232):
  # quattro viste (davanti, fianco destro, dietro, fianco sinistro), ritagliate sul disegno
  im=Image.open('art/nuovi/'+name).convert('RGBA');w,h=im.size
  for x,y in ((0,0),(1,0),(0,1),(1,1)):
   p=im.crop((x*w//2,y*h//2,(x+1)*w//2,(y+1)*h//2));a,b=p.size
-  clear(p,[(u,v) for u in range(0,a,9) for v in (0,b-1)]+[(u,v) for v in range(0,b,9) for u in (0,a-1)])
+  clear(p,white=white,seeds=[(u,v) for u in range(0,a,9) for v in (0,b-1)]+[(u,v) for v in range(0,b,9) for u in (0,a-1)])
   yield p.crop(p.getbbox())
 for slot,name in ((11,'68_autobus.png'),(12,'69_palina.png')):
  for f,p in enumerate(views(name)):
@@ -122,7 +122,18 @@ for n,name in enumerate(('22_colonna_della_giustizia','23_fontana_del_porcellino
  for i,v in enumerate(vs):
   v=v.resize((max(1,round(v.width*k)),max(1,round(v.height*k))),Image.LANCZOS)
   tall.paste(v,((n%2)*2048+i*512+(512-v.width)//2,2048+(n//2)*512+508-v.height))
-tall.paste(cut(sheet('24_lapide_savonarola.png')).resize((504,504),Image.LANCZOS),(4,3588))
+def lapide():
+ # il testo disegnato nella 24 non è quello vero: si cancella e si scrive l'iscrizione reale
+ im=sheet('24_lapide_savonarola.png').resize((1024,1024)).convert('RGBA')
+ m=Image.new('L',im.size,0);ImageDraw.Draw(m).ellipse((512-335,515-335,512+335,515+335),fill=255)
+ im.paste(im.filter(ImageFilter.MedianFilter(31)),(0,0),m)
+ d=ImageDraw.Draw(im);y=235
+ for t,s in (('QUI',42),('DOVE CON I SUOI CONFRATELLI',27),('FRA DOMENICO BUONVICINI',29),('E FRA SILVESTRO MARUFFI',29),
+   ('IL XXIII MAGGIO DEL MCCCCXCVIII',27),('PER INIQUA SENTENZA',31),('FU IMPICCATO ED ARSO',31),
+   ('FRA GIROLAMO SAVONAROLA',34),('DOPO QUATTRO SECOLI',31),('FU COLLOCATA',31),('QUESTA MEMORIA',31)):
+  d.text((512,y),t,font=ImageFont.truetype('/usr/share/fonts/truetype/dejavu/DejaVuSerif.ttf',s),fill=(105,84,56),anchor='mm');y+=54
+ return im
+tall.paste(cut(lapide()).resize((504,504),Image.LANCZOS),(4,3588))
 signs=tall
 # colline (67): in alto il nero sfuma in trasparenza
 sk=sheet('67_cielo_e_sfondo.png').resize((1536,1024)).crop((0,590,1536,880))
@@ -153,7 +164,10 @@ atlas.save('/tmp/fsqa/atlas.png')
 # secondo atlante delle case (71-74): 2x2 caselle da 1024
 case=Image.new('RGBA',(2048,2048),(0,0,0,0))
 for i,name in enumerate(('71_casa_fiorentina_c.png','72_palazzetto_pietra_grigia.png','73_casa_fiorentina_e.png','74_casa_torre.png')):
- for f,p in enumerate(views(name)):
+ for f,p in enumerate(views(name,215)):
+  if i==3:
+   # la torre ha il coronamento più largo del fusto: si taglia sul fusto, o restano fessure agli spigoli
+   b=p.crop((0,p.height//2,p.width,p.height)).getbbox();p=p.crop((b[0]+2,0,b[2]-2,p.height))
   case.paste(p.resize((512,512),Image.LANCZOS),((i%2)*1024+(f%2)*512,(i//2)*1024+(f//2)*512))
 out=io.BytesIO();case.save(out,'WEBP',quality=82)
 open('public/facade-sheets/case.b64','w').write(base64.b64encode(out.getvalue()).decode())
