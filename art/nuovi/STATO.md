@@ -41,3 +41,4 @@ Nessuna.
 - 52 David: generazione bloccata dal filtro immagini in due tentativi. Asset non salvato, da risolvere con una fonte illustrata autorizzata o disegno manuale. Proseguo con gli altri elementi della coda.
 - 53_marzocco: salvato 53_marzocco.png, 1024×1024.
 - 54 Fontana del Nettuno: generazione bloccata dal filtro immagini; nessun file salvato. Come per il 52, serve un disegno o riferimento utilizzabile.
+- 55 55_cosimo_primo: generazione bloccata dal filtro immagini, asset non salvato.
