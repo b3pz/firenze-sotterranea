@@ -782,8 +782,18 @@ function houseRoof(b,x,y,z,w,d,rise){
  b.box(x,y-.07,z,w,.16,d,[.38,.29,.21],16);
 }
 function streetLamp(b,x,z){
- spriteFace(b,x,0,z,1.4,4,cell(0,3,3),21);
- spriteFace(b,x,0,z,1.4,4,cell(0,3,3),21,0,1);
+ const iron=[.19,.22,.20],pane=[.64,.52,.33];
+ b.box(x,.10,z,.52,.20,.52,iron);
+ b.box(x,.39,z,.29,.55,.29,iron);
+ b.box(x,1.76,z,.13,2.4,.13,iron);
+ for(const y of [.65,2.75,2.95])b.box(x,y,z,.24,.10,.24,iron);
+ b.box(x,3.04,z,.42,.13,.42,iron);
+ b.box(x,3.43,z,.37,.67,.37,pane,5);
+ for(const dx of [-.21,.21])for(const dz of [-.21,.21])
+  b.box(x+dx,3.43,z+dz,.045,.75,.045,iron);
+ b.box(x,3.81,z,.55,.13,.55,iron);
+ b.box(x,3.93,z,.31,.12,.31,iron);
+ b.oval(x,4.04,z,.10,.13,.10,iron);
 }
 function cathedral(b,p){
  const {x,z}=p, marble=[.70,.69,.60],green=[.27,.39,.33],terra=[.56,.27,.15];
@@ -798,6 +808,11 @@ function cathedral(b,p){
     b.picture(pt(i,hi,18),pt(i+1,hi,18),pt(i+1,lo,18),pt(i,lo,18),tile(3,2),34);
    b.quad(pt(i,28,18),pt(i+1,28,18),pt(i+1,33,3),pt(i,33,3),terra,24);
   }
+ }
+ // Repeated narrow bays retain the scale of the marble decoration.
+ for(const side of [-1,1])for(let i=0;i<8;i++){
+  const zz=z-76+i*12,xx=x+side*19.54;
+  b.picture([xx,26,zz],[xx,26,zz+12],[xx,0,zz+12],[xx,0,zz],tile(1,2),34);
  }
  b.picture([x-19.5,26,z-76.08],[x+19.5,26,z-76.08],[x+19.5,0,z-76.08],[x-19.5,0,z-76.08],[.124,.273,.469,.487],31);
  roof(b,x,26,z-28,40,97,5,terra);
@@ -830,7 +845,7 @@ function cathedral(b,p){
  // Giotto's campanile stands separately on the south side.
  const tx=x+31,tz=z-58;
  facadeBox(b,tx,tz,15,84,15,3);
- for(let y=4;y<84;y+=8)b.box(tx,y,tz,15.3,.55,15.3,green);
+ for(let y=4;y<84;y+=8)b.box(tx,y,tz,15.18,.16,15.18,marble);
  b.box(tx,84,tz,17,1.4,17,marble,3);
 }
 // Keep a view until the observer crosses the next sector by a small margin.
@@ -858,6 +873,23 @@ function fixedViews(b,x,y,z,w,h,d,heading,uvs,mat){
 }
 export function cityLifeMesh(time,eye={x:0,z:0},carViews=new Map(),night=false){
  const b=new Mesh(),close=(x,z)=>Math.hypot(x-eye.x,z-eye.z)<110;
+ // One elevation per statue. The plinth remains at the surveyed game position
+ // and the selected view follows the observer around that position.
+ for(const p of signoriaStatues){
+  if(!close(p.x,p.z))continue;
+  const dx=eye.x-p.x,dz=eye.z-p.z,len=Math.hypot(dx,dz)||1;
+  const k=((Math.round(Math.atan2(dx,dz)/(Math.PI/2))%4)+4)%4;
+  const dims=[[2.5,3.2],[5.3,5.3],[6.8,7.0],[3.6,3.6],[4.4,3.6],[2.5,2.5]][p.type];
+  const rx=dz/len,rz=-dx/len,w=dims[0]*.78,h=dims[1];
+  const pt=(u,y)=>[p.x+rx*u,y+.04,p.z+rz*u];
+  let uv,mat;
+  if(p.type===3){uv=cell(k,4,1);mat=57;}
+  else if(p.type===1||p.type===2){
+   const row=p.type===1?2:1;
+   uv=cell(row*4+k,4,3);mat=56;
+  }else{uv=cell(p.type===0?3:p.type,3,2);mat=39;}
+  b.picture(pt(-w/2,h),pt(w/2,h),pt(w/2,0),pt(-w/2,0),uv,mat);
+ }
  function car(id,x,z,heading){
   if(!close(x,z))return;
   const fx=Math.sin(heading),fz=Math.cos(heading),sx=fz,sz=-fx;
@@ -1156,12 +1188,6 @@ function sanLorenzoMarket(b,p){
  }
 }
 function fixedCityArt(b){
- for(const p of signoriaStatues){
-  const row=p.type===2?1:p.type===1?2:p.type===3?3:-1;
-  const dims=[[3.2,3.2],[5.3,5.3],[6.8,7.0],[3.6,3.6],[4.4,3.6],[2.5,2.5]][p.type];
-  fixedViews(b,p.x,.04,p.z,dims[0]*.78,dims[1],dims[0]*.78,0,
-   k=>row>=0?cell(row*4+k,4,4):cell(p.type,3,2),row>=0?40:39);
- }
 
  for(const s of urbanNetwork.segments){
   if(s.mode!=='traffic'||s.len<18)continue;
@@ -1169,8 +1195,7 @@ function fixedCityArt(b){
    const x=s.a.x+s.dx/s.len*t+s.dz/s.len*(s.width/2+1);
    const z=s.a.z+s.dz/s.len*t-s.dx/s.len*(s.width/2+1);
    if(!cityStand(x,z))continue;
-   spriteFace(b,x,0,z,1.4,4,cell(0,3,3),21,1,0);
-   spriteFace(b,x,0,z,1.4,4,cell(0,3,3),21,0,1);
+   streetLamp(b,x,z);
   }
  }
 }
