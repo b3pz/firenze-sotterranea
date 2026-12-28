@@ -9,3 +9,13 @@ Il centro storico usa punti di riferimento geografici e percorsi schematici. Gli
 - [Ponte Vecchio](https://mapcarta.com/N9960955604) per il riferimento geografico del ponte.
 
 Le facciate sono interpretazioni artistiche. La struttura della cupola e il campanile sono modellati con il fattore di scala del mondo. L’Arno scorre circa 3,1 unità sotto il piano stradale. Ponte Vecchio ha tre arcate, un piano pedonale e botteghe laterali. Per una ricostruzione architettonica completa servono piante orientate, sagome degli edifici e tavole dipinte dedicate a ogni monumento.
+
+## Verifica delle fonti e limiti
+- [Pianta piano ferro SMN, Grandi Stazioni](https://www.grandistazioni.it/content/dam/gs_rail/allegati/grand-stazioni_2014/ART106_FIS_PT.pdf) per orientamento, binari e banchine.
+- [FS, Firenze Santa Maria Novella](https://www.fsitaliane.it/it/innovazione/tecnologie-per-i-trasporti/le-principali-stazioni-av/firenze-santa-maria-novella.html) per la stazione di testa e il fronte orizzontale.
+- [Stradario storico del Comune](https://stradariostorico.comune.fi.it/) per tracciati e nomi delle vie.
+- [Open Data Comune di Firenze](https://opendata.comune.fi.it/page_dataset_show?id=a870a547-a3a3-4a4f-9380-8012074c8f77) per lo stradario.
+
+La stazione usa quattro binari rappresentativi, con banchine collegate in testa. Le dimensioni interne, le facciate, le pensiline e la piazza sono interpretazioni compresse. Il modello non riproduce tutti i binari reali.
+
+Per una verifica metrica di ogni piazza occorre ancora importare sagome cartografiche degli edifici e perimetri stradali, e confrontare le singole logge con piante orientate. Le attuali sagome e larghezze sono indicative. Il codice usa un fattore uniforme di scala per le dimensioni nominali dei monumenti e una rete stradale schematica.
