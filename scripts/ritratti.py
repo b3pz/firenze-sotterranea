@@ -101,6 +101,6 @@ ui['banco']=[pezzo(m,((i%4)*384,(i//4)*512,(i%4+1)*384,(i//4+1)*512),220) for i 
 ui['pianta']=png(apri('103_pianta_deposito').resize((600,400),Image.LANCZOS),86)
 open('src/ui-art.js','a').write('export const PUZZLE_ART='+json.dumps(ui)+';\n')
 
-# Scene della storia (127, 128, 129, 131) mostrate nei dialoghi. La 130 è da rifare.
-scene={k:png(apri(n).convert('RGB').resize((960,640),Image.LANCZOS),80) for k,n in (('foto','127_foto_lampione'),('scheda','128_foto_0614'),('notte','129_notte_del_2006'),('sigillo','131_porta_sigillata'))}
+# Scene della storia (127, 128, 129, 131) mostrate nei dialoghi. La 132 sostituisce la 130.
+scene={k:png(apri(n).convert('RGB').resize((960,640),Image.LANCZOS),80) for k,n in (('foto','127_foto_lampione'),('scheda','128_foto_0614'),('notte','129_notte_del_2006'),('sigillo','131_porta_sigillata'),('evocazione','132_evocazione_2006'))}
 open('src/ui-art.js','a').write('export const SCENES='+json.dumps(scene)+';\n')

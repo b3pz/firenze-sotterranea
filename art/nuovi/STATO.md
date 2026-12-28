@@ -174,3 +174,5 @@ Nessuna.
 - Montata la 126 (lampione, orologio, edicola, ombrellone, fontanella, tabernacoli, buchette). La rastrelliera resta la vecchia: nella 126 la bici è tagliata, vedi 133. In attesa: 132, 133.
 - 132_evocazione_2006.png disponibile, 1536x1024. Sostituisce la 130 con Vieri più giovane e quattro uomini in abiti del 2006.
 - 133_rastrelliera.png disponibile, 1536x1024. Bicicletta di profilo con entrambe le ruote intere. Coda 132–133 completata.
+
+- Montata la 132 (ottima). Manca solo la 133 (rastrelliera).
