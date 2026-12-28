@@ -55,6 +55,7 @@ test('capitolo V: manovella, combinazione, sospetto facoltativo',()=>{
  const P=player(),st=newRoomState();
  P.go(5,PROPS[5].desk,st);assert.equal(P.panel,null);
  P.go(5,PROPS[5].santi,st);P.go(5,PROPS[5].desk,st);assert.ok(st.crank);
+ P.go(5,PROPS[5].desk,st);assert.equal(P.panel,null);assert.ok(P.notes.has('need-5'));P.notes.add('up-5c');
  P.go(5,PROPS[5].desk,st);assert.ok(!P.panel.check());dial(st.safe,'1406');P.done();
  assert.ok(st.solved&&P.notes.has('transfers'));P.ok();P.pick('Lucia era coinvolta');assert.ok(P.notes.has('accused'));
 });
@@ -80,7 +81,7 @@ test('capitoli VII e VIII: ricalco, torcia, anelli, schedario',()=>{
  P.go(8,front,b);assert.equal(P.panel,null);P.take(8,b);
  P.go(8,PROPS[8].torch,b);for(const k of ['legno','stoffa','olio','fiammiferi'])addPart(b.stick,k,P.panel.recipe);P.done();assert.ok(b.torch);
  P.go(8,front,b);b.rings.forEach((v,i)=>spin(b.rings,i,-v,8));P.done();assert.ok(b.panel&&P.notes.has('report'));
- P.go(8,PROPS[8].catalog,b);dial(b.catalog,'0614');P.done();P.ok();P.ok();assert.ok(b.solved&&P.notes.has('retraction'));
+ P.go(8,PROPS[8].catalog,b);assert.ok(P.notes.has('need-8'));P.notes.add('up-8c');P.go(8,PROPS[8].catalog,b);dial(b.catalog,'0614');P.done();P.ok();P.ok();assert.ok(b.solved&&P.notes.has('retraction'));
 });
 test('capitolo IX: pianta, bilancia e sigillo; senza prove il caso resta aperto',()=>{
  const P=player(),st=newRoomState();

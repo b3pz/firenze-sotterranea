@@ -229,6 +229,9 @@ function door(b,c,open,grate){
  const z=c.hz-.07,uv=grate&&!open?cuv(1536,1536,512,512):furniture(open?3:2),w=1.25;
  b.picture([c.x+w,3.4,z],[c.x-w,3.4,z],[c.x-w,0,z],[c.x+w,0,z],uv,92);
  if(open)b.box(c.x,3.55,c.hz-.1,2.2,.14,.14,GREEN);
+ // alle spalle, la porta della scala da cui sei sceso
+ const e=-c.hz+.07;
+ b.picture([c.x-w,3.4,e],[c.x+w,3.4,e],[c.x+w,0,e],[c.x-w,0,e],furniture(3),92);
 }
 export function chapterDynamic(b,eye,st,time){
  const n=chapterAt(eye.x);if(!n)return;
@@ -369,13 +372,14 @@ const USE={
   if(near(G,c,p.c)){G.say('Fascicolo C','Ingresso n. 14 · anno 2009. Forniture per le pulizie.');return;}
   if(near(G,c,p.santi)){
    G.note('santi');if(!got(st,'manovella'))st.inv.push('manovella');
-   G.say('Marco Santi','Il tesserino di Marco Santi, la seconda vittima. Sul retro: «Cassetta in fondo: prima il numero del trasferimento, poi le ultime due cifre dell’anno». Accanto c’è una manovella: la prendi.');return;
+   G.say('Marco Santi','Il tesserino di Marco Santi, la seconda vittima. Sul retro: «Cassetta in fondo. La regola l’ho lasciata alla mia vicina, in Piazzetta del Giglio». Accanto c’è una manovella: la prendi.');return;
   }
   if(near(G,c,p.desk,1.8)&&!st.solved){
    if(!st.crank){
     if(!got(st,'manovella')){G.say('La cassetta bloccata','Quattro ghiere numerate, ferme. Sul fianco c’è il perno di una manovella che non c’è.');return;}
     st.crank=true;G.chime();G.say('La manovella','La innesti sul perno. Ora le ghiere girano.','Continua');return;
    }
+   if(!G.has('up-5c')){G.note('need-5');G.say('Quattro ghiere','La manovella gira, ma quali quattro cifre? Santi ha lasciato la regola alla vicina, in Piazzetta del Giglio. La scala per risalire è quella da cui sei sceso.');return;}
    puzzle(G,{type:'dials',title:'La cassetta di custodia',text:'Gira le ghiere.',state:st.safe},
     ()=>wheelsMatch(st.safe,'1406'),()=>{st.solved=true;G.note('receipt');G.note('transfers');G.chime();
      G.say('La cassetta si apre','Dentro c’è il registro originale dei trasferimenti. Vanni: «Confronto con i dati acquisiti. L’uscita n. 14 è autorizzata da Leone Vieri, allora direttore del deposito».','Continua',()=>accuse(G));});return;
@@ -437,6 +441,7 @@ const USE={
      G.say('Dietro il pannello','Una cartella: la segnalazione di Lucia Rinaldi, 9 novembre 2006. Denunciava il trasferimento tre giorni prima dell’incendio. In fondo: «allego fotografia, catalogo n. 0614».','Cerca il catalogo');});return;
   }
   if(near(G,c,p.catalog,1.7)&&!st.solved){
+   if(st.panel&&!G.has('up-8c')){G.note('need-8');G.say('La scheda che manca','Tra la 0613 e la 0615 c’è un vuoto. Qualcuno l’ha portata via: chiedi al Chiostrino dei Voti, qui sopra.');return;}
    if(!st.panel){G.say('Il catalogo fotografico','Migliaia di schede. Senza un numero non sai che cosa cercare.');return;}
    puzzle(G,{type:'dials',title:'Lo schedario',text:'Componi il numero di catalogo per estrarre la scheda.',state:st.catalog},
     ()=>wheelsMatch(st.catalog,'0614'),()=>{st.solved=true;G.note('photo-lucia');G.chime();

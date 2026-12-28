@@ -202,3 +202,10 @@ Obiettivo: tutto ciò che si vede o si tocca è un disegno 2D dentro il mondo 3D
 I sotterranei sono poveri, umidi e bui: niente velluto, fiori, oro o arredi da salotto. Colori spenti, luce calda dal basso, contorni come le altre tavole.
 114_tavoli_sotterranei.png (griglia 2x2, 1024x1024, su bianco): tavolaccio di legno con alcune carte; banco da lavoro con tre fogli; tavolo lungo e scuro con una pianta srotolata; cassa rovesciata con una scatola di documenti.
 115_volta_di_ghiaccio.png (un file 1024x1024, riquadro pieno ripetibile): soffitto di ghiaccio scuro, azzurro profondo, con venature.
+
+## Lotto 20: indagine in città e angolazioni mancanti (116-119)
+Fondo bianco puro, stesso stile dipinto, personaggi e oggetti interi, piedi/base allineati in basso, nessuna scritta.
+- **116_informatori_a.png** (1536x2048): griglia 4 colonne x 4 righe, celle 384x512. Ogni RIGA è la stessa persona, ogni COLONNA un lato: fronte, destra, retro, sinistra. Righe: 1 sacrestano anziano; 2 tipografo in grembiule; 3 orefice con lente; 4 vicina di casa con busta in mano.
+- **117_informatori_b.png** (1536x2048): come la 116. Righe: 1 fioraia; 2 bibliotecario; 3 portinaia; 4 anziana custode del chiostrino.
+- **118_ritratti_informatori.png** (1536x768): griglia 4x2, celle 384x384, busto di fronte degli stessi otto, nello stesso ordine (sacrestano, tipografo, orefice, vicina / fioraia, bibliotecario, portinaia, custode).
+- **119_arredi_4_lati.png** (1536x2048): griglia 4x4, celle 384x512. Righe: carrello dell'archivio, leggio, schedario a cassetti, pozzo della corte. Colonne: fronte, destra, retro, sinistra, stessa scala e stessa altezza.
