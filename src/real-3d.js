@@ -613,11 +613,11 @@ function drawMap(el,large=false){
   c.lineWidth=width*scale;c.lineJoin='round';c.lineCap='round';c.strokeStyle=color;c.stroke();
  }
  line(river.points,river.width+7,'#998363');line(river.points,river.width,'#557478');
- for(const r of cityStreets.filter(r=>!r.closed)){
-  line(r.points,r.width+6,'#b29b76');
-  line(r.points,r.width,roadMode(r)==='traffic'?'#4a4c50':'#e0b887');
- }
+ const open=cityStreets.filter(r=>!r.closed);
+ for(const r of open)line(r.points,r.width+6,'#b29b76');
+ for(const r of open.filter(r=>roadMode(r)!=='traffic'))line(r.points,r.width,'#e0b887');
  for(const pl of urbanPlazas)polygon(pl.points,'#cfb78e');
+ for(const r of open.filter(r=>roadMode(r)==='traffic'))line(r.points,r.width,'#4a4c50');
  rect(0,76,10,56,'#b29b76');
  rect(0,26,16,30,'#ab987a');rect(0,45,24,14,'#c5b28e');
  rect(-9,0,27,24,'#675d50');

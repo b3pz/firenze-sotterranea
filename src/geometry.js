@@ -503,7 +503,8 @@ export const cityStreets=[
  road('Via degli Strozzi',10,vec,rep),
  road('Via de’ Panzani',10,P(43.7732,11.2527),P(43.77315,11.2544)),
  road('Via de’ Cerretani',10,P(43.77315,11.2544),bapt),
- road('Piazza del Duomo',10,bapt,{x:duomo.x-24,z:bapt.z},{x:duomo.x-24,z:duomo.z}),
+ road('Piazza San Giovanni',10,bapt,{x:duomo.x-24,z:bapt.z}),
+ road('Piazza del Duomo',10,{x:duomo.x-24,z:bapt.z},{x:duomo.x-24,z:duomo.z}),
  road('Via Roma',10,bapt,roma,rep),
  road('Via Calzaiuoli',8,roma,P(43.77065,11.2552),sign),
  road('Via del Corso',8,roma,P(43.77184,11.2556),P(43.7721,11.2594)),
@@ -537,7 +538,8 @@ export const cityStreets=[
  road('Lungarno Corsini',9,P(43.7706,11.2490),P(43.7694,11.2497),P(43.7687,11.2512)),
  road('Lungarno delle Grazie',9,P(43.7688,11.2575),P(43.7678,11.2610)),
  road('Via de’ Benci',9,P(43.7678,11.2610),P(43.76836,11.26289)),
- road('Via Verdi',9,P(43.7719,11.2624),P(43.7711,11.2620),P(43.7691,11.2630)),
+ road('Borgo degli Albizi',9,P(43.7719,11.2624),P(43.7711,11.2620)),
+ road('Via Verdi',9,P(43.7711,11.2620),P(43.7691,11.2630)),
  road('Via del Castellaccio',8,P(43.7735,11.2569),P(43.7735,11.2578),P(43.7730,11.2576)),
  road('Via degli Alfani',9,P(43.7761,11.2546),P(43.7765,11.2575),P(43.7758,11.2597))
 ];
@@ -614,10 +616,19 @@ function routeStreetAroundLandmarks(r){
  }
  r.points=out.filter((p,i)=>!i||Math.hypot(p.x-out[i-1].x,p.z-out[i-1].z)>.01);
 }
+// Raccordi del giro delle auto (Santa Maria Novella, Duomo, Santa Croce).
+const raccordo=(name,width,...points)=>{const r={name,width,points:points.map(([x,z])=>({x,z}))};cityStreets.push(r);openStreets.push(r);};
+raccordo('Via degli Ottaviani',4.68,[98,204],[113,167]);
+raccordo('Via de’ Cerretani',5.2,[175,408],[150,408]);
+raccordo('Piazza del Duomo',5.2,[150,408],[144,411]);
+raccordo('Piazza del Duomo',5.2,[144,453],[140,471]);
+raccordo('Via de’ Benci',4.68,[425,722],[396,726]);
 for(const road of cityStreets)routeStreetAroundLandmarks(road);
 // Shared street classifications and plaza outlines for rendering, movement and map.
 const trafficNames=new Set(['Via della Scala','Via dei Banchi','Via de’ Panzani','Via de’ Cerretani','Via de’ Tornabuoni','Via della Vigna Nuova',
- 'Lungarno degli Acciaiuoli','Lungarno degli Archibusieri','Via Cavour','Via del Proconsolo','Via dell’Oriuolo','Via Ghibellina','Via Dante Alighieri','Lungarno Corsini','Lungarno delle Grazie','Via Verdi','Via degli Alfani','Via de’ Guicciardini','Via Maggio']);
+ 'Lungarno degli Acciaiuoli','Lungarno degli Archibusieri','Via Cavour','Via del Proconsolo','Via dell’Oriuolo','Via Ghibellina','Lungarno Corsini','Lungarno delle Grazie','Via Verdi','Via degli Alfani',
+ // tratti che chiudono il giro: nessuna strada per auto finisce nel nulla
+ 'Piazza del Duomo','Via de’ Martelli','Via dei Pucci','Via del Castellaccio','Via de’ Benci','Via degli Ottaviani']);
 export const roadMode=r=>trafficNames.has(r.name)?'traffic':'pedestrian';
 function outline(x,z,w,d){
  const a=w/2,b=d/2,k=Math.min(3,a*.20,b*.20);
@@ -900,7 +911,7 @@ const signoriaPalace=cityPlaces.find(p=>p.name==='Palazzo Vecchio');
 const signoriaProps=[
  {dx:-7,dz:-17,type:0,r:1.05},
  {dx:-11,dz:-18,type:5,r:.85},
- {dx:-22,dz:-13,type:2,r:3.1},
+ {dx:-28,dz:-13,type:2,r:3.1},
  {dx:-19,dz:-27,type:1,r:2.1},
  {dx:6,dz:-24,type:3,r:1},
  {dx:6,dz:-20,type:4,r:1}
@@ -1226,8 +1237,24 @@ export const urbanLayout=(()=>{
  for(const c of crossings)if(!signals.some(q=>Math.hypot(q.x-c.x,q.z-c.z)<28))signals.push({...c,axis:Math.abs(c.tx)>Math.abs(c.tz)?1:0});
  return {crossings,mouths,signals};
 })();
-export const urbanNetwork=makeStreetNetwork(cityStreets,roadMode);
+export const urbanNetwork=makeStreetNetwork(openStreets,roadMode);
 urbanNetwork.stops=urbanLayout.signals;
+// Ultimo giro: fra una casa e l'altra restavano fessure da cui si vedeva il terreno vuoto
+// fino all'orizzonte. Dove non si cammina, ma si vede, si tira su un'altra casa.
+{
+ const solid=(x,z)=>cityBlocks.some(q=>Math.abs(x-q.x)<q.w/2&&Math.abs(z-q.z)<q.d/2)||
+  streetFronts.some(q=>{const dx=x-q.x,dz=z-q.z;return Math.abs(dx*q.ux+dz*q.uz)<q.w/2&&Math.abs(dx*q.uz-dz*q.ux)<q.d/2;});
+ const marks=[...cityPlaces,...cityExtras];
+ for(let x=-60;x<=640;x+=7)for(let z=150;z<=760;z+=7){
+  const probe=[-3.5,0,3.5].flatMap(u=>[-3.5,0,3.5].map(v=>[x+u,z+v]));
+  if(probe.some(([u,v])=>solid(u,v)||cityStand(u,v)))continue;
+  if(lineDist(x,z,river.points)<river.width/2+14)continue;
+  if(cityStreets.some(r=>lineDist(x,z,r.points)<r.width/2+6))continue;
+  if(marks.some(q=>Math.abs(x-q.x)<(q.w||0)/2+8&&Math.abs(z-q.z)<(q.d||0)/2+8))continue;
+  if(![12,22].some(r=>Array.from({length:8},(_,i)=>i*Math.PI/4).some(a=>cityStand(x+Math.sin(a)*r,z+Math.cos(a)*r))))continue;
+  cityBlocks.push({x,z,w:7.4,d:7.4,h:8.5+((x+z*3)%4+4)%4*1.4,kind:'house'});
+ }
+}
 const traffic=new Traffic(urbanNetwork);
 // Fixed world-space planes, with different paintings on each elevation.
 function fixedViews(b,x,y,z,w,h,d,heading,uvs,mat){
@@ -1987,6 +2014,12 @@ function buildCity(b,only=null){
  // Prima le carreggiate: le piazze e le zone pedonali si fermano al loro bordo.
  const done=[];
  for(const q of carriage){drawCut(q.poly,done,.065,asphalt,44);done.push({poly:q.poly,box:q.box});}
+ // Nelle curve i due tratti lasciano uno spigolo: un disco d'asfalto lo arrotonda.
+ for(const r of cityStreets.filter(r=>!r.closed&&roadMode(r)==='traffic'))for(const c of r.points){
+  if(lineDist(c.x,c.z,river.points)<r.width/2+1)continue;
+  const poly=ccw(Array.from({length:12},(_,i)=>[c.x+Math.sin(i*Math.PI/6)*r.width/2,c.z+Math.cos(i*Math.PI/6)*r.width/2])),box=bounds(poly);
+  drawCut(poly,done,.065,asphalt,44);done.push({poly,box});
+ }
  const asphaltCuts=[...done];
  for(const pl of plazas){drawCut(pl.poly,done,.066,pedestrian,43.3);done.push(pl);}
  for(const q of walking){drawCut(q.poly,done,.066,pedestrian,43.3);done.push({poly:q.poly,box:q.box});}
