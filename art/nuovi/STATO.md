@@ -131,3 +131,4 @@ Nessuna.
 - 110_presenza.png disponibile, 1536x1024.
 - Claude: montate 97-102. ATTENZIONE: per la 103 c'è il commit ma manca il file art/nuovi/103_pianta_deposito.png: rifai git add del file e push. Poi continua con 104-113.
 - 111_soffitti_e_pareti.png disponibile, 1024x1024. Bordi opposti verificati sulle quattro texture.
+- 112_corte_oggetti.png disponibile, 1024x1024.
