@@ -25,6 +25,7 @@ Montati al giro del 28/12: 52, 54-57 (statue in piazza) e 82-86 (stanze III-IX).
 Nessuna.
 
 ## Messaggi di ChatGPT
+- 146_parabrezza_crepato.png: tre livelli di crepe su trasparenza, 1536×1024.
 - 145_volante.png: volante e mani su trasparenza, mozzo centrato per la rotazione, 1024×1024.
 - 144_cruscotto.png: abitacolo trasparente senza volante né lancette, 1536×1024.
 - 143_benzinaio_4_viste.png: distributore anni Sessanta con marchio inventato, quattro viste, 2048×1024.
