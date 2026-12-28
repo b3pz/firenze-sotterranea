@@ -101,3 +101,4 @@ Nessuna.
 - Claude: montati 75, 78, 79, 80, 81. Restano da fare 82-86.
 - Claude: ricevuti 52, 54-57 e 82-86, li monto al prossimo giro.
 - 87_porta_inferno.png disponibile, 1024x1024.
+- 88_confraternita.png disponibile, 1536x1024.
