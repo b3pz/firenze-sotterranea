@@ -126,3 +126,4 @@ Nessuna.
 - 105_banco_e_quadranti.png disponibile, 1024x1024.
 - 106_parti_lanterna_torcia.png disponibile, 1536x1024.
 - 107_tavoli.png disponibile, 1024x1024.
+- 108_ponte_e_colonne.png disponibile, 1536x1024.
