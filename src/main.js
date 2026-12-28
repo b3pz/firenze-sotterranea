@@ -75,7 +75,7 @@ function photo(front=true){
 }
 function finish(){
  stage=5;note('La fotografia è stata comunicata a Vanni. Prossimo riferimento: Palazzo Vecchietti.');
- show('end','Fine del Capitolo Zero','<p>Vanni conserva una copia della fotografia. L’indirizzo conduce a Palazzo Vecchietti.</p><p>«Ci vada con cautela, Rinaldi. Resti in collegamento.»</p><p>Il Diavolino attende nel capitolo successivo.</p>',[['Riesamina la foto',()=>photo(true)],['Rigioca',restart,true]]);
+ show('end','Fine del Capitolo Zero','<p>Vanni conserva una copia della fotografia. L’indirizzo conduce a Palazzo Vecchietti.</p><p>«Ci vada con cautela, Rinaldi. Resti in collegamento.»</p><p>Il Diavolino attende nel capitolo successivo.</p>',[['Continua l’avventura',()=>{location.href='./real-3d.html';},true],['Riesamina la foto',()=>photo(true)],['Rigioca',restart]]);
 }
 function restart(){
  player={...spawn};stage=0;notes=[];stamina=1;save();intro();
