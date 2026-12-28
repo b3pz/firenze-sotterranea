@@ -9,7 +9,7 @@ Da leggere prima di continuare a lavorare sul progetto.
 - Spostamento rapido: dalla mappa si torna ai luoghi già risolti.
 - Santa Maria Maggiore in pietra, botteghe dipinte sul Ponte Vecchio, angoli scuri del Duomo, mensola del Diavolino.
 - Prologo: la foto ora mostra qualcuno con il cappotto del protagonista; titoli "Capitolo Zero".
-- `art/nuovi/san-lorenzo.jpg`: facciata approvata, non ancora montata (serve un quinto riquadro nell'atlante delle facciate).
+- `art/nuovi/01_san_lorenzo.jpg`: facciata approvata, non ancora montata (serve un quinto riquadro nell'atlante delle facciate).
 
 Non toccato: la pagina principale 2.5D (`index.html`), che resta rotta.
 
