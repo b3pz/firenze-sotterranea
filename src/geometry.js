@@ -282,12 +282,12 @@ export function buildStation(){
   }
   function ironColor(){return [.22,.23,.22];}
   // The station exit joins the geographic street network.
-  b.box(0,-.17,78,10,.32,54,[.38,.35,.30],1);
+  b.box(0,-.17,77.5,7.8,.43,53,[.38,.35,.30],41);
   // A continuous forecourt, sidewalks and street connect to the city.
-  b.box(0,-.32,77,52,.35,52,[.42,.39,.33],1);
+  b.box(0,-.33,77,52,.35,52,[.42,.39,.33],42);
   for(const side of [-1,1]){
-   b.box(side*6,.015,78,3.3,.19,52,[.58,.53,.44],1);
-   b.box(side*4.45,.09,78,.22,.21,52,stone,3);
+   b.box(side*6.95,.015,78,6.1,.25,52,[.58,.53,.44],42);
+   b.box(side*3.90,.09,78,.16,.12,52,stone,42);
    for(const z of [58,70,89,101]){
     if(side===1&&z>=89)continue;
     const x=side*15;
@@ -295,6 +295,15 @@ export function buildStation(){
     roof(b,x,10+(z%3)*1.5+.2,z,12.5,11.5,1.6);
    }
    for(let z=57;z<103;z+=12)streetLamp(b,side*7.1,z);
+  }
+  // Low stone borders identify the limits of the forecourt.
+  // Leave the crossing and the city entrance open.
+  for(const [a,c] of [[53,73],[83,96]]){
+   b.box(-8.1,.13,(a+c)/2,.26,.26,c-a,stone,42);
+   for(let z=a+.8;z<c;z+=2.1){
+    b.box(-8.65,.21,z,.7,.42,1.8,[.48,.43,.33],42);
+    b.oval(-8.65,.48,z,.32,.28,.8,[.29,.38,.20],17);
+   }
   }
   // Garden and diagonal paths in front of the terminal.
   b.box(16,.00,88,16,.20,18,[.55,.47,.36],42);
@@ -350,7 +359,7 @@ export function peopleMesh(time){
 
 // Shared walkable areas. Tracks and buffer stops are excluded.
 export function stationStand(x,z){
- if(z >= 95.5 && z < 104)return Math.abs(x)<4.2;
+ if(z >= 97 && z < 104)return Math.abs(x)<10;
  if(z >= 104)return cityStand(x,z);
  if(z < -72)return false;
  if(z<12){
@@ -656,6 +665,24 @@ for(let x=-70;x<850;x+=7.5)for(let z=122;z<940;z+=7.5){
  const seed=Math.abs(Math.sin(x*12.7+z*4.3));
  cityBlocks.push({x,z,w,d,h:8+Math.floor(seed*4)*1.45,kind:'house',infill:true});
 }
+// Behind the street-facing buildings, close exposed blocks in successive
+// rows. Keep the same exclusion tests as the street frontage so squares,
+ // waterways and connecting roads remain open.
+for(const [ri,r] of cityStreets.entries()){
+ if(r.name.startsWith('Piazza')||r.name.startsWith('Ponte '))continue;
+ for(let j=1;j<r.points.length;j++){
+  const a=r.points[j-1],c=r.points[j],dx=c.x-a.x,dz=c.z-a.z,len=Math.hypot(dx,dz);
+  if(len<18)continue;
+  const ux=dx/len,uz=dz/len,nx=uz,nz=-ux,count=Math.floor((len-4)/8.5),w=(len-4)/count;
+  for(const row of [0,1,2])for(const side of [-1,1])for(let k=0;k<count;k++){
+   const t=2+(k+.5)*w,off=side*(r.width/2+11.8+row*7.15);
+   const x=a.x+ux*t+nx*off,z=a.z+uz*t+nz*off,before=streetFronts.length;
+   addFront(x,z,side>0?-ux:ux,side>0?-uz:uz,w-.05,7.05,
+    Math.abs(ri*19+j*7+k+row*11),r);
+   if(streetFronts.length>before)streetFronts[streetFronts.length-1].back=true;
+  }
+ }
+}
 export function streetAt(x,z){
  if(z<104)return 'Strade di Firenze';
  if(Math.abs(x-bridge.x)<bridge.w/2&&Math.abs(z-bridge.z)<bridge.d/2)return 'Ponte Vecchio';
@@ -711,9 +738,9 @@ export function cityStand(x,z){
   }
   return p.kind!=='square'&&p.kind!=='marker'&&p.kind!=='bridge'&&near(x,z,p,.4);
  }))return false;
- // Keep exploration within the connected streets, squares and their sidewalks.
+ // The outer edge follows the planted boundary walls behind the blocks.
  return urbanPlazas.some(pl=>inPlaza(x,z,pl))||
-  roadBounds.some(r=>x>=r.minX-4&&x<=r.maxX+4&&z>=r.minZ-4&&z<=r.maxZ+4&&onRoad(x,z,r,6.2))||
+  roadBounds.some(r=>x>=r.minX-22&&x<=r.maxX+22&&z>=r.minZ-22&&z<=r.maxZ+22&&onRoad(x,z,r,23.8))||
   onBridge;
 }
 // A spawn must have room to move in every direction, including diagonals.
@@ -1010,7 +1037,7 @@ function cityBoundaries(b){
   if(len<5||r.name.startsWith('Ponte '))continue;
   const tx=dx/len,tz=dz/len,nx=tz,nz=-tx;
   for(let t=4;t<len-3;t+=7)for(const side of [-1,1]){
-   const off=r.width/2+25.8,x=a.x+tx*t+nx*side*off,z=a.z+tz*t+nz*side*off;
+   const off=r.width/2+24.1,x=a.x+tx*t+nx*side*off,z=a.z+tz*t+nz*side*off;
    if(z<120||z>1050||x< -150||x>1050)continue;
    if(lineDist(x,z,river.points)<river.width/2+7)continue;
    if(cityStand(x,z)||cityStand(x+tx*3,z+tz*3)||cityStand(x-tx*3,z-tz*3))continue;
@@ -1372,7 +1399,7 @@ function continuousFronts(b){
   m.box(q.w*.27,q.h+1.35,0,.53,1.5,.53,stone,3);
   // A shop opening and stone threshold face the street.
   const zz=q.d/2+.035;
-  if(q.seed%3===0||q.seed%5===0)shopDetails(m,q,zz);
+  if(!q.back&&(q.seed%3===0||q.seed%5===0))shopDetails(m,q,zz);
   else{
    m.box(0,1.35,zz,1.48,2.7,.12,[.30,.23,.15],16);
    m.box(0,2.76,zz+.03,1.82,.22,.20,stone,3);
@@ -1404,8 +1431,8 @@ function buildCity(b,only=null){
  for(let i=1;i<rp.length;i++){
   const a=rp[i-1],c=rp[i];
   // Fixed outer edges avoid seams at the ends of the segments.
-  b.quad([-160,groundY,a.z],[a.x-half,groundY,a.z],[c.x-half,groundY,c.z],[-160,groundY,c.z],[.32,.30,.24],17);
-  b.quad([a.x+half,groundY,a.z],[1100,groundY,a.z],[1100,groundY,c.z],[c.x+half,groundY,c.z],[.32,.30,.24],17);
+  b.quad([-160,groundY,a.z],[a.x-half,groundY,a.z],[c.x-half,groundY,c.z],[-160,groundY,c.z],[.43,.40,.34],58);
+  b.quad([a.x+half,groundY,a.z],[1100,groundY,a.z],[1100,groundY,c.z],[c.x+half,groundY,c.z],[.43,.40,.34],58);
   strip(a,c,-half,half,waterY,[.20,.34,.37],5);
   for(const side of [-1,1]){
    const ax=a.x+side*half,cx=c.x+side*half;
