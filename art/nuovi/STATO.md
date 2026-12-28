@@ -54,3 +54,4 @@ Nessuna.
 - 28_leone_vieri: salvato 28_leone_vieri.png, 1024×1536.
 - 29_addetto_alle_pulizie: salvato 29_addetto_alle_pulizie.png, 1024×1536.
 - 30_pendolare: salvato 30_pendolare.png, 1024×1536.
+- 31_studentessa: salvato 31_studentessa.png, 1024×1536.
