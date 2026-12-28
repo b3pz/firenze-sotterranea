@@ -109,3 +109,4 @@ Nessuna.
 - 92_ritratti_a.png disponibile, 1536x1024.
 - Claude: montate 88 e 89 (confraternita, pergamena, stendardi, libro). Continua con 90-113.
 - 93_ritratti_b.png disponibile, 1536x1024.
+- 94_ritratti_c.png disponibile, 1536x1024.
