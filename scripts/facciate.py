@@ -115,7 +115,7 @@ for i in range(4):
  wide.paste(p.resize((506,506),Image.LANCZOS),(3072+(i%2)*512+3,1024+(i//2)*512+3))
 signs=wide
 # colline (67): in alto il nero sfuma in trasparenza
-sk=sheet('67_cielo_e_sfondo.png').resize((1536,1024)).crop((0,465,1536,800))
+sk=sheet('67_cielo_e_sfondo.png').resize((1536,1024)).crop((0,590,1536,880))
 al=Image.new('L',sk.size,255)
 for y in range(70):ImageDraw.Draw(al).line([(0,y),(sk.width,y)],fill=int(255*y/70))
 sk.putalpha(al);b3=io.BytesIO();sk.resize((2048,512),Image.LANCZOS).save(b3,'WEBP',quality=86)
