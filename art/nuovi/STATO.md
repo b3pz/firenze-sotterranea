@@ -24,3 +24,4 @@ Nessuna.
 - 68_autobus: salvato 68_autobus.png. Quattro viste su bianco, ridimensionato a 1024²; scala delle viste frontali e laterali non perfettamente uniforme.
 - 69_palina: salvato 69_palina.png. Quattro viste su bianco, 1024²; palina, pensilina e panchina.
 - 70_finestrino: salvato 70_finestrino.png, interno 1536×1024 con finestrino bianco da sostituire.
+- 12_casa_fiorentina_b: salvata casa in intonaco rosso mattone, quattro prospetti 1024². Alcune gronde sfiorano il centro della griglia.
