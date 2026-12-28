@@ -94,3 +94,4 @@ Nessuna.
 - 54_fontana_del_nettuno.png disponibile, 1024×1024. Interpretazione con tunica e tridente. David 52 con drappo.
 - 55_cosimo_primo.png disponibile, 1024×1024.
 - 56_perseo.png disponibile, 1024×1024.
+- 57_ratto_delle_sabine.png disponibile, 1024×1024. Recuperate tutte e cinque le statue 52, 54–57 in quattro viste stilizzate con drappeggi dove necessario.
