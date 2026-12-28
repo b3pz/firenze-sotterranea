@@ -146,3 +146,12 @@ Stile come il resto del gioco. Niente sangue né corpi.
 78 Carrello d'archivio in legno e ferro con gradino (griglia 4x2, 1536x1024, su bianco): 8 viste, stessa scala.
 79 Oggetti dei sotterranei (griglia 4x2, 1536x1024, su bianco, visti di fronte): leggio con registro aperto; sedia con un fascicolo; telo di lino drappeggiato su un basso tavolo; lanterna a muro; pozzo asciutto; botte; cassa di documenti; faldone rosso.
 80 Superfici ripetibili (griglia 2x2, 1024x1024, riquadri pieni): lastricato umido; assito di legno consumato; muro di bozze di pietra; soffitto a volta in mattoni.
+
+## Lotto 13: sotterranei (capitoli III-IX)
+Stile come il resto del gioco. Niente sangue né corpi. Oggetti su bianco pieno, visti di fronte.
+81 Specchi (griglia 2x2, 1024x1024, su bianco): cornice dorata da parete con specchio scuro; cornice grande girevole su piedistallo, vuota al centro; donna di spalle con cappotto e nastro rosso al polso destro; la stessa di spalle col nastro al polso sinistro.
+82 Carta e custodia (griglia 2x2, 1024x1024, riquadri pieni): pile di copie alte fino al soffitto; muro di carta che chiude un passaggio; parete di cassette di sicurezza numerate; grata di ferro chiusa.
+83 Ombre senza volto (griglia 4x2, 1536x1024, su bianco): 8 figure scure in pose diverse (cammina, spinge un carrello, porta faldoni, indica, corre, si volta, ferma, firma).
+84 Arredi (griglia 4x2, 1536x1024, su bianco): leggio da biblioteca; banco di confronto con lampada; porta di legno chiusa; porta aperta sul buio; schedario a cassetti; torcia accesa appoggiata; fotografia in cornice (donna col cappotto, senza volto definito); cartella rossa.
+85 Chiostro (FACCIATE, griglia 2x2, 1024x1024, riquadri pieni): arcata con affresco sbiadito; arcata con Madonna senza volto; corridoio dipinto in prospettiva; muro liscio con colonne.
+86 Sala del ghiaccio (griglia 2x2, 1024x1024): parete di ghiaccio; blocco di ghiaccio con sagoma vuota; grande bilancia di ottone (su bianco); pavimento di ghiaccio (riquadro pieno).

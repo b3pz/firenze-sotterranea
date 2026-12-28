@@ -224,6 +224,9 @@ for i in range(8):
  p=h.crop(((i%4)*384,(i//4)*512,(i%4+1)*384,(i//4+1)*512));p=p.crop(p.getbbox())
  p=p.resize((round(p.width*.7),round(p.height*.7)),Image.LANCZOS)
  vita.paste(p,(1024+(i%4)*256+(256-p.width)//2,3656+(i//4)*220+218-p.height))
+# scaffalature d'archivio (77): 4 varianti 512x512 in colonna da x=1536
+sc=Image.open('art/nuovi/77_scaffalatura_archivio.png').convert('RGBA').resize((1024,1024),Image.LANCZOS)
+for i in range(4): vita.paste(sc.crop(((i%2)*512,(i//2)*512,(i%2+1)*512,(i//2+1)*512)),(1536,i*512))
 out=io.BytesIO();vita.save(out,'WEBP',quality=84)
 open('public/facade-sheets/vita.b64','w').write(base64.b64encode(out.getvalue()).decode())
 vita.save('/tmp/fsqa/vita.png')

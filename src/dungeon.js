@@ -5,7 +5,7 @@ export const COURT={x:1600,z:0,spawn:{x:1600,z:-7.6,yaw:0},shelter:{x:1605.4,z:2
 export const ARCHIVE={x:1700,z:0,spawn:{x:1700,z:-12,yaw:0},gap:{x:1701.9,z:4},
  cartStops:[-6,-1,4,8.5],correctStop:2,
  registers:[{x:1698.5,z:-8},{x:1698.5,z:0},{x:1698.5,z:8}],exit:{x:1700,z:12.4}};
-export const underground=x=>x>1550&&x<1750;
+export const underground=x=>x>1550&&x<2450;
 
 export function dungeonStand(x,z,state){
  if(x<1650){
@@ -86,6 +86,11 @@ function court(b,wallMat){
  }
 }
 
+// Un pannello di scaffale dipinto (77) lungo un muro: side +1 guarda verso -x, -1 verso +x.
+export function shelfPanel(b,x,side,z0,z1,y0,y1,k){
+ const v=(k%4)*512,uv=[1537/2048,(v+1)/4096,2047/2048,(v+511)/4096],a=side>0?z1:z0,c=side>0?z0:z1;
+ b.picture([x,y1,a],[x,y1,c],[x,y0,c],[x,y0,a],uv,91);
+}
 function archive(b){
  const x=ARCHIVE.x;
  b.box(x,-.12,0,6,.24,27,[.30,.25,.20],16);
@@ -95,18 +100,12 @@ function archive(b){
  for(const side of [-1,1]){
   const face=x+side*2.3;
   b.box(x+side*3.05,2.2,0,.2,4.5,27,WALL,3);
-  for(const y of [.15,1.05,1.95,2.85,3.75])b.box(x+side*2.6,y,0,.66,.07,26.4,WOOD,16);
-  for(let z=-13.2;z<=13.2;z+=2.2)b.box(face,2.1,z,.1,4.2,.12,WOOD,16);
-  // Faldoni, con un buco nello scaffale di destra all'altezza degli occhi.
-  let n=side>0?3:11;
-  for(const y of [.2,1.1,2,2.9])for(let z=-13;z<13;z+=.2){
-   n=(n*31+17)%97;
-   if(n%11===0)continue;
-   if(side>0&&y===2&&Math.abs(z-ARCHIVE.gap.z)<.55)continue;
-   const h=.52+(n%5)*.06,tone=[[.45,.36,.24],[.36,.22,.18],[.28,.31,.27],[.55,.47,.32]][n%4];
-   b.box(x+side*2.6,y+h/2,z,.5,h,.15,tone);
-   if(n%3===0)b.box(x+side*2.33,y+h*.62,z,.02,.1,.1,PAPER);
+  for(let i=0;i<12;i++)for(let row=0;row<2;row++){
+   const z0=-13.2+i*2.2;
+   shelfPanel(b,x+side*2.6,side,z0,z0+2.2,.1+row*2.1,2.2+row*2.1,i*3+row+(side>0?1:0));
   }
+  // il posto vuoto del faldone 06
+  if(side>0)b.box(x+2.55,2.0,ARCHIVE.gap.z,.04,.7,.8,[.03,.025,.02]);
  }
  plate(b,x+2.24,2.0,ARCHIVE.gap.z+.75,1,'05');
  plate(b,x+2.24,2.0,ARCHIVE.gap.z-.75,1,'07');
