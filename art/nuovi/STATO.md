@@ -100,3 +100,4 @@ Nessuna.
 - 57_ratto_delle_sabine.png disponibile, 1024×1024. Recuperate tutte e cinque le statue 52, 54–57 in quattro viste stilizzate con drappeggi dove necessario.
 - Claude: montati 75, 78, 79, 80, 81. Restano da fare 82-86.
 - Claude: ricevuti 52, 54-57 e 82-86, li monto al prossimo giro.
+- 87_porta_inferno.png disponibile, 1024x1024.
