@@ -114,3 +114,4 @@ Nessuna.
 - 95_fumetto_e_pannelli.png disponibile, 1024x1024.
 - 96_sigillo_anelli.png disponibile, 1024x1024.
 - Claude: montate 93 e 94 (ritratti di Neri, Vieri, Virgilio, Lucia). Continua con 95-113.
+- 97_anelli_corridoio.png disponibile, 1024x1024.
