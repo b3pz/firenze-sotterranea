@@ -1515,34 +1515,30 @@ export function cityEdges(){
 }
 function cityBoundaries(b){
  gasMesh(b);
- const box=(q,u0,u1,half,y0,y1,col,mat=3)=>{
-  const {x,z,tx,tz}=q,nx=-tz,nz=tx,at=(u,v,y)=>[x+tx*u+nx*v,y,z+tz*u+nz*v];
-  b.quad(at(u0,-half,y0),at(u1,-half,y0),at(u1,-half,y1),at(u0,-half,y1),col,mat);
-  b.quad(at(u1,half,y0),at(u0,half,y0),at(u0,half,y1),at(u1,half,y1),col,mat);
-  b.quad(at(u0,half,y0),at(u0,-half,y0),at(u0,-half,y1),at(u0,half,y1),col,mat);
-  b.quad(at(u1,-half,y0),at(u1,half,y0),at(u1,half,y1),at(u1,-half,y1),col,mat);
-  b.quad(at(u0,-half,y1),at(u1,-half,y1),at(u1,half,y1),at(u0,half,y1),col,mat);
- };
- const stone=[.66,.60,.49],dark=[.47,.43,.37],leafDark=[.17,.27,.13];
- // La siepe in cotto è il disegno vero (lo stesso delle fioriere), montato sui quattro lati di un cassone.
- const uv=cell(2,4,3),mat=45;
- // Spalletta continua sulle due sponde: zoccolo, colonnini e parapetto, aperta solo al Ponte Vecchio.
- for(const side of [-1,1])for(let z=106;z<1098;z+=2){
+ // Spalletta continua sulle due sponde (disegno 137), aperta solo al Ponte Vecchio.
+ const wall=signUV(1024,512,1536,512),cap=signUV(0,1792,1024,256);
+ for(const side of [-1,1])for(let z=106;z<1096;z+=3){
   const bank=v=>riverX(v)+side*(river.width/2+.22);
-  if(Math.abs(z+1-bridge.z)<bridge.d/2+1)continue;
-  const dx=bank(z+2)-bank(z),len=Math.hypot(dx,2),q={x:(bank(z)+bank(z+2))/2,z:z+1,tx:dx/len,tz:2/len};
-  box(q,-len/2,len/2,.24,-.08,.2,dark,0);
-  for(const u of [-.66,0,.66])box(q,u*len/2-.09,u*len/2+.09,.09,.2,.84,stone,0);
-  box(q,-len/2-.01,len/2+.01,.2,.84,1.02,stone,0);
+  if(Math.abs(z+1.5-bridge.z)<bridge.d/2+1.5)continue;
+  const x0=bank(z),x1=bank(z+3),len=Math.hypot(x1-x0,3),nx=-3/len*.2,nz=(x1-x0)/len*.2;
+  const at=(s,o,y)=>[(s?x1:x0)+nx*o,y,(s?z+3:z)+nz*o];
+  for(const o of [-1,1])b.picture(at(o>0?1:0,o,1.02),at(o>0?0:1,o,1.02),at(o>0?0:1,o,-.08),at(o>0?1:0,o,-.08),wall,86);
+  b.picture(at(0,-1.25,1.03),at(1,-1.25,1.03),at(1,1.25,1.03),at(0,1.25,1.03),cap,86);
  }
+ // Ai limiti della città (disegni 138): siepi, fioriere, transenne sulle strade e bancarelle chiuse al mercato.
+ const kinds=[{w:1.3,h:.95,d:.44,top:[.19,.28,.12]},{w:1.3,h:.86,d:.46,top:[.30,.36,.16]},{w:1.3,h:1.15,d:.4},{w:1.55,h:1.2,d:.6,top:[.80,.73,.58]}];
+ const market=cityPlaces.find(p=>p.name==='San Lorenzo');
  let last=[];
  for(const q of cityEdges()){
   const {x,z,tx,tz}=q,nx=-tz,nz=tx;
   if(last.some(o=>Math.hypot(o.x-x,o.z-z)<1.25))continue;last.push(q);
-  const at=(u,v,y)=>[x+tx*u+nx*v,y,z+tz*u+nz*v];
-  const side=(u0,v0,u1,v1)=>b.picture(at(u0,v0,1.08),at(u1,v1,1.08),at(u1,v1,0),at(u0,v0,0),uv,mat);
-  side(-.85,-.24,.85,-.24);side(.85,.24,-.85,.24);side(-.72,-.3,-.72,.3);side(.72,.3,.72,-.3);
-  box(q,-.66,.66,.18,0,.42,leafDark,0);
+  const kind=onCarriage(x,z,3.5)?2:Math.hypot(x-market.x,z-market.z)<34?3:openPlazas.some(pl=>pl.points.some(([a,c])=>Math.hypot(x-a,z-c)<16))?1:0;
+  const {w,h,d,top}=kinds[kind],at=(u,v,y)=>[x+tx*u+nx*v,y,z+tz*u+nz*v];
+  const front=signUV(1024+kind*512+2,1794,252,252),end=signUV(1024+kind*512+258,1794,252,252);
+  const side=(u0,v0,u1,v1,uv)=>b.picture(at(u0,v0,h),at(u1,v1,h),at(u1,v1,0),at(u0,v0,0),uv,86);
+  side(-w/2,-d/2,w/2,-d/2,front);side(w/2,d/2,-w/2,d/2,front);
+  side(-w/2,d/2,-w/2,-d/2,end);side(w/2,-d/2,w/2,d/2,end);
+  if(top){const y=kind===3?h*.86:h*.66;b.quad(at(-w/2+.08,-d/2+.04,y),at(w/2-.08,-d/2+.04,y),at(w/2-.08,d/2-.04,y),at(-w/2+.08,d/2-.04,y),top,0);}
  }
 }
 // Painted street signs use the same world coordinates in both lighting modes.

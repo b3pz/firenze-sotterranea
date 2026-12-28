@@ -200,6 +200,18 @@ def buca(foglio,box,soglia=238,scarto=14):
  a[togli,3]=0
  foglio.paste(Image.fromarray(a),box[:2])
 buca(signs,(3072,0,4096,1024));buca(signs,(512,3584,2560,4096))
+# spalletta (137) e limiti della città (138): fascia libera del foglio dei segni
+muro=Image.open('art/nuovi/137_spalletta_arno.png').convert('RGBA');h=muro.height//2
+signs.paste(muro.crop((0,0,muro.width,h)).resize((1536,512),Image.LANCZOS),(1024,512))
+signs.paste(muro.crop((0,h,muro.width,muro.height)).resize((1024,256),Image.LANCZOS),(0,1792))
+lim=Image.open('art/nuovi/138_limiti_4_viste.png').convert('RGBA')
+for r in range(4):
+ for c in range(2):
+  p=lim.crop((c*384,r*512,(c+1)*384,(r+1)*512))
+  for s in ((0,0),(383,0),(0,511),(383,511),(192,0),(192,511)):
+   if p.getpixel(s)[3] and min(p.getpixel(s)[:3])>232: ImageDraw.floodfill(p,s,(0,0,0,0),thresh=30)
+  p=p.crop(p.getchannel('A').point(lambda v:255 if v>20 else 0).getbbox())
+  signs.paste(p.resize((252,252),Image.LANCZOS),(1024+(r*2+c)*256+2,1794))
 b2=io.BytesIO();signs.save(b2,'WEBP',quality=88)
 open('public/facade-sheets/segni.b64','w').write(base64.b64encode(b2.getvalue()).decode())
 signs.save('/tmp/fsqa/segni.png')
