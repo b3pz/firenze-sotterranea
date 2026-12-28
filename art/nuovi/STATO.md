@@ -42,3 +42,4 @@ Nessuna.
 - 53_marzocco: salvato 53_marzocco.png, 1024×1024.
 - 54 Fontana del Nettuno: generazione bloccata dal filtro immagini; nessun file salvato. Come per il 52, serve un disegno o riferimento utilizzabile.
 - 55 55_cosimo_primo: generazione bloccata dal filtro immagini, asset non salvato.
+- 56 56_perseo: generazione bloccata dal filtro immagini, asset non salvato.
