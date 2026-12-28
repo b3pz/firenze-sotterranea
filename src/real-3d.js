@@ -1,5 +1,5 @@
 import {bounds as actorBounds} from './actor-bounds.js';
-import {busStops,buildStation,Mesh,stationStand,cityPlaces,cityBlocks,streetFronts,streetAt,river,landmarkMesh,cityLifeMesh,cityStreets,cityWalkers,urbanPlazas,roadMode,safeSpawn,cityStand,cityExtras,shopEntrances,stationShopEntrances,shopRoomStand} from './geometry.js';
+import {busStops,buildStation,Mesh,stationStand,cityPlaces,cityBlocks,streetFronts,streetAt,river,landmarkMesh,cityLifeMesh,cityStreets,cityWalkers,urbanPlazas,roadMode,safeSpawn,cityStand,cityExtras,shopEntrances,stationShopEntrances,shopRoomStand,onCarriage,riverX} from './geometry.js';
 import {COURT,ARCHIVE,underground,dungeonStand,newPresence,stepPresence,dungeonDynamic} from './dungeon.js';
 import {CASE,INQUIRY_NOTES,pendingStep,ready} from './inquiry.js';
 import {speaker,inventory} from './inventory.js';
@@ -54,6 +54,72 @@ document.addEventListener('visibilitychange',()=>{
  if(!audio)return;
  if(document.hidden)audio.suspend().catch(()=>{});else if(soundOn)audio.resume().catch(()=>{});
 });
+
+// Atmosfera: ora del giorno legata ai capitoli, dissolvenze, passi, campane e Arno.
+let nightChoice=null,riverGain=null,walked=0,lastStep=null,lastBell=-20000,guideFrom=null;
+const layer=(id,css,after=canvas)=>{const el=document.createElement('div');el.id=id;el.style.cssText=css;after.after(el);return el;};
+const full='position:fixed;inset:0;pointer-events:none;';
+const tint=layer('tint',full+'mix-blend-mode:multiply;transition:background 2s');
+const fade=layer('fade',full+'background:#0b0a0a;opacity:0',tint);
+const dayPhase=()=>{const n=stage<3?1:nextChapter();return n<=2?'mattina':n<=4?'pomeriggio':n<=6?'tramonto':n<=9?'notte':'alba';};
+function noiseBurst(freq,type,gain,dur,delay=0){
+ const t=audio.currentTime+delay,n=Math.ceil(audio.sampleRate*dur),buf=audio.createBuffer(1,n,audio.sampleRate),d=buf.getChannelData(0);
+ for(let i=0;i<n;i++)d[i]=(Math.random()*2-1)*(1-i/n)**3;
+ const src=audio.createBufferSource(),f=audio.createBiquadFilter(),g=audio.createGain();
+ src.buffer=buf;f.type=type;f.frequency.value=freq;g.gain.value=gain;src.connect(f);f.connect(g);g.connect(master);src.start(t);
+}
+// Tre rintocchi, più forti quanto più si è vicini alla cupola.
+function bells(volume){
+ for(let k=0;k<3;k++)for(const [f,a] of [[196,1],[392,.6],[466,.35],[784,.18]]){
+  const t=audio.currentTime+k*1.35,o=audio.createOscillator(),g=audio.createGain();o.type='sine';o.frequency.value=f;
+  g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.09*a*volume,t+.02);g.gain.exponentialRampToValueAtTime(.0001,t+2.4);
+  o.connect(g);g.connect(master);o.start(t);o.stop(t+2.5);
+ }
+}
+function atmosphere(t){
+ const below=underground(p.x),phase=dayPhase();
+ night=nightChoice??phase==='notte';
+ tint.style.background=below||night||insideShop?'transparent':phase==='tramonto'?'#ffb877':phase==='alba'?'#ffd9c4':phase==='pomeriggio'?'#fff0d4':'transparent';
+ // Un salto di posizione (scale, botteghe, autobus) passa da una dissolvenza.
+ const moved=lastStep?Math.hypot(p.x-lastStep.x,p.z-lastStep.z):0;lastStep={x:p.x,z:p.z};
+ if(moved>6){
+  fade.style.transition='none';fade.style.opacity='1';
+  requestAnimationFrame(()=>requestAnimationFrame(()=>{fade.style.transition='opacity .8s';fade.style.opacity='0';}));
+ }
+ guide(moved);
+ if(!audio||!soundOn||audio.state!=='running')return;
+ if(!paused&&moved<6&&(walked+=moved)>.85){
+  walked=0;
+  if(below||insideShop){noiseBurst(520,'lowpass',.9,.09);noiseBurst(420,'lowpass',.3,.09,.13);}
+  else if(p.z>=130&&onCarriage(p.x,p.z))noiseBurst(850,'lowpass',.55,.07);
+  else noiseBurst(1700,'bandpass',.8,.05);
+ }
+ if(!riverGain){
+  const n=audio.sampleRate*2,buf=audio.createBuffer(1,n,audio.sampleRate),d=buf.getChannelData(0);
+  for(let i=0;i<n;i++)d[i]=Math.random()*2-1;
+  const src=audio.createBufferSource(),f=audio.createBiquadFilter();src.buffer=buf;src.loop=true;f.type='bandpass';f.frequency.value=480;f.Q.value=.6;
+  riverGain=audio.createGain();riverGain.gain.value=0;src.connect(f);f.connect(riverGain);riverGain.connect(master);src.start();
+ }
+ const bank=Math.abs(p.x-riverX(p.z))-river.width/2,water=below||p.z<106?0:Math.max(0,1-Math.max(0,bank)/28);
+ riverGain.gain.setTargetAtTime(water*.3*(.8+.2*Math.sin(t/700)),audio.currentTime,.4);
+ const duomo=cityPlaces.find(q=>q.name==='Duomo'),far=Math.hypot(p.x-duomo.x,p.z-duomo.z);
+ if(!paused&&!below&&far<110&&t-lastBell>40000){lastBell=t;bells(1-far/140);}
+}
+// Guida ai comandi, solo la prima volta: sparisce camminando o toccandola.
+let guideBox=null;
+function guide(moved){
+ let seen=false;try{seen=!!localStorage.getItem('sesta-guida');}catch{}
+ const done=()=>{guideBox?.remove();guideBox=null;guideFrom=-1;try{localStorage.setItem('sesta-guida','1');}catch{}};
+ if(guideFrom===-1||seen)return;
+ if(paused)return;
+ if(!guideBox){
+  const touch=matchMedia('(pointer:coarse)').matches;
+  guideBox=layer('guide','position:fixed;left:50%;top:24%;transform:translateX(-50%);width:min(88vw,360px);background:#25211eee;border:1px solid #917858;border-radius:12px;padding:14px 18px;font-size:14px;line-height:1.55;white-space:pre-line;z-index:3;cursor:pointer',fade);
+  guideBox.textContent=(touch?'Muoviti con le frecce a sinistra\nTrascina il dito per guardarti intorno\nIl tasto con la mano serve per agire':'Muoviti con W A S D (Maiusc per correre)\nTrascina il mouse o usa le frecce per guardare\nSpazio per agire')+'\nApri la mappa e tocca un punto: la linea ti ci porta\n\nTocca qui per chiudere';
+  guideBox.onclick=done;guideFrom=0;
+ }
+ if(moved<6&&(guideFrom+=moved)>14)done();
+}
 
 // Illustrazione a tutta larghezza per il prossimo dialogo.
 let nextScene=null;
@@ -732,7 +798,7 @@ $('#mapBtn').onclick=toggleMap;$('#mapClose').onclick=toggleMap;$('#radarButton'
 canvas.tabIndex=0;
 $('#act').onclick=interact;
 function toggleNight(){
- night=!night;
+ night=!night;nightChoice=night;
  $('#nightBtn').textContent=night?'Torna al giorno':'Anteprima notte';
  $('#menu').open=false;
  $('#nightBtn').setAttribute('aria-pressed',String(night));
@@ -1293,6 +1359,7 @@ try{
  function frame(t){
   let dt=Math.min(.04,(t-last)/1000||0);last=t;
   underTick(dt,t);
+  atmosphere(t);
   if(!paused&&!mapOpen){
    let down=k=>keys.has(k)?1:0;
    p.yaw+=(down('arrowright')-down('arrowleft'))*dt*1.7;
@@ -1334,7 +1401,7 @@ try{
   const action=/^Spazio/.test(goal.textContent)?goal.textContent.replace(/^Spazio( · | )/,''):'';
   if(action)goal.textContent=objective;
   if($('#prompt').dataset.t!==action){$('#prompt').dataset.t=action;$('#promptText').textContent=action;$('#prompt').hidden=!action;}
-  if(night&&!underground(p.x))$('#zone').textContent=$('#zone').textContent.replace(/ · \d\d:\d\d/,'')+' · Anteprima notte';
+  if(!underground(p.x)&&p.z>=104&&dayPhase()!=='mattina'||night&&!underground(p.x))$('#zone').textContent+=' · '+(night?'notte':dayPhase());
   requestAnimationFrame(frame);
  }
  const requestedZone=new URLSearchParams(location.search).get('zona');
