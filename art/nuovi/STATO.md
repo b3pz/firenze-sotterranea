@@ -157,3 +157,4 @@ Nessuna.
 - 124_cappelle_medicee.png disponibile, 2048×2048, quattro prospetti con cupola in cotto.
 - 125_santissima_annunziata.png disponibile, 2048×2048, quattro prospetti con portico frontale.
 - 126_arredo_nitido.png disponibile, 2048×2048, otto oggetti su bianco riallineati in celle 512×1024.
+- 127_foto_lampione.png disponibile, 1536×1024, fotografia illustrata di Andrea di spalle al palazzo.
