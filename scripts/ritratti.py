@@ -48,6 +48,9 @@ for s,n in enumerate(('116_informatori_a','117_informatori_b')):
    if v==0:
     q=soggetto(f.crop((0,r*ch,cw,(r+1)*ch)));lato=round(q.height*.34);cx=q.width//2
     ritratti['inf%d'%who]=uri(q.crop((cx-lato//2,0,cx+lato//2,lato)).resize((192,192),Image.LANCZOS))
+# i busti dedicati (118) sostituiscono quelli ritagliati
+bu=apri('118_ritratti_informatori');bw,bh=bu.width//4,bu.height//2
+for i in range(8):ritratti['inf%d'%i]=uri(soggetto(bu.crop(((i%4)*bw,(i//4)*bh,(i%4+1)*bw,(i//4+1)*bh))).resize((192,192),Image.LANCZOS))
 gente.save('/tmp/fsqa/gente.png')
 buf=io.BytesIO();gente.save(buf,'WEBP',quality=86)
 open('src/ui-art.js','w').write('// Generato da scripts/ritratti.py\nexport const PORTRAITS='+json.dumps(ritratti)+';\nexport const ICONS='+json.dumps(icone)+';\nexport const INFORMANTS_ART="data:image/webp;base64,'+base64.b64encode(buf.getvalue()).decode()+'";\n')

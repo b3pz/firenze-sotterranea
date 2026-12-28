@@ -326,6 +326,26 @@ out=io.BytesIO();arredi.save(out,'WEBP',quality=85)
 open('public/facade-sheets/arredi.b64','w').write(base64.b64encode(out.getvalue()).decode())
 arredi.save('/tmp/fsqa/arredi.png')
 
+# leggio, schedario e pozzo da quattro lati (119, righe 2-4): fascia in basso, atlante alto il doppio
+alto=Image.new('RGBA',(2048,4096),(0,0,0,0));alto.paste(arredi,(0,0));arredi=alto
+m=arte('119_arredi_4_lati').convert('RGBA');cw,ch=m.width//4,m.height//4
+def lato(r,v):
+ c=m.crop((v*cw,r*ch,(v+1)*cw,(r+1)*ch))
+ for xy in [(x,y) for x in range(0,cw,8) for y in (0,ch-1)]+[(x,y) for y in range(0,ch,8) for x in (0,cw-1)]:
+  if min(c.getpixel(xy)[:3])>236 and c.getpixel(xy)[3]:ImageDraw.floodfill(c,xy,(255,255,255,0),thresh=28)
+ if r==3 or (r==1 and v in (1,3)):  # il libro di fronte ha pagine bianche, da non bucare
+  # i vuoti chiusi (traforo del leggio, arco del pozzo) stanno nella metà alta: in basso restano i riflessi della pietra
+  su=c.crop((0,0,cw,int(ch*.55)));su.putdata([(a,b,d,0 if min(a,b,d)>236 else e) for a,b,d,e in su.getdata()]);c.paste(su,(0,0))
+ return c.crop(c.getchannel('A').point(lambda v:255 if v>40 else 0).getbbox())
+for riga,r in enumerate((1,2,3)):
+ viste=[lato(r,v) for v in range(4)]
+ k=min(500/max(v.height for v in viste),378/max(v.width for v in viste))
+ print('119 riga',r,'altezza in cella',round(max(v.height for v in viste)*k))
+ for v,p in enumerate(viste):
+  p=p.resize((round(p.width*k),round(p.height*k)),Image.LANCZOS)
+  p.putalpha(p.getchannel('A').filter(ImageFilter.MinFilter(3)))
+  arredi.alpha_composite(p,(v*384+(384-p.width)//2,2048+riga*512+508-p.height))
+
 # icone degli oggetti da raccogliere (90) nel terzo atlante, 8 per riga da 128
 im=arte('90_icone_oggetti_a');w=im.width//4
 for i in range(16):

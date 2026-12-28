@@ -1,7 +1,7 @@
 // Capitoli III-IX: stanze, enigmi, dialoghi e finali.
 import {iconFor} from './inventory.js';
 import {traceBeam,newJigsaw,jigsawSolved,wheelsMatch,crafted,aligned} from './mechanics.js';
-import {cuv,auv,ART,billboard,decal,smooth,panels,figure,furniture,shelfPanel,vUV,floorTiles,roomTiles,sprite,thing,cartSprite} from './dungeon.js';
+import {cuv,auv,ART,billboard,decal,smooth,panels,figure,furniture,shelfPanel,vUV,floorTiles,roomTiles,sprite,thing,cartSprite,turned} from './dungeon.js';
 // La logica parla con il gioco solo attraverso G (say, ask, note, has, chime, finish, end).
 
 export const NOTES={
@@ -263,7 +263,7 @@ export function chapterDynamic(b,eye,st,time){
   for(const side of [-1,1])for(let z=-8;z<=8;z+=4)figure(b,eye,x+side*4.9,z+.9,2.4,2.6,cuv(3584,1024,512,512));
   figure(b,eye,x+p.scales[0],p.scales[1]+1,3.6,3.6,cuv(3072,1536,512,512));
  }
- if(n===8)figure(b,eye,x+p.catalog[0],p.catalog[1],1.1,1.45,furniture(4));
+ if(n===8)turned(b,eye,x+p.catalog[0],p.catalog[1],1.75,1,Math.PI/2);
  if(n===3){
   for(const m of st.mirrors){
    // senza vetro resta la cornice vuota (81); col vetro si vede lo specchio girevole (100) dal lato giusto
@@ -307,7 +307,7 @@ export function chapterDynamic(b,eye,st,time){
    billboard(b,eye,x,tz,4.4,4.2,ART.ombra(Math.floor(time*8)%8));
   }
  }else if(n===7){
-  for(const [px,pz] of p.lecterns)sprite(b,eye,x+px,0,pz,.95,1.3,thing(0));
+  for(const [px,pz] of p.lecterns)turned(b,eye,x+px,pz,1.35,0,Math.atan2(-px,-.001));
  }else if(n===8){
   const [wx,wz]=p.wall;
   if(st.torch){

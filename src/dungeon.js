@@ -100,7 +100,7 @@ export function figure(b,eye,x,z,w,h,uv,y=0){
 // Arredi (84): 0 leggio, 1 banco con lampada, 2 porta chiusa, 3 porta aperta, 4 schedario, 5 torcia, 6 fotografia, 7 cartella rossa.
 export const furniture=i=>cuv(1536+(i%4)*384,2048+Math.floor(i/4)*512,384,512);
 // Terzo atlante (arredi 105-112), materiale 93.
-export const auv=(x,y,w,h)=>[(x+1)/2048,(y+1)/2048,(x+w-1)/2048,(y+h-1)/2048];
+export const auv=(x,y,w,h)=>[(x+1)/2048,(y+1)/4096,(x+w-1)/2048,(y+h-1)/4096];
 export const ART={
  banco:auv(0,0,256,256),cassettaChiusa:auv(256,0,256,256),cassettaAperta:auv(512,0,256,256),
  porta:auv(1024,0,256,256),portaAperta:auv(1280,0,256,256),telo:auv(1536,0,256,256),lanternaCorte:auv(1792,0,256,256),
@@ -116,6 +116,11 @@ export function billboard(b,eye,x,z,w,h,uv,y=0){
  const l=Math.hypot(eye.x-x,eye.z-z)||1,ux=(eye.z-z)/l*w/2,uz=-(eye.x-x)/l*w/2;
  b.picture([x-ux,y+h,z-uz],[x+ux,y+h,z+uz],[x+ux,y,z+uz],[x-ux,y,z-uz],uv,93);
  if(y<.2&&h>.6)shadow(b,x,z,w);
+}
+// Arredi da quattro lati (119): riga 0 leggio, 1 schedario, 2 pozzo; facing è la direzione del davanti.
+export function turned(b,eye,x,z,h,row,facing=0,y=0){
+ const q=((Math.round((Math.atan2(eye.x-x,eye.z-z)-facing)/(Math.PI/2))%4)+4)%4;
+ billboard(b,eye,x,z,h*.75,h,auv([0,3,2,1][q]*384,2048+row*512,384,512),y);
 }
 // Ombra di contatto: un'ellisse retinata sotto i piedi di chi sta a terra.
 export const shadow=(b,x,z,w)=>b.oval(x,.011,z,w*.36,.004,w*.24,[0,0,0],97);
@@ -195,7 +200,7 @@ export function buildDungeon(b,wallMat){court(b,wallMat);archive(b);}
 export function dungeonDynamic(b,eye,state,time){
  if(eye.x<1650){
   const x=COURT.x,sc=COURT.scene;
-  sprite(b,eye,x-4.6,0,-3,2,1.5,thing(4));sprite(b,eye,x-6,0,6,.9,1.25,thing(5));
+  turned(b,eye,x-4.6,-3,2.15,2,Math.PI/2);sprite(b,eye,x-6,0,6,.9,1.25,thing(5));
   sprite(b,eye,x-5.1,0,6.8,1.1,1,thing(6));sprite(b,eye,x+5.8,0,-6.6,1.1,1,thing(6));
   sprite(b,eye,sc.x+1.7,0,sc.z+.3,.8,1.45,thing(1));
   const d=COURT.door;
@@ -217,7 +222,7 @@ export function dungeonDynamic(b,eye,state,time){
   return;
  }
  const cz=ARCHIVE.cartStops[state.cart],cx=ARCHIVE.x+1.38;
- for(const r of ARCHIVE.registers)sprite(b,eye,r.x,0,r.z,.95,1.3,thing(0));
+ for(const r of ARCHIVE.registers)turned(b,eye,r.x,r.z,1.35,0,Math.atan2(ARCHIVE.x-r.x,-.001));
  cartSprite(b,eye,cx,cz);
  if(state.cart===ARCHIVE.correctStop&&!state.taken){
   {const fx=ARCHIVE.x+2.24,fz=ARCHIVE.gap.z;b.picture([fx,2.75,fz+.36],[fx,2.75,fz-.36],[fx,1.95,fz-.36],[fx,1.95,fz+.36],ART.inventari(3),93);}
