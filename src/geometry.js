@@ -634,6 +634,7 @@ export function streetAt(x,z){
  if(Math.abs(x-santaBridge.x)<santaBridge.w/2&&Math.abs(z-santaBridge.z)<santaBridge.d/2)return 'Ponte Santa Trinita';
  return cityStreets.reduce((best,r)=>onRoad(x,z,r,2)&&(!best||lineDist(x,z,r.points)<lineDist(x,z,best.points))?r:best,null)?.name||'Centro storico';
 }
+const marketStalls=[];
 const signoriaPalace=cityPlaces.find(p=>p.name==='Palazzo Vecchio');
 const signoriaProps=[
  {dx:-7,dz:-17,type:0,r:1.05},
@@ -652,6 +653,7 @@ export function cityStand(x,z){
  const onBridge=(Math.abs(z-bridge.z)<bridge.d/2&&Math.abs(x-bridge.x)<bridge.w/2+12)||
   (Math.abs(z-santaBridge.z)<santaBridge.d/2&&Math.abs(x-santaBridge.x)<santaBridge.w/2+3);
  if(lineDist(x,z,river.points)<river.width/2&&!onBridge)return false;
+ if(marketStalls.some(p=>Math.abs(x-p.x)<p.w/2+.24&&Math.abs(z-p.z)<p.d/2+.24))return false;
  if(signoriaStatues.some(p=>Math.hypot(x-p.x,z-p.z)<p.r+.35))return false;
  if(cityBlocks.some(p=>near(x,z,p,.72)))return false;
  if(streetFronts.some(q=>{
@@ -684,7 +686,7 @@ export function cityStand(x,z){
  // Keep exploration within the connected streets, squares and their sidewalks.
  return urbanPlazas.some(pl=>inPlaza(x,z,pl))||
   roadBounds.some(r=>x>=r.minX-4&&x<=r.maxX+4&&z>=r.minZ-4&&z<=r.maxZ+4&&onRoad(x,z,r,6.2))||
-  cityPlaces.some(p=>near(x,z,p,p.kind==='square'?5:4))||onBridge;
+  onBridge;
 }
 // A spawn must have room to move in every direction, including diagonals.
 // Station storefronts are reached from the concourse, clear of the seats.
@@ -1324,7 +1326,7 @@ function continuousFronts(b){
 }
 function buildCity(b,only=null){
  if(!only){
-  cityBoundaries(b);citySigns(b);squareDetails(b);streetFurnishings(b);fixedCityArt(b);continuousFronts(b);
+  cityBoundaries(b);citySigns(b);squareDetails(b);streetFurnishings(b);fixedCityArt(b);continuousFronts(b);marketScene(b);
   for(const q of shopEntrances){
    const ax=q.axis==='x',xx=q.x-(ax?q.sign*.80:0),zz=q.z-(!ax?q.sign*.80:0);
    b.box(xx,2.9,zz,ax?.95:2.7,.18,ax?2.7:.95,[.35,.29,.19],16);
@@ -1684,3 +1686,55 @@ function buildCity(b,only=null){
  }
 }
 export function landmarkMesh(name){const b=new Mesh();buildCity(b,name);return b.data();}
+
+// Market tables sit at the edge of selected squares, leaving the central
+// pedestrian routes and monuments clear. Each has a fixed merchant position.
+for(const name of ['Piazza della Repubblica','Santissima Annunziata','Piazzetta del Giglio']){
+ const pl=urbanPlazas.find(p=>p.name===name);
+ if(!pl)continue;
+ const xs=pl.points.map(p=>p[0]),zs=pl.points.map(p=>p[1]);
+ const x0=Math.min(...xs),x1=Math.max(...xs),z0=Math.min(...zs),z1=Math.max(...zs);
+ for(const t of [.22,.50,.78]){
+  const x=x0+(x1-x0)*t,z=z0+2.2;
+  const w=2.1,d=1.35;
+  if(!cityStand(x,z)||!cityStand(x-w/2,z)||!cityStand(x+w/2,z)||!cityStand(x,z-1.6))continue;
+  marketStalls.push({x,z,w,d,type:marketStalls.length%3,merchant:{x,z:z-1.35}});
+ }
+}
+export {marketStalls};
+function marketScene(b){
+ const colors=[[.51,.19,.15],[.19,.36,.25],[.26,.33,.46]],cream=[.79,.67,.46],wood=[.39,.24,.13];
+ for(const p of marketStalls){
+  const {x,z,w,d,type}=p,col=colors[type];
+  b.box(x,.80,z,w,.14,d,wood,16);
+  for(const dx of [-w/2+.1,w/2-.1])for(const dz of [-d/2+.1,d/2-.1]){
+   b.box(x+dx,1.08,z+dz,.065,2.1,.065,wood,16);
+  }
+  for(let j=0;j<10;j++){
+   const l=x-w/2-.14+j*(w+.28)/10,r=l+(w+.28)/10,c=j%2?col:cream;
+   b.quad([l,2.36,z-d/2-.16],[r,2.36,z-d/2-.16],[r,2.10,z+d/2+.18],[l,2.10,z+d/2+.18],c,16);
+   b.quad([l,2.10,z+d/2+.18],[r,2.10,z+d/2+.18],[r,1.89,z+d/2+.18],[l,1.89,z+d/2+.18],c,16);
+  }
+  for(let j=0;j<3;j++){
+   const xx=x+(j-1)*.64;
+   b.box(xx,.96,z,.57,.21,.92,wood,16);
+   for(let a=0;a<3;a++)for(let k=0;k<4;k++){
+    const c=type===0?[.68,.22,.11]:type===1?[.39,.49,.15]:[.79,.47,.12];
+    b.oval(xx+(a-1)*.15,1.10,z+(k-1.5)*.19,.075,.075,.075,c);
+   }
+  }
+ }
+}
+export function sceneWalkers(time,eye){
+ const out=cityWalkers(time,eye);
+ for(const [i,[x,base,range]] of [[2.3,-4,5],[-.7,3,5],[-6.7,-23,14],[-11.5,-25,15],[-16.3,-24,14],[-2,18,8],[-3,28,8],[-5,43,3],[2,62,7]].entries()){
+  const phase=time*.23+i*1.7,z=base+Math.sin(phase)*range;
+  if(stationStand(x,z)&&Math.hypot(eye.x-x,eye.z-z)<45)
+   out.push({x,z,heading:Math.cos(phase)>0?0:Math.PI,type:i%4,step:time*5+i,walking:true});
+ }
+ for(const p of marketStalls){
+  if(Math.hypot(eye.x-p.merchant.x,eye.z-p.merchant.z)<55)
+   out.push({...p.merchant,heading:0,type:p.type,step:0,walking:false});
+ }
+ return out;
+}
