@@ -34,3 +34,24 @@ for i,v in enumerate(ritratti.values()):sheet.paste(Image.open(io.BytesIO(base64
 for i,v in enumerate(icone.values()):
  t=Image.open(io.BytesIO(base64.b64decode(v.split(',')[1]))).convert('RGBA');sheet.alpha_composite(t,((i%8)*96,192+(i//8)*96))
 sheet.convert('RGB').save('/tmp/fsqa/ritratti.jpg')
+
+# Fumetto, targhetta, pannello, casella (95) e sigillo ad anelli (96)
+def taglia(im):
+ im=im.convert('RGBA');w,h=im.size
+ for xy in [(x,y) for x in range(0,w,8) for y in (0,h-1)]+[(x,y) for y in range(0,h,8) for x in (0,w-1)]:
+  if min(im.getpixel(xy)[:3])>238 and im.getpixel(xy)[3]:ImageDraw.floodfill(im,xy,(255,255,255,0),thresh=30)
+ return im.crop(im.getbbox())
+def png(im,q=86):
+ buf=io.BytesIO();im.save(buf,'WEBP',quality=q);return 'data:image/webp;base64,'+base64.b64encode(buf.getvalue()).decode()
+p=apri('95_fumetto_e_pannelli')
+pezzi=[taglia(p.crop(((i%2)*512,(i//2)*512,(i%2+1)*512,(i//2+1)*512))) for i in range(4)]
+# il fumetto si allarga: si toglie il giglio in cima, copiando un tratto di bordo liscio
+f=pezzi[0];w,h=f.size;x0,x1,alto=int(w*.19),int(w*.34),int(h*.24);liscio=f.crop((x0,0,x1,alto))
+x=x1;n=0
+while x<int(w*.70):
+ pezzo=liscio if n%2 else liscio.transpose(Image.FLIP_LEFT_RIGHT);f.paste(pezzo,(x,0));x+=liscio.width;n+=1
+ui={'balloon':png(f),'plate':png(pezzi[1]),'panel':png(pezzi[2]),'slot':png(pezzi[3].resize((160,160),Image.LANCZOS))}
+s=taglia(apri('96_sigillo_anelli')).resize((512,512),Image.LANCZOS);ui['seal']=png(s,88)
+open('src/ui-art.js','a').write('export const UI_ART='+json.dumps(ui)+';\n')
+print({k:len(v) for k,v in ui.items()},[x.size for x in pezzi])
+f.save('/tmp/fsqa/balloon.png')

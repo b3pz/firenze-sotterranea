@@ -1,4 +1,5 @@
 // Pannelli da manipolare con dito o mouse. Lo stato vive nella stanza: chiudendo non si perde nulla.
+import {UI_ART} from './ui-art.js';
 import {placePiece,turnPiece,spin,addPart,nudge,aligned} from './mechanics.js';
 
 const node=(tag,props={},parent)=>{const e=document.createElement(tag);Object.assign(e,props);if(parent)parent.appendChild(e);return e;};
@@ -124,7 +125,7 @@ function trace(box,cfg,changed){
 // Tre anelli concentrici: a posto quando i raggi puntano tutti verso il centro.
 function rings(box,cfg,changed){
  const [c,g]=sheet(260,260);c.className='pz-paper';box.appendChild(c);
- const s=cfg.state,row=node('div',{className:'pz-row'},box),radii=[[84,122],[48,84],[14,48]];
+ const s=cfg.state,row=node('div',{className:'pz-row'},box),sigillo=cfg.art==='sigillo',radii=sigillo?[[93,128],[57,93],[0,57]]:[[84,122],[48,84],[14,48]];
  // Il corridoio dipinto: non è simmetrico, quindi c'è un solo verso giusto per ogni anello.
  const [art,a]=sheet(260,260),face=(pts,col)=>{a.fillStyle=col;a.beginPath();pts.forEach(([x,y],i)=>i?a.lineTo(x,y):a.moveTo(x,y));a.fill();};
  if(cfg.art!=='sigillo'){
@@ -134,15 +135,12 @@ function rings(box,cfg,changed){
  for(const [x0,y0,x1,y1] of [[0,0,100,95],[260,0,160,95],[0,260,100,175],[260,260,160,175],[130,0,130,95],[65,260,115,175],[195,260,145,175]]){a.moveTo(x0,y0);a.lineTo(x1,y1);}a.stroke();
  a.fillStyle='#120d09';a.fillRect(100,95,60,80);a.fillStyle='#ffd46b';for(const [x,y] of [[130,45],[42,105],[58,120]]){a.beginPath();a.arc(x,y,9,0,7);a.fill();}
  }else{
-  // un giglio di bronzo: punta in alto, legatura in basso
-  face([[0,0],[260,0],[260,260],[0,260]],'#6b4a22');a.fillStyle='#f0d189';
-  const petal=(x,y,rx,ry,r)=>{a.save();a.translate(x,y);a.rotate(r);a.beginPath();a.ellipse(0,0,rx,ry,0,0,7);a.fill();a.restore();};
-  petal(130,66,24,62,0);petal(70,104,18,54,-.75);petal(190,104,18,54,.75);petal(130,196,16,44,0);
-  a.fillRect(72,140,116,18);a.beginPath();a.arc(130,236,9,0,7);a.fill();
+  // il sigillo dipinto (96): le tre fasce combaciano con gli anelli
+  const img=new Image();img.onload=()=>{a.drawImage(img,2,2,256,256);draw();};img.src=UI_ART.seal;
  }
  const draw=()=>{
   g.clearRect(0,0,260,260);
-  [...radii,[0,14]].forEach(([r0,r1],i)=>{
+  (sigillo?radii:[...radii,[0,14]]).forEach(([r0,r1],i)=>{
    g.save();g.beginPath();g.arc(130,130,r1,0,2*Math.PI);g.arc(130,130,r0,2*Math.PI,0,true);g.clip();
    g.translate(130,130);g.rotate((s[i]||0)*Math.PI/4);g.drawImage(art,-130,-130);g.restore();
    g.strokeStyle='#0d0b09';g.lineWidth=2;g.beginPath();g.arc(130,130,r1,0,7);g.stroke();
