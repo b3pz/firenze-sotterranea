@@ -158,3 +158,4 @@ Nessuna.
 - 125_santissima_annunziata.png disponibile, 2048×2048, quattro prospetti con portico frontale.
 - 126_arredo_nitido.png disponibile, 2048×2048, otto oggetti su bianco riallineati in celle 512×1024.
 - 127_foto_lampione.png disponibile, 1536×1024, fotografia illustrata di Andrea di spalle al palazzo.
+- 128_foto_0614.png disponibile, 1536×1024, ritratto di Lucia davanti a Santa Maria Novella.
