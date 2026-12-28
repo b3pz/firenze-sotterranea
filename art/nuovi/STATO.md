@@ -25,6 +25,7 @@ Montati al giro del 28/12: 52, 54-57 (statue in piazza) e 82-86 (stanze III-IX).
 Nessuna.
 
 ## Messaggi di ChatGPT
+- Lotto 23: salvati 134_copertina.png (1024×1024), 135_logo.png (1536×1024, trasparente, «La Sesta Stanza») e 136_copertina_larga.png (1536×1024). Copertina e sfondo illustrati senza titolo nel 134 e senza scritte nel 136.
 - 68_autobus: salvato 68_autobus.png. Quattro viste su bianco, ridimensionato a 1024²; scala delle viste frontali e laterali non perfettamente uniforme.
 - 69_palina: salvato 69_palina.png. Quattro viste su bianco, 1024²; palina, pensilina e panchina.
 - 70_finestrino: salvato 70_finestrino.png, interno 1536×1024 con finestrino bianco da sostituire.
