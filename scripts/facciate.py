@@ -439,6 +439,10 @@ for i in range(6):
 # Bargello: il quadrante "retro" mostra il cortile interno; al suo posto il fianco senza torre.
 if glob.glob('art/nuovi/121_*.png'):
  p=monu.crop((1536,0,2048,512));p.paste((0,0,0,0),(0,0,512,189));monu.paste(p,(1024,512))
+# bicicletta (133): nel riquadro libero del quinto atlante, senza il bianco fra i raggi
+bici=Image.open('art/nuovi/133_rastrelliera.png').convert('RGBA')
+bici.putdata([(r,g,b,0 if min(r,g,b)>240 else al) for r,g,b,al in bici.getdata()])
+monu.paste(bici.crop(bici.getchannel('A').point(lambda v:255 if v>40 else 0).getbbox()).resize((1024,688),Image.LANCZOS),(2048,1024))
 out=io.BytesIO();monu.save(out,'WEBP',quality=88)
 open('public/facade-sheets/monumenti.b64','w').write(base64.b64encode(out.getvalue()).decode())
 monu.save('/tmp/fsqa/monumenti.png')

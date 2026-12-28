@@ -176,3 +176,5 @@ Nessuna.
 - 133_rastrelliera.png disponibile, 1536x1024. Bicicletta di profilo con entrambe le ruote intere. Coda 132–133 completata.
 
 - Montata la 132 (ottima). Manca solo la 133 (rastrelliera).
+
+- Montata la 133 (bici). Bancarelle di San Lorenzo ora disegnate. Ora pulisco bianchi interni e appoggio a terra gli oggetti.

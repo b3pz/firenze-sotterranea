@@ -1486,9 +1486,11 @@ function cityMonuments(b,eye,close){
 const NITIDI={0:[0,.18],115:[1,.395],11:[2,.594],111:[3,.709],200:[4,.543],201:[5,.788],6:[6,.363]};
 function deco(b,i,x,z,dx,dz,w,h,y=0,cross=false){
  const nitido=NITIDI[i];if(nitido)w=h*nitido[1];
+ const bici=i===7;if(bici)w=h*1.49;
  for(const [ux,uz] of cross?[[dx,dz],[-dz,dx]]:[[dx,dz]]){
   const at=(u,v)=>[x+ux*u,v,z+uz*u];
-  if(nitido){const u=nitido[0]/8;b.picture(at(-w/2,y+h),at(w/2,y+h),at(w/2,y),at(-w/2,y),[u+.001,3584.5/4096,u+.124,4095.5/4096],93);}
+  if(bici)b.picture(at(-w/2,y+h),at(w/2,y+h),at(w/2,y),at(-w/2,y),[2049/4096,1025/2048,3071/4096,1711/2048],95);
+  else if(nitido){const u=nitido[0]/8;b.picture(at(-w/2,y+h),at(w/2,y+h),at(w/2,y),at(-w/2,y),[u+.001,3584.5/4096,u+.124,4095.5/4096],93);}
   else b.picture(at(-w/2,y+h),at(w/2,y+h),at(w/2,y),at(-w/2,y),i>=100?propUV(i-100):decoUV(i),86);
  }
 }
@@ -1635,12 +1637,9 @@ function sanLorenzoMarket(b,p){
  for(let i=0;i<5;i++){
   const xx=p.x-p.w*.40+i*2.7,zz=f-8.5;
   if(!cityStand(xx,zz))continue;
-  const canvas=[.66,.58,.42];
-  for(const dx of [-1,1])for(const dz of [-.65,.65])b.box(xx+dx,1.16,zz+dz,.055,2.32,.055,metal);
-  b.quad([xx-1.17,2.25,zz-.8],[xx+1.17,2.25,zz-.8],[xx+1.17,2.65,zz],[xx-1.17,2.65,zz],canvas);
-  b.quad([xx-1.17,2.65,zz],[xx+1.17,2.65,zz],[xx+1.17,2.25,zz+.8],[xx-1.17,2.25,zz+.8],canvas);
-  b.box(xx,.85,zz,2.05,.14,1.2,[.38,.25,.15]);
-  urbanCutout(b,xx,.90,zz-.55,1.9,1.15,2,'z',-1);
+  // Banchi disegnati (64), gli stessi del resto del mercato: niente pali e teli a codice.
+  const n=i%8;
+  for(const v of [-.02,.02])b.picture([xx-1.2,2.55,zz+v],[xx+1.2,2.55,zz+v],[xx+1.2,.05,zz+v],[xx-1.2,.05,zz+v],vitaUV((n%4)*384,Math.floor(n/4)*400,384,400),91);
  }
 }
 function fixedCityArt(b){
