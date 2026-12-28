@@ -16,7 +16,7 @@ function close(){if(dialog.open)dialog.close();focusPoint(false);}
 function show(title,paragraphs,buttons=[],image=null){
  $('#dialogContent').replaceChildren();
  const root=$('#dialogContent'),small=document.createElement('small'),h=document.createElement('h2');
- small.textContent='FIRENZE SOTTERRANEA';h.textContent=title;h.id='dialogTitle';root.append(small,h);
+ small.textContent='LA SESTA STANZA';h.textContent=title;h.id='dialogTitle';root.append(small,h);
  if(image){const im=document.createElement('img');im.src='./public/scenes/'+image;im.alt='Fotografia stampata di una strada di Firenze';im.className='prop';root.append(im);}
  for(const p of paragraphs){const el=document.createElement('p');el.textContent=p;root.append(el);}
  const row=document.createElement('div');row.className='dialogButtons';root.append(row);

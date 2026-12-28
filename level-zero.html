@@ -1,11 +1,11 @@
-<!doctype html><html lang="it"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Firenze Sotterranea · Capitolo zero</title>
+<!doctype html><html lang="it"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>La Sesta Stanza · Capitolo zero</title>
 <style>
 *{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#171619;color:#eee3cf;font:15px system-ui,sans-serif}canvas{width:100%;height:100%;display:block;touch-action:none;outline:none}
 header,aside,footer{position:absolute;text-shadow:0 2px 6px #100e0b;pointer-events:none}header{top:18px;left:20px}small{color:#dfbb83;letter-spacing:.13em;font-weight:700;font-size:10px}h1{font:500 27px Georgia;margin:3px 0}aside{bottom:68px;left:20px;background:#1a1715d9;border-left:2px solid #d5ab73;padding:10px 15px;max-width:380px}footer{bottom:14px;left:20px;font-size:12px;background:#191615b8;padding:8px}nav{position:absolute;right:16px;top:16px;display:flex;gap:8px}button{background:#28211d;color:#f2e3ca;border:1px solid #957a59;border-radius:4px;padding:9px 13px;cursor:pointer;font:inherit}button:focus-visible,button.selected{outline:2px solid #f0c482;background:#4b3828}#action{position:absolute;right:18px;bottom:18px}#overlay{position:absolute;inset:0;background:#100e10a8;display:grid;place-items:center;padding:16px}#overlay[hidden]{display:none}article{width:min(490px,100%);background:#211c19;border:1px solid #8b7051;padding:25px;box-shadow:0 10px 60px #0008}article h2{font:500 27px Georgia;margin:8px 0}article p{line-height:1.55}#detail{height:150px;background-size:240%;border:1px solid #806344;margin:12px 0}#detail[hidden]{display:none}#choices{display:grid;gap:8px;margin-top:18px}#touch{display:none;position:absolute;right:16px;bottom:65px;gap:6px}#touch button{touch-action:none}@media(pointer:coarse){#touch{display:flex}footer{display:none}aside{bottom:18px;max-width:53%;font-size:12px}nav{top:65px}#action{bottom:18px}}
 #veil{position:absolute;inset:0;background:#171619 center / 100% 100% no-repeat;opacity:0;pointer-events:none;z-index:10;transition:opacity 550ms ease-in-out}#veil.dark{opacity:1;transition:none}@media(prefers-reduced-motion:reduce){#veil{transition-duration:80ms}}
 </style></head><body>
 <canvas id="view" tabindex="0" aria-label="Ambiente illustrato interattivo"></canvas>
-<header><small><span id="chapter">FIRENZE SOTTERRANEA · CAPITOLO ZERO</span></small><h1 id="zone">Banchina</h1></header>
+<header><small><span id="chapter">LA SESTA STANZA · CAPITOLO ZERO</span></small><h1 id="zone">Banchina</h1></header>
 <nav><button id="hint">Virgilio</button><button id="reset">Ricomincia</button></nav>
 <aside><small>INCARICO</small><div id="objective">Raggiungi la sala d’attesa.</div></aside>
 <footer>WASD · cammina · Shift accelera · Frecce · guarda / scegli · Spazio · azione</footer>
@@ -123,7 +123,7 @@ let zone=0,stage=0,p={x:0,z:-9,yaw:0,pitch:0},keys=new Set(),modal=false,choices
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 const names=['Banchina','Sala d’attesa','Piazzale della stazione','Via degli Strozzi','Palazzo Vecchietti'];
 function ui(){
- $('#zone').textContent=names[zone];$('#chapter').textContent='FIRENZE SOTTERRANEA · '+(zone>=3?'CAPITOLO 1':'CAPITOLO ZERO');
+ $('#zone').textContent=names[zone];$('#chapter').textContent='LA SESTA STANZA · '+(zone>=3?'CAPITOLO 1':'CAPITOLO ZERO');
  $('#objective').textContent=zone===0?'Raggiungi la sala d’attesa.':zone===1?(stage<1?'Trova il giornale sulla panca a destra.':'Prosegui verso l’uscita.'):zone===2?(stage<2?'Esamina la fotografia sul lampione.':stage<3?'Comunica l’indizio alla polizia.':'Segui la pista verso Via degli Strozzi.'):zone===3?(observed?'Raggiungi Palazzo Vecchietti.':'Osserva il diavolino. Premi Spazio.'):solved?'Capitolo 1 completato.':!envelope?'Esamina la busta nella porta.':'Confronta gli indizi e scegli la prossima destinazione.';
 }
 function close(){modal=false;$('#overlay').hidden=true;keys.clear();canvas.focus()}

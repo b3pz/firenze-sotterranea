@@ -1,9 +1,9 @@
-<!doctype html><html lang="it"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Firenze Sotterranea · Firenze dall’alto</title>
+<!doctype html><html lang="it"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>La Sesta Stanza · Firenze dall’alto</title>
 <style>
 *{box-sizing:border-box}body{margin:0;background:#19191c;color:#f1dfc3;font:15px system-ui}canvas{display:block;width:100vw;height:100dvh;touch-action:none;cursor:grab}canvas:active{cursor:grabbing}header,aside,footer{position:absolute;background:#211e1bed;border:1px solid #806c50;border-radius:10px;padding:12px 16px}header{top:12px;left:12px;max-width:48vw}small{color:#d8aa6d;letter-spacing:.13em}h1,h2{font-family:Georgia,serif;font-weight:normal;margin:5px 0}aside{right:12px;top:12px;width:255px;max-width:42vw}p{line-height:1.45}footer{bottom:12px;left:12px;right:12px;display:flex;gap:8px;align-items:center;flex-wrap:wrap}button,select{background:#40352a;color:#f6e5c9;border:1px solid #947b58;border-radius:6px;padding:8px;cursor:pointer;font:inherit}button[aria-pressed=true]{background:#76543a}a{color:#f0c17f}.hint{font-size:12px;color:#c6b59b}#detail{font-size:14px} @media(max-width:650px){header{max-width:58vw}aside{top:auto;bottom:110px;width:180px;max-width:45vw;font-size:12px}footer{font-size:12px}}
 </style>
 <canvas id="city" aria-label="Mappa isometrica interattiva di Firenze"></canvas>
-<header><small>FIRENZE SOTTERRANEA</small><h1>Firenze dall’alto</h1><a href="./mappa.html">Atlante della storia</a></header>
+<header><small>LA SESTA STANZA</small><h1>Firenze dall’alto</h1><a href="./mappa.html">Atlante della storia</a></header>
 <aside><small id="kind">PUNTO DELLA STORIA</small><h2 id="name"></h2><p id="detail"></p><select id="points" aria-label="Seleziona un luogo" style="width:100%"></select></aside>
 <footer><button id="minus" aria-label="Riduci">−</button><button id="plus" aria-label="Ingrandisci">+</button><button id="rotate">Ruota 90°</button><button id="reset">Centra</button><button id="layer" aria-pressed="false">Sotterraneo</button><span class="hint">Trascina per spostare · rotella per zoom · seleziona un punto</span></footer>
 <script>

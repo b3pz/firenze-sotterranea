@@ -38,5 +38,5 @@ await (await import('node:fs/promises')).cp(new URL('public/landmarks/',root),ne
  const out=name=>new URL('dist/'+name,root);
  await fs.copyFile(out('index.html'),out('demo.html'));
  const icon="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='6' fill='%2324201d'/><text x='16' y='24' font-size='22' text-anchor='middle' fill='%23ffd98a'>%E2%9A%9C</text></svg>";
- await fs.writeFile(out('index.html'),'<!doctype html><html lang="it"><meta charset="utf-8"><title>Firenze Sotterranea</title><link rel="icon" href="'+icon+'"><script>location.replace("./real-3d.html"+location.search)</script><noscript><meta http-equiv="refresh" content="0;url=./real-3d.html"></noscript><a href="./real-3d.html">Entra in Firenze Sotterranea</a></html>');
+ await fs.writeFile(out('index.html'),'<!doctype html><html lang="it"><meta charset="utf-8"><title>La Sesta Stanza · Un mistero a Firenze</title><link rel="icon" href="'+icon+'"><script>location.replace("./real-3d.html"+location.search)</script><noscript><meta http-equiv="refresh" content="0;url=./real-3d.html"></noscript><a href="./real-3d.html">Entra in La Sesta Stanza</a></html>');
 }

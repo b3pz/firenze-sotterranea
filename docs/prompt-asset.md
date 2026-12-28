@@ -243,6 +243,6 @@ Il gioco entra nella raccolta B3PZ World. Servono tre immagini, stesso stile del
 - Lascia libera una fascia a sinistra del 6% (dorso della custodia).
 - Unica scritta: "B3PZ" piccola, in alto al centro. Nessun titolo.
 
-**135_logo.png (1536x1024, sfondo trasparente)**: il titolo "FIRENZE SOTTERRANEA" su due righe ("FIRENZE" grande, "SOTTERRANEA" sotto), lettere incise da lapide rinascimentale in oro antico, con un piccolo giglio. Nessun'altra scritta. Deve leggersi anche largo 250 px, su fondo verde quasi nero.
+**135_logo.png (1536x1024, sfondo trasparente)**: il gioco ora si chiama "La Sesta Stanza". Scritta su due righe: "LA SESTA" e sotto "STANZA", grande; lettere incise da lapide rinascimentale in oro antico, con un piccolo giglio. Sotto, piccolo: "UN MISTERO A FIRENZE". Nessun'altra scritta. Deve leggersi anche largo 250 px, su fondo verde quasi nero.
 
 **136_copertina_larga.png (1536x1024)**: la stessa scena in orizzontale, per lo sfondo del sito. Soggetti dentro la fascia centrale 16:9 (margine di 80 px sopra e sotto). Nessuna scritta.

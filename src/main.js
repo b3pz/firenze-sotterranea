@@ -28,7 +28,7 @@ function close(){
 function show(type,title,html,buttons=[]){
  modal=type;keys.clear();joy={x:0,y:0};drag=null;
  overlay.hidden=false;
- overlay.innerHTML='<section class="dialog"><small>FIRENZE SOTTERRANEA</small><h2 id="dialogTitle"></h2><div class="content"></div><div class="buttons"></div></section>';
+ overlay.innerHTML='<section class="dialog"><small>LA SESTA STANZA</small><h2 id="dialogTitle"></h2><div class="content"></div><div class="buttons"></div></section>';
  overlay.querySelector('h2').textContent=title;
  overlay.querySelector('.content').innerHTML=html;
  const box=overlay.querySelector('.buttons');

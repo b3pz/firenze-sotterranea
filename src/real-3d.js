@@ -284,7 +284,7 @@ const G={
  end(kind,missing){
   const e=ending(kind,id=>caseNotes.has(id),missing);caseNotes.add('chapter9');surface();save();
   scene('sigillo');say(e.title,e.text,'Continua',()=>{
-   say('Fine','Firenze Sotterranea. Hai chiuso il caso. Puoi restare in città o ricominciare.','Resto in città');
+   say('Fine','La Sesta Stanza. Hai chiuso il caso. Puoi restare in città o ricominciare.','Resto in città');
    choices([['Ricomincia da capo',()=>{modal.hidden=true;paused=false;restart();}]]);
   });
  }
