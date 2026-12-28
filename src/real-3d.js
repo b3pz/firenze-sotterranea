@@ -1,11 +1,15 @@
 import {bounds as actorBounds} from './actor-bounds.js';
 import {busStops,buildStation,Mesh,stationStand,cityPlaces,cityBlocks,streetFronts,streetAt,river,landmarkMesh,cityLifeMesh,cityStreets,cityWalkers,urbanPlazas,roadMode,safeSpawn,cityStand,cityExtras,shopEntrances,stationShopEntrances,shopRoomStand} from './geometry.js';
+import {COURT,ARCHIVE,underground,dungeonStand,newPresence,stepPresence,dungeonDynamic} from './dungeon.js';
 const $=s=>document.querySelector(s), canvas=$('#view');
 const gl=canvas.getContext('webgl',{antialias:true});
 const modal=$('#modal'),goal=$('#goal');
 let visited=new Set(),caseNotes=new Set();
 let stage=0,p={x:1,z:-9,yaw:0,pitch:0},keys=new Set(),drag=null,paused=true;
 let night=false,insideShop=null;
+// Sotterranei: dove eri in superficie, stato della presenza, carrello e faldone.
+const newUnder=()=>({back:null,presence:newPresence(),cart:0,taken:false});
+let under=newUnder(),lastBeat=0;
 let audio=null,master=null,trainGain=null,soundOn=true,lastChime=0;
 function startAudio(){
  if(!soundOn)return;
@@ -48,6 +52,7 @@ document.addEventListener('visibilitychange',()=>{
 
 function dialog(t,b,label,fn){
  paused=true;keys.clear();document.querySelector('#caseChoices')?.remove();
+ $('#modal small').textContent=underground(p.x)?(p.x<1650?'CAPITOLO I':'CAPITOLO II'):stage<3?'CAPITOLO ZERO':caseNotes.has('chapter2')?'CAPITOLO III':'CAPITOLO I';
  $('#title').textContent=t;$('#body').textContent=b;
  $('#next').textContent=label;$('#next').onclick=()=>{modal.hidden=true;paused=false;fn?.();};
  modal.hidden=false;$('#next').focus();
@@ -79,13 +84,141 @@ function inspectSavonarola(){
  }
  $('#body').after(box);box.querySelector('button').focus();
 }
+function choices(list,extra){
+ const box=document.createElement('div');box.id='caseChoices';if(extra)box.append(extra);
+ for(const [label,fn] of list){
+  const bt=document.createElement('button');bt.textContent=label;bt.style.margin='4px';
+  bt.onclick=()=>fn(box);box.append(bt);
+ }
+ $('#body').after(box);box.querySelector('button')?.focus();
+}
+const say=(t,b,label='Continua',fn)=>dialog(t,b,label,fn);
+const devilCorner=()=>{const q=cityPlaces[0];return {x:q.x+q.w/2+.3,z:q.z-q.d/2+.85};};
+// Due segni a terra davanti alla vetrina: solo dal secondo il riflesso combacia.
+let markCache=null;
+function marks(){
+ if(markCache)return markCache;
+ const c=devilCorner();
+ return markCache=[[2.2,.4],[2.2,3.2]].map(([dx,dz])=>safeSpawn(c.x+dx,c.z+dz)||{x:c.x+dx,z:c.z+dz});
+}
+const onMark=()=>caseNotes.has('devil-match')&&!caseNotes.has('chapter1')?marks().findIndex(m=>Math.hypot(m.x-p.x,m.z-p.z)<1.1):-1;
+function reflection(i){
+ const cv=document.createElement('canvas');cv.width=240;cv.height=170;cv.style.width='100%';cv.style.maxWidth='170px';
+ const c=cv.getContext('2d');c.fillStyle='#1c2126';c.fillRect(0,0,240,170);
+ c.strokeStyle='#8a7a5c';c.lineWidth=8;c.strokeRect(4,4,232,162);
+ function stair(x0,y0,col){c.strokeStyle=col;c.lineWidth=4;c.beginPath();c.moveTo(x0,y0);
+  for(let k=0;k<5;k++){c.lineTo(x0+k*30+30,y0+k*20);c.lineTo(x0+k*30+30,y0+k*20+20);}c.stroke();}
+ stair(30,40,'#d9c7a0');stair(i===1?30:74,i===1?40:58,'rgba(150,200,220,.75)');
+ return cv;
+}
+function lookInWindow(i){
+ say('La vetrina',i===1?'Da qui il riflesso della scala combacia con il bordo dipinto dietro il vetro. Accanto a te la pietra si apre su gradini che scendono.':'Nel vetro vedi una scala che alle tue spalle non c’è. Da questo segno le due linee non combaciano: prova dall’altro.',i===1?'Resto qui':'Continua');
+ choices(i===1?[['Scendi nella corte',()=>{modal.hidden=true;paused=false;enterCourt();}]]:[],reflection(i));
+}
+function goUnder(spawn,title,text,label){
+ if(!under.back)under.back={x:p.x,z:p.z,yaw:p.yaw};
+ keys.clear();p={x:spawn.x,z:spawn.z,yaw:spawn.yaw,pitch:0};
+ say(title,text,label);
+}
+function surface(){
+ const b=under.back||devilCorner();p={x:b.x,z:b.z,yaw:b.yaw||0,pitch:0};under.back=null;
+}
+function enterCourt(){
+ under.presence=newPresence();
+ goUnder(COURT.spawn,'Capitolo I · Ira','La scala finisce in una corte che nessuna pianta riporta. Al centro c’è un telo bianco. Da qualche parte, lontano, qualcosa batte sulla pietra.','Guarda intorno');
+}
+function courtInteract(){
+ const s=under.presence,near=(q,r)=>Math.hypot(p.x-q.x,p.z-q.z)<r;
+ if(near(COURT.door,2)){
+  if(s.phase!=='done'){say('La porta','È chiusa dall’interno della parete. Prima capisci che cosa è successo qui.');return;}
+  enterArchive();return;
+ }
+ if(near(COURT.scene,2.6)){
+  if(s.phase==='done'){say('Giulia Bellini','Hai già comunicato tutto a Vanni. La porta in fondo è aperta.');return;}
+  if(s.phase!=='idle')return;
+  say('Il fascicolo sulla sedia','Sotto il telo c’è Giulia Bellini, archivista. Sulla sedia, un fascicolo: «Deposito 2006, movimentazione non autorizzata». In margine qualcuno ha scritto il nome di Lucia Rinaldi: tua madre. Gli zoccoli si avvicinano. Raggiungi la nicchia illuminata e resta lì. Correre fa rumore.','Muoviti',()=>{s.phase='warning';s.t=0;});
+  return;
+ }
+ say('La corte','Portici, un pozzo asciutto, casse. A destra una nicchia è illuminata: un buon riparo.');
+}
+function enterArchive(){
+ goUnder(ARCHIVE.spawn,'Capitolo II · Limbo','Un corridoio di scaffali, luce bianca che va e viene. Tre registri sui leggii, un carrello. I numeri dei faldoni saltano.','Cerca');
+}
+const registers=[
+ 'Inventario 2005, ricopiato a macchina. Voci: 03, 04, 05, 07, 08. Nessuna nota sul salto.',
+ 'Verbale dopo l’incendio, 2006. «Faldoni dal 05 al 08 integri.» Nel totale però ne conta uno in meno.',
+ 'Registro di versamento, gennaio 2006. 05, contratti. 06, segnalazione L. Rinaldi: trasferimento. 07, ricevute. La riga del 06 è cerchiata a matita.'];
+function archiveInteract(){
+ const near=(q,r)=>Math.hypot(p.x-q.x,p.z-q.z)<r;
+ const i=ARCHIVE.registers.findIndex(q=>near(q,1.4));
+ if(i>=0){caseNotes.add('register-'+i);say('Registro '+(i+1),registers[i]);return;}
+ const cz=ARCHIVE.cartStops[under.cart],atGap=near(ARCHIVE.gap,2.2),atCart=near({x:ARCHIVE.x+1.38,z:cz},1.9);
+ if(atGap&&under.cart===ARCHIVE.correctStop&&!under.taken){
+  if(!caseNotes.has('register-2')){say('Faldone 06','Salito sul carrello vedi un faldone rosso, ma non sai che cosa dovrebbe contenere. Controlla prima i registri.');return;}
+  under.taken=true;caseNotes.add('neri-page');
+  say('La pagina di Neri','Dentro il 06 c’è una pagina scritta a mano: «Il sei esiste. Lo hanno tolto dalle mappe, non dagli scaffali. Se mi prendono, cercate dove la Berta guarda: Santa Maria Maggiore. P. Neri».','Metti la pagina nel taccuino',()=>say('Collegamento · Vanni','«Ricevuto, Rinaldi. Neri è passato di lì ed era vivo. Torni su: ci vediamo a Santa Maria Maggiore.»','Vai alla scala'));
+  return;
+ }
+ if(atCart){
+  if(under.taken){say('Carrello','Non serve più spostarlo.');return;}
+  say('Carrello','È pesante, corre solo lungo il corridoio. Salendoci sopra arrivi al terzo ripiano.','Lascialo');
+  const list=[];
+  if(under.cart<ARCHIVE.cartStops.length-1)list.push(['Spingi in avanti',()=>{under.cart++;modal.hidden=true;paused=false;}]);
+  if(under.cart>0)list.push(['Tira indietro',()=>{under.cart--;modal.hidden=true;paused=false;}]);
+  choices(list);return;
+ }
+ if(near(ARCHIVE.exit,1.8)){
+  if(!under.taken){say('La scala','Risalire adesso significa lasciare qui quello che Neri voleva far trovare.');return;}
+  caseNotes.add('chapter2');surface();under=newUnder();
+  say('Fine del capitolo II','Sei di nuovo in strada. La pagina di Neri porta a Santa Maria Maggiore. Il capitolo III è ancora da costruire.');return;
+ }
+ if(atGap){say('Uno spazio vuoto','Tra il faldone 05 e il 07 c’è un vuoto, troppo in alto per vedere che cosa c’è in fondo.');return;}
+ say('Faldoni','Ricevute, bollette, contratti di affitto di un altro secolo. Li rimetti a posto.');
+}
+// Presenza, zoccoli e segnali a schermo.
+function beat(strength){
+ if(!audio||!soundOn||audio.state!=='running')return;
+ const now=audio.currentTime;
+ for(const at of [0,.14]){
+  const o=audio.createOscillator(),g=audio.createGain();o.type='triangle';o.frequency.setValueAtTime(130,now+at);
+  o.frequency.exponentialRampToValueAtTime(45,now+at+.1);g.gain.setValueAtTime(strength,now+at);
+  g.gain.exponentialRampToValueAtTime(.001,now+at+.13);o.connect(g);g.connect(master);o.start(now+at);o.stop(now+at+.15);
+ }
+}
+function underTick(dt,t){
+ const veil=$('#presence'),warn=$('#presenceText'),s=under.presence;
+ if(!underground(p.x)||insideShop){veil.style.opacity=0;warn.textContent='';return;}
+ if(p.x>1650){
+  // luce al neon che va e viene
+  veil.style.background='#000';veil.style.opacity=Math.sin(t/90)>.97||Math.sin(t/1370)>.985?.45:0;warn.textContent='';return;
+ }
+ const sheltered=Math.hypot(p.x-COURT.shelter.x,p.z-COURT.shelter.z)<COURT.shelter.r;
+ if(!paused&&!mapOpen)stepPresence(s,dt,sheltered,keys.has('shift'));
+ const active=['warning','hunt','passing'].includes(s.phase),closeness=s.phase==='warning'?.15:1-s.distance/30;
+ veil.style.background='radial-gradient(circle,transparent 35%,#2a0303 100%)';
+ veil.style.opacity=active?Math.min(1,.25+closeness):0;
+ warn.textContent=!active?'':s.phase==='passing'?'Resta fermo nel riparo…':(sheltered?'Sei al riparo · ':'Raggiungi la nicchia illuminata · ')+'zoccoli a '+Math.ceil(s.phase==='warning'?30:s.distance)+' m';
+ if(active&&!paused&&t-lastBeat>900-closeness*600){lastBeat=t;beat(.12+closeness*.35);}
+ if(s.phase==='caught'){
+  under.presence=newPresence();p={x:COURT.spawn.x,z:COURT.spawn.z,yaw:0,pitch:0};
+  say('Fiato corto','Gli zoccoli ti passano addosso e tutto si spegne. Riapri gli occhi ai piedi della scala. Torna al fascicolo e poi resta nella nicchia finché il rumore non si allontana.','Riprova');
+ }else if(s.phase==='done'&&!caseNotes.has('chapter1')){
+  caseNotes.add('chapter1');visited.add('Palazzo Vecchietti');
+  say('Silenzio','Gli zoccoli si allontanano. In fondo alla corte una porta si è aperta. Comunichi a Vanni la posizione di Giulia Bellini: «Non tocchi altro, Rinaldi. La squadra cerca l’accesso dall’alto. Vada avanti solo se è sicuro».','Alla porta');
+ }
+}
 function inspectVecchietti(){
  const q=cityPlaces[0], bx=q.x+q.w/2+.3,bz=q.z-q.d/2+.85;
  if(Math.hypot(p.x-bx,p.z-bz)>3.2){
   dialog('Palazzo Vecchietti','Gira intorno al palazzo fino all’angolo con la figura di bronzo. Avvicinati per osservarla.','Continua');return;
  }
  if(caseNotes.has('devil-match')){
-  dialog('Taccuino','Hai confrontato il dettaglio del bronzo con la fotografia. Vanni conserva il riscontro nel fascicolo.','Continua');return;
+  if(caseNotes.has('chapter1')){
+   say('La vetrina','La scala nel riflesso è ancora lì.','Resto in strada');
+   if(!caseNotes.has('chapter2'))choices([['Scendi di nuovo',()=>{modal.hidden=true;paused=false;enterArchive();under.back=devilCorner();}]]);
+   return;
+  }
+  say('Il riflesso','Nella vetrina accanto al Diavolino si vede una scala. Sul marciapiede ci sono due segni di gesso: mettiti sopra uno e guarda nel vetro.');return;
  }
  if(!caseNotes.has('devil-observed')){
   caseNotes.add('devil-observed');
@@ -97,20 +230,24 @@ function inspectVecchietti(){
   const button=document.createElement('button');button.textContent=label;button.style.margin='4px';
   button.onclick=()=>{
    if(correct){
-    caseNotes.add('devil-match');visited.add('Palazzo Vecchietti');
-    dialog('Riscontro confermato','Il Diavolino coincide con la stampa. Sul retro, sotto l’indirizzo, noti un piccolo segno a matita. Vanni riceve il riscontro. Il fascicolo resta aperto.','Continua');
+    caseNotes.add('devil-match');
+    dialog('Riscontro confermato','Il Diavolino coincide con la stampa. Vanni riceve il riscontro. Nella vetrina accanto, per un istante, vedi il riflesso di una scala che alle tue spalle non c’è. Sul marciapiede ci sono due segni di gesso.','Cerca i segni');
    }else $('#body').textContent='Il dettaglio non coincide. Osserva le corna e la postura della figura e riprova.';
   };box.append(button);
  }
  $('#body').after(box);box.querySelector('button').focus();
 }
 function intro(){dialog('L’ultimo arrivo','Santa Maria Novella, 09:47. Sei Andrea Rinaldi, consulente della Questura. Cerca il giornale sulle panche nell’atrio, poi raggiungi la foto sul lampione. WASD per muoverti, frecce o trascina per guardare.','Scendi dal treno');}
-function canStand(x,z){return insideShop?shopRoomStand(x,z):stationStand(x,z);}
+function canStand(x,z){return insideShop?shopRoomStand(x,z):underground(p.x)?dungeonStand(x,z,under):stationStand(x,z);}
 function move(dx,dz){
  if(canStand(p.x+dx,p.z))p.x+=dx;
  if(canStand(p.x,p.z+dz))p.z+=dz;
 }
 function cityTarget(){
+ // Ordine della storia: prima il Diavolino, dopo la pagina di Neri Santa Maria Maggiore.
+ const story=caseNotes.has('chapter2')?'Santa Maria Maggiore':'Palazzo Vecchietti';
+ const next=cityPlaces.find(q=>q.name===story&&!visited.has(q.name));
+ if(next)return next;
  return cityPlaces.find(q=>!q.closed&&!visited.has(q.name))||cityPlaces[0];
 }
 function cityDistance(q){
@@ -126,6 +263,11 @@ function interact(){
    dialog('Uscita',exit.name+' · Sei tornato in strada.','Continua');
   }else dialog(insideShop.name,'Avvicinati alla porta per uscire.','Continua');
   return;
+ }
+ if(underground(p.x)){p.x<1650?courtInteract():archiveInteract();return;}
+ if(stage===3&&onMark()>=0){lookInWindow(onMark());return;}
+ if(stage>=1&&stage<3&&Math.hypot(p.x-VANNI.x,p.z-VANNI.z)<2.2){
+  say('Commissaria Vanni',stage===1?'«Rinaldi, la aspettavo. Il telefono di Neri è stato repertato. Guardi quel lampione: c’è una stampa che non abbiamo messo noi.»':'«Palazzo Vecchietti, 2006. Me la mandi: ne conservo una copia. Poi vada, e mi dica tutto quello che vede.»');return;
  }
  if(stage===0){
   const shop=stationShopEntrances.find(q=>Math.hypot(q.x-p.x,q.z-p.z)<1.9);
@@ -163,9 +305,10 @@ function interact(){
  }else dialog('Prologo concluso','Hai comunicato l’indirizzo a Vanni. Puoi ancora esplorare la scena.','Esplora');
 }
 let mapOpen=false, lastMapDraw=0;
+const VANNI={x:2.4,z:42.6};
 // Autobus: una fermata si attiva quando la raggiungi a piedi la prima volta.
 const busKnown=new Set(['stazione']);let busRides=0;
-const nearStop=(reach=2.8)=>stage===3&&!insideShop?busStops().find(q=>Math.hypot(q.x-p.x,q.z-p.z)<reach):null;
+const nearStop=(reach=2.8)=>stage===3&&!insideShop&&!underground(p.x)?busStops().find(q=>Math.hypot(q.x-p.x,q.z-p.z)<reach):null;
 const rideNotes=['Un passeggero scende in fretta. Sul sedile resta un biglietto: «Non fidarti della strada più corta».',
  'Dal finestrino vedi qualcuno con il tuo cappotto, fermo sul marciapiede. Quando l’autobus svolta non c’è più.',
  'L’autista dice che ieri un uomo ha chiesto di scendere dove non esiste nessuna fermata.'];
@@ -203,7 +346,7 @@ function mapGoal(){
 let mapSpots=[];
 function drawMap(el,large=false){
  if(large)mapSpots=[];
- const mapP=insideShop||p;
+ const mapP=insideShop||under.back||p;
  const c=el.getContext('2d'),W=el.width,H=el.height;
  const goalPoint=mapGoal();
  const mapPoints=[{x:0,z:0},...cityStreets.flatMap(r=>r.points),...cityPlaces,...cityExtras];
@@ -279,9 +422,11 @@ function toggleNight(){
 }
 $('#nightBtn').onclick=toggleNight;
 
-$('#hint').onclick=()=>dialog('Virgilio · Auricolare',stage===0?'Il giornale è sulla panca a destra, dentro la sala. Segui il passaggio centrale.':stage<3?'Il lampione è sul piazzale oltre l’uscita, sulla destra.':caseNotes.has('rogo-date')?'Il confronto sulla targa di Savonarola è registrato. Puoi proseguire verso '+cityTarget().name+'.':'Segui il rombo dorato sulla mappa verso '+cityTarget().name+'. Per il Diavolino cerca la figura all’angolo del palazzo e premi E.','Continua');
+const underHint=()=>p.x<1650?(under.presence.phase==='done'?'La porta in fondo alla corte è aperta.':under.presence.phase==='idle'?'C’è un fascicolo sulla sedia, accanto al telo. Guardi prima dov’è la nicchia illuminata, a destra.':'La nicchia a destra, quella con la luce. Cammini, e ci resti.'):
+ under.taken?'Ha la pagina. La scala è in fondo al corridoio.':!caseNotes.has('register-2')?'Confronti i tre registri sui leggii. Uno elenca un numero che gli altri saltano.':'Il 06 sta tra il 05 e il 07, in alto. Spinga il carrello fin lì.';
+$('#hint').onclick=()=>underground(p.x)?dialog('Virgilio · Auricolare',underHint(),'Ho capito'):dialog('Virgilio · Auricolare',stage===0?'Il giornale è sulla panca a destra, dentro la sala. Segui il passaggio centrale.':stage<3?'Il lampione è sul piazzale oltre l’uscita, sulla destra.':caseNotes.has('rogo-date')?'Il confronto sulla targa di Savonarola è registrato. Puoi proseguire verso '+cityTarget().name+'.':'Segui il rombo dorato sulla mappa verso '+cityTarget().name+'. Per il Diavolino cerca la figura all’angolo del palazzo e premi E.','Continua');
 $('#shareView').onclick=async()=>{
- if(insideShop){dialog('Condividi vista','Esci dal locale per condividere una vista della città.','Continua');return;}
+ if(insideShop||underground(p.x)){dialog('Condividi vista','Esci dal locale per condividere una vista della città.','Continua');return;}
  const url=new URL(location.href);
  url.search='';url.searchParams.set('vista',[p.x,p.z,p.yaw,p.pitch].map(n=>n.toFixed(3)).join(','));
  try{
@@ -291,7 +436,7 @@ $('#shareView').onclick=async()=>{
   dialog('Copia il collegamento',url.href,'Continua');
  }
 };
-$('#reset').onclick=()=>{visited.clear();caseNotes.clear();stage=0;p={x:1,z:-9,yaw:0,pitch:0};intro();};
+$('#reset').onclick=()=>{visited.clear();caseNotes.clear();under=newUnder();stage=0;p={x:1,z:-9,yaw:0,pitch:0};intro();};
 document.addEventListener('keydown',e=>{
  if(mapOpen){if(e.key==='Escape'||e.key.toLowerCase()==='m'){e.preventDefault();toggleMap();}return;}
  if(e.key.toLowerCase()==='m'&&!paused){e.preventDefault();toggleMap();return;}
@@ -606,7 +751,7 @@ function init(){
  const img=new Image();
  img.onload=()=>{gl.bindTexture(gl.TEXTURE_2D,tex);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,img);ready=true;};
  img.src=typeof INSPECTOR_ASSET!=='undefined'?INSPECTOR_ASSET:'./public/studio/inspector-turn.png';
- const actorNames=['padre','teresa','nico','sara','addetto','pendolare','studentessa','anziano','turista','commerciante','vigile'];
+ const actorNames=['padre','teresa','nico','sara','addetto','pendolare','studentessa','anziano','turista','commerciante','vigile','vanni'];
  const actorTextures=actorNames.map(name=>{
   const texture=gl.createTexture(),entry={texture,ready:false};
   const image=new Image();
@@ -700,7 +845,9 @@ function init(){
    if(!entry.ready)continue;
    gl.bindTexture(gl.TEXTURE_2D,entry.texture);
    const verts=[];
-   for(const walker of sceneWalkers(time,p)){
+   const extraActors=stage>=1&&!underground(p.x)&&Math.hypot(p.x-VANNI.x,p.z-VANNI.z)<30?
+    [{x:VANNI.x,z:VANNI.z,type:11,heading:Math.atan2(p.x-VANNI.x,p.z-VANNI.z),step:0,walking:false}]:[];
+   for(const walker of [...sceneWalkers(time,p),...extraActors]){
     const {x,z,heading,step}=walker;
     if(walker.type!==type)continue;
     const angle=Math.atan2(p.x-x,p.z-z)-heading;
@@ -744,7 +891,14 @@ function init(){
   {
    gl.bindBuffer(gl.ARRAY_BUFFER,lifeBuf);
    if(Math.floor(time*20)!==lifeTime){
-    lifeTime=Math.floor(time*20);lifeData=cityLifeMesh(time,p,carViews,night);
+    lifeTime=Math.floor(time*20);
+    const extra=new Mesh();
+    if(underground(p.x))dungeonDynamic(extra,p.x,under,time);
+    else if(caseNotes.has('devil-match')&&!caseNotes.has('chapter1'))for(const m of marks()){
+     extra.oval(m.x,.13,m.z,.55,.012,.55,[.92,.90,.82]);extra.oval(m.x,.145,m.z,.40,.012,.40,[.30,.27,.24]);
+    }
+    const city=underground(p.x)?[]:cityLifeMesh(time,p,carViews,night);
+    lifeData=new Float32Array(city.length+extra.v.length);lifeData.set(city);lifeData.set(extra.v,city.length);
     gl.bufferData(gl.ARRAY_BUFFER,lifeData,gl.DYNAMIC_DRAW);
    }
    for(const [name,n,off] of [['pos',3,0],['normal',3,12],['color',3,24],['material',1,36]]){
@@ -759,6 +913,7 @@ try{
  let render=init(),last=0;
  function frame(t){
   let dt=Math.min(.04,(t-last)/1000||0);last=t;
+  underTick(dt,t);
   if(!paused&&!mapOpen){
    let down=k=>keys.has(k)?1:0;
    p.yaw+=(down('arrowright')-down('arrowleft'))*dt*1.7;
@@ -786,7 +941,13 @@ try{
   else if(nearbyShop)goal.textContent='Spazio · Entra in '+nearbyShop.name;
   $('#zone').textContent=p.z<12?'Banchina · 09:47':p.z<38?'Atrio · 09:49':p.z<52?'Piazzale · 09:51':p.z<104?'Strade di Firenze':streetAt(p.x,p.z);
   if(p.z>=130&&cityStreets.some(r=>r.name===$('#zone').textContent&&roadMode(r)==='pedestrian'))$('#zone').textContent+=' · zona pedonale';
-  if(night)$('#zone').textContent=$('#zone').textContent.replace(/ · \d\d:\d\d/,'')+' · Anteprima notte';
+  $('#radarWrap').hidden=underground(p.x);
+  if(underground(p.x)){
+   const court=p.x<1650;
+   $('#zone').textContent=court?'Sotterranei · La corte':'Sotterranei · Gli inventari';
+   goal.textContent=court?(under.presence.phase==='done'?'Raggiungi la porta':under.presence.phase==='idle'?'Guarda il fascicolo sulla sedia':'Riparati'):under.taken?'Risali dalla scala in fondo':'Trova il faldone mancante';
+  }else if(onMark()>=0)goal.textContent='Spazio · Guarda nella vetrina';
+  if(night&&!underground(p.x))$('#zone').textContent=$('#zone').textContent.replace(/ · \d\d:\d\d/,'')+' · Anteprima notte';
   requestAnimationFrame(frame);
  }
  const requestedZone=new URLSearchParams(location.search).get('zona');
@@ -805,6 +966,10 @@ try{
  }else if(Object.hasOwn(stationViews,requestedZone)){
   const q=stationViews[requestedZone];
   p={...q,pitch:0};modal.hidden=true;paused=false;
+ }else if(requestedZone==='corte'||requestedZone==='inventari'){
+  stage=3;p={...devilCorner(),x:devilCorner().x+2.2,yaw:0,pitch:0};modal.hidden=true;paused=false;
+  caseNotes.add('devil-match');under.back={x:p.x,z:p.z,yaw:0};
+  if(requestedZone==='corte')enterCourt();else{caseNotes.add('chapter1');visited.add('Palazzo Vecchietti');enterArchive();}
  }else if(['signoria','duomo','centro'].includes(requestedZone)){
   const q=requestedZone==='signoria'?cityPlaces.find(q=>q.name==='Rogo di Savonarola'):
    requestedZone==='duomo'?cityPlaces.find(q=>q.name==='Duomo'):{x:0,z:105};

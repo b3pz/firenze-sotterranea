@@ -1,3 +1,4 @@
+import {buildDungeon} from './dungeon.js';
 import {makeStreetNetwork,Traffic,vehiclePosition,signalPhase,sidewalkWalkers} from './urban-mobility.js';
 // Vertex layout: position, normal, color, surface type.
 const sub=(a,b)=>a.map((v,i)=>v-b[i]);
@@ -345,6 +346,7 @@ export function buildStation(){
   stationApproach(b);
   buildCity(b);
   shopRoom(b);
+  buildDungeon(b,70+hero['Ospedale degli Innocenti']);
   return b.data();
 }
 const skins=[[.59,.39,.27],[.71,.51,.37],[.40,.28,.21]];

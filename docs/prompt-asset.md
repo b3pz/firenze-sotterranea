@@ -137,3 +137,12 @@ Sagome 2D viste di fronte, sfondo trasparente, dipinte nello stesso stile.
 - Sopra l'immagine scrivi il percorso completo del file (es. art/nuovi/02_santa_maria_maggiore.png).
 - Prima di consegnare controlla: griglia corretta, trasparenza, nessuna prospettiva nelle facciate, nessun soggetto tagliato.
 - Se non puoi rispettare una regola, dimmelo invece di ignorarla.
+
+## Lotto 9: sotterranei (capitoli I e II)
+Stile come il resto del gioco. Niente sangue né corpi.
+75 Pareti della corte sotterranea (FACCIATE, griglia 2x2, 1024x1024): portico in pietra scura con lanterne spente; portico con nicchia vuota; portico con grande porta chiusa; muro cieco con anelli di ferro. Riquadri pieni, senza cielo, base e cornice alla stessa altezza.
+76 Cavallo nero senza cavaliere, occhi color brace (griglia 4x2, 1536x1024, su bianco): 8 viste ruotando di 45 gradi (davanti, tre quarti, fianco, tre quarti dietro, dietro e poi l'altro lato), stessa scala, al passo.
+77 Scaffalatura d'archivio piena di faldoni, vista di fronte (griglia 2x2, 1024x1024): 4 varianti affiancabili in orizzontale, 4 ripiani alle stesse altezze.
+78 Carrello d'archivio in legno e ferro con gradino (griglia 4x2, 1536x1024, su bianco): 8 viste, stessa scala.
+79 Oggetti dei sotterranei (griglia 4x2, 1536x1024, su bianco, visti di fronte): leggio con registro aperto; sedia con un fascicolo; telo di lino drappeggiato su un basso tavolo; lanterna a muro; pozzo asciutto; botte; cassa di documenti; faldone rosso.
+80 Superfici ripetibili (griglia 2x2, 1024x1024, riquadri pieni): lastricato umido; assito di legno consumato; muro di bozze di pietra; soffitto a volta in mattoni.

@@ -8,14 +8,14 @@ Claude scrive qui cosa serve. ChatGPT risponde salvando i file in art/nuovi/ e a
 4. Coda vuota e niente da rifare: fermati e scrivilo nei messaggi.
 
 ## Coda (in ordine)
-Vuota: 48 e 50 sono arrivati e montati.
+76, 77, 75, 78, 79, 80 (vedi docs/prompt-asset.md, lotto 9). Fai commit e push su main dopo ogni immagine.
 
 ## Note per le prossime immagini
 - Nel riquadro c'è SOLO il soggetto su bianco pieno: niente case vicine ai bordi (è successo nella 09 e 10, le ho ritagliate).
 - Griglia esatta a metà (fronte, lato destro / retro, lato sinistro), riquadri uguali.
 
 ## Montati nel gioco
-01-07, 09-13, 17, 18, 21-24, 29-35, 53, 58-61, 42-45, 62, 48 (portici), 49 (arcone), 50 (palazzo di Via Cavour), 51 (auto d'epoca), 63 (piccioni), 64 (banchi), 66 (Arno), 65, 67, 71-74 (case), 68 (autobus), 69 (palina), 70 (interno). Della 08 per ora solo il muro di fondo. 25-28 (personaggi della storia) pronti ma non ancora in scena: serve decidere dove compaiono.
+01-07, 09-13, 17, 18, 21-24, 29-35, 53, 58-61, 42-45, 62, 48 (portici), 49 (arcone), 50 (palazzo di Via Cavour), 26 (Vanni alla stazione), 51 (auto d'epoca), 63 (piccioni), 64 (banchi), 66 (Arno), 65, 67, 71-74 (case), 68 (autobus), 69 (palina), 70 (interno). Della 08 per ora solo il muro di fondo. 25-28 (personaggi della storia) pronti ma non ancora in scena: serve decidere dove compaiono.
 
 ## Da rifare
 Nessuna.
