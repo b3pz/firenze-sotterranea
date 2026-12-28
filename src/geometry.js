@@ -478,6 +478,8 @@ export const cityExtras=[
 const P=point;
 // Badia e Bargello, a due passi l'una dall'altro, si compenetravano: li scostiamo lungo Via del Proconsolo.
 for(const [name,dz,depth] of [['Badia Fiorentina',-2.6,28],['Museo del Bargello',2.6,32]]){const q=[...cityPlaces,...cityExtras].find(p=>p.name===name);q.z+=dz;q.d=depth*cityScale;}
+// Gli Uffizi finivano 13 metri dentro l'Arno: ora si fermano sulla riva.
+{const q=cityPlaces.find(p=>p.name==='Galleria degli Uffizi');q.x=430;q.w=22;}
 // La basilica della Santissima Annunziata chiude la piazza a nord: le case generiche le lasciano il posto.
 {const sq=cityPlaces.find(p=>p.name==='Santissima Annunziata'),w=22,d=11;
  cityExtras.push({name:'Basilica della Santissima Annunziata',chapter:'Riferimento urbano',x:sq.x,z:sq.z-sq.d/2-d/2,w,d,h:14.4,kind:'basilica'});}
@@ -1407,17 +1409,6 @@ function cityBoundaries(b){
  }
 }
 // Painted street signs use the same world coordinates in both lighting modes.
-const signGlyphs={
- A:'0e11111f111111',B:'1e11111e11111e',C:'0f10101010100f',
- D:'1e11111111111e',E:'1f10101e10101f',F:'1f10101e101010',
- G:'0f10101711110f',H:'1111111f111111',I:'1f04040404041f',
- J:'0702020212120c',K:'11121418141211',L:'1010101010101f',
- M:'111b1515111111',N:'11191513111111',O:'0e11111111110e',
- P:'1e11111e101010',Q:'0e11111115120d',R:'1e11111e141211',
- S:'0f10100e01011e',T:'1f040404040404',U:'1111111111110e',
- V:'11111111110a04',W:'11111115151b11',X:'11110a040a1111',
- Y:'11110a04040404',Z:'1f01020408101f'
-};
 // Secondo atlante 2048: alfabeto, targa, segnali (44) e semafori (45).
 const signUV=(x,y,w,h)=>[(x+1)/4096,(y+1)/4096,(x+w-1)/4096,(y+h-1)/4096];
 const decoUV=i=>signUV(3072+(i%4)*256+3,Math.floor(i/4)*256+3,250,250);
@@ -1792,37 +1783,30 @@ function districtIndex(x,z){
  return 0;
 }
 function shopDetails(b,q,zz){
- const names=['LIBRERIA','CAFFE','EDICOLA','PELLERIA','BOTTEGA','OSTERIA'];
- const colors=[[.22,.31,.24],[.42,.19,.15],[.29,.24,.17],[.24,.29,.34],[.39,.27,.15],[.31,.19,.19]];
+  const colors=[[.22,.31,.24],[.42,.19,.15],[.29,.24,.17],[.24,.29,.34],[.39,.27,.15],[.31,.19,.19]];
  const district=districtIndex(q.x||0,q.z||0);
  const orders=[[0,1,2,3,4,5],[2,1,4,2,1,0],[4,5,0,3,5,1],[5,4,1,3,0,5]];
- const n=orders[district][Math.abs(q.seed)%6],name=names[n],col=colors[n];
+ const n=orders[district][Math.abs(q.seed)%6],col=colors[n];
  const w=Math.min(q.w*.88,5.6),top=2.95;
  b.box(0,1.51,zz,w,2.96,.14,col,16);
  b.box(0,1.28,zz+.09,w-.24,2.10,.08,[.21,.17,.12],16);
  // A painted display, with a timber door beside it.
  const display=w*.58,mid=-w*.17;
- const atlas=n===2?0:1;
- b.picture([mid-display/2,2.12,zz+.15],[mid+display/2,2.12,zz+.15],
-  [mid+display/2,.42,zz+.15],[mid-display/2,.42,zz+.15],
-  [atlas/3+.04,.43,(atlas+1)/3-.04,.79],38);
+ // Ogni negozio con la sua vetrina: libri, pelle e verdura dai banchi disegnati; edicola e caffè dalle vetrine.
+ const glass=[[mid-display/2,2.12,zz+.15],[mid+display/2,2.12,zz+.15],[mid+display/2,.42,zz+.15],[mid-display/2,.42,zz+.15]];
+ const goods=[[815,108,290,175],null,null,[420,100,308,186],[40,105,305,185],null][n];
+ if(goods)b.picture(...glass,vitaUV(...goods),91);
+ else{const atlas=n===2?0:1;b.picture(...glass,[atlas/3+.04,.43,(atlas+1)/3-.04,.79],38);}
  const door=w*.32;
  b.box(door,1.25,zz+.14,w*.23,2.03,.10,col,16);
  b.box(door,1.59,zz+.20,w*.17,1.08,.055,[.27,.34,.32],5);
  b.box(door-w*.075,1.15,zz+.25,.055,.12,.07,gold);
  b.box(0,2.54,zz+.16,w,.63,.18,col,16);
- const scale=Math.min(.075,(w-.25)/(name.length*6)),left=-name.length*6*scale/2;
- for(let k=0;k<name.length;k++){
-  const glyph=signGlyphs[name[k]];if(!glyph)continue;
-  for(let row=0;row<7;row++){
-   const bits=parseInt(glyph.slice(row*2,row*2+2),16);
-   for(let j=0;j<5;j++)if(bits&(1<<(4-j))){
-    const x=left+(k*6+j)*scale,y=2.54+(3.5-row)*scale;
-    b.quad([x,y,zz+.255],[x+scale*.85,y,zz+.255],[x+scale*.85,y-scale*.85,zz+.255],[x,y-scale*.85,zz+.255],[.84,.73,.49]);
-   }
-  }
- }
+ // Tavola dipinta (vedi scripts/facciate.py), sporgente quanto basta dalla fascia del colore del negozio.
+ const half=Math.min(2.56,w-.2)/2,u0=(2048+(n%2)*512+1)/4096,v0=(1712+Math.floor(n/2)*112+1)/2048;
+ b.picture([-half,2.82,zz+.26],[half,2.82,zz+.26],[half,2.26,zz+.26],[-half,2.26,zz+.26],[u0,v0,u0+510/4096,v0+110/2048],95);
  if(n===1||n===4||n===5){
+  const top=3.45; // la tenda sta sopra l'insegna
   for(let i=0;i<12;i++){
    const l=-w/2+i*w/12,r=l+w/12,c=i%2?col:[.73,.62,.43];
    b.quad([l,top,zz+.10],[r,top,zz+.10],[r,top-.38,zz+1.0],[l,top-.38,zz+1.0],c,16);
@@ -1868,10 +1852,7 @@ function continuousFronts(b){
    const w=q.w/2,mat=heroMat(hero[houses[Math.floor(q.seed/3)%houses.length]]);
    m.picture([-w,q.h,zz],[w,q.h,zz],[w,0,zz],[-w,0,zz],[.002,.002,.498,.498],mat);
   }else{
-   m.box(0,1.35,zz,1.48,2.7,.12,[.30,.23,.15],16);
-   m.box(0,2.76,zz+.03,1.82,.22,.20,stone,3);
-   for(const dx of [-.81,.81])m.box(dx,1.35,zz,.14,2.7,.19,stone,3);
-   m.box(.45,1.16,zz+.10,.07,.17,.08,gold);
+   urbanCutout(m,0,0,zz+.08,2.1,3.1,11,'z',1); // portone disegnato con la mostra in pietra
   }
   m.box(0,.12,zz,q.w*.9,.20,.38,stone,3);
   // Biciclette, motorini e cestini appoggiati ai muri.

@@ -280,6 +280,11 @@ for i in range(4):
  p=p.crop(p.getbbox());k=min(508/p.width,508/p.height);p=p.resize((round(p.width*k),round(p.height*k)),Image.LANCZOS)
  vita.paste(p,(2048+i*512+(512-p.width)//2,3072+510-p.height))
 buca(vita,(0,0,1536,1600))
+# banco della verdura: il contorno chiaro dei buchi si vedeva sul fondo scuro della vetrina
+import numpy as np,cv2
+a=np.array(vita.crop((0,0,384,400)).convert('RGBA'));v=a[...,:3].astype(int)
+bordo=(cv2.dilate((a[...,3]<40).astype(np.uint8),np.ones((5,5),np.uint8))>0)&(a[...,3]>0)&(v.min(2)>=130)&(v.max(2)-v.min(2)<=70)
+a[bordo,3]=0;vita.paste(Image.fromarray(a),(0,0))
 out=io.BytesIO();vita.save(out,'WEBP',quality=84)
 open('public/facade-sheets/vita.b64','w').write(base64.b64encode(out.getvalue()).decode())
 vita.save('/tmp/fsqa/vita.png')
@@ -482,6 +487,20 @@ for n,nome in enumerate(nomi):
   while ImageFont.truetype(serif,corpo).getlength(testo)>220: corpo-=1
   d.text((128,cy),testo,font=ImageFont.truetype(serif,corpo),fill=(48,42,36,255),anchor='mm')
  monu.paste(t,(3072+(n%4)*256,1024+(n//4)*96))
+# insegne dei negozi: tavole dipinte 512x112 sotto la bicicletta (2048,1712), nell'ordine di shopDetails
+for n,(nome,fondo) in enumerate((('LIBRERIA',(48,72,52)),('CAFFÈ',(104,42,32)),('EDICOLA',(68,54,36)),('PELLETTERIA',(48,62,78)),('BOTTEGA',(98,66,32)),('OSTERIA',(84,42,40)))):
+ rnd=random.Random(100+n);t=Image.new('RGBA',(512,112),fondo+(255,));d=ImageDraw.Draw(t)
+ for _ in range(150): # venature del legno
+  x,y,l=rnd.randrange(512),rnd.randrange(112),rnd.randrange(20,110);k=rnd.choice((-12,-7,7,10))
+  d.line((x,y,x+l,y+rnd.randrange(-1,2)),fill=tuple(max(0,c+k) for c in fondo)+(255,),width=1)
+ oro=(228,196,122,255)
+ d.rectangle((0,0,511,111),outline=(38,26,18,255),width=7);d.rectangle((13,13,498,98),outline=oro,width=3)
+ corpo=62
+ while ImageFont.truetype(serif,corpo).getlength(nome)>400: corpo-=1
+ f=ImageFont.truetype(serif,corpo)
+ d.text((259,59),nome,font=f,fill=(30,20,14,255),anchor='mm');d.text((256,56),nome,font=f,fill=oro,anchor='mm')
+ for x in (32,480): d.polygon(((x,46),(x+8,56),(x,66),(x-8,56)),fill=oro)
+ monu.paste(t,(2048+(n%2)*512,1712+(n//2)*112))
 out=io.BytesIO();monu.save(out,'WEBP',quality=88)
 open('public/facade-sheets/monumenti.b64','w').write(base64.b64encode(out.getvalue()).decode())
 monu.save('/tmp/fsqa/monumenti.png')
