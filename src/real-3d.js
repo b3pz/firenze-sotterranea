@@ -2,7 +2,7 @@ import {bounds as actorBounds} from './actor-bounds.js';
 import {busStops,buildStation,Mesh,stationStand,cityPlaces,cityBlocks,streetFronts,streetAt,river,landmarkMesh,cityLifeMesh,cityStreets,cityWalkers,urbanPlazas,roadMode,safeSpawn,cityStand,cityExtras,shopEntrances,stationShopEntrances,shopRoomStand} from './geometry.js';
 import {COURT,ARCHIVE,underground,dungeonStand,newPresence,stepPresence,dungeonDynamic} from './dungeon.js';
 import {speaker,inventory} from './inventory.js';
-import {PORTRAITS} from './ui-art.js';
+import {PORTRAITS,ICONS} from './ui-art.js';
 import {NOTES,CHAPTERS,PROPS,newRoomState,chapterSpawn,chapterStand,chapterDynamic,chapterInteract,stepChase,ending,INTRO,chapterGoal,chapterHint} from './chapters.js';
 import {openPuzzle} from './puzzle-ui.js';
 const $=s=>document.querySelector(s), canvas=$('#view');
@@ -77,8 +77,8 @@ function backpack(){
  say('Zaino',list.length?'Tocca un oggetto per guardarlo.':'È vuoto. Gli oggetti raccolti finiscono qui.','Chiudi');
  const grid=document.createElement('div');grid.id='caseChoices';grid.className='bag';
  for(const item of list){
-  const b=document.createElement('button'),i=document.createElement('i');b.type='button';
-  i.style.background='rgb('+item.color.map(v=>Math.round(v*255)).join()+')';i.textContent=item.name.replace(/^(Un[ao’]?\s*|La |Il )/,'')[0].toUpperCase();
+  const b=document.createElement('button'),i=document.createElement('img');b.type='button';
+  i.src=ICONS[item.icon]||ICONS.taccuino;i.alt='';
   b.append(i,item.name);b.onclick=()=>{$('#body').textContent=item.name+'. '+item.info;};grid.appendChild(b);
  }
  $('#next').before(grid);
