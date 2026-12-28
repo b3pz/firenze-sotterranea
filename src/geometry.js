@@ -1862,7 +1862,7 @@ function continuousFronts(b){
 }
 function buildCity(b,only=null){
  if(!only){
-  cityBoundaries(b);citySigns(b);squareDetails(b);streetFurnishings(b);fixedCityArt(b);continuousFronts(b);marketScene(b);
+  cityBoundaries(b);citySigns(b);squareDetails(b);streetFurnishings(b);fixedCityArt(b);continuousFronts(b);marketScene(b);riverLife(b);
   for(const q of shopEntrances){
    const ax=q.axis==='x',xx=q.x-(ax?q.sign*.80:0),zz=q.z-(!ax?q.sign*.80:0);
    b.box(xx,2.9,zz,ax?.95:2.7,.18,ax?2.7:.95,[.35,.29,.19],16);
@@ -2279,27 +2279,32 @@ for(const name of ['Piazza della Repubblica','Santissima Annunziata','Piazzetta 
  }
 }
 export {marketStalls};
+// Casella dell'atlante vita (64 e 66), materiale 91.
+const vitaUV=(x,y,w,h)=>[(x+1)/2048,(y+1)/2048,(x+w-1)/2048,(y+h-1)/2048];
 function marketScene(b){
- const colors=[[.51,.19,.15],[.19,.36,.25],[.26,.33,.46]],cream=[.79,.67,.46],wood=[.39,.24,.13];
- for(const p of marketStalls){
-  const {x,z,w,d,type}=p,col=colors[type];
-  b.box(x,.80,z,w,.14,d,wood,16);
-  for(const dx of [-w/2+.1,w/2-.1])for(const dz of [-d/2+.1,d/2-.1]){
-   b.box(x+dx,1.08,z+dz,.065,2.1,.065,wood,16);
+ for(const [i,p] of marketStalls.entries()){
+  const {x,z,w,d}=p,t=i%4,half=w/2+.15,front=z+d/2+.1,back=z-d/2-.2,h=2.45;
+  b.picture([x-half,h,front],[x+half,h,front],[x+half,0,front],[x-half,0,front],vitaUV(t*384,0,384,400),91);
+  for(const xx of [x-half,x+half])
+   b.picture([xx,h,front],[xx,h,back],[xx,0,back],[xx,0,front],vitaUV(t*384,400,384,400),91);
+ }
+}
+// Barche dei renaioli, pontili e boe sull'Arno.
+function riverLife(b){
+ const rp=river.points,y=-3.1,half=river.width/2;
+ let done=0,n=0;
+ for(let i=1;i<rp.length;i++){
+  const a=rp[i-1],c=rp[i],len=Math.hypot(c.x-a.x,c.z-a.z),ux=(c.x-a.x)/len,uz=(c.z-a.z)/len;
+  const at=(s,o,v)=>[a.x+ux*s-uz*o,v,a.z+uz*s+ux*o];
+  for(let s=18-done;s<len;s+=23,n++){
+   const o=(n%2?1:-1)*(half-5-(n%3)*3),q=at(s,o,y);
+   if(q[2]<60||q[2]>900)continue;
+   const plane=(wx,wz,w,h,uv,base=y-.12)=>b.picture([q[0]-wx*w/2,base+h,q[2]-wz*w/2],[q[0]+wx*w/2,base+h,q[2]+wz*w/2],[q[0]+wx*w/2,base,q[2]+wz*w/2],[q[0]-wx*w/2,base,q[2]-wz*w/2],uv,91);
+   if(n%4===2)plane(ux,uz,4.4,1.8,vitaUV(0,1280,768,320));
+   else if(n%4===3)plane(ux,uz,.75,.9,vitaUV(800,1280,240,300));
+   else{plane(ux,uz,7,2.7,vitaUV(0,800,1024,400));plane(-uz,ux,2.3,2.8,vitaUV(1024,800,384,472));}
   }
-  for(let j=0;j<10;j++){
-   const l=x-w/2-.14+j*(w+.28)/10,r=l+(w+.28)/10,c=j%2?col:cream;
-   b.quad([l,2.36,z-d/2-.16],[r,2.36,z-d/2-.16],[r,2.10,z+d/2+.18],[l,2.10,z+d/2+.18],c,16);
-   b.quad([l,2.10,z+d/2+.18],[r,2.10,z+d/2+.18],[r,1.89,z+d/2+.18],[l,1.89,z+d/2+.18],c,16);
-  }
-  for(let j=0;j<3;j++){
-   const xx=x+(j-1)*.64;
-   b.box(xx,.96,z,.57,.21,.92,wood,16);
-   for(let a=0;a<3;a++)for(let k=0;k<4;k++){
-    const c=type===0?[.68,.22,.11]:type===1?[.39,.49,.15]:[.79,.47,.12];
-    b.oval(xx+(a-1)*.15,1.10,z+(k-1.5)*.19,.075,.075,.075,c);
-   }
-  }
+  done=(done+len)%23;
  }
 }
 export function sceneWalkers(time,eye){
