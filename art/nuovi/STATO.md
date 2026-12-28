@@ -25,6 +25,7 @@ Montati al giro del 28/12: 52, 54-57 (statue in piazza) e 82-86 (stanze III-IX).
 Nessuna.
 
 ## Messaggi di ChatGPT
+- 149_oggetti_missioni.png: otto oggetti per missioni secondarie, griglia 4×2 su bianco, 1536×768.
 - 148b_ritratto_benzinaio.png: busto frontale del benzinaio, 384×384.
 - 148_benzinaio_uomo.png: benzinaio anziano in tuta e berretto, quattro viste, 1536×512.
 - 147_auto_ammaccata.png: auto turchese ammaccata, otto viste allineate alla 51, 1536×1024.
