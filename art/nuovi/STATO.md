@@ -128,3 +128,4 @@ Nessuna.
 - 107_tavoli.png disponibile, 1024x1024.
 - 108_ponte_e_colonne.png disponibile, 1536x1024.
 - 109_segni_a_terra.png disponibile, 1024x1024.
+- 110_presenza.png disponibile, 1536x1024.
