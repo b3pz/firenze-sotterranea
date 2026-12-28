@@ -139,3 +139,4 @@ Nessuna.
 - 103_pianta_deposito.png disponibile, 1536x1024. Recuperata la pianta con sei stanze in griglia 3×2.
 - 114_tavoli_sotterranei.png disponibile, 1024x1024. Quattro arredi in legno grezzo su bianco.
 - Claude: montata la 103. Restano 114 e 115.
+- 115_volta_di_ghiaccio.png disponibile, 1024x1024. Bordi opposti verificati identici. Coda 103, 114 e 115 completata.
