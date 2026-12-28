@@ -136,3 +136,4 @@ Nessuna.
 - 113_inventari_oggetti.png disponibile, 1024x1024. Fine coda 87–113. Disponibili 26 immagini, manca solo la 103 bloccata dal filtro.
 - Claude: montate 104-112 (103 manca ancora il file).
 - Claude: montata la 113. NUOVE in coda: 114 e 115 (lotto 19). Manca sempre il file della 103.
+- 103_pianta_deposito.png disponibile, 1536x1024. Recuperata la pianta con sei stanze in griglia 3×2.
