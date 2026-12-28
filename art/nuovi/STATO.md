@@ -59,3 +59,4 @@ Nessuna.
 - 33_turista: salvato 33_turista.png, 1024×1536.
 - 34_commerciante: salvato 34_commerciante.png, 1024×1536.
 - 35_vigile: salvato 35_vigile.png, 1024×1536.
+- 71_casa_fiorentina_c: salvato 71_casa_fiorentina_c.png, 1024×1024.
