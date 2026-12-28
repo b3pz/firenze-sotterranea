@@ -1,3 +1,4 @@
+from PIL import ImageFilter
 # Interfaccia: ritratti dei dialoghi (92, 93, 94) e icone dello zaino (90, 91).
 from PIL import Image,ImageDraw
 import base64,io,json
@@ -28,8 +29,29 @@ def foglio(n,cols,rows,nomi):
  for i,k in enumerate(nomi):icone[k]=uri(icona(im.crop(((i%cols)*w,(i//cols)*h,(i%cols+1)*w,(i//cols+1)*h))))
 foglio('90_icone_oggetti_a',4,4,'vetro frammento manovella lanterna olio lente velina matita legno stoffa fiammiferi pianta pergamena sigillo lanternaAccesa torcia'.split())
 foglio('91_icone_prove',4,2,'cartella registro foto lettera verbale ricevute taccuino borsa'.split())
-open('src/ui-art.js','w').write('// Generato da scripts/ritratti.py\nexport const PORTRAITS='+json.dumps(ritratti)+';\nexport const ICONS='+json.dumps(icone)+';\n')
-sheet=Image.new('RGBA',(8*96,192+3*96),(60,50,40,255))
+# informatori in città (116, 117): atlante 8 persone x 4 lati e busti per i dialoghi
+def scontorna(im):
+ im=im.convert('RGBA');w,h=im.size
+ for xy in [(x,y) for x in range(0,w,8) for y in (0,h-1)]+[(x,y) for y in range(0,h,8) for x in (0,w-1)]:
+  if min(im.getpixel(xy)[:3])>238 and im.getpixel(xy)[3]:ImageDraw.floodfill(im,xy,(255,255,255,0),thresh=28)
+ return im
+gente=Image.new('RGBA',(2048,2048),(0,0,0,0))
+for s,n in enumerate(('116_informatori_a','117_informatori_b')):
+ f=apri(n);cw,ch=f.width//4,f.height//4
+ for r in range(4):
+  who=s*4+r
+  for v in range(4):
+   p=scontorna(f.crop((v*cw,r*ch,(v+1)*cw,(r+1)*ch)));p=p.crop(p.getbbox())
+   k=min(504/p.height,252/p.width);p=p.resize((round(p.width*k),round(p.height*k)),Image.LANCZOS)
+   p.putalpha(p.getchannel('A').filter(ImageFilter.MinFilter(3)))
+   gente.alpha_composite(p,(who*256+(256-p.width)//2,v*512+508-p.height))
+   if v==0:
+    q=soggetto(f.crop((0,r*ch,cw,(r+1)*ch)));lato=round(q.height*.34);cx=q.width//2
+    ritratti['inf%d'%who]=uri(q.crop((cx-lato//2,0,cx+lato//2,lato)).resize((192,192),Image.LANCZOS))
+gente.save('/tmp/fsqa/gente.png')
+buf=io.BytesIO();gente.save(buf,'WEBP',quality=86)
+open('src/ui-art.js','w').write('// Generato da scripts/ritratti.py\nexport const PORTRAITS='+json.dumps(ritratti)+';\nexport const ICONS='+json.dumps(icone)+';\nexport const INFORMANTS_ART="data:image/webp;base64,'+base64.b64encode(buf.getvalue()).decode()+'";\n')
+sheet=Image.new('RGBA',(max(8*96,len(ritratti)*192),192+3*96),(60,50,40,255))
 for i,v in enumerate(ritratti.values()):sheet.paste(Image.open(io.BytesIO(base64.b64decode(v.split(',')[1]))),(i*192,0))
 for i,v in enumerate(icone.values()):
  t=Image.open(io.BytesIO(base64.b64decode(v.split(',')[1]))).convert('RGBA');sheet.alpha_composite(t,((i%8)*96,192+(i//8)*96))

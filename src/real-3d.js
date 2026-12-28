@@ -3,7 +3,7 @@ import {busStops,buildStation,Mesh,stationStand,cityPlaces,cityBlocks,streetFron
 import {COURT,ARCHIVE,underground,dungeonStand,newPresence,stepPresence,dungeonDynamic} from './dungeon.js';
 import {CASE,INQUIRY_NOTES,pendingStep,ready} from './inquiry.js';
 import {speaker,inventory} from './inventory.js';
-import {PORTRAITS,ICONS,UI_ART} from './ui-art.js';
+import {PORTRAITS,ICONS,UI_ART,INFORMANTS_ART} from './ui-art.js';
 import {NOTES,CHAPTERS,PROPS,newRoomState,chapterSpawn,chapterStand,chapterDynamic,chapterInteract,stepChase,ending,INTRO,chapterGoal,chapterHint} from './chapters.js';
 import {openPuzzle} from './puzzle-ui.js';
 const $=s=>document.querySelector(s), canvas=$('#view');
@@ -220,6 +220,20 @@ const placeOf=name=>cityPlaces.find(q=>q.name===name)||cityExtras.find(q=>q.name
 // Dopo il capitolo II: il passo d'indagine aperto in città, se c'è.
 const openStep=()=>stage===3&&caseNotes.has('chapter2')&&!underground(p.x)&&!insideShop?pendingStep(nextChapter(),known):null;
 let roomChapter=0;
+// Dove sta in piedi chi ti aspetta: il primo posto libero accanto al luogo.
+const spots={};
+function spotFor(s){
+ if(s.who===undefined)return null;
+ if(!spots[s.id]){
+  const q=placeOf(s.place);
+  const at=[[-q.w/2-1.5,0],[q.w/2+1.5,0],[0,-q.d/2-1.5],[0,q.d/2+1.5]].map(([a,b])=>safeSpawn(q.x+a,q.z+b)).find(Boolean);
+  spots[s.id]={x:at.x,z:at.z,w:0,d:0,name:s.place,heading:Math.atan2(at.x-q.x,at.z-q.z)};
+ }
+ return spots[s.id];
+}
+// dove andare per il passo aperto, e quanto vicino bisogna arrivare
+const stepTarget=s=>spotFor(s)||placeOf(s.place);
+const atStep=s=>s&&cityDistance(stepTarget(s))<(s.who===undefined?4:3.2);
 const chapterHere=()=>p.x<1650?1:p.x<1750?2:Math.round((p.x-1800)/100)+3;
 const romanHere=()=>roman(chapterHere());
 const entryName=n=>CHAPTERS[n]?.entry||CHAPTERS[n-1]?.entry;
@@ -368,7 +382,7 @@ function move(dx,dz){
 function cityTarget(){
  // Ordine della storia: prima il Diavolino, dopo la pagina di Neri Santa Maria Maggiore.
  const open=openStep();
- if(open)return placeOf(open.place);
+ if(open)return stepTarget(open);
  const story=caseNotes.has('chapter2')?entryName(nextChapter()):'Palazzo Vecchietti';
  const next=cityPlaces.find(q=>q.name===story&&(caseNotes.has('chapter2')||!visited.has(q.name)));
  if(next)return next;
@@ -396,7 +410,7 @@ function interact(){
  }
  if(underground(p.x)){p.x<1650?courtInteract():p.x<1750?archiveInteract():chapterInteract(G,room);return;}
  const open=openStep();
- if(open&&cityDistance(placeOf(open.place))<4){
+ if(atStep(open)){
   say(open.title,open.text,'Nel taccuino',()=>{caseNotes.add(open.id);save();});return;
  }
  const entrance=atEntrance();
@@ -1009,6 +1023,8 @@ function init(){
    const verts=[];
    const extraActors=stage>=1&&!underground(p.x)&&Math.hypot(p.x-VANNI.x,p.z-VANNI.z)<30?
     [{x:VANNI.x,z:VANNI.z,type:11,heading:Math.atan2(p.x-VANNI.x,p.z-VANNI.z),step:0,walking:false}]:[];
+   const who=openStep();
+   if(who?.who==='vanni'){const s=spotFor(who);extraActors.push({x:s.x,z:s.z,type:11,heading:s.heading,step:0,walking:false});}
    if(underground(p.x)&&p.x>2350){
     const stand=(x,z,type)=>({x,z,type,heading:Math.atan2(p.x-x,p.z-z),step:0,walking:false}),x0=CHAPTERS[9].x;
     extraActors.push(stand(x0+PROPS[9].neri[0],PROPS[9].neri[1],12),stand(x0+PROPS[9].vieri[0],PROPS[9].vieri[1],13));
@@ -1031,6 +1047,28 @@ function init(){
    gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(verts),gl.DYNAMIC_DRAW);
    gl.drawArrays(gl.TRIANGLES,0,verts.length/5);
   }
+  informant(cy,sy);
+ }
+ // L'informatore che ti aspetta, dal lato da cui lo guardi (fronte, destra, retro, sinistra).
+ let peopleTex=null,peopleReady=false;
+ function informant(cy,sy){
+  if(!peopleTex){
+   peopleTex=gl.createTexture();const image=new Image();
+   image.onload=()=>{gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,peopleTex);
+    gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,image);
+    for(const a of [gl.TEXTURE_WRAP_S,gl.TEXTURE_WRAP_T])gl.texParameteri(gl.TEXTURE_2D,a,gl.CLAMP_TO_EDGE);
+    for(const a of [gl.TEXTURE_MIN_FILTER,gl.TEXTURE_MAG_FILTER])gl.texParameteri(gl.TEXTURE_2D,a,gl.LINEAR);
+    peopleReady=true;};
+   image.src=INFORMANTS_ART;
+  }
+  const step=openStep();if(!peopleReady||!step||typeof step.who!=='number')return;
+  const {x,z,heading}=spotFor(step);
+  const view=((Math.round((Math.atan2(p.x-x,p.z-z)-heading)/(Math.PI/2))%4)+4)%4;
+  const h=1.76,w=h/2,dx=cy*w/2,dz=-sy*w/2,l=step.who/8,r=(step.who+1)/8,top=view/4,bot=(view+1)/4;
+  const pts=[[x-dx,h,z-dz,l,top],[x+dx,h,z+dz,r,top],[x+dx,0,z+dz,r,bot],[x-dx,0,z-dz,l,bot]];
+  const verts=[];for(const i of [0,1,2,0,2,3])verts.push(...pts[i]);
+  gl.bindTexture(gl.TEXTURE_2D,peopleTex);
+  gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(verts),gl.DYNAMIC_DRAW);gl.drawArrays(gl.TRIANGLES,0,6);
  }
  const lifeBuf=gl.createBuffer();
  let lifeTime=-1,lifeData=new Float32Array();
@@ -1116,7 +1154,7 @@ try{
    $('#zone').textContent=court?'Sotterranei · La corte':'Sotterranei · Gli inventari';
    goal.textContent=court?(under.presence.phase==='done'?'Raggiungi la porta':under.presence.phase==='idle'?'Guarda il fascicolo sulla sedia':'Riparati'):under.taken?'Risali dalla scala in fondo':'Trova il faldone mancante';
   }else if(onMark()>=0)goal.textContent='Spazio · Guarda nella vetrina';
-  else if(openStep()&&cityDistance(placeOf(openStep().place))<4)goal.textContent='Spazio · Indaga: '+openStep().title;
+  else if(atStep(openStep()))goal.textContent='Spazio · Indaga: '+openStep().title;
   else if(atEntrance()&&ready(nextChapter(),known))goal.textContent='Spazio · Scendi nei sotterranei';
   if(night&&!underground(p.x))$('#zone').textContent=$('#zone').textContent.replace(/ · \d\d:\d\d/,'')+' · Anteprima notte';
   requestAnimationFrame(frame);

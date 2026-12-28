@@ -146,3 +146,4 @@ Nessuna.
 - 117_informatori_b.png disponibile, 1536x2048.
 - 118_ritratti_informatori.png disponibile, 1536x768.
 - 119_arredi_4_lati.png disponibile, 1536x2048. Lotto 20 completato.
+- Claude: montate 116 e 117 (informatori in città; ritratti ricavati da lì). In attesa: 119. La 118 è facoltativa: solo se i busti vengono più espressivi.
