@@ -228,3 +228,7 @@ Scene della storia, illustrazioni piene (NON fondo bianco), 1536x1024, stesso tr
 - **129_notte_del_2006.png**: deposito in fiamme, fuoco rosso che sale da una porta nel pavimento, Lucia con il disco di bronzo, compagni dietro di lei.
 - **130_evocazione.png**: Leone Vieri più giovane con gli uomini della Soglia davanti alla porta che si apre.
 - **131_porta_sigillata.png**: il finale: la porta di pietra richiusa, il sigillo del giglio di nuovo intero.
+
+## Lotto 22: una sola immagine da rifare
+
+- **132_evocazione_2006.png** (1536x1024, scena piena, sostituisce la 130): la 130 mostra persone in abiti dell'Ottocento, ma i fatti sono del **2006**. Serve Leone Vieri di vent'anni più giovane (stesso viso del ritratto, sui 45 anni, capelli scuri appena brizzolati) in abiti del 2006, con quattro o cinque uomini della Soglia in impermeabili e giacche moderne, davanti a una botola di pietra nel pavimento di un deposito d'archivio da cui esce luce rossa. Scaffali metallici e faldoni come nella 129. Nessun cappello d'epoca, nessun mantello.

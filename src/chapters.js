@@ -445,7 +445,7 @@ const USE={
    if(!st.panel){G.say('Il catalogo fotografico','Migliaia di schede. Senza un numero non sai che cosa cercare.');return;}
    puzzle(G,{type:'dials',title:'Lo schedario',text:'Componi il numero di catalogo per estrarre la scheda.',state:st.catalog},
     ()=>wheelsMatch(st.catalog,'0614'),()=>{st.solved=true;G.note('photo-lucia');G.chime();
-     G.say('La scheda 0614','«Lucia Rinaldi davanti a Santa Maria Novella, 2006.» Il cappotto è quello che porti oggi. La persona della foto non sei tu: è tua madre. Nella fodera trovi un disco di bronzo con un giglio e un biglietto di Lucia: «Sono una Custode del Giglio, come Dante volle. Se leggi, tocca a te tenere chiusa la porta».','Continua',()=>{
+     G.scene?.('scheda');G.say('La scheda 0614','«Lucia Rinaldi davanti a Santa Maria Novella, 2006.» Il cappotto è quello che porti oggi. La persona della foto non sei tu: è tua madre. Nella fodera trovi un disco di bronzo con un giglio e un biglietto di Lucia: «Sono una Custode del Giglio, come Dante volle. Se leggi, tocca a te tenere chiusa la porta».','Continua',()=>{
       if(G.has('accused'))G.say('Rettifica','Scrivi a Vanni che il sospetto messo a verbale su Lucia era sbagliato: la foto la mostra, non la accusa. «Registrata la rettifica, Rinaldi.»','Invia',()=>G.note('retraction'));});});return;
   }
   if(atDoor(G,c)){if(st.solved)G.finish();else G.say('La porta','Prima di uscire ti serve sapere chi c’è in quella fotografia.');return;}
@@ -457,7 +457,7 @@ const USE={
    G.say('Paolo Neri',st.solved?'«La squadra sta arrivando. Ce la faccio.»':'«Rinaldi? È il maestro della Confraternita della Soglia. Ha ucciso Giulia e Marco: le loro carte dicono dove sono le porte. Io sono vivo perché non ha ancora la mia. La pianta del deposito l’ho strappata in cinque pezzi: la rimetta insieme e troverà il posto che manca.»');return;
   }
   if(near(G,c,p.vieri,2)){
-   G.say('Leone Vieri',st.solved?'Si siede e non dice più nulla. Aspetta.':'«Vent’anni fa ci sono riuscito, Rinaldi. L’ho evocato, ed è salito: il fuoco del deposito era il suo. Sua madre e gli altri Custodi del Giglio, la compagnia di Dante, lo ricacciarono giù. I due che chiamate custodi del deposito morirono lì. Lei ne uscì malata, e nel 2011 si è portata il segreto nella tomba. Lei scriverà che il deposito era di Lucia, e il sigillo me lo porterà: per questo la foto, e le scene dei cerchi.»','Non rispondere');return;
+   if(!st.solved)G.scene?.('notte');G.say('Leone Vieri',st.solved?'Si siede e non dice più nulla. Aspetta.':'«Vent’anni fa ci sono riuscito, Rinaldi. L’ho evocato, ed è salito: il fuoco del deposito era il suo. Sua madre e gli altri Custodi del Giglio, la compagnia di Dante, lo ricacciarono giù. I due che chiamate custodi del deposito morirono lì. Lei ne uscì malata, e nel 2011 si è portata il segreto nella tomba. Lei scriverà che il deposito era di Lucia, e il sigillo me lo porterà: per questo la foto, e le scene dei cerchi.»','Non rispondere');return;
   }
   if(st.door&&!st.solved){
    puzzle(G,{type:'rings',art:'sigillo',title:'Il sigillo di Lucia',text:'Gira i tre anelli finché il giglio torna intero.',state:st.seal},()=>wheelsMatch(st.seal,'000'),()=>{st.door=false;st.solved=true;G.end(verdictKind(G.has,st.proof),['report','transfers','altered'].filter(k=>!G.has(k)).map(k=>NOTES[k]));});return;

@@ -3,7 +3,7 @@ import {busStops,buildStation,Mesh,stationStand,cityPlaces,cityBlocks,streetFron
 import {COURT,ARCHIVE,underground,dungeonStand,newPresence,stepPresence,dungeonDynamic} from './dungeon.js';
 import {CASE,INQUIRY_NOTES,pendingStep,ready} from './inquiry.js';
 import {speaker,inventory} from './inventory.js';
-import {PORTRAITS,ICONS,UI_ART,INFORMANTS_ART} from './ui-art.js';
+import {PORTRAITS,ICONS,UI_ART,INFORMANTS_ART,SCENES} from './ui-art.js';
 import {NOTES,CHAPTERS,PROPS,newRoomState,chapterSpawn,chapterStand,chapterDynamic,chapterInteract,stepChase,ending,INTRO,chapterGoal,chapterHint} from './chapters.js';
 import {openPuzzle} from './puzzle-ui.js';
 const $=s=>document.querySelector(s), canvas=$('#view');
@@ -55,11 +55,21 @@ document.addEventListener('visibilitychange',()=>{
  if(document.hidden)audio.suspend().catch(()=>{});else if(soundOn)audio.resume().catch(()=>{});
 });
 
+// Illustrazione a tutta larghezza per il prossimo dialogo.
+let nextScene=null;
+const scene=id=>{nextScene=id;};
+function illustrate(id){
+ $('#scene')?.remove();$('#modal article').classList.toggle('illustrated',!!id);
+ if(!id)return;
+ const img=document.createElement('img');img.id='scene';img.src=SCENES[id];img.alt='';
+ $('#title').before(img);
+}
 function dialog(t,b,label,fn){
  paused=true;keys.clear();document.querySelector('#caseChoices')?.remove();
  $('#modal small').textContent=underground(p.x)?'CAPITOLO '+romanHere():stage<3?'CAPITOLO ZERO':caseNotes.has('chapter9')?'EPILOGO':'CAPITOLO '+roman(nextChapter());
  $('#title').textContent=t;$('#body').textContent=b;
  portrait(speaker(t,b));
+ illustrate(nextScene);nextScene=null;
  $('#next').textContent=label;$('#next').onclick=()=>{modal.hidden=true;paused=false;fn?.();};
  modal.hidden=false;$('#next').focus();
 }
@@ -259,7 +269,7 @@ const G={
   keys.clear();paused=true;
   openPuzzle($('#puzzle'),cfg,()=>{paused=false;});
  },
- pos:()=>p,has:id=>caseNotes.has(id),note:id=>{caseNotes.add(id);},chime:()=>chime(),say,
+ pos:()=>p,has:id=>caseNotes.has(id),note:id=>{caseNotes.add(id);},chime:()=>chime(),say,scene,
  ask(title,text,list,close='Chiudi'){
   say(title,text,close);
   choices(list.map(([label,fn])=>[label,box=>{box.remove();modal.hidden=true;paused=false;fn();}]));
@@ -272,7 +282,7 @@ const G={
  },
  end(kind,missing){
   const e=ending(kind,id=>caseNotes.has(id),missing);caseNotes.add('chapter9');surface();save();
-  say(e.title,e.text,'Continua',()=>{
+  scene('sigillo');say(e.title,e.text,'Continua',()=>{
    say('Fine','Firenze Sotterranea. Hai chiuso il caso. Puoi restare in città o ricominciare.','Resto in città');
    choices([['Ricomincia da capo',()=>{modal.hidden=true;paused=false;restart();}]]);
   });
@@ -456,7 +466,7 @@ function interact(){
  if(stage===0){
  stage=1;dialog('Il giornale','Due archivisti, Giulia Bellini e Marco Santi, sono stati uccisi nelle ultime settimane; ora è scomparso anche lo storico Paolo Neri. Tutti studiavano l’incendio di un deposito di documenti, nel 2006: ci lavorava tua madre, Lucia. Vent’anni fa: poi si ammalò, e morì nel 2011 senza averne mai parlato. Sei cresciuto tra i suoi libri di storia, e a fare indagini hai cominciato per somigliarle. Vanni lo sa ed è agli atti. Un appunto rimanda al fascicolo della Questura. Vanni conferma l’incarico. Sul margine leggi «Non sto più seguendo la mappa. Seguo solo quello che manca.»','Esci sul piazzale');
  }else if(stage===1){
- stage=2;dialog('Una foto sul lampione','Una stampa è fissata al palo. In lontananza, davanti alla stazione, c’è qualcuno con il tuo cappotto. Sembri tu, appena arrivato. In alto, sull’angolo di un palazzo, una figura cornuta. Giri la foto: «Palazzo Vecchietti, 2006».','Comunica a Vanni',()=>{stage=3;dialog('Fine del prologo','Vanni ha ricevuto l’indirizzo. Segui la strada oltre il piazzale per esplorare Firenze.','Torna alla scena');});
+ stage=2;scene('foto');dialog('Una foto sul lampione','Una stampa è fissata al palo. In lontananza, davanti alla stazione, c’è qualcuno con il tuo cappotto. Sembri tu, appena arrivato. In alto, sull’angolo di un palazzo, una figura cornuta. Giri la foto: «Palazzo Vecchietti, 2006».','Comunica a Vanni',()=>{stage=3;dialog('Fine del prologo','Vanni ha ricevuto l’indirizzo. Segui la strada oltre il piazzale per esplorare Firenze.','Torna alla scena');});
  }else dialog('Prologo concluso','Hai comunicato l’indirizzo a Vanni. Puoi ancora esplorare la scena.','Esplora');
 }
 let mapOpen=false, lastMapDraw=0;
