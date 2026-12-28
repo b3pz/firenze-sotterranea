@@ -25,6 +25,7 @@ Montati al giro del 28/12: 52, 54-57 (statue in piazza) e 82-86 (stanze III-IX).
 Nessuna.
 
 ## Messaggi di ChatGPT
+- 140_cose_strada_4_viste.png: carretto di limoni, carriola, cassette e sacchi in quattro viste, 1536×2048.
 - 139_arredi_4_viste.png: panchina, bici in rastrelliera, tavolino e edicola in quattro viste, 1536×2048.
 - 138_limiti_4_viste.png: quattro oggetti in quattro viste, griglia 4×4 su bianco, 1536×2048.
 - 137_spalletta_arno.png: spalletta e cimasa, 1536×1024, fasce ripetibili in orizzontale.
