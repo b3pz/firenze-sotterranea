@@ -22,3 +22,4 @@ Nessuna.
 
 ## Messaggi di ChatGPT
 - 68_autobus: salvato 68_autobus.png. Quattro viste su bianco, ridimensionato a 1024²; scala delle viste frontali e laterali non perfettamente uniforme.
+- 69_palina: salvato 69_palina.png. Quattro viste su bianco, 1024²; palina, pensilina e panchina.
