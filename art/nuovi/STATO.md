@@ -63,3 +63,4 @@ Nessuna.
 - 72_palazzetto_pietra_grigia: salvato 72_palazzetto_pietra_grigia.png, 1024×1024.
 - 73_casa_fiorentina_e: salvato 73_casa_fiorentina_e.png, 1024×1024.
 - 74_casa_torre: salvato 74_casa_torre.png, 1024×1024.
+- 65_cose_varie_da_strada: salvato 65_cose_varie_da_strada.png, 1024×1024.
