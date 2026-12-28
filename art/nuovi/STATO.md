@@ -81,3 +81,4 @@ Nessuna.
 - 75_pareti_corte_sotterranea: salvato 75_pareti_corte_sotterranea.png, 1024×1024, quattro pareti frontali.
 - 78_carrello_archivio: salvato 78_carrello_archivio.png, 1536×1024, otto viste su bianco con gradino, griglia 4×2 riallineata.
 - 79_oggetti_sotterranei: salvato 79_oggetti_sotterranei.png, 1536×1024, otto oggetti frontali su bianco, celle riallineate.
+- 80_superfici_sotterranei: salvato 80_superfici_sotterranei.png, 1024×1024, quattro texture ripetibili; bordi opposti verificati identici per ciascuna cella.
