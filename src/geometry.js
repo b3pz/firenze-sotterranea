@@ -1253,7 +1253,7 @@ export function cityLifeMesh(time,eye={x:0,z:0},carViews=new Map(),night=false){
   if(p.type===5){monument(b,eye,2,p.x,p.z,3.0);continue;}
   // David, Cosimo I, Nettuno, Perseo, Ratto delle Sabine (52, 55, 54, 56, 57): quattro viste in un riquadro 2x2.
   const [ox,oy]=[[0,0],[1024,0],[2048,0],[3072,0],[0,1024]][p.type],h=[4.6,5.8,6.4,5,5][p.type],cell4=[0,3,2,1][k];
-  const rx=dz/len,rz=-dx/len,at=(u,y)=>[p.x+rx*u,y+.04,p.z+rz*u];
+  const [rx,rz]=across(k*Math.PI/2),at=(u,y)=>[p.x+rx*u,y+.04,p.z+rz*u];
   b.picture(at(-h/2,h),at(h/2,h),at(h/2,0),at(-h/2,0),cuv(ox+(cell4%2)*512,oy+Math.floor(cell4/2)*512,512,512),92);
  }
  pigeons(b,time,eye);
@@ -1282,7 +1282,7 @@ export function cityLifeMesh(time,eye={x:0,z:0},carViews=new Map(),night=false){
   if(mix<3){
    // Utilitaria d'epoca (51), tre colori, otto viste.
    const view=carView(Math.atan2(eye.x-x,eye.z-z)-heading,carViews.get(who));carViews.set(who,view);
-   const l=Math.hypot(eye.x-x,eye.z-z)||1,ux=(eye.z-z)/l,uz=-(eye.x-x)/l,n=mix*8+view;
+   const [ux,uz]=across(heading+view*Math.PI/4),n=mix*8+view;
    const q=(u,y)=>[x+ux*u,y,z+uz*u];
    b.picture(q(-1.25,1.76),q(1.25,1.76),q(1.25,.10),q(-1.25,.10),vitaUV((n%4)*384,1600+Math.floor(n/4)*256,384,256),91);
    return;
@@ -1293,7 +1293,7 @@ export function cityLifeMesh(time,eye={x:0,z:0},carViews=new Map(),night=false){
   const angle=Math.atan2(eye.x-x,eye.z-z)-heading;
   const view=carView(angle,carViews.get(key));carViews.set(key,view);
   const bearing=view*Math.PI/4, width=1.75*Math.abs(Math.cos(bearing))+3.6*Math.abs(Math.sin(bearing));
-  const len=Math.hypot(eye.x-x,eye.z-z)||1,rx=(eye.z-z)/len,rz=-(eye.x-x)/len;
+  const [rx,rz]=across(heading+bearing);
   const at=(u,y)=>[x+rx*u,y,z+rz*u];
   b.picture(at(-width/2,1.66),at(width/2,1.66),at(width/2,.11),at(-width/2,.11),
    cell(view,4,2),48+hash%4);
@@ -1447,11 +1447,13 @@ function pigeons(b,time,eye){
   }
  }
 }
+// Direzione del piano che mostra il lato rivolto verso l'angolo a.
+const across=a=>[Math.cos(a),-Math.sin(a)];
 // Monumento disegnato: mostra la vista del lato da cui lo si guarda.
 function monument(b,eye,slot,x,z,size,y=0,face=Math.PI){
  const dx=eye.x-x,dz=eye.z-z,len=Math.hypot(dx,dz)||1;
  const view=((Math.round((Math.atan2(dx,dz)-face)/(Math.PI/2))%4)+4)%4;
- const rx=dz/len,rz=-dx/len,at=(u,v)=>[x+rx*u,v,z+rz*u];
+ const [rx,rz]=across(face+view*Math.PI/2),at=(u,v)=>[x+rx*u,v,z+rz*u];
  b.picture(at(-size/2,y+size),at(size/2,y+size),at(size/2,y),at(-size/2,y),
   signUV((slot%2)*2048+view*512,2048+Math.floor(slot/2)*512,512,512),86);
 }
@@ -1469,8 +1471,8 @@ function cityMonuments(b,eye,close){
  const sl=place('San Lorenzo');
  if(sl){const x=sl.x+sl.w*.42,z=sl.z-sl.d/2-4.1;
   if(close(x,z)){
-   const dx=eye.x-x,dz=eye.z-z,len=Math.hypot(dx,dz)||1,rx=dz/len,rz=-dx/len;
-   const view=((Math.round((Math.atan2(dx,dz)-Math.PI)/(Math.PI/2))%4)+4)%4,at=(u,v)=>[x+rx*u,v,z+rz*u];
+   const view=((Math.round((Math.atan2(eye.x-x,eye.z-z)-Math.PI)/(Math.PI/2))%4)+4)%4;
+   const [rx,rz]=across(Math.PI+view*Math.PI/2),at=(u,v)=>[x+rx*u,v,z+rz*u];
    b.picture(at(-1.7,3.8),at(1.7,3.8),at(1.7,.03),at(-1.7,.03),cell(view,2,2),47);
   }
  }
@@ -1716,6 +1718,8 @@ function urbanCutout(b,x,y,z,w,h,index,axis,sign=1){
  const uv=cell(index,4,3);
  const pt=(u,v)=>axis==='x'?[x,y+v,z+u*sign]:[x+u*sign,y+v,z];
  b.picture(pt(-w/2,h),pt(w/2,h),pt(w/2,0),pt(-w/2,0),uv,45);
+ // i vasi sono tondi: un secondo piano di traverso, perché di lato non diventino una riga
+ if((index===1||index===3)&&h<2){const q=(u,v)=>axis==='x'?[x+u,y+v,z]:[x,y+v,z+u];b.picture(q(-w/2,h),q(w/2,h),q(w/2,0),q(-w/2,0),uv,45);}
 }
 function streetFurnishings(b){
  // Niente oggetti davanti ai monumenti.
@@ -1735,7 +1739,7 @@ function streetFurnishings(b){
     const px=x+(cx-x)/dl*2.2,pz=z+(cz-z)/dl*2.2;
     if(!cityStand(px,pz)||busStops().some(q=>Math.hypot(q.x-px,q.z-pz)<4)||keep.some(([x,z])=>Math.hypot(x-px,z-pz)<8))continue;
     const [i,w,h]=kinds[n++%kinds.length];
-    deco(b,i,px,pz,(bx-ax)/len,(bz-az)/len,w,h,0,[11,6,111,115,112,110,109,114,107].includes(i));
+    deco(b,i,px,pz,(bx-ax)/len,(bz-az)/len,w,h,0,[10,11,6,111,115,112,110,109,114,107,108,102].includes(i));
    }
   }
  }

@@ -120,7 +120,18 @@ export function billboard(b,eye,x,z,w,h,uv,y=0){
 // Arredi da quattro lati (119): riga 0 leggio, 1 schedario, 2 pozzo; facing è la direzione del davanti.
 export function turned(b,eye,x,z,h,row,facing=0,y=0){
  const q=((Math.round((Math.atan2(eye.x-x,eye.z-z)-facing)/(Math.PI/2))%4)+4)%4;
- billboard(b,eye,x,z,h*.75,h,auv([0,3,2,1][q]*384,2048+row*512,384,512),y);
+ const a=facing+q*Math.PI/2,ux=Math.cos(a)*h*.375,uz=-Math.sin(a)*h*.375,uv=auv([0,3,2,1][q]*384,2048+row*512,384,512);
+ b.picture([x-ux,y+h,z-uz],[x+ux,y+h,z+uz],[x+ux,y,z+uz],[x-ux,y,z-uz],uv,93);
+ if(y<.2&&h>.6)shadow(b,x,z,h*.75);
+}
+// Arredo fermo: ha un davanti e non segue chi gioca. Contro una parete le sta parallelo;
+// in mezzo alla stanza è fatto di due piani incrociati, così si può girargli attorno.
+export function still(b,x,z,w,h,uv,y,cx,hx,hz){
+ const plane=(ux,uz,d=0)=>b.picture([x-ux+d*uz,y+h,z-uz+d*ux],[x+ux+d*uz,y+h,z+uz+d*ux],[x+ux+d*uz,y,z+uz+d*ux],[x-ux+d*uz,y,z-uz+d*ux],uv,93);
+ if(hx-Math.abs(x-cx)<1.3)plane(0,x<cx?-w/2:w/2);
+ else if(hz-Math.abs(z)<1.3)plane(z>0?w/2:-w/2,0);
+ else{plane(w/2,0);plane(0,w/2);}
+ if(y<.2&&h>.6)shadow(b,x,z,w);
 }
 // Ombra di contatto: un'ellisse retinata sotto i piedi di chi sta a terra.
 export const shadow=(b,x,z,w)=>b.oval(x,.011,z,w*.36,.004,w*.24,[0,0,0],97);
@@ -159,7 +170,8 @@ export const thing=i=>vUV(2048+(i%4)*384,1024+Math.floor(i/4)*512,384,512);
 // Carrello (78) visto da otto lati.
 export function cartSprite(b,eye,x,z){
  const n=(8-((Math.round(Math.atan2(eye.x-x,eye.z-z)/(Math.PI/4))%8)+8)%8)%8;
- sprite(b,eye,x,0,z,1.2,1.6,vUV(2048+(n%4)*384,2048+Math.floor(n/4)*512,384,512));
+ const a=(8-n)*Math.PI/4,ux=Math.cos(a)*.6,uz=-Math.sin(a)*.6;
+ b.picture([x-ux,1.6,z-uz],[x+ux,1.6,z+uz],[x+ux,0,z+uz],[x-ux,0,z-uz],vUV(2048+(n%4)*384,2048+Math.floor(n/4)*512,384,512),91);
 }
 // Un pannello di scaffale dipinto (77) lungo un muro: side +1 guarda verso -x, -1 verso +x.
 export function shelfPanel(b,x,side,z0,z1,y0,y1,k){

@@ -137,6 +137,15 @@ for n,name in enumerate(('22_colonna_della_giustizia','23_fontana_del_porcellino
  im=sheet(name+'.png');w=im.width//2
  vs=[cut(im.crop(((i%2)*w,(i//2)*w,(i%2+1)*w,(i//2+1)*w))) for i in range(4)]
  if name=='58_ferdinando_primo':vs=[buchi(v) for v in vs]
+ # il bianco chiuso fra muso, getto e zampe del Porcellino (solo le macchie grandi: il getto resta)
+ if name=='23_fontana_del_porcellino':
+  import numpy as np,cv2
+  def vuota(p):
+   a=np.array(p.convert('RGBA'));c=a[...,:3].astype(int)
+   n,l,st,_=cv2.connectedComponentsWithStats(((c.min(2)>=240)&(c.max(2)-c.min(2)<=10)&(a[...,3]>0)).astype(np.uint8),4)
+   a[np.isin(l,[i for i in range(1,n) if st[i,4]>=250]),3]=0
+   return Image.fromarray(a)
+  vs=[vuota(v) for v in vs]
  k=504/max(max(v.size) for v in vs)
  for i,v in enumerate(vs):
   v=v.resize((max(1,round(v.width*k)),max(1,round(v.height*k))),Image.LANCZOS)

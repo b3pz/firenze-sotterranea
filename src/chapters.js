@@ -1,7 +1,7 @@
 // Capitoli III-IX: stanze, enigmi, dialoghi e finali.
 import {iconFor} from './inventory.js';
 import {traceBeam,newJigsaw,jigsawSolved,wheelsMatch,crafted,aligned} from './mechanics.js';
-import {cuv,auv,ART,billboard,decal,smooth,panels,figure,furniture,shelfPanel,vUV,floorTiles,roomTiles,sprite,thing,cartSprite,turned} from './dungeon.js';
+import {cuv,auv,ART,billboard,decal,smooth,panels,figure,furniture,shelfPanel,vUV,floorTiles,roomTiles,sprite,thing,cartSprite,turned,still} from './dungeon.js';
 // La logica parla con il gioco solo attraverso G (say, ask, note, has, chime, finish, end).
 
 export const NOTES={
@@ -248,7 +248,7 @@ export function chapterDynamic(b,eye,st,time){
   for(const s of [-1,1])figure(b,eye,x+s*3.4,c.hz-.5,2.2,2.2,cuv(1536,3584,512,512),1);
   figure(b,eye,x+p.desk[0]+.3,p.desk[1]-.05,.38,.38,cuv(2048,3584,512,512),.97);
  }
- for(const [sx,sz,w,h,uv,y] of STAND[n]||[])billboard(b,eye,sx,sz,w,h,uv,y);
+ for(const [sx,sz,w,h,uv,y] of STAND[n]||[])still(b,sx,sz,w,h,uv,y,x,c.hx,c.hz);
  // il foglio di Dante, se non è già nel taccuino
  if(PAGE_AT[n]&&!st.pageTaken){const [fx,fz]=PAGE_AT[n],y=.3+Math.sin(time*2)*.06;decal(b,x+fx,fz,.45,ART.segno(3),.035);figure(b,eye,x+fx,fz,.55,.55,cuv(1536,3072,512,512),y-.1);}
  // oggetti ancora da raccogliere
@@ -292,15 +292,15 @@ export function chapterDynamic(b,eye,st,time){
  }else if(n===5){
   // la cassetta con la manovella e le quattro ghiere
   const [dx,dz]=p.desk;
-  billboard(b,eye,x+dx,dz-.12,1,1,st.solved?ART.cassettaAperta:ART.cassettaChiusa,.8);
+  still(b,x+dx,dz-.12,1,1,st.solved?ART.cassettaAperta:ART.cassettaChiusa,.8,x,c.hx,c.hz);
   if(st.crank){const k=st.solved?2:Math.floor(time*3)%8;figure(b,eye,x+dx-.6,dz-.25,.55,.55,cuv(3584+(k%4)*128,3072+Math.floor(k/4)*128,128,128),1.05);}
  }else if(n===6){
   if(st.escape==='idle')for(let i=0;i<9;i++){
    const zz=-13+(i*2.9)%13,xx=((i*37)%7-3)*1.2+Math.sin(time*.6+i)*.25;
    if(Math.abs(xx)>1.2){const k=(i+Math.floor(time*.7+i))%8;figure(b,eye,x+xx,zz,1.4,1.9,cuv((k%4)*384,2048+Math.floor(k/4)*512,384,512));}
   }
-  billboard(b,eye,x,p.light[1],.8,1.1,ART.colonne(st.escape==='idle'?5:3),1.9);
-  if(st.lantern)billboard(b,eye,x+p.desk[0],p.desk[1]-.1,.5,.7,ART.colonne(3),1.1);
+  still(b,x,p.light[1],.8,1.1,ART.colonne(st.escape==='idle'?5:3),1.9,x,c.hx,c.hz);
+  if(st.lantern)still(b,x+p.desk[0],p.desk[1]-.1,.5,.7,ART.colonne(3),1.1,x,c.hx,c.hz);
   if(st.escape==='run'||st.escape==='safe'){
    const tz=Math.max(-15,Math.min(15,st.threat));
    billboard(b,eye,x,tz,4.4,4.2,ART.ombra(Math.floor(time*8)%8));
@@ -310,7 +310,7 @@ export function chapterDynamic(b,eye,st,time){
  }else if(n===8){
   const [wx,wz]=p.wall;
   if(st.torch){
-   billboard(b,eye,x+p.torch[0],p.torch[1],.4,1.3,furniture(5),.4);
+   still(b,x+p.torch[0],p.torch[1],.4,1.3,furniture(5),.4,x,c.hx,c.hz);
    for(const dz of [-1.35,1.35])b.box(x+wx-.12,1.7,wz+dz,.03,3.4,.06,[1,.92,.60]);
    b.box(x+wx-.12,3.42,wz,.03,.06,2.76,[1,.92,.60]);
   }
