@@ -1283,7 +1283,7 @@ function fixedViews(b,x,y,z,w,h,d,heading,uvs,mat){
  }
 }
 export const trafficSpots=()=>traffic.cars.map(c=>vehiclePosition(c.edge,c.d));
-export function cityLifeMesh(time,eye={x:0,z:0},carViews=new Map(),night=false,extraCars=[]){
+export function cityLifeMesh(time,eye={x:0,z:0},carViews=new Map(),night=false,extraCars=[],tapes=[]){
  const b=new Mesh(),close=(x,z)=>Math.hypot(x-eye.x,z-eye.z)<110;
  // One elevation per statue. The plinth remains at the surveyed game position
  // and the selected view follows the observer around that position.
@@ -1360,6 +1360,9 @@ export function cityLifeMesh(time,eye={x:0,z:0},carViews=new Map(),night=false,e
   car('station-'+side,side*1.65,start+dir*Math.min(47,d),side>0?0:Math.PI);
  }
  for(const q of extraCars)car(q.id,q.x,q.z,q.yaw);
+ // nastro e transenne attorno alle scene dei delitti (disegno 138)
+ for(const q of tapes){const ux=Math.cos(q.yaw)*.65,uz=-Math.sin(q.yaw)*.65,uv=signUV(1024+2*512+2,1794,252,252);
+  b.picture([q.x-ux,1.15,q.z-uz],[q.x+ux,1.15,q.z+uz],[q.x+ux,0,q.z+uz],[q.x-ux,0,q.z-uz],uv,86);}
  for(const c of traffic.update(time,eye)){
   const q=vehiclePosition(c.edge,c.d);car(c.id,q.x,q.z,q.heading);
  }

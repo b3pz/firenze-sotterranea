@@ -5,6 +5,7 @@ import {CASE,INQUIRY_NOTES,pendingStep,ready} from './inquiry.js';
 import {speaker,inventory} from './inventory.js';
 import {PEOPLE,personStep,questState,questPlace} from './quests.js';
 import {newCar,broken,stepCar} from './driving.js';
+import {activeScenes,SCARES,remember,startChase,stepPursuit} from './night.js';
 import {PORTRAITS,ICONS,UI_ART,INFORMANTS_ART,SCENES} from './ui-art.js';
 import {NOTES,CHAPTERS,PROPS,newRoomState,chapterSpawn,chapterStand,chapterDynamic,chapterInteract,stepChase,ending,INTRO,chapterGoal,chapterHint} from './chapters.js';
 import {openPuzzle} from './puzzle-ui.js';
@@ -117,7 +118,7 @@ function guide(moved){
  if(!guideBox){
   const touch=matchMedia('(pointer:coarse)').matches;
   guideBox=layer('guide','position:fixed;left:50%;top:24%;transform:translateX(-50%);width:min(88vw,360px);background:#25211eee;border:1px solid #917858;border-radius:12px;padding:14px 18px;font-size:14px;line-height:1.55;white-space:pre-line;z-index:3;cursor:pointer',fade);
-  guideBox.textContent=(touch?'Muoviti con le frecce a sinistra\nTrascina il dito per guardarti intorno\nIl tasto con la mano serve per agire':'Muoviti con W A S D (Maiusc per correre)\nTrascina il mouse o usa le frecce per guardare\nSpazio per agire')+'\nApri la mappa e tocca un punto: la linea ti ci porta\n\nTocca qui per chiudere';
+  guideBox.textContent=(touch?'Muoviti con le frecce a sinistra\nTrascina il dito per guardarti intorno\nIl tasto con la mano serve per agire':'Muoviti con W A S D (Maiusc per correre)\nTrascina il mouse o usa le frecce per guardare\nSpazio per agire')+'\nPer le distanze lunghe c’è l’autobus, alle paline\nApri la mappa e tocca un punto: la linea ti ci porta\n\nTocca qui per chiudere';
   guideBox.onclick=done;guideFrom=0;
  }
  if(moved<6&&(guideFrom+=moved)>14)done();
@@ -358,7 +359,7 @@ const G={
  }
 };
 function restart(){
- try{localStorage.removeItem('firenze-sotterranea');localStorage.removeItem('sesta-guida-mappa');pins=[];track='main';hailed.clear();localStorage.removeItem('sesta-auto');driving=null;showCockpit(false);cars=parkedSpots.map((q,i)=>newCar(q.x,q.z,q.yaw,'mia-'+i));}catch{}
+ try{localStorage.removeItem('firenze-sotterranea');localStorage.removeItem('sesta-guida-mappa');pins=[];track='main';hailed.clear();localStorage.removeItem('sesta-auto');driving=null;showCockpit(false);cars=[newCar(parkedSpots[2].x,parkedSpots[2].z,parkedSpots[2].yaw,'mia-0')];}catch{}
  visited.clear();caseNotes.clear();under=newUnder();room=newRoomState();roomChapter=0;stage=0;p={x:1,z:-9,yaw:0,pitch:0};intro();
 }
 function notebook(){
@@ -472,6 +473,7 @@ function cityDistance(q){
  return Math.hypot(Math.max(0,Math.abs(p.x-q.x)-q.w/2),Math.max(0,Math.abs(p.z-q.z)-q.d/2));
 }
 function distance(){if(stage===3)return cityDistance(cityTarget());return stage===0?Math.hypot(p.x-2.65,p.z-20):Math.hypot(p.x-4,p.z-46);}
+const storyHere=()=>stage===3&&(onMark()>=0||!!atStep(openStep())||!!atEntrance()||cityDistance(cityTarget())<4);
 function interact(){
  if(paused)return;
  if(driving){carInteract();return;}
@@ -490,11 +492,6 @@ function interact(){
  }
  if(underground(p.x)){p.x<1650?courtInteract():p.x<1750?archiveInteract():chapterInteract(G,room);return;}
  const open=openStep();
- const ride=nearCar();if(ride&&!atStep(open)&&!nearErrand()&&!nearPerson()){takeCar(ride);return;}
- if(!atStep(open)){
-  const chore=nearErrand();if(chore){errand(chore);return;}
-  const person=nearPerson();if(person){meet(person);return;}
- }
  if(atStep(open)){
   say(open.title,open.text,'Nel taccuino',()=>{caseNotes.add(open.id);save();});return;
  }
@@ -506,6 +503,13 @@ function interact(){
    [['Scendi',()=>enterChapter(n)],...(entrance.q.name==='Rogo di Savonarola'?[['Guarda la targa',inspectSavonarola]]:[])],'Non ancora');return;
  }
  if(stage===3&&onMark()>=0){lookInWindow(onMark());return;}
+ // La storia viene prima: gente, polizia e auto rispondono solo se qui non c'è altro da fare.
+ if(!storyHere()){
+  const chore=nearErrand();if(chore){errand(chore);return;}
+  const person=nearPerson();if(person){meet(person);return;}
+  const agent=nearAgent();if(agent){say(agent.who,agent.line);return;}
+  const ride=nearCar();if(ride){takeCar(ride);return;}
+ }
  if(stage>=1&&stage<3&&Math.hypot(p.x-VANNI.x,p.z-VANNI.z)<2.2){
   say('Commissaria Vanni',stage===1?'«Rinaldi, la aspettavo. In auricolare avrà Virgilio, il nostro storico: conosce Firenze e conosceva Neri. Il telefono di Neri è stato repertato. Guardi quel lampione: c’è una stampa che non abbiamo messo noi.»':'«Palazzo Vecchietti, 2006. Me la mandi: ne conservo una copia. Poi vada, e mi dica tutto quello che vede.»');return;
  }
@@ -633,10 +637,13 @@ function findRoute(from,to){
  return out;
 }
 // Auto: cinque in sosta, se ne prende una alla volta. Benzina e danni restano salvati.
-let cars=parkedSpots.map((q,i)=>newCar(q.x,q.z,q.yaw,'mia-'+i)),driving=null,shake=0,lookOff=0,lastYaw=0,engine=null,engineGain=null;
+let cars=[newCar(parkedSpots[2].x,parkedSpots[2].z,parkedSpots[2].yaw,'mia-0')],driving=null,shake=0,lookOff=0,lastYaw=0,engine=null,engineGain=null;
 try{const saved=JSON.parse(localStorage.getItem('sesta-auto'));if(saved)for(const c of cars)Object.assign(c,saved.find(o=>o.id===c.id)||{},{speed:0,steer:0});}catch{}
 const keepCars=()=>{try{localStorage.setItem('sesta-auto',JSON.stringify(cars));}catch{}};
-const nearCar=()=>stage===3&&!driving&&!underground(p.x)&&!insideShop?cars.find(c=>Math.hypot(c.x-p.x,c.z-p.z)<2.8)||null:null;
+// L'auto è di servizio: la consegna Vanni dopo il capitolo VI, quando cominciano le notti. Prima c'è l'autobus.
+const hasCar=()=>stage===3&&caseNotes.has('chapter6');
+const myCars=()=>hasCar()?cars:[];
+const nearCar=()=>hasCar()&&!driving&&!underground(p.x)&&!insideShop?cars.find(c=>Math.hypot(c.x-p.x,c.z-p.z)<2.8)||null:null;
 const atPump=()=>driving&&Math.hypot(driving.x-gasStation.x,driving.z-gasStation.z)<8;
 const carRoad=(x,z)=>onCarriage(x,z,.5);
 const dash=layer('dash','position:fixed;inset:0;pointer-events:none;z-index:1;display:none',canvas);
@@ -707,6 +714,66 @@ function driveTick(dt,t){
   engine.frequency.setTargetAtTime(48+Math.abs(c.speed)*9,audio.currentTime,.08);engineGain.gain.setTargetAtTime(paused||c.fuel<=0?0:.09,audio.currentTime,.1);
  }
 }
+// Notte: polizia sulle scene, un uomo che ti segue e qualche spavento (si possono spegnere dal menu).
+let chase=null,trail=[],nightWalk=0,scares=true,blue=null;
+try{scares=localStorage.getItem('sesta-spaventi')!=='no';}catch{}
+const scenes=()=>stage===3?activeScenes(known).map(s=>({...s,at:besidePlace(s.place,2)})):[];
+const nearAgent=()=>underground(p.x)||insideShop?null:scenes().find(s=>cityDistance(s.at)<3.2)||null;
+const officers=()=>{
+ const out=scenes().flatMap(s=>[s.at,{x:s.at.x+1.6,z:s.at.z+.7}]);
+ if(chase)out.push(chase.safe,{x:chase.safe.x+1.4,z:chase.safe.z});
+ return out;
+};
+const tapes=()=>scenes().flatMap(s=>{const {x,z,heading}=s.at,fx=Math.sin(heading),fz=Math.cos(heading);return [-1.4,0,1.4].map(u=>({x:x+fx*1.5+fz*u,z:z+fz*1.5-fx*u,yaw:heading}));});
+function screech(){
+ if(!audio||!soundOn||audio.state!=='running')return;
+ const t=audio.currentTime,o=audio.createOscillator(),g=audio.createGain();o.type='sawtooth';
+ o.frequency.setValueAtTime(180,t);o.frequency.exponentialRampToValueAtTime(1400,t+.25);o.frequency.exponentialRampToValueAtTime(90,t+.8);
+ g.gain.setValueAtTime(.5,t);g.gain.exponentialRampToValueAtTime(.001,t+.85);o.connect(g);g.connect(master);o.start(t);o.stop(t+.9);
+ noiseBurst(1200,'bandpass',2,.5);
+}
+const scareBox=layer('scare','position:fixed;inset:0;pointer-events:none;display:none;background:#000;z-index:6',document.body.lastElementChild);
+function scare(kind){
+ if(!scares)return;
+ const eyes='<ellipse cx="148" cy="135" rx="20" ry="9" fill="#ff7a1f"/><ellipse cx="252" cy="135" rx="20" ry="9" fill="#ff7a1f"/><circle cx="150" cy="135" r="4"/><circle cx="250" cy="135" r="4"/>';
+ const art={ombra:'<path d="M60 300C40 160 90 40 200 40s160 120 140 260c-30-30-40 10-70-10-20 30-50 0-70 20-20-20-50 10-70-20-30 20-40-20-70 10z" fill="#1c1a22"/>'+eyes,
+  uomo:'<path d="M95 300V175q0-95 105-95t105 95v125z" fill="#15120f"/><ellipse cx="200" cy="165" rx="62" ry="78" fill="#b9a48c"/><path d="M70 122h260l-48-18q-6-70-82-70t-82 70z" fill="#0b0a09"/><path d="M160 220q40-16 80 0" stroke="#3a1c14" stroke-width="6" fill="none"/>'+eyes,
+  finestra:'<rect x="70" y="30" width="260" height="240" fill="#161c28" stroke="#4a3a2a" stroke-width="14"/><path d="M200 30v240M70 150h260" stroke="#4a3a2a" stroke-width="8"/><path d="M155 270c-10-60-35-70-40-110 14-6 24 14 34 30V80c2-16 20-16 22 0v80h6V62c2-16 22-16 22 0v98h6V72c2-16 20-16 22 0v94h6v-66c3-15 19-14 20 0v110q-6 40-28 60z" fill="#d9cdbd"/>',
+  cavallo:'<path d="M110 300c10-90 20-150 50-190l-18-80 46 48 22-2 46-50-12 80c40 40 56 130 40 194l-40 20-30-40-30 42z" fill="#0d0b0c"/>'+eyes.replace(/cx="148"/,'cx="168"').replace(/cx="150"/,'cx="170"').replace(/cx="252"/,'cx="240"').replace(/cx="250"/,'cx="238"')}[kind];
+ scareBox.innerHTML='<svg viewBox="0 0 400 300" preserveAspectRatio="xMidYMid meet" style="width:100%;height:100%">'+art+'</svg>';
+ scareBox.style.display='block';scareBox.firstChild.animate([{transform:'scale(.6)'},{transform:'scale(1.35)'}],{duration:650,easing:'ease-out'});
+ screech();navigator.vibrate?.([120,60,200]);setTimeout(()=>scareBox.style.display='none',650);
+}
+function endChase(){chase=null;trail=[];nightWalk=0;if(track==='safe')follow('main');}
+function giveKeys(){
+ if(paused||!hasCar()||caseNotes.has('chiavi-auto')||underground(p.x)||insideShop)return;
+ caseNotes.add('chiavi-auto');save();
+ say('Commissaria Vanni','«Rinaldi, da stanotte non la voglio a piedi. C’è un’utilitaria di servizio in Via de’ Tornabuoni: le chiavi sono nel cruscotto. Il pieno e le ammaccature li sistema il distributore in fondo alla città: è tutto segnato sulla mappa.»','Ricevuto');
+}
+function nightTick(dt){
+ const out=stage===3&&!underground(p.x)&&!insideShop&&!driving&&dayPhase()==='notte';
+ if(!out){if(chase)endChase();return;}
+ if(paused||mapOpen)return;
+ // gli spaventi: una volta ciascuno, passando vicino al posto
+ const s=SCARES.find(s=>!caseNotes.has('spavento-'+s.id)&&cityDistance(placeOf(s.place))<7);
+ if(s&&!chase){caseNotes.add('spavento-'+s.id);scare(s.kind);save();return;}
+ if(chase){
+  const state=stepPursuit(chase,p,dt);
+  if(state==='safe'){caseNotes.add('inseguito-'+nextChapter());save();endChase();say('Agente di pattuglia','«Si calmi, è al sicuro. Lì dietro non c’è più nessuno… ma ho visto anch’io un cappello scuro svoltare l’angolo.»');}
+  else if(state==='caught'){const back=chase.from;scare('uomo');endChase();setTimeout(()=>say('Una mano sulla spalla','«Il disco, Rinaldi. Sappiamo dov’è cucito.» Si divincola, e quando si volta non c’è più nessuno. Meglio non fermarsi: rifaccia la strada e corra dalla pattuglia.','Riprova',()=>{p.x=back.x;p.z=back.z;}),700);}
+  return;
+ }
+ remember(trail,p);
+ const n=nextChapter();
+ if(n<7||n>9||caseNotes.has('inseguito-'+n)||(nightWalk+=dt)<14||scenes().some(s=>cityDistance(s.at)<30))return;
+ // la pattuglia sta accanto a un luogo abbastanza lontano da dover correre
+ const goal=cityPlaces.filter(q=>!q.closed&&q.kind!=='bridge').map(q=>({q,d:cityDistance(q)})).filter(o=>o.d>55&&o.d<130).sort((a,b)=>a.d-b.d)[0];
+ if(!goal)return;
+ chase=startChase(trail,besidePlace(goal.q.name,3));
+ if(!chase)return;
+ follow('safe');screech();
+ say('Passi alle spalle','Un uomo in impermeabile scuro si è fermato a guardarla. Poi comincia a camminare. Virgilio: «Non si fermi. C’è una pattuglia vicino a '+goal.q.name+': segua la linea rossa e corra».','Corri');
+}
 // La guida segue una cosa per volta: la missione, un incarico o un segnaposto salvato.
 let route=[],routeKey='',routeAt=0,pins=[],track='main';
 try{
@@ -758,19 +825,19 @@ function errand(q){
  say(s.title,s.text,'Nel taccuino',()=>{caseNotes.add('q:'+q.id+':'+i);follow('q:'+q.id);save();});
 }
 // Chi ha qualcosa da dire ti chiama quando gli passi vicino, una volta sola.
-let hailBox=null,hailUntil=0;const hailed=new Set();
+let hailBox=null,hailUntil=0,hailNext=0;const hailed=new Set();
 function hail(t){
- const q=!paused&&stage===3&&!underground(p.x)&&!insideShop&&PEOPLE.find(q=>!hailed.has(q.id)&&questState(q,known)==='new'&&cityDistance(personSpot(q))<9);
+ const q=t>hailNext&&!paused&&!driving&&!chase&&!night&&activeQuests().length<2&&stage===3&&!underground(p.x)&&!insideShop&&PEOPLE.find(q=>!hailed.has(q.id)&&questState(q,known)==='new'&&cityDistance(personSpot(q))<6);
  if(q){
   hailed.add(q.id);hailBox??=layer('hail','position:fixed;left:50%;bottom:150px;transform:translateX(-50%);max-width:80vw;background:#f4e8cf;color:#2b2016;border-radius:14px;padding:9px 16px;font-size:14px;z-index:2',fade);
-  hailBox.textContent=q.name+': «'+q.hail+'»';hailBox.hidden=false;hailUntil=t+4500;
+  hailBox.textContent=q.name+': «'+q.hail+'»';hailBox.hidden=false;hailUntil=t+3500;hailNext=t+90000;
  }else if(hailBox&&(t>hailUntil||paused))hailBox.hidden=true;
 }
 function mapGoal(){
  return stage===3?cityTarget():stage===0?{x:2.65,z:20}:{x:4,z:46};
 }
-const navTarget=()=>track==='gas'?gasStation:trackedPin()||(trackedQuest()?questSpot(trackedQuest()):mapGoal());
-const guideColor=()=>track==='gas'?'#ff7a5c':trackedPin()?'#56c3ff':trackedQuest()?'#8fe07a':'#ffc04d';
+const navTarget=()=>track==='safe'&&chase?chase.safe:track==='gas'?gasStation:trackedPin()||(trackedQuest()?questSpot(trackedQuest()):mapGoal());
+const guideColor=()=>track==='safe'?'#ff3b30':track==='gas'?'#ff7a5c':trackedPin()?'#56c3ff':trackedQuest()?'#8fe07a':'#ffc04d';
 function updateRoute(now){
  if(insideShop||underground(p.x))return;
  const to=navTarget(),k=to.x+','+to.z;
@@ -853,10 +920,13 @@ function drawMap(el,large=false){
  if(large){
   mapSpots=places.map(q=>{const [x,y]=screen(q.x,q.z);return {q,x:x/dpr,y:y/dpr};});
   for(const q of places)diamond(q.x,q.z,6*dpr,visited.has(q.name)?'#9fe08a':'#f1d29a');
+  if(stage===3)for(const q of PEOPLE)if(questState(q,known)!=='done'){const a=personSpot(q),[x,y]=screen(a.x,a.z);mapSpots.push({q:{x:a.x,z:a.z,w:0,d:0,name:q.name},x:x/dpr,y:y/dpr});}
  }else for(const q of places)diamond(q.x,q.z,4,visited.has(q.name)?'#9fe08a':'#f1d29a');
  diamond(goalPoint.x,goalPoint.z,(large?10:8)*dpr,'#ffb854');
  const mark=(x,z,text,col)=>{const [a,b]=screen(x,z),r=(large?9:7)*dpr;c.fillStyle=col;c.strokeStyle='#241708';c.lineWidth=2*dpr;c.beginPath();c.rect(a-r,b-r,2*r,2*r);c.fill();c.stroke();c.fillStyle='#fff';c.font='bold '+1.4*r+'px system-ui';c.textAlign='center';c.textBaseline='middle';c.fillText(text,a,b+dpr);c.textBaseline='alphabetic';};
- if(stage===3){for(const q of cars)if(q!==driving)mark(q.x,q.z,'A','#3f6f8a');mark(gasStation.x,gasStation.z,'B','#b23a2a');}
+ if(hasCar()){for(const q of cars)if(q!==driving)mark(q.x,q.z,'A','#3f6f8a');mark(gasStation.x,gasStation.z,'B','#b23a2a');}
+ for(const s of scenes())mark(s.at.x,s.at.z,'P','#2c4fa3');
+ if(chase)mark(chase.safe.x,chase.safe.z,'P','#d0342c');
  for(const q of pins)drop(q.x,q.z,(large?(q===trackedPin()?10:7):6)*dpr);
  if(stage===3)for(const q of PEOPLE){const s=questState(q,known);if(s!=='done'){const a=personSpot(q);dot(a.x,a.z,(large?6:4)*dpr,s==='new'?'#d9a0ff':'#8fe07a');}}
  for(const q of activeQuests()){const a=questSpot(q);diamond(a.x,a.z,(large?9:7)*dpr,'#8fe07a');}
@@ -874,6 +944,10 @@ function drawMap(el,large=false){
   };
   const around=[[0,-1],[0,1],[1,0],[-1,0]];
   for(const s of mapSpots){const r=9*dpr;used.push([s.x*dpr-r/2,s.y*dpr-r/2,r,r]);}
+  if(stage===3){
+   for(const q of activeQuests()){const a=questSpot(q),[x,y]=screen(a.x,a.z);put('◆ '+q.title,x,y,13,'#b9f7a6',around);}
+   for(const q of PEOPLE)if(questState(q,known)!=='done'){const a=personSpot(q),[x,y]=screen(a.x,a.z);put(q.name,x,y,12,'#e9c8ff',around);}
+  }
   const order=places.slice().sort((a,b)=>(rectGap(b.x,b.z,goalPoint)<1)-(rectGap(a.x,a.z,goalPoint)<1)||(b.w*b.d||0)-(a.w*a.d||0));
   for(const q of order){const [x,y]=screen(q.x,q.z);put(q.name,x,y,14,rectGap(q.x,q.z,goalPoint)<1?'#ffd27a':'#fff3da',around);}
   if(view.fit*view.zoom>1.3){
@@ -901,7 +975,8 @@ function drawMap(el,large=false){
 }
 function redrawMap(){
  drawMap($('#bigMap'),true);$('#pinClear').hidden=!trackedPin();
- const bar=$('#mapTracks'),list=[['main','★ Missione'],...activeQuests().map(q=>['q:'+q.id,'◆ '+q.title]),...(stage===3?[['gas','⛽ Benzinaio']]:[]),...pins.map((q,i)=>['pin:'+i,'● '+(q.name||'Punto '+(i+1))])];
+ $('#mapKey').innerHTML=[['#ffc04d','Missione'],['#d9a0ff','Persona con un incarico'],['#8fe07a','Incarico preso'],['#56c3ff','Segnaposto'],['#2c4fa3','Polizia (P)'],...(hasCar()?[['#3f6f8a','Auto (A)'],['#b23a2a','Benzinaio (B)']]:[])].map(([col,name])=>'<i style="background:'+col+'"></i>'+name).join(' ');
+ const bar=$('#mapTracks'),list=[['main','★ Missione'],...activeQuests().map(q=>['q:'+q.id,'◆ '+q.title]),...(hasCar()?[['gas','⛽ Benzinaio']]:[]),...pins.map((q,i)=>['pin:'+i,'● '+(q.name||'Punto '+(i+1))])];
  bar.replaceChildren(...list.map(([id,label])=>{
   const b=document.createElement('button');b.type='button';b.textContent=label;b.setAttribute('aria-pressed',String(id===track||id==='main'&&!trackedPin()&&!trackedQuest()));
   b.onclick=()=>{follow(id);routeAt=0;updateRoute(performance.now());redrawMap();};return b;
@@ -957,6 +1032,8 @@ function toggleNight(){
  $('#nightBtn').setAttribute('aria-pressed',String(night));
 }
 $('#nightBtn').onclick=toggleNight;
+{const b=document.createElement('button');b.type='button';const label=()=>b.textContent='Spaventi: '+(scares?'sì':'no');label();
+ b.onclick=()=>{scares=!scares;try{localStorage.setItem('sesta-spaventi',scares?'si':'no');}catch{}label();};$('#nightBtn').after(b);}
 
 const underHint=()=>p.x>1750?chapterHint(chapterHere(),room):p.x<1650?(under.presence.phase==='done'?'La porta in fondo alla corte è aperta.':under.presence.phase==='idle'?'C’è un fascicolo sulla sedia, accanto al telo. Guardi prima dov’è la nicchia illuminata, a destra.':'La nicchia a destra, quella con la luce. Cammini, e ci resti.'):
  under.taken?'Ha la pagina. La scala è in fondo al corridoio.':!caseNotes.has('register-2')?'Confronti i tre registri sui leggii. Uno elenca un numero che gli altri saltano.':'Il 06 sta tra il 05 e il 07, in alto. Spinga il carrello fin lì.';
@@ -1424,6 +1501,10 @@ function init(){
     extraActors.push(stand(x0+PROPS[9].neri[0],PROPS[9].neri[1],12),stand(x0+PROPS[9].vieri[0],PROPS[9].vieri[1],13));
    }
    if(stage===3&&!underground(p.x))for(const q of PEOPLE){const s=personSpot(q);if(Math.hypot(p.x-s.x,p.z-s.z)<60)extraActors.push({x:s.x,z:s.z,type:q.who,heading:Math.atan2(p.x-s.x,p.z-s.z),step:0,walking:false});}
+   if(!underground(p.x)){
+    for(const o of officers())if(Math.hypot(p.x-o.x,p.z-o.z)<60)extraActors.push({x:o.x,z:o.z,type:10,heading:Math.atan2(p.x-o.x,p.z-o.z),step:0,walking:false});
+    if(chase)extraActors.push({x:chase.x,z:chase.z,type:13,heading:Math.atan2(p.x-chase.x,p.z-chase.z),step:time*7,walking:chase.t>1.5});
+   }
    for(const walker of [...sceneWalkers(time,p),...extraActors]){
     const {x,z,heading,step}=walker;
     if(walker.type!==type)continue;
@@ -1496,7 +1577,7 @@ function init(){
     else if(caseNotes.has('devil-match')&&!caseNotes.has('chapter1'))for(const m of marks()){
      extra.oval(m.x,.13,m.z,.55,.012,.55,[.92,.90,.82]);extra.oval(m.x,.145,m.z,.40,.012,.40,[.30,.27,.24]);
     }
-    const city=underground(p.x)?[]:cityLifeMesh(time,p,carViews,night,cars.filter(c=>c!==driving));
+    const city=underground(p.x)?[]:cityLifeMesh(time,p,carViews,night,myCars().filter(c=>c!==driving),tapes());
     lifeData=new Float32Array(city.length+extra.v.length);lifeData.set(city);lifeData.set(extra.v,city.length);
     gl.bufferData(gl.ARRAY_BUFFER,lifeData,gl.DYNAMIC_DRAW);
    }
@@ -1516,6 +1597,8 @@ try{
   atmosphere(t);
   hail(t);
   driveTick(dt,t);
+  nightTick(dt);
+  giveKeys();
   if(!paused&&!mapOpen&&!driving){
    let down=k=>keys.has(k)?1:0;
    p.yaw+=(down('arrowright')-down('arrowleft'))*dt*1.7;
@@ -1552,10 +1635,11 @@ try{
    goal.textContent=court?(under.presence.phase==='done'?'Raggiungi la porta':under.presence.phase==='idle'?'Guarda il fascicolo sulla sedia':'Riparati'):under.taken?'Risali dalla scala in fondo':'Trova il faldone mancante';
   }else if(onMark()>=0)goal.textContent='Spazio · Guarda nella vetrina';
   else if(atStep(openStep()))goal.textContent='Spazio · Indaga: '+openStep().title;
-  else if(nearErrand())goal.textContent='Spazio · '+nearErrand().steps[personStep(nearErrand(),known)].title;
-  else if(nearPerson())goal.textContent='Spazio · Parla con '+nearPerson().name;
-  else if(nearCar())goal.textContent='Spazio · Sali in auto';
   else if(atEntrance()&&ready(nextChapter(),known))goal.textContent='Spazio · Scendi nei sotterranei';
+  else if(!storyHere()&&nearErrand())goal.textContent='Spazio · '+nearErrand().steps[personStep(nearErrand(),known)].title;
+  else if(!storyHere()&&nearPerson())goal.textContent='Spazio · Parla con '+nearPerson().name;
+  else if(!storyHere()&&nearAgent())goal.textContent='Spazio · Parla con la polizia';
+  else if(!storyHere()&&nearCar())goal.textContent='Spazio · Sali in auto';
   if(driving)goal.textContent=Math.abs(driving.speed)<1?(atPump()?'Spazio · Benzinaio':'Spazio · Scendi'):objective;
   // Il suggerimento d'azione sta in basso, l'obiettivo resta in alto.
   const action=/^Spazio/.test(goal.textContent)?goal.textContent.replace(/^Spazio( · | )/,''):'';

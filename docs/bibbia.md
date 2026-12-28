@@ -46,3 +46,10 @@ La nota di Neri «Non sto più seguendo la mappa. Seguo solo quello che manca» 
 Le prove essenziali sono il registro originale dei trasferimenti, la segnalazione di Lucia e il confronto tra verbale originale e copia alterata. Neri può confermare la provenienza. Vanni interviene dopo la trasmissione delle coordinate e mette in sicurezza il luogo.
 
 Se il giocatore ha raccolto tutte le prove, ricostruisce la falsificazione e salva Neri con il supporto della squadra. Se mancano elementi, Neri viene comunque cercato e soccorso, mentre l'indagine su Vieri resta aperta. Una scelta affrettata di accusare una persona produce una rettifica e una verifica aggiuntiva, senza bloccare la partita. Nessun finale attribuisce colpa alle vittime per le pene rappresentate.
+
+## Come ci si muove, e la notte
+
+- Capitoli I-VI: a piedi e in autobus. La gente in strada affida piccoli incarichi facoltativi, che aggiungono indizi su Lucia, Santi e Vieri senza essere necessari al finale.
+- Dopo il capitolo VI Vanni consegna un'utilitaria di servizio. Carburante e riparazioni al distributore all'estremità della città.
+- Capitoli VII-IX: di notte. Un uomo della Soglia può seguire Andrea a piedi; le pattuglie sono il riparo. Qualche apparizione, disattivabile dal menu.
+- La polizia presidia i luoghi segnalati: Palazzo Vecchietti (Bellini), Ponte Vecchio (Santi), Colonna della Giustizia (Neri, a caso chiuso).
