@@ -120,6 +120,8 @@ Sagome 2D viste di fronte, sfondo trasparente, dipinte nello stesso stile.
 67 Cielo e sfondo (un file 1536x1024, ripetibile in orizzontale): profilo delle colline fiorentine al mattino, cielo trasparente sopra.
 
 ## Come lavorare
+
+**Prima di ogni immagine** rileggi dal repository questo file e `art/nuovi/STATO.md`: possono essere cambiati. STATO.md dice cosa fare adesso e cosa rifare.
 - Lo 01 (San Lorenzo) è già approvato e salvato. Continua dallo 02, poi 42-45 (targhe, alfabeto, segnali, semaforo), poi riprendi dallo 03. Una immagine per risposta, poi aspetta il mio "ok" o le correzioni.
 - Sopra l'immagine scrivi il percorso completo del file (es. art/nuovi/02_santa_maria_maggiore.png).
 - Prima di consegnare controlla: griglia corretta, trasparenza, nessuna prospettiva nelle facciate, nessun soggetto tagliato.
