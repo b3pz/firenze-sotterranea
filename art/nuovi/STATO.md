@@ -163,3 +163,4 @@ Nessuna.
 
 - Montate 121 (Bargello) e 122 (Badia). Scostati i due edifici, si compenetravano. Del 121 il quadrante "retro" mostra il cortile: non usato all esterno. Ora monto 123-126.
 - 130_evocazione.png disponibile, 1536×1024, Vieri giovane e uomini della Soglia davanti alla porta.
+- 131_porta_sigillata.png disponibile, 1536×1024, porta chiusa con sigillo del giglio integro.
