@@ -37,3 +37,4 @@ Nessuna.
 - 21_diavolino: salvato 21_diavolino.png, 1024×1024.
 - 22_colonna_della_giustizia: salvato 22_colonna_della_giustizia.png, 1024×1024.
 - 23_fontana_del_porcellino: salvato 23_fontana_del_porcellino.png, 1024×1024.
+- 24_lapide_savonarola: salvato 24_lapide_savonarola.png, 1024×1024.
