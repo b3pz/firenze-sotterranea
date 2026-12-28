@@ -64,6 +64,19 @@ export function buildStation(){
   // The train shed is open along the platforms. Its glass and steel
   // roof spans the tracks, with supports on the platforms only.
   b.box(4.45,-.04,-30,.24,.14,84,[.50,.48,.42],42);
+  // The lateral station wing closes the platform view toward the city.
+  // Glazed bays sit within a continuous horizontal travertine elevation.
+  const facade=[.69,.64,.53],wingFrame=[.26,.28,.25];
+  b.box(6.1,2.2,-30,.42,4.4,84,facade,3);
+  b.box(5.83,.38,-30,.22,.76,84,[.46,.43,.36],3);
+  b.box(5.83,4.20,-30,.25,.32,84,facade,3);
+  for(let z=-70;z<12;z+=3.4){
+   b.box(5.83,2.38,z,.18,2.95,3.05,wingFrame);
+   b.box(5.71,2.38,z,.09,2.73,2.85,[.32,.39,.39],5);
+   b.box(5.65,2.38,z,.07,2.73,.055,wingFrame);
+   b.box(5.65,3.18,z,.07,.06,2.85,wingFrame);
+  }
+  b.box(10.3,4.48,-30,8.7,.19,84,facade,3);
 
   b.box(1.1,-.17,-30,6.8,.32,84,[.38,.36,.33],1);
   b.box(-4.3,-.4,-30,4,.15,84,[.21,.20,.19],1);
