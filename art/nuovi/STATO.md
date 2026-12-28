@@ -116,3 +116,4 @@ Nessuna.
 - Claude: montate 93 e 94 (ritratti di Neri, Vieri, Virgilio, Lucia). Continua con 95-113.
 - 97_anelli_corridoio.png disponibile, 1024x1024.
 - 98_ghiere.png disponibile, 1500x600.
+- 99_manovella.png disponibile, 1536x1024. Perni riallineati al centro delle celle.
