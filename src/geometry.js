@@ -520,6 +520,64 @@ export const cityStreets=[
  road('Via dei Ginori',9,P(43.77507,11.25406),P(43.77315,11.2544)),
  road('Via Maggio',10,{x:santaBridge.x+30,z:santaBridge.z},P(43.7678,11.2503),P(43.76715,11.2502))
 ];
+// Route streets around landmark footprints before generating houses, paving
+// and traffic. Some source points denote the centre of a landmark.
+function routeStreetAroundLandmarks(r){
+ if(r.name.startsWith('Ponte ')||r.name.startsWith('Piazza'))return;
+ const pad=r.width/2+2.5;
+ const obstacles=[...cityPlaces,...cityExtras].filter(p=>
+  !['square','marker','bridge'].includes(p.kind)).map(p=>({
+   l:p.x-p.w/2-pad,r:p.x+p.w/2+pad,
+   t:p.z-p.d/2-pad,b:p.z+p.d/2+pad
+  }));
+ const inside=(p,o)=>p.x>o.l&&p.x<o.r&&p.z>o.t&&p.z<o.b;
+ function outside(p){
+  if(!obstacles.some(o=>inside(p,o)))return {...p};
+  // Adjacent padded landmarks can overlap. Search their union's edges.
+  const xs=[p.x,...obstacles.flatMap(o=>[o.l-.02,o.r+.02])];
+  const zs=[p.z,...obstacles.flatMap(o=>[o.t-.02,o.b+.02])];
+  let best=null,dist=Infinity;
+  for(const x of xs)for(const z of zs){
+   const d=Math.hypot(x-p.x,z-p.z);
+   if(d<dist&&!obstacles.some(o=>inside({x,z},o))){best={x,z};dist=d;}
+  }
+  return best||{...p};
+ }
+ function hits(a,b,o){
+  let lo=0,hi=1;
+  for(const [v,d,l,h] of [[a.x,b.x-a.x,o.l+.001,o.r-.001],[a.z,b.z-a.z,o.t+.001,o.b-.001]]){
+   if(Math.abs(d)<1e-8){if(v<=l||v>=h)return false;}
+   else {const u=(l-v)/d,w=(h-v)/d;lo=Math.max(lo,Math.min(u,w));hi=Math.min(hi,Math.max(u,w));if(lo>hi)return false;}
+  }return lo<=hi;
+ }
+ const clear=(a,b)=>!obstacles.some(o=>hits(a,b,o));
+ const points=r.points.map(outside),out=[points[0]];
+ for(let i=1;i<points.length;i++){
+  const a=points[i-1],b=points[i];
+  if(clear(a,b)){out.push(b);continue;}
+  const nodes=[a,b];
+  for(const o of obstacles){
+   if(o.r<Math.min(a.x,b.x)-60||o.l>Math.max(a.x,b.x)+60||o.b<Math.min(a.z,b.z)-60||o.t>Math.max(a.z,b.z)+60)continue;
+   for(const x of [o.l-.02,o.r+.02])for(const z of [o.t-.02,o.b+.02])
+    if(!obstacles.some(q=>inside({x,z},q)))nodes.push({x,z});
+  }
+  const dist=nodes.map(()=>Infinity),prev=nodes.map(()=>-1),used=new Set();dist[0]=0;
+  while(used.size<nodes.length){
+   let u=-1;for(let j=0;j<nodes.length;j++)if(!used.has(j)&&(u<0||dist[j]<dist[u]))u=j;
+   if(u<0||!Number.isFinite(dist[u])||u===1)break;
+   used.add(u);
+   for(let v=0;v<nodes.length;v++)if(!used.has(v)&&clear(nodes[u],nodes[v])){
+    const d=dist[u]+Math.hypot(nodes[u].x-nodes[v].x,nodes[u].z-nodes[v].z);
+    if(d<dist[v]){dist[v]=d;prev[v]=u;}
+   }
+  }
+  if(!Number.isFinite(dist[1])){out.push(b);continue;}
+  const path=[];for(let v=1;v!==0&&v>=0;v=prev[v])path.push(nodes[v]);
+  out.push(...path.reverse());
+ }
+ r.points=out.filter((p,i)=>!i||Math.hypot(p.x-out[i-1].x,p.z-out[i-1].z)>.01);
+}
+for(const road of cityStreets)routeStreetAroundLandmarks(road);
 // Shared street classifications and plaza outlines for rendering, movement and map.
 const pedestrianNames=new Set(['Via Calzaiuoli','Via dei Calzaiuoli','Via Roma','Via del Corso','Via dei Pecori','Via de’ Panzani','Via de’ Cerretani','Piazza del Duomo','Via Por Santa Maria','Ponte Vecchio','Via degli Strozzi']);
 export const roadMode=r=>pedestrianNames.has(r.name)||r.name.startsWith('Piazza')?'pedestrian':
@@ -753,6 +811,42 @@ for(const z of [106,122])for(const x of [13,20]){
   if(frontageOverlaps(v.x,v.z,v.ux,v.uz,v.w,v.d,q,.1))streetFronts.splice(i,1);
  }
  cityBlocks.push(q);stationLaneHouses.push(q);
+}
+// Separating-axis tests use the complete oriented footprint, including edges.
+// Corner-only tests miss roads crossing the middle of a building.
+export function footprintsOverlap(a,b,margin=0){
+ const axes=q=>[[q.ux??1,q.uz??0],[q.uz??0,-(q.ux??1)]];
+ const aa=axes(a),bb=axes(b),dx=b.x-a.x,dz=b.z-a.z;
+ const radius=(q,ax,u,v)=>Math.abs(ax[0]*u[0]+ax[1]*u[1])*q.w/2+
+  Math.abs(ax[0]*v[0]+ax[1]*v[1])*q.d/2;
+ return [...aa,...bb].every(ax=>Math.abs(dx*ax[0]+dz*ax[1])<
+  radius(a,ax,...aa)+radius(b,ax,...bb)+margin);
+}
+export function footprintOnRoad(q,r,pad=.5){
+ for(let i=1;i<r.points.length;i++){
+  const a=r.points[i-1],b=r.points[i],dx=b.x-a.x,dz=b.z-a.z,len=Math.hypot(dx,dz);
+  if(!len)continue;
+  const segment={x:(a.x+b.x)/2,z:(a.z+b.z)/2,ux:dx/len,uz:dz/len,
+   w:len+2*pad,d:r.width+2*pad};
+  if(footprintsOverlap(q,segment))return true;
+ }
+ return false;
+}
+// Reserve all carriageways before emitting houses. The same arrays drive
+// rendering and collisions, so removed footprints cannot leave invisible walls.
+for(const list of [cityBlocks,streetFronts]){
+ for(let i=list.length-1;i>=0;i--){
+  if(cityStreets.some(r=>footprintOnRoad(list[i],r,.55)))list.splice(i,1);
+ }
+}
+// Remove axis-aligned infill that intersects a street-facing building.
+for(let i=cityBlocks.length-1;i>=0;i--){
+ if(streetFronts.some(q=>footprintsOverlap(cityBlocks[i],q,.02)))cityBlocks.splice(i,1);
+}
+// At junctions a rear row can overlap a street-facing house.
+for(let i=streetFronts.length-1;i>=0;i--){
+ const q=streetFronts[i];
+ if(streetFronts.slice(0,i).some(p=>footprintsOverlap(p,q,-.06)))streetFronts.splice(i,1);
 }
 export function streetAt(x,z){
  if(z<104)return 'Strade di Firenze';
@@ -1153,7 +1247,7 @@ function streetSign(b,x,z,tx,tz,label){
     const bits=parseInt(glyph.slice(row*2,row*2+2),16);
     for(let col=0;col<5;col++)if(bits&(1<<(4-col))){
      const u=-width/2+.15+n*.205+col*.034,y=2.16-row*.035;
-     const uu=v<0?-u:u,ww=v<0?-.029:.029;
+     const uu=v>0?-u:u,ww=v>0?-.029:.029;
      b.quad(at(uu,y,v*1.04),at(uu+ww,y,v*1.04),at(uu+ww,y-.029,v*1.04),at(uu,y-.029,v*1.04),[.88,.82,.65]);
     }
    }
