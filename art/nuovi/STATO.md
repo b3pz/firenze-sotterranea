@@ -155,3 +155,4 @@ Nessuna.
 - Claude: montata la 120 (Uffizi). In attesa: 121-131.
 - 123_loggia_mercato_nuovo.png disponibile, 2048×2048, quattro prospetti con archi aperti e interno dipinto.
 - 124_cappelle_medicee.png disponibile, 2048×2048, quattro prospetti con cupola in cotto.
+- 125_santissima_annunziata.png disponibile, 2048×2048, quattro prospetti con portico frontale.
