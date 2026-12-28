@@ -89,3 +89,4 @@ Nessuna.
 - 83_ombre_senza_volto.png disponibile, 1536×1024.
 - 84_arredi.png disponibile, 1536×1024.
 - 85_chiostro.png disponibile, 1024×1024.
+- 86_sala_del_ghiaccio.png disponibile, 1024×1024. Lotto 13 completo.
