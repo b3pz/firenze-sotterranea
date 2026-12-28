@@ -1077,18 +1077,8 @@ function houseRoof(b,x,y,z,w,d,rise){
  b.box(x,y-.07,z,w,.16,d,[.38,.29,.21],16);
 }
 function streetLamp(b,x,z){
- const iron=[.19,.22,.20],pane=[.64,.52,.33];
- b.box(x,.10,z,.52,.20,.52,iron);
- b.box(x,.39,z,.29,.55,.29,iron);
- b.box(x,1.76,z,.13,2.4,.13,iron);
- for(const y of [.65,2.75,2.95])b.box(x,y,z,.24,.10,.24,iron);
- b.box(x,3.04,z,.42,.13,.42,iron);
- b.box(x,3.43,z,.37,.67,.37,pane,5);
- for(const dx of [-.21,.21])for(const dz of [-.21,.21])
-  b.box(x+dx,3.43,z+dz,.045,.75,.045,iron);
- b.box(x,3.81,z,.55,.13,.55,iron);
- b.box(x,3.93,z,.31,.12,.31,iron);
- b.oval(x,4.04,z,.10,.13,.10,iron);
+ b.box(x,.10,z,.42,.20,.42,[.19,.22,.20]);
+ deco(b,0,x,z,1,0,1.25,4.1,0,true);
 }
 function cathedral(b,p){
  const {x,z}=p, marble=[.70,.69,.60],green=[.27,.39,.33],terra=[.56,.27,.15];
@@ -1322,13 +1312,18 @@ export function cityLifeMesh(time,eye={x:0,z:0},carViews=new Map(),night=false){
   for(const side of [-1,1]){
    const x=c.x+c.tz*side*(c.width/2+.6),z=c.z-c.tx*side*(c.width/2+.6);
    flatSign(b,x,z,c.tx*side,c.tz*side,1.15,3.6,lamp,roadUV(1,5));
+   const walk=signalPhase(time,c.axis)==='red'?2:0;
+   flatSign(b,x+c.tx*.9,z+c.tz*.9,-c.tz*side,c.tx*side,.85,2.7,signUV(2048+walk*256+3,1027,250,378),signUV(2048+3*256+3,1027,250,378));
   }
  }
  const p=cityPlaces[0],bx=p.x+p.w/2+.06,bz=p.z-p.d/2+.85;
  if(close(bx,bz)){
   // Mensola in pietra: la figura disegnata ha già il suo capitello.
-  b.box(bx+.12,3.57,bz,.34,.08,.34,stone,3);
-  spriteFace(b,bx+.24,3.60,bz,.85,1.25,cell(0,3,2),27,0,1);
+  // Vista scelta in base a dove si trova chi guarda.
+  const dx=eye.x-bx,dz=eye.z-bz,len=Math.hypot(dx,dz)||1;
+  const a=Math.atan2(dz,dx),view=Math.abs(a)<.8?0:Math.abs(a)>2.35?2:a>0?1:3;
+  const rx=-dz/len,rz=dx/len,at=(u,y)=>[bx+.3+rx*u,y,bz+rz*u];
+  b.picture(at(-.5,4.45),at(.5,4.45),at(.5,3.3),at(-.5,3.3),signUV(3072+(view%2)*512+3,1024+Math.floor(view/2)*512+3,506,506),86);
  }
  return b.data();
 }
@@ -1375,14 +1370,8 @@ function cityBoundaries(b){
   if(run.length<4)continue;
   for(const {x,z,tx,tz} of run){
    // Fila di fioriere in cotto: chiude il passaggio senza sembrare un rudere.
-   const nx=tz,nz=-tx,at=(u,v,y)=>[x+tx*u+nx*v,y,z+tz*u+nz*v];
-   const box=(u,v,lo,hi,col,mat)=>{
-    for(const [p,q] of [[[-u,-v],[u,-v]],[[u,-v],[u,v]],[[u,v],[-u,v]],[[-u,v],[-u,-v]]])
-     b.quad(at(p[0],p[1],lo),at(q[0],q[1],lo),at(q[0],q[1],hi),at(p[0],p[1],hi),col,mat);
-    b.quad(at(-u,-v,hi),at(u,-v,hi),at(u,v,hi),at(-u,v,hi),col,mat);
-   };
-   box(.75,.27,0,.5,[.58,.29,.17]);box(.80,.31,.5,.58,[.68,.37,.22]);
-   box(.66,.21,.58,.86,[.20,.33,.17]);box(.34,.17,.86,1.04,[.25,.40,.20]);
+   const nx=tz,nz=-tx;
+   for(const v of [-.16,.16])deco(b,3,x+nx*v,z+nz*v,tx,tz,1.7,1.05);
   }
  }
 }
@@ -1399,7 +1388,15 @@ const signGlyphs={
  Y:'11110a04040404',Z:'1f01020408101f'
 };
 // Secondo atlante 2048: alfabeto, targa, segnali (44) e semafori (45).
-const signUV=(x,y,w,h)=>[(x+1)/2048,(y+1)/2048,(x+w-1)/2048,(y+h-1)/2048];
+const signUV=(x,y,w,h)=>[(x+1)/4096,(y+1)/2048,(x+w-1)/4096,(y+h-1)/2048];
+const decoUV=i=>signUV(3072+(i%4)*256+3,Math.floor(i/4)*256+3,250,250);
+// Oggetto disegnato: un piano lungo (dx,dz), oppure due incrociati.
+function deco(b,i,x,z,dx,dz,w,h,y=0,cross=false){
+ for(const [ux,uz] of cross?[[dx,dz],[-dz,dx]]:[[dx,dz]]){
+  const at=(u,v)=>[x+ux*u,v,z+uz*u];
+  b.picture(at(-w/2,y+h),at(w/2,y+h),at(w/2,y),at(-w/2,y),decoUV(i),86);
+ }
+}
 const letterUV=ch=>{const i='ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789'.indexOf(ch);return i<0?null:signUV((i%6)*170+4,Math.floor(i/6)*170,162,170);};
 const roadUV=(sheet,i)=>signUV(sheet*1024+(i%4)*256+3,1024+Math.floor(i/4)*384+3,250,378);
 // Cartello piatto su palo: fronte verso +t, retro verso -t.
@@ -1651,6 +1648,21 @@ function urbanCutout(b,x,y,z,w,h,index,axis,sign=1){
  b.picture(pt(-w/2,h),pt(w/2,h),pt(w/2,0),pt(-w/2,0),uv,45);
 }
 function streetFurnishings(b){
+ const kinds=[[10,1.7,1.5],[11,2.4,2.8],[6,.95,1.9],[10,1.7,1.5],[15,1.8,.75],[7,1.7,1.15]];
+ let n=0;
+ for(const pl of openPlazas){
+  const cx=pl.points.reduce((v,q)=>v+q[0],0)/pl.points.length,cz=pl.points.reduce((v,q)=>v+q[1],0)/pl.points.length;
+  for(let j=0;j<pl.points.length;j++){
+   const [ax,az]=pl.points[j],[bx,bz]=pl.points[(j+1)%pl.points.length],len=Math.hypot(bx-ax,bz-az);
+   for(let t=5;t<len-4;t+=9){
+    const x=ax+(bx-ax)*t/len,z=az+(bz-az)*t/len,dl=Math.hypot(cx-x,cz-z)||1;
+    const px=x+(cx-x)/dl*2.2,pz=z+(cz-z)/dl*2.2;
+    if(!cityStand(px,pz)||busStops().some(q=>Math.hypot(q.x-px,q.z-pz)<4))continue;
+    const [i,w,h]=kinds[n++%kinds.length];
+    deco(b,i,px,pz,(bx-ax)/len,(bz-az)/len,w,h,0,i===11||i===6);
+   }
+  }
+ }
  for(const [i,p] of cityBlocks.entries()){
   let best=null,dist=Infinity;
   for(const r of cityStreets)for(let k=1;k<r.points.length;k++){
@@ -1756,12 +1768,14 @@ function continuousFronts(b){
    m.box(.45,1.16,zz+.10,.07,.17,.08,gold);
   }
   m.box(0,.12,zz,q.w*.9,.20,.38,stone,3);
+  // Biciclette, motorini e cestini appoggiati ai muri.
+  if(!shop&&q.seed%9===5)deco(m,7,q.w*.22,zz+.28,1,0,1.7,1.15);
+  if(!shop&&q.seed%13===6)deco(m,8,-q.w*.2,zz+.34,1,0,1.55,1.15);
+  if(q.seed%8===3)deco(m,9,q.w*.44,zz+.30,1,0,.55,.95);
   // Vita alle finestre: lanterne, panni stesi e qualche bandiera.
   if(q.seed%2===0){
-   const x=-q.w*.42,iron=[.14,.15,.14];
-   m.box(x,3.25,zz+.22,.05,.05,.42,iron);
-   m.box(x,2.98,zz+.40,.20,.36,.20,[.95,.74,.38],5);
-   m.box(x,3.19,zz+.40,.28,.07,.28,iron);
+   const x=-q.w*.42;
+   deco(m,1,x,zz+.34,0,-1,.66,.82,2.75);
   }
   if(q.seed%7===2&&q.h>7){
    m.box(0,5.25,zz+.30,q.w*.62,.02,.02,[.30,.26,.20]);
@@ -1913,7 +1927,7 @@ function buildCity(b,only=null){
   const nx=m.tz,nz=-m.tx,half=m.width/2;
   for(let v=-half+.25;v<=half;v+=(m.width-.5)/3){
    const x=m.x+nx*v,z=m.z+nz*v;
-   b.box(x,.45,z,.17,.9,.17,[.16,.17,.18]);b.box(x,.93,z,.23,.09,.23,[.72,.62,.34]);
+   deco(b,5,x,z,nx,nz,.30,1.0,0,true);
   }
   const x=m.x+nx*(half+.6),z=m.z+nz*(half+.6);
   b.box(x,.6,z,.07,1.2,.07,metal);flatSign(b,x,z,m.tx,m.tz,1.15,2.35,roadUV(0,0),roadUV(0,0));

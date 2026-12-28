@@ -94,6 +94,32 @@ for n,name in enumerate(('44_segnali_stradali.png','45_semaforo.png')):
  for i in range(8):
   p=cut(im.crop(((i%4)*384,(i//4)*512,(i%4+1)*384,(i//4+1)*512)))
   signs.paste(p.resize((250,378),Image.LANCZOS),(n*1024+(i%4)*256+3,1024+(i//4)*384+3))
+# arredo (17), semaforo pedonale (62), diavolino (21) e pavimentazioni (18): atlante largo 4096x2048
+wide=Image.new('RGBA',(4096,2048),(0,0,0,0));wide.paste(signs,(0,0))
+def sheet(name):return Image.open('art/nuovi/'+name).convert('RGBA')
+pv=sheet('18_pavimentazioni.png')
+for i in range(4):
+ x,y=i%2,i//2;w=pv.width//2
+ wide.paste(pv.crop((x*w+6,y*w+6,(x+1)*w-6,(y+1)*w-6)).resize((512,512),Image.LANCZOS),(2048+x*512,y*512))
+ar=sheet('17_arredo.png')
+for i in range(16):
+ w=ar.width//4;p=cut(ar.crop(((i%4)*w,(i//4)*w,(i%4+1)*w,(i//4+1)*w)))
+ wide.paste(p.resize((250,250),Image.LANCZOS),(3072+(i%4)*256+3,(i//4)*256+3))
+pl=sheet('62_semaforo_pedonale.png')
+for i in range(4):
+ p=cut(pl.crop((i*384,0,(i+1)*384,512)))
+ wide.paste(p.resize((250,378),Image.LANCZOS),(2048+i*256+3,1024+3))
+dv=sheet('21_diavolino.png')
+for i in range(4):
+ w=dv.width//2;p=cut(dv.crop(((i%2)*w,(i//2)*w,(i%2+1)*w,(i//2+1)*w)))
+ wide.paste(p.resize((506,506),Image.LANCZOS),(3072+(i%2)*512+3,1024+(i//2)*512+3))
+signs=wide
+# colline (67): in alto il nero sfuma in trasparenza
+sk=sheet('67_cielo_e_sfondo.png').resize((1536,1024)).crop((0,465,1536,800))
+al=Image.new('L',sk.size,255)
+for y in range(70):ImageDraw.Draw(al).line([(0,y),(sk.width,y)],fill=int(255*y/70))
+sk.putalpha(al);b3=io.BytesIO();sk.resize((2048,512),Image.LANCZOS).save(b3,'WEBP',quality=86)
+open('public/facade-sheets/colline.b64','w').write(base64.b64encode(b3.getvalue()).decode())
 b2=io.BytesIO();signs.save(b2,'WEBP',quality=88)
 open('public/facade-sheets/segni.b64','w').write(base64.b64encode(b2.getvalue()).decode())
 signs.save('/tmp/fsqa/segni.png')
