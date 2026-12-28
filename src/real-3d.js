@@ -3,6 +3,7 @@ import {busStops,buildStation,Mesh,stationStand,cityPlaces,cityBlocks,streetFron
 import {COURT,ARCHIVE,underground,dungeonStand,newPresence,stepPresence,dungeonDynamic} from './dungeon.js';
 import {CASE,INQUIRY_NOTES,pendingStep,ready} from './inquiry.js';
 import {speaker,inventory} from './inventory.js';
+import {PEOPLE,personStep,questState,questPlace} from './quests.js';
 import {PORTRAITS,ICONS,UI_ART,INFORMANTS_ART,SCENES} from './ui-art.js';
 import {NOTES,CHAPTERS,PROPS,newRoomState,chapterSpawn,chapterStand,chapterDynamic,chapterInteract,stepChase,ending,INTRO,chapterGoal,chapterHint} from './chapters.js';
 import {openPuzzle} from './puzzle-ui.js';
@@ -356,7 +357,7 @@ const G={
  }
 };
 function restart(){
- try{localStorage.removeItem('firenze-sotterranea');}catch{}
+ try{localStorage.removeItem('firenze-sotterranea');localStorage.removeItem('sesta-guida-mappa');pins=[];track='main';hailed.clear();}catch{}
  visited.clear();caseNotes.clear();under=newUnder();room=newRoomState();roomChapter=0;stage=0;p={x:1,z:-9,yaw:0,pitch:0};intro();
 }
 function notebook(){
@@ -487,6 +488,10 @@ function interact(){
  }
  if(underground(p.x)){p.x<1650?courtInteract():p.x<1750?archiveInteract():chapterInteract(G,room);return;}
  const open=openStep();
+ if(!atStep(open)){
+  const chore=nearErrand();if(chore){errand(chore);return;}
+  const person=nearPerson();if(person){meet(person);return;}
+ }
  if(atStep(open)){
   say(open.title,open.text,'Nel taccuino',()=>{caseNotes.add(open.id);save();});return;
  }
@@ -624,17 +629,75 @@ function findRoute(from,to){
  }
  return out;
 }
-let pin=null,route=[],routeKey='',routeAt=0;
-try{pin=JSON.parse(localStorage.getItem('sesta-segnaposto'));}catch{}
-function setPin(q){pin=q;routeKey='';try{q?localStorage.setItem('sesta-segnaposto',JSON.stringify(q)):localStorage.removeItem('sesta-segnaposto');}catch{}}
+// La guida segue una cosa per volta: la missione, un incarico o un segnaposto salvato.
+let route=[],routeKey='',routeAt=0,pins=[],track='main';
+try{
+ const saved=JSON.parse(localStorage.getItem('sesta-guida-mappa'));
+ if(saved){pins=saved.pins||[];track=saved.track||'main';}
+}catch{}
+function keepGuide(){routeKey='';try{localStorage.setItem('sesta-guida-mappa',JSON.stringify({pins,track}));}catch{}}
+const trackedPin=()=>track.startsWith('pin:')?pins[+track.slice(4)]||null:null;
+const activeQuests=()=>stage===3?PEOPLE.filter(q=>['active','return'].includes(questState(q,known))):[];
+const trackedQuest=()=>activeQuests().find(q=>track==='q:'+q.id)||null;
+function follow(t){track=t;keepGuide();}
+function setPin(q){
+ if(!q){const i=+track.slice(4);if(trackedPin())pins.splice(i,1);follow('main');return;}
+ const near=pins.findIndex(o=>Math.hypot(o.x-q.x,o.z-q.z)<4);
+ if(near>=0){follow('pin:'+near);return;}
+ pins.push(q);if(pins.length>8)pins.shift();follow('pin:'+(pins.length-1));
+}
+// Dove stanno le persone degli incarichi e dove si va a fare il loro favore.
+const corners={};
+function besidePlace(name,side=0){
+ const k=name+':'+side;
+ if(!(k in corners)){
+  const q=placeOf(name),w=(q.w||0)/2+2,d=(q.d||0)/2+2,all=[[0,d],[w,0],[-w,0],[0,-d]];
+  let at=null;
+  for(let i=0;i<8&&!at;i++){
+   const [a,b]=all[(side+i)%4],c=safeSpawn(q.x+a+(i>3?3:0),q.z+b+(i>3?3:0),cityStand);
+   if(c&&!onCarriage(c.x,c.z,.6))at=c;
+  }
+  at=at||safeSpawn(q.x,q.z,cityStand);
+  corners[k]={x:at.x,z:at.z,w:0,d:0,name,heading:Math.atan2(q.x-at.x,q.z-at.z)+Math.PI};
+ }
+ return corners[k];
+}
+const personSpot=q=>besidePlace(q.place,1);
+const questSpot=q=>questState(q,known)==='return'?personSpot(q):besidePlace(questPlace(q,known),0);
+const nearPerson=()=>stage===3&&!underground(p.x)&&!insideShop?PEOPLE.find(q=>cityDistance(personSpot(q))<3)||null:null;
+const nearErrand=()=>underground(p.x)||insideShop?null:activeQuests().find(q=>questState(q,known)==='active'&&cityDistance(questSpot(q))<3.5)||null;
+function meet(q){
+ const state=questState(q,known);
+ if(state==='new'){
+  say(q.name,'«'+q.hail+'»\n'+q.hint+'\n\n'+q.title+': «'+q.ask+'»','Non ora');
+  choices([['Ci penso io',box=>{box.remove();modal.hidden=true;paused=false;caseNotes.add('q:'+q.id+':on');follow('q:'+q.id);save();}]]);
+ }else if(state==='return'){
+  caseNotes.add('q:'+q.id+':done');follow('main');save();chime();say(q.name,q.thanks+'\n\nIncarico concluso: '+q.title+'.');
+ }else say(q.name,state==='done'?'«Torni quando vuole.»\n'+q.hint:'«Allora, ci è stato?»\n'+q.hint);
+}
+function errand(q){
+ const i=personStep(q,known),s=q.steps[i];
+ say(s.title,s.text,'Nel taccuino',()=>{caseNotes.add('q:'+q.id+':'+i);follow('q:'+q.id);save();});
+}
+// Chi ha qualcosa da dire ti chiama quando gli passi vicino, una volta sola.
+let hailBox=null,hailUntil=0;const hailed=new Set();
+function hail(t){
+ const q=!paused&&stage===3&&!underground(p.x)&&!insideShop&&PEOPLE.find(q=>!hailed.has(q.id)&&questState(q,known)==='new'&&cityDistance(personSpot(q))<9);
+ if(q){
+  hailed.add(q.id);hailBox??=layer('hail','position:fixed;left:50%;bottom:150px;transform:translateX(-50%);max-width:80vw;background:#f4e8cf;color:#2b2016;border-radius:14px;padding:9px 16px;font-size:14px;z-index:2',fade);
+  hailBox.textContent=q.name+': «'+q.hail+'»';hailBox.hidden=false;hailUntil=t+4500;
+ }else if(hailBox&&(t>hailUntil||paused))hailBox.hidden=true;
+}
 function mapGoal(){
  return stage===3?cityTarget():stage===0?{x:2.65,z:20}:{x:4,z:46};
 }
-const navTarget=()=>pin||mapGoal();
+const navTarget=()=>trackedPin()||(trackedQuest()?questSpot(trackedQuest()):mapGoal());
+const guideColor=()=>trackedPin()?'#56c3ff':trackedQuest()?'#8fe07a':'#ffc04d';
 function updateRoute(now){
  if(insideShop||underground(p.x))return;
  const to=navTarget(),k=to.x+','+to.z;
- if(pin&&rectGap(p.x,p.z,pin)<4){setPin(null);return;}
+ // arrivato al segnaposto si torna alla missione, ma il punto resta salvato
+ if(trackedPin()&&rectGap(p.x,p.z,trackedPin())<4){follow('main');return;}
  // si accorcia il tratto già percorso; si ricalcola se la meta cambia o se si esce dalla strada
  let at=0,off=Infinity;route.forEach((q,i)=>{const d=Math.hypot(q.x-p.x,q.z-p.z);if(d<off){off=d;at=i;}});
  if(k===routeKey&&off<6){if(at>0)route.splice(0,at);return;}
@@ -699,7 +762,7 @@ function drawMap(el,large=false){
  // percorso
  const lw=(large?5:6)*dpr;
  if(route.length>1&&!insideShop&&!under.back){
-  for(const [w,col] of [[lw+4*dpr,'#2a1d12'],[lw,pin?'#56c3ff':'#ffc04d']]){
+  for(const [w,col] of [[lw+4*dpr,'#2a1d12'],[lw,guideColor()]]){
    c.beginPath();route.forEach((q,i)=>{const [a,b]=screen(q.x,q.z);i?c.lineTo(a,b):c.moveTo(a,b);});
    c.lineWidth=w;c.lineJoin='round';c.lineCap='round';c.strokeStyle=col;c.stroke();
   }
@@ -713,7 +776,9 @@ function drawMap(el,large=false){
   for(const q of places)diamond(q.x,q.z,6*dpr,visited.has(q.name)?'#9fe08a':'#f1d29a');
  }else for(const q of places)diamond(q.x,q.z,4,visited.has(q.name)?'#9fe08a':'#f1d29a');
  diamond(goalPoint.x,goalPoint.z,(large?10:8)*dpr,'#ffb854');
- if(pin)drop(pin.x,pin.z,(large?9:8)*dpr);
+ for(const q of pins)drop(q.x,q.z,(large?(q===trackedPin()?10:7):6)*dpr);
+ if(stage===3)for(const q of PEOPLE){const s=questState(q,known);if(s!=='done'){const a=personSpot(q);dot(a.x,a.z,(large?6:4)*dpr,s==='new'?'#d9a0ff':'#8fe07a');}}
+ for(const q of activeQuests()){const a=questSpot(q);diamond(a.x,a.z,(large?9:7)*dpr,'#8fe07a');}
  if(large){
   // Scritte senza sovrapposizioni: prima meta e segnaposto, poi i luoghi, infine le vie dove c'è posto.
   const used=[];
@@ -748,13 +813,20 @@ function drawMap(el,large=false){
   const next=route.find(q=>Math.hypot(q.x-mapP.x,q.z-mapP.z)>7)||navTarget();
   const [nx,ny]=screen(next.x,next.z),a=Math.atan2(ny-H/2,nx-W/2);
   c.save();c.translate(W/2+Math.cos(a)*W*.39,H/2+Math.sin(a)*H*.39);c.rotate(a);
-  c.beginPath();c.moveTo(17,0);c.lineTo(-7,-13);c.lineTo(-1,0);c.lineTo(-7,13);c.closePath();c.fillStyle=pin?'#56c3ff':'#ffc04d';c.strokeStyle='#241708';c.lineWidth=3;c.stroke();c.fill();c.restore();
+  c.beginPath();c.moveTo(17,0);c.lineTo(-7,-13);c.lineTo(-1,0);c.lineTo(-7,13);c.closePath();c.fillStyle=guideColor();c.strokeStyle='#241708';c.lineWidth=3;c.stroke();c.fill();c.restore();
   c.font='bold 14px system-ui';c.textAlign='center';c.textBaseline='middle';c.fillStyle='#f8e6c7';c.strokeStyle='#241708';c.lineWidth=3;
   const tx=W/2+Math.sin(-turn)*W*.43,ty=H/2-Math.cos(turn)*H*.43;c.strokeText('N',tx,ty);c.fillText('N',tx,ty);c.textBaseline='alphabetic';
  }
 }
-function redrawMap(){drawMap($('#bigMap'),true);$('#pinClear').hidden=!pin;
- $('#mapInfo').textContent=pin?'Segnaposto: '+(pin.name||'punto sulla mappa')+' · '+Math.round(routeLength())+' m a piedi':'Tocca un punto o un luogo per farti guidare fin lì.';}
+function redrawMap(){
+ drawMap($('#bigMap'),true);$('#pinClear').hidden=!trackedPin();
+ const bar=$('#mapTracks'),list=[['main','★ Missione'],...activeQuests().map(q=>['q:'+q.id,'◆ '+q.title]),...pins.map((q,i)=>['pin:'+i,'● '+(q.name||'Punto '+(i+1))])];
+ bar.replaceChildren(...list.map(([id,label])=>{
+  const b=document.createElement('button');b.type='button';b.textContent=label;b.setAttribute('aria-pressed',String(id===track||id==='main'&&!trackedPin()&&!trackedQuest()));
+  b.onclick=()=>{follow(id);routeAt=0;updateRoute(performance.now());redrawMap();};return b;
+ }));
+ $('#mapInfo').textContent=(trackedPin()?'Segnaposto':trackedQuest()?'Incarico':'Missione')+' · '+Math.round(routeLength())+' m a piedi. Tocca la mappa per salvare un punto.';
+}
 function centerMap(){const m=insideShop||under.back||p;view.x=m.x;view.z=m.z;}
 function zoomMap(f,sx,sy){
  const el=$('#bigMap'),w=el.clientWidth,h=el.clientHeight,old=view.fit*view.zoom;
@@ -1270,6 +1342,7 @@ function init(){
     const stand=(x,z,type)=>({x,z,type,heading:Math.atan2(p.x-x,p.z-z),step:0,walking:false}),x0=CHAPTERS[9].x;
     extraActors.push(stand(x0+PROPS[9].neri[0],PROPS[9].neri[1],12),stand(x0+PROPS[9].vieri[0],PROPS[9].vieri[1],13));
    }
+   if(stage===3&&!underground(p.x))for(const q of PEOPLE){const s=personSpot(q);if(Math.hypot(p.x-s.x,p.z-s.z)<60)extraActors.push({x:s.x,z:s.z,type:q.who,heading:Math.atan2(p.x-s.x,p.z-s.z),step:0,walking:false});}
    for(const walker of [...sceneWalkers(time,p),...extraActors]){
     const {x,z,heading,step}=walker;
     if(walker.type!==type)continue;
@@ -1360,6 +1433,7 @@ try{
   let dt=Math.min(.04,(t-last)/1000||0);last=t;
   underTick(dt,t);
   atmosphere(t);
+  hail(t);
   if(!paused&&!mapOpen){
    let down=k=>keys.has(k)?1:0;
    p.yaw+=(down('arrowright')-down('arrowleft'))*dt*1.7;
@@ -1396,6 +1470,8 @@ try{
    goal.textContent=court?(under.presence.phase==='done'?'Raggiungi la porta':under.presence.phase==='idle'?'Guarda il fascicolo sulla sedia':'Riparati'):under.taken?'Risali dalla scala in fondo':'Trova il faldone mancante';
   }else if(onMark()>=0)goal.textContent='Spazio · Guarda nella vetrina';
   else if(atStep(openStep()))goal.textContent='Spazio · Indaga: '+openStep().title;
+  else if(nearErrand())goal.textContent='Spazio · '+nearErrand().steps[personStep(nearErrand(),known)].title;
+  else if(nearPerson())goal.textContent='Spazio · Parla con '+nearPerson().name;
   else if(atEntrance()&&ready(nextChapter(),known))goal.textContent='Spazio · Scendi nei sotterranei';
   // Il suggerimento d'azione sta in basso, l'obiettivo resta in alto.
   const action=/^Spazio/.test(goal.textContent)?goal.textContent.replace(/^Spazio( · | )/,''):'';

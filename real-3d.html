@@ -49,7 +49,7 @@ body #touch{bottom:14px;left:10px;display:grid;grid-template-columns:repeat(3,48
 <div id="modal"><article><small>CAPITOLO ZERO</small><h2 id="title"></h2><p id="body"></p><div id="face" hidden></div><button id="next">Continua</button></article></div>
 <div id="puzzle" hidden></div><div id="radarWrap"><button id="radarButton" aria-label="Apri la mappa, tasto M"><canvas id="radar" width="300" height="300"></canvas></button><span id="dist">MAPPA</span></div>
 <section id="mapPanel" hidden><canvas id="bigMap"></canvas>
-<div id="mapTop"><h2>Firenze</h2><p id="mapInfo"></p></div>
+<div id="mapTop"><h2>Firenze</h2><p id="mapInfo"></p><div id="mapTracks"></div></div>
 <div id="mapTools"><button id="mapClose" title="Chiudi (M)" aria-label="Chiudi">✕</button><button id="zoomIn" aria-label="Ingrandisci">+</button><button id="zoomOut" aria-label="Rimpicciolisci">−</button><button id="mapCenter" title="Dove sono" aria-label="Dove sono">◎</button></div>
 <button id="pinClear" hidden>Togli il segnaposto</button>
 <p id="mapKey"><i style="background:#ffc04d"></i>Obiettivo <i style="background:#56c3ff"></i>Segnaposto <i style="background:#e0b887"></i>Pedoni <i style="background:#4a4c50"></i>Auto</p></section>
@@ -62,7 +62,7 @@ body #touch{bottom:14px;left:10px;display:grid;grid-template-columns:repeat(3,48
 #mapPanel #bigMap{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:crosshair}
 #mapTop{position:absolute;left:12px;top:12px;right:76px;max-width:420px;padding:8px 14px;background:#19191be0;border:1px solid #82735c;border-radius:10px;pointer-events:none}#mapTop h2{margin:0;font-size:18px}#mapTop p{margin:2px 0 0;font-size:14px;color:#e8d3ae}
 #mapTools{position:absolute;right:12px;top:12px;display:flex;flex-direction:column;gap:8px}#mapTools button{width:48px;height:48px;border-radius:50%;padding:0;font-size:22px;background:#2b241de8}
-#pinClear{position:absolute;left:50%;transform:translateX(-50%);bottom:52px;white-space:nowrap}#pinClear[hidden]{display:none}
+#pinClear{position:absolute;left:50%;transform:translateX(-50%);bottom:52px;white-space:nowrap}#pinClear[hidden]{display:none}#mapTracks{display:flex;gap:6px;overflow-x:auto;pointer-events:auto;max-width:92vw;padding-bottom:4px}#mapTracks button{white-space:nowrap;padding:6px 11px;font-size:13px}#mapTracks button[aria-pressed=true]{background:#8a6a35;border-color:#ffd27a}
 #mapKey{position:absolute;left:50%;transform:translateX(-50%);width:max-content;max-width:96vw;bottom:6px;margin:0;background:#19191be8;border-radius:8px;padding:4px 10px 4px 2px;text-align:center;font-size:12px;text-shadow:0 1px 3px #000;pointer-events:none}#mapKey i{display:inline-block;width:10px;height:10px;border-radius:3px;margin:0 4px 0 10px}
 @media(max-width:600px){#radarButton{width:128px;height:128px}#radarWrap{right:8px;bottom:8px}}
 </style>
