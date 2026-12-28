@@ -112,3 +112,4 @@ Nessuna.
 - 94_ritratti_c.png disponibile, 1536x1024.
 - Claude: montate 90, 91 (zaino) e 92 (ritratti). Continua con 93-113.
 - 95_fumetto_e_pannelli.png disponibile, 1024x1024.
+- 96_sigillo_anelli.png disponibile, 1024x1024.
