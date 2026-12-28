@@ -1,6 +1,8 @@
 import {bounds as actorBounds} from './actor-bounds.js';
 import {busStops,buildStation,Mesh,stationStand,cityPlaces,cityBlocks,streetFronts,streetAt,river,landmarkMesh,cityLifeMesh,cityStreets,cityWalkers,urbanPlazas,roadMode,safeSpawn,cityStand,cityExtras,shopEntrances,stationShopEntrances,shopRoomStand} from './geometry.js';
 import {COURT,ARCHIVE,underground,dungeonStand,newPresence,stepPresence,dungeonDynamic} from './dungeon.js';
+import {speaker,inventory} from './inventory.js';
+import {PORTRAITS} from './ui-art.js';
 import {NOTES,CHAPTERS,PROPS,newRoomState,chapterSpawn,chapterStand,chapterDynamic,chapterInteract,stepChase,ending,INTRO,chapterGoal,chapterHint} from './chapters.js';
 import {openPuzzle} from './puzzle-ui.js';
 const $=s=>document.querySelector(s), canvas=$('#view');
@@ -56,8 +58,30 @@ function dialog(t,b,label,fn){
  paused=true;keys.clear();document.querySelector('#caseChoices')?.remove();
  $('#modal small').textContent=underground(p.x)?'CAPITOLO '+romanHere():stage<3?'CAPITOLO ZERO':caseNotes.has('chapter9')?'EPILOGO':'CAPITOLO '+roman(nextChapter());
  $('#title').textContent=t;$('#body').textContent=b;
+ portrait(speaker(t,b));
  $('#next').textContent=label;$('#next').onclick=()=>{modal.hidden=true;paused=false;fn?.();};
  modal.hidden=false;$('#next').focus();
+}
+// Chi parla: ritratto e nuvoletta; senza disegno resta l'iniziale.
+function portrait(who){
+ const card=$('#modal article'),face=$('#face');
+ card.classList.toggle('talk',!!who);face.hidden=!who;face.textContent='';
+ if(!who)return;
+ const art=PORTRAITS[who.id],pic=document.createElement(art?'img':'i');
+ if(art){pic.src=art;pic.alt=who.name;}else pic.textContent=who.name[0];
+ const tag=document.createElement('span');tag.textContent=who.name;face.append(pic,tag);
+}
+function backpack(){
+ if(paused)return;
+ const list=inventory(chapterHere(),room,PROPS,NOTES,id=>caseNotes.has(id));
+ say('Zaino',list.length?'Tocca un oggetto per guardarlo.':'È vuoto. Gli oggetti raccolti finiscono qui.','Chiudi');
+ const grid=document.createElement('div');grid.id='caseChoices';grid.className='bag';
+ for(const item of list){
+  const b=document.createElement('button'),i=document.createElement('i');b.type='button';
+  i.style.background='rgb('+item.color.map(v=>Math.round(v*255)).join()+')';i.textContent=item.name.replace(/^(Un[ao’]?\s*|La |Il )/,'')[0].toUpperCase();
+  b.append(i,item.name);b.onclick=()=>{$('#body').textContent=item.name+'. '+item.info;};grid.appendChild(b);
+ }
+ $('#next').before(grid);
 }
 // The plaque can be examined independently of the order of the city tour.
 function inspectSavonarola(){
@@ -530,9 +554,10 @@ $('#shareView').onclick=async()=>{
  }
 };
 $('#reset').onclick=restart;
-$('#notes').onclick=notebook;
+$('#notes').onclick=notebook;$('#bag').onclick=backpack;
 document.addEventListener('keydown',e=>{
  if(mapOpen){if(e.key==='Escape'||e.key.toLowerCase()==='m'){e.preventDefault();toggleMap();}return;}
+ if(e.code==='KeyI'&&!paused){backpack();return;}
  if(e.key==='Tab'&&!paused){e.preventDefault();notebook();return;}
  if(e.key.toLowerCase()==='m'&&!paused){e.preventDefault();toggleMap();return;}
  if(paused){
