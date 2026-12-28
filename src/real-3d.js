@@ -677,7 +677,17 @@ try{
   requestAnimationFrame(frame);
  }
  const requestedZone=new URLSearchParams(location.search).get('zona');
- if(['signoria','duomo','centro'].includes(requestedZone)){
+ const stationViews={
+  binari:{x:1,z:-9,yaw:-Math.PI/2},
+  raccordo:{x:0,z:13.6,yaw:-Math.PI/2},
+  atrio:{x:0,z:17,yaw:Math.PI},
+  botteghe:{x:0,z:24,yaw:Math.PI/2},
+  piazzale:{x:0,z:44,yaw:Math.PI}
+ };
+ if(Object.hasOwn(stationViews,requestedZone)){
+  const q=stationViews[requestedZone];
+  p={...q,pitch:0};modal.hidden=true;paused=false;
+ }else if(['signoria','duomo','centro'].includes(requestedZone)){
   const q=requestedZone==='signoria'?cityPlaces.find(q=>q.name==='Rogo di Savonarola'):
    requestedZone==='duomo'?cityPlaces.find(q=>q.name==='Duomo'):{x:0,z:105};
   const proposed=requestedZone==='signoria'?{x:q.x-8,z:q.z-10}:
