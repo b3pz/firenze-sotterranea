@@ -889,6 +889,33 @@ function statueLocations(){
  return signoriaProps.map(o=>({...o,x:signoriaPalace.x+o.dx,z:signoriaPalace.z+o.dz}));
 }
 const signoriaStatues=statueLocations();
+// Fermate dell'autobus: sul bordo di una strada carrabile, vicino al luogo indicato.
+let busCache=null;
+export function busStops(){
+ if(busCache)return busCache;
+ const wanted=[['stazione','Stazione · Via della Scala',{x:100,z:208}],
+  ['duomo','Duomo · Via de’ Cerretani',P(43.7733,11.2537)],
+  ['sanmarco','San Marco · Via dei Ginori',{x:30,z:385}],
+  ['bargello','Bargello · Santa Croce',P(43.7703,11.2592)],
+  ['pontevecchio','Lungarno · Ponte Vecchio',P(43.7687,11.2531)],
+  ['tornabuoni','Via de’ Tornabuoni',P(43.7706,11.2515)]];
+ const roads=openStreets.filter(r=>roadMode(r)==='traffic');
+ busCache=wanted.map(([id,name,to])=>{
+  let best=null;
+  for(const r of roads)for(let j=1;j<r.points.length;j++){
+   const a=r.points[j-1],b=r.points[j],dx=b.x-a.x,dz=b.z-a.z,len=Math.hypot(dx,dz);
+   for(let t=3;t<len-2;t+=2)for(const side of [-1,1]){
+    const off=side*(r.width/2+.8),x=a.x+dx/len*t+dz/len*off,z=a.z+dz/len*t-dx/len*off;
+    const d=Math.hypot(x-to.x,z-to.z);
+    if((!best||d<best.d)&&cityStand(x,z)&&cityStand(x+1,z)&&cityStand(x-1,z)&&cityStand(x,z+1)&&cityStand(x,z-1))
+     best={id,name,x,z,d,dirx:dx/len,dirz:dz/len,out:{x:dz/len*side,z:-dx/len*side}};
+   }
+  }
+  return best;
+ }).filter(Boolean);
+ return busCache;
+}
+
 export function cityStand(x,z){
  if(!Number.isFinite(x)||!Number.isFinite(z)||z<104||z>1100||x< -160||x>1100)return false;
  const onBridge=Math.abs(z-bridge.z)<bridge.d/2&&Math.abs(x-bridge.x)<bridge.w/2+12;
@@ -1016,13 +1043,14 @@ export function facadeBox(b,x,z,w,h,d,index=0,y=0,style=index===3?'church':'pala
 
 // Facciate dipinte in art/nuovi: quattro lati per edificio nell'atlante 4x4.
 export const hero={'San Lorenzo':0,'Santa Maria Maggiore':1,'Battistero di San Giovanni':2,'Palazzo Strozzi':3,
- 'Ospedale degli Innocenti':4,'Palazzo Pucci · finestra murata':5,'Palazzo Vecchietti':6,'Loggia della Signoria':7};
+ 'Ospedale degli Innocenti':4,'Palazzo Pucci · finestra murata':5,'Palazzo Vecchietti':6,'Loggia della Signoria':7,
+ 'Bottega A':8,'Bottega B':9,'Casa fiorentina':10};
 const face=(f,top=0)=>[(f%2)/2+.002,Math.floor(f/2)/2+.002+top*.5,(f%2)/2+.498,Math.floor(f/2)/2+.498];
 // gable: quota (0..1) della gronda misurata dall'alto del disegno; il frontone resta sagomato.
-export function heroBox(b,x,z,w,h,d,slot,gable=0){
+export function heroBox(b,x,z,w,h,d,slot,gable=0,flip=false){
  const a=x-w/2,c=x+w/2,f=z-d/2,g=z+d/2,mat=70+slot,eave=h*(1-gable);
- b.picture([a,h,f],[c,h,f],[c,0,f],[a,0,f],face(0),mat);
- b.picture([c,h,g],[a,h,g],[a,0,g],[c,0,g],face(2),mat);
+ b.picture([a,h,f],[c,h,f],[c,0,f],[a,0,f],face(flip?2:0),mat);
+ b.picture([c,h,g],[a,h,g],[a,0,g],[c,0,g],face(flip?0:2),mat);
  b.picture([a,eave,g],[a,eave,f],[a,0,f],[a,0,g],face(3,gable),mat);
  b.picture([c,eave,f],[c,eave,g],[c,0,g],[c,0,f],face(1,gable),mat);
  if(gable){
@@ -1214,8 +1242,35 @@ export function cityLifeMesh(time,eye={x:0,z:0},carViews=new Map(),night=false){
   }else{uv=cell(p.type===0?3:p.type,3,2);mat=39;}
   b.picture(pt(-w/2,h),pt(w/2,h),pt(w/2,0),pt(-w/2,0),uv,mat);
  }
+ // Paline: palo, disco arancio, pensilina stretta. Non occupano il passaggio.
+ for(const s of busStops()){
+  if(!close(s.x,s.z))continue;
+  const x=s.x+s.out.x*.55,z=s.z+s.out.z*.55,iron=[.16,.18,.17],orange=[.93,.48,.08];
+  b.box(x,1.35,z,.09,2.7,.09,iron);
+  b.box(x,2.85,z,.62,.62,.10,orange);b.box(x,2.85,z,.10,.62,.62,orange);
+  b.box(x,2.85,z,.36,.14,.14,[.96,.92,.80]);
+  b.box(x,.04,z,1.3,.05,1.3,orange);
+ }
+ function bus(x,z,heading){
+  const fx=Math.sin(heading),fz=Math.cos(heading),sx=fz,sz=-fx;
+  const part=(u,v,y,w,l,h,col,mat=0)=>{
+   const pt=(a,c,yy)=>[x+sx*(u+a)+fx*(v+c),yy,z+sz*(u+a)+fz*(v+c)],a=w/2,c=l/2,t=y+h;
+   b.quad(pt(-a,-c,y),pt(a,-c,y),pt(a,-c,t),pt(-a,-c,t),col,mat);
+   b.quad(pt(a,c,y),pt(-a,c,y),pt(-a,c,t),pt(a,c,t),col,mat);
+   b.quad(pt(-a,c,y),pt(-a,-c,y),pt(-a,-c,t),pt(-a,c,t),col,mat);
+   b.quad(pt(a,-c,y),pt(a,c,y),pt(a,c,t),pt(a,-c,t),col,mat);
+   b.quad(pt(-a,-c,t),pt(a,-c,t),pt(a,c,t),pt(-a,c,t),col,mat);
+  };
+  const orange=[.86,.43,.10],glass=[.16,.23,.27],cream=[.88,.84,.70];
+  part(0,0,.38,1.9,4.6,.85,orange);part(0,0,1.23,1.86,4.5,.85,glass);
+  part(0,0,2.08,1.9,4.6,.30,orange);part(0,0,2.38,1.7,4.2,.10,cream);
+  for(const v of [-2.1,-.7,.7,2.1])for(const u of [-.93,.93])part(u,v,1.23,.07,.14,.85,orange);
+  for(const v of [-1.5,1.5])for(const u of [-.90,.90])part(u,v,.10,.22,.75,.62,[.08,.08,.08]);
+  part(0,2.32,.70,1.2,.04,.22,[.97,.90,.62],night?4:0);
+ }
  function car(id,x,z,heading){
   if(!close(x,z))return;
+  if(typeof id==='number'&&id%12===0&&id<10000){bus(x,z,heading);return;}
   const fx=Math.sin(heading),fz=Math.cos(heading),sx=fz,sz=-fx;
   const pt=(u,v)=>[x+sx*u+fx*v,.10,z+sz*u+fz*v];
   b.quad(pt(-.87,-1.8),pt(.87,-1.8),pt(.87,1.8),pt(-.87,1.8),[.19,.18,.16]);
@@ -1249,7 +1304,7 @@ export function cityLifeMesh(time,eye={x:0,z:0},carViews=new Map(),night=false){
   const d=t<approach?t*3.5:t<release?wait:wait+(t-release)*3.5;
   car('station-'+side,side*1.65,start+dir*Math.min(47,d),side>0?0:Math.PI);
  }
- for(const c of traffic.update(time)){
+ for(const c of traffic.update(time,eye)){
   const q=vehiclePosition(c.edge,c.d);car(c.id,q.x,q.z,q.heading);
  }
  for(const [i,s] of urbanNetwork.segments.entries()){
@@ -1258,7 +1313,7 @@ export function cityLifeMesh(time,eye={x:0,z:0},carViews=new Map(),night=false){
    const x=s.a.x+s.dx/s.len*t+s.dz/s.len*(s.width/2-.90);
    const z=s.a.z+s.dz/s.len*t-s.dx/s.len*(s.width/2-.90);
    if(urbanPlazas.some(pl=>inPlaza(x,z,pl)))continue;
-   car(i+Math.floor(t),x,z,Math.atan2(s.dx,s.dz));
+   car('sosta-'+i+'-'+t,x,z,Math.atan2(s.dx,s.dz));
   }
 
  }
@@ -1908,7 +1963,7 @@ function buildCity(b,only=null){
     const w=Math.min([4.3,3.5,4.8,3.9][idx%4],bw/2-edge);
     const x=bridge.x+sign*(edge+w/2),h=[3.5,4.3,3.8,4.0][idx%4];
     b.box(x,-.38,z,w,.45,3.5,stone,3);
-    facadeBox(b,x,z,w,h,3.3,1+(idx+(side>0?1:0))%4,0,'house');
+    heroBox(b,x,z,w,h,3.3,hero[(idx+(side>0?1:0))%2?'Bottega A':'Bottega B'],0,side<0);
     roof(b,x,h+.04,z,w+.14,3.6,.65);
     for(const dx of [-.32,.32])
      b.box(x+dx*w,-.85,z+side*.9,.18,1.3,1.3,[.30,.23,.16],16);
@@ -2059,7 +2114,8 @@ function buildCity(b,only=null){
   }
   const isVecchio=p.name==='Palazzo Vecchio';
   const baseH=isVecchio?h*.42:h;
-  facadeBox(b,x,z,w,baseH,d,1+districtIndex(x,z)+(Math.floor(Math.abs(x+z))%3)*4,0,isVecchio?'vecchio':kind==='house'?'house':kind==='palace'||kind==='tower'||p.name==='Santa Maria Maggiore'?'palace':'church');
+  if(kind==='house'&&Math.floor(Math.abs(x*7+z*3))%3===0)heroBox(b,x,z,w,h,d,hero['Casa fiorentina']);
+  else facadeBox(b,x,z,w,baseH,d,1+districtIndex(x,z)+(Math.floor(Math.abs(x+z))%3)*4,0,isVecchio?'vecchio':kind==='house'?'house':kind==='palace'||kind==='tower'||p.name==='Santa Maria Maggiore'?'palace':'church');
   b.box(x,baseH,z,w+.7,.5,d+.7,stone);
   if(kind==='tower'){
    const tx=x-w*.24,tz=z+d*.18,tw=w*.23,th=h-baseH;

@@ -14,10 +14,16 @@ SHEETS=[
  ('07_palazzo_vecchietti.png',[q(2,2,299,265),q(303,2,528,265),q(2,268,299,529),q(303,268,528,529)]),
  ('08_loggia_della_signoria.png',[q(4,2,367,261),q(374,2,527,261),q(4,268,367,527),q(374,268,527,527)]),
 ]
+def t(*b): return q(*(v*1.06 for v in b))
+SHEETS+=[
+ ('09_botteghe_ponte_vecchio_a.png',[t(22,2,236,248),t(296,2,476,248),t(28,252,236,498),t(298,252,478,498)]),
+ ('10_botteghe_ponte_vecchio_b.png',[t(24,2,234,248),t(280,2,476,248),t(20,252,236,498),t(278,252,474,498)]),
+ ('11_casa_fiorentina_a.png',[t(3,0,250,248),t(270,0,480,248),t(3,251,250,498),t(270,251,480,498)]),
+]
 # San Lorenzo ha il cielo color pietra: si taglia lungo il profilo dei tetti
 ROOF={(0,0):[(0,265),(0,96),(62,58),(62,36),(132,3),(204,36),(204,58),(264,96),(264,265)],
       (0,2):[(0,264),(0,96),(62,58),(62,33),(132,2),(204,33),(204,58),(264,96),(264,264)]}
-atlas=Image.new('RGBA',(4096,2048),(0,0,0,0))
+atlas=Image.new('RGBA',(4096,3072),(0,0,0,0))
 for i,(name,boxes) in enumerate(SHEETS):
  im=Image.open('art/nuovi/'+name).convert('RGBA');k=im.width/530
  for f,box in enumerate(boxes):
@@ -34,6 +40,6 @@ for i,(name,boxes) in enumerate(SHEETS):
     if c[3] and min(c[:3])>232: ImageDraw.floodfill(p,s,(0,0,0,0),thresh=40)
    if i==1: p=p.crop(p.getbbox())
   atlas.paste(p.resize((512,512),Image.LANCZOS),((i%4)*1024+(f%2)*512,(i//4)*1024+(f//2)*512))
-out=io.BytesIO();atlas.save(out,'WEBP',quality=86)
+out=io.BytesIO();atlas.save(out,'WEBP',quality=80)
 open('public/facade-sheets/nuove.b64','w').write(base64.b64encode(out.getvalue()).decode())
 atlas.save('/tmp/fsqa/atlas.png')

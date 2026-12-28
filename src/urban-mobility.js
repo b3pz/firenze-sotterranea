@@ -53,7 +53,7 @@ export class Traffic {
    this.cars.push({id:e.id,edge:e,d:e.len*(.25+((e.id*17)%40)/100),speed:2.5+(e.id%4)*.35});
   }
  }
- update(time){
+ update(time,eye=null){
   if(this.last===null){this.last=time;return this.cars;}
   const dt=clamp(time-this.last,0,.15);this.last=time;
   const groups=new Map();
@@ -70,6 +70,11 @@ export class Traffic {
     for(const s of this.net.stops||[]){
      const dx=s.x-e.from.x,dz=s.z-e.from.z,stop=dx*e.dx+dz*e.dz-3;
      if(Math.abs(dx*e.dz-dz*e.dx)<1.2&&stop>=c.d-.05&&stop<=e.len&&signalPhase(time,s.axis)!=='green')limit=Math.min(limit,stop);
+    }
+    // Il pedone davanti al muso: l'auto frena e aspetta.
+    if(eye){
+     const q=vehiclePosition(e,c.d),ahead2=(eye.x-q.x)*e.dx+(eye.z-q.z)*e.dz,side=(eye.x-q.x)*e.dz-(eye.z-q.z)*e.dx;
+     if(ahead2>0&&ahead2<9&&Math.abs(side)<1.8)limit=Math.min(limit,c.d+Math.max(0,ahead2-3.4));
     }
     c.d=Math.max(c.d,Math.min(c.d+c.speed*dt,limit));
     ahead=c.d;
