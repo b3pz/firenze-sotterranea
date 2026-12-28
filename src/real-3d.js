@@ -2,6 +2,7 @@ import {bounds as actorBounds} from './actor-bounds.js';
 import {busStops,buildStation,Mesh,stationStand,cityPlaces,cityBlocks,streetFronts,streetAt,river,landmarkMesh,cityLifeMesh,cityStreets,cityWalkers,urbanPlazas,roadMode,safeSpawn,cityStand,cityExtras,shopEntrances,stationShopEntrances,shopRoomStand} from './geometry.js';
 import {COURT,ARCHIVE,underground,dungeonStand,newPresence,stepPresence,dungeonDynamic} from './dungeon.js';
 import {NOTES,CHAPTERS,PROPS,newRoomState,chapterSpawn,chapterStand,chapterDynamic,chapterInteract,stepChase,ending,INTRO,chapterGoal,chapterHint} from './chapters.js';
+import {openPuzzle} from './puzzle-ui.js';
 const $=s=>document.querySelector(s), canvas=$('#view');
 const gl=canvas.getContext('webgl',{antialias:true});
 const modal=$('#modal'),goal=$('#goal');
@@ -205,6 +206,10 @@ function enterChapter(n){
  goUnder(chapterSpawn(n),'Capitolo '+c.roman+' · '+c.name,INTRO[n],'Entra');
 }
 const G={
+ puzzle(cfg){
+  keys.clear();paused=true;
+  openPuzzle($('#puzzle'),cfg,()=>{paused=false;});
+ },
  pos:()=>p,has:id=>caseNotes.has(id),note:id=>{caseNotes.add(id);},chime:()=>chime(),say,
  ask(title,text,list,close='Chiudi'){
   say(title,text,close);

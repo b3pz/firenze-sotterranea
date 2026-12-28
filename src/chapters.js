@@ -1,4 +1,5 @@
 // Capitoli III-IX: stanze, enigmi, dialoghi e finali.
+import {traceBeam,newJigsaw,jigsawSolved,wheelsMatch,crafted,aligned} from './mechanics.js';
 import {shelfPanel,vUV,floorTiles,roomTiles,sprite,thing,cartSprite} from './dungeon.js';
 // La logica parla con il gioco solo attraverso G (say, ask, note, has, chime, finish, end).
 
@@ -20,7 +21,7 @@ export const NOTES={
  'photo-lucia':'Catalogo 0614: nella foto col cappotto c’è Lucia, nel 2006. Non sei tu.',
  'accused':'Hai messo a verbale un sospetto su Lucia.',
  'retraction':'Rettifica: l’accusa a Lucia è ritirata.',
- 'position':'Comunicata a Vanni la stanza mancante: la sesta, dietro la bilancia.'
+ 'position':'Ricostruita la pianta: la casella vuota è la sesta stanza, quella in cui ti trovi.'
 };
 
 export const CHAPTERS={
@@ -33,7 +34,13 @@ export const CHAPTERS={
  9:{roman:'IX',name:'Tradimento',title:'La sala del giudizio',x:2400,hx:6,hz:10,entry:'Colonna della Giustizia',floor:[.44,.52,.60],wall:[.30,.38,.48]}
 };
 
-export const newRoomState=()=>({frame:0,aligned:false,solved:false,view:[],escape:'idle',threat:0,stamina:1,torch:false,panel:false,stage:0,proof:null,t:0});
+export const newRoomState=()=>({solved:false,view:[],escape:'idle',threat:0,stamina:1,torch:false,panel:false,stage:0,proof:null,t:0,
+ inv:[],crank:false,lantern:false,
+ // III: specchi (0 «/», 1 «\», 2 di taglio); a quello centrale manca il vetro
+ mirrors:[{x:-1,z:-4,turn:0,glass:true},{x:3,z:-4,turn:1,glass:true},{x:3,z:1,turn:0,glass:false},{x:-3,z:1,turn:0,glass:true}],
+ torn:newJigsaw(6,[1,2,3,1,0,2]),plan:newJigsaw(5,[2,1,3,0,1]),
+ safe:[0,0,0,0],catalog:[0,0,0,0],date:[0,0,0,0],
+ lamp:[],events:[],stick:[],sheet:{x:3,y:-2,r:1,rub:0},rings:[3,6,1],pan:[]});
 
 const PAPER=[.86,.82,.68],DARK=[.06,.05,.05],WOOD=[.28,.18,.09],STONE=[.46,.41,.33],LAMP=[1,.78,.36],GREEN=[.35,1,.55],IRON=[.20,.22,.22];
 // Stanze con pietra dipinta: [superficie del pavimento, superficie del soffitto].
@@ -60,24 +67,36 @@ function chShell(b,c){
  }
 }
 // Posizioni fisse degli oggetti, relative al centro della stanza.
+// items: [sigla, x, z, nome, colore] da raccogliere.
+const CARTA=[.93,.88,.70],VETRO=[.55,.85,1],FERRO=[.70,.72,.74],LEGNO=[.62,.42,.20],STOFFA=[.80,.30,.24],OLIO=[.85,.68,.18];
 export const PROPS={
- 3:{frame:[0,2],figure:[-3,3.5],marks:[0,-.6]},
- 4:{folders:[[-3.6,-7],[3.6,-4.5],[-3.6,-2],[3.6,.5],[-3.6,3]],cart:[0,5.4]},
- 5:{a:[-3.5,-1],b:[3.5,-1],c:[-3.5,3.5],desk:[0,5.5],santi:[3.8,4]},
- 6:{views:[[-3.6,-11],[3.6,-7],[-3.6,-3]],register:[3.6,-3],desk:[0,-1],shelters:[[-3.2,3.5],[3.2,8.5]],light:[0,15]},
- 7:{lecterns:[[-3.5,-2],[3.5,-2],[-3.5,2.5],[3.5,2.5]],desk:[0,5.5]},
- 8:{wall:[6.9,1],torch:[5.4,-3.2],catalog:[-4,3]},
- 9:{neri:[2.6,7.5],vieri:[-1.6,5.5],desk:[0,1.5],scales:[0,8]}
+ 3:{source:[-5,-4],target:[-3,5],decoy:[3,5],items:[['vetro',5,5.5,'Il vetro di uno specchio',VETRO]]},
+ 4:{folders:[[-3.6,-7],[3.6,-4.5],[-3.6,-2],[3.6,.5],[-3.6,3]],cart:[0,5.4],
+  items:[[0,-3.6,-6,'Un frammento strappato',CARTA],[1,3.6,-3.5,'Un frammento strappato',CARTA],[2,-3.6,-1,'Un frammento strappato',CARTA],
+   [3,3.6,1.5,'Un frammento strappato',CARTA],[4,-3.6,4,'Un frammento strappato',CARTA],[5,3,4.8,'Un frammento strappato',CARTA]]},
+ 5:{a:[-3.5,-1],b:[3.5,-1],c:[-3.5,3.5],desk:[0,5.5],santi:[3.8,4],items:[]},
+ 6:{views:[[-3.6,-11],[3.6,-7],[-3.6,-3]],register:[3.6,-3],desk:[0,-1],shelters:[[-3.2,3.5],[3.2,8.5]],light:[0,15],items:[]},
+ 7:{lecterns:[[-3.5,-2],[3.5,-2],[-3.5,2.5],[3.5,2.5]],desk:[0,5.5],
+  items:[['velina',4.6,-6,'Un foglio di carta velina',CARTA],['matita',-4.6,5.5,'Una matita grassa',FERRO]]},
+ 8:{wall:[6.9,1],torch:[5.4,-3.2],catalog:[-4,3],
+  items:[['legno',-5.5,-5,'Un bastone di legno',LEGNO],['stoffa',5.5,5,'Una striscia di stoffa',STOFFA],['olio',-5.5,5.5,'Un’ampolla d’olio',OLIO],['fiammiferi',3,-6,'Una scatola di fiammiferi',CARTA]]},
+ 9:{neri:[2.6,7.5],vieri:[-1.6,5.5],desk:[0,1.5],scales:[0,8],
+  items:[[0,-4.2,-7,'Un pezzo della pianta',CARTA],[1,4.2,-5,'Un pezzo della pianta',CARTA],[2,-4.2,0,'Un pezzo della pianta',CARTA],[3,4.2,2.5,'Un pezzo della pianta',CARTA],[4,-4.2,6.5,'Un pezzo della pianta',CARTA]]}
 };
+const got=(st,id)=>st.inv.includes(id);
+const count=(st,n)=>PROPS[n].items.filter(i=>got(st,i[0])).length;
 
 const BUILD={
  3(b,c){
-  const x=c.x,[fx,fz]=PROPS[3].frame;
+  const x=c.x,p=PROPS[3];
   for(const s of [-1,1])for(let z=-5;z<=5;z+=2.5){
    const xx=x+s*5.93,a=s>0?z+.85:z-.85,d=s>0?z-.85:z+.85;
    b.picture([xx,3.6,a],[xx,3.6,d],[xx,.7,d],[xx,.7,a],vUV(2048,3072,512,512),91);
   }
-  chTable(b,x-4.6,-4);chSheet(b,x-4.6,-4);
+  // la lanterna da cui parte il raggio e le pedane degli specchi
+  b.box(x+p.source[0]-.35,.6,p.source[1],.3,1.2,.3,IRON);chLamp(b,x+p.source[0]-.25,p.source[1],1.2);
+  for(const m of newRoomState().mirrors)b.oval(x+m.x,.03,m.z,.55,.03,.55,STONE,3);
+  b.oval(x+p.target[0],.02,p.target[1],.7,.02,.7,[.55,.45,.25]);b.oval(x+p.decoy[0],.02,p.decoy[1],.7,.02,.7,[.55,.45,.25]);
  },
  4(b,c){
   const x=c.x;
@@ -194,21 +213,29 @@ export function chapterDynamic(b,eye,st,time){
  const n=chapterAt(eye.x);if(!n)return;
  const c=CHAPTERS[n],x=c.x,p=PROPS[n];
  if(n!==9)door(b,c,st.solved);
+ // oggetti ancora da raccogliere
+ for(const [id,ix,iz,,tone] of p.items){
+  if(got(st,id))continue;
+  const y=.55+Math.sin(time*3+ix)*.1;
+  b.oval(x+ix,.03,iz,.42,.015,.42,[.95,.80,.35]);
+  b.box(x+ix,y,iz,.34,.06,.26,tone);b.box(x+ix,y+.09,iz,.2,.08,.16,tone);
+ }
  if(n===3){
-  const [fx,fz]=p.frame,turn=(st.frame-2)*.55,ca=Math.cos(turn),sa=Math.sin(turn);
-  const u=1.5*ca,w=1.5*sa;
-  b.picture([x+fx-u,3.2,fz-w],[x+fx+u,3.2,fz+w],[x+fx+u,0,fz+w],[x+fx-u,0,fz-w],vUV(2560,3072,512,512),91);
-  if(st.aligned)for(const [side,k] of [[-1,3],[1,2]]){
-   // nel vetro: viste di fronte alla cornice, la sinistra ha il nastro a sinistra
-   const c=x+fx-side*.3;
-   b.picture([c+.27,2.75,fz-.02],[c-.27,2.75,fz-.02],[c-.27,1.15,fz-.02],[c+.27,1.15,fz-.02],vUV(2048+k*512,3072,512,512),91);
+  for(const m of st.mirrors){
+   b.box(x+m.x,.42,m.z,.1,.84,.1,[.62,.48,.24]);b.box(x+m.x,.86,m.z,.34,.08,.34,[.62,.48,.24]);
+   // lo specchio dipinto, orientato in pianta: «/» lungo x=z, «\» lungo x=-z, di taglio lungo il raggio
+   const [ux,uz]=m.turn===0?[.34,.34]:m.turn===1?[.34,-.34]:[.48,0],at=(k,y)=>[x+m.x+ux*k,y,m.z+uz*k];
+   if(m.glass)b.picture(at(-1,1.9),at(1,1.9),at(1,.9),at(-1,.9),vUV(2048,3072,512,512),91);
+   else for(const k of [-1,1])b.box(x+m.x+ux*k*.8,1.38,m.z+uz*k*.8,.09,.96,.09,[.86,.68,.30]);
   }
-  sprite(b,eye,x+p.figure[0],0,p.figure[1],1.9,1.9,vUV(3072,3072,512,512));
-  if(st.aligned)b.box(x+fx,3.25,fz,.5,.08,.08,[1,.86,.45]);
-  // due segni a terra: combaciano quando la cornice è al posto giusto
-  b.box(x,.02,p.marks[1],1.6,.02,.08,PAPER);
-  const off=(2-st.frame)*.5;
-  b.box(x+off,.035,p.marks[1]+off*.6,1.6,.02,.08,[.95,.75,.30]);
+  const beam=traceBeam(p.source,[1,0],st.mirrors,p.target);
+  for(let i=1;i<beam.path.length;i++){
+   const [ax,az]=beam.path[i-1],[bx,bz]=beam.path[i];
+   b.box(x+(ax+bx)/2,1.32,(az+bz)/2,Math.abs(bx-ax)+.07,.07,Math.abs(bz-az)+.07,[1,.95,.55]);
+  }
+  sprite(b,eye,x+p.target[0],0,p.target[1],1.9,1.9,vUV(3072,3072,512,512));
+  if(!st.solved)sprite(b,eye,x+p.decoy[0],0,p.decoy[1],1.9,1.9,vUV(3584,3072,512,512));
+  if(beam.hit)b.oval(x+p.target[0],2.15,p.target[1],.14,.14,.14,[1,.95,.55]);
  }else if(n===4){
   const [cx,cz]=p.cart;
   if(!st.solved){
@@ -219,15 +246,19 @@ export function chapterDynamic(b,eye,st,time){
    for(let i=0;i<7;i++){const s=(time*.4+i*.37)%1;b.box(x-3+i,3*(1-s),6.4,.3,.01,.22,PAPER);}
   }
   cartSprite(b,eye,x+cx+(st.solved?3.6:0),cz);
- }else if(n===7){
-  for(const [px,pz] of p.lecterns)sprite(b,eye,x+px,0,pz,.95,1.3,thing(0));
+ }else if(n===5){
+  // la cassetta con la manovella e le quattro ghiere
+  const [dx,dz]=p.desk;
+  b.box(x+dx,1.32,dz,.9,.7,.5,IRON);
+  for(let i=0;i<4;i++)b.box(x+dx+.27-i*.18,1.36,dz-.27,.13,.2,.04,st.solved?GREEN:[.82,.66,.26]);
+  if(st.crank){const a=time*(st.solved?0:1);b.box(x+dx-.55+Math.cos(a)*.08,1.32+Math.sin(a)*.08,dz-.2,.09,.26,.09,[.82,.66,.26]);}
  }else if(n===6){
-  // ombre e voci: figure senza volto che ripetono la scena
   if(st.escape==='idle')for(let i=0;i<9;i++){
    const zz=-13+(i*2.9)%13,xx=((i*37)%7-3)*1.2+Math.sin(time*.6+i)*.25;
    if(Math.abs(xx)>1.2)chFigure(b,x+xx,zz,[.035,.03,.04]);
   }
   chLamp(b,x,p.light[1],2.4,st.escape==='idle'?[.20,.35,.25]:GREEN);
+  if(st.lantern)chLamp(b,x+p.desk[0],p.desk[1],1.25,GREEN);
   if(st.escape==='run'||st.escape==='safe'){
    const tz=Math.max(-15,Math.min(15,st.threat));
    for(let i=0;i<9;i++){
@@ -236,9 +267,12 @@ export function chapterDynamic(b,eye,st,time){
    }
    b.box(x-.25,1.9,tz+.4,.08,.05,.04,[1,.3,.1]);b.box(x+.25,1.9,tz+.4,.08,.05,.04,[1,.3,.1]);
   }
+ }else if(n===7){
+  for(const [px,pz] of p.lecterns)sprite(b,eye,x+px,0,pz,.95,1.3,thing(0));
  }else if(n===8){
   const [wx,wz]=p.wall;
   if(st.torch){
+   chLamp(b,x+p.torch[0],p.torch[1],1.1);
    for(const dz of [-1.35,1.35])b.box(x+wx-.12,1.7,wz+dz,.03,3.4,.06,[1,.92,.60]);
    b.box(x+wx-.12,3.42,wz,.03,.06,2.76,[1,.92,.60]);
   }
@@ -251,142 +285,155 @@ export function chapterDynamic(b,eye,st,time){
  }
 }
 
-// Scelta ordinata o multipla: una domanda dopo l'altra, senza testo libero.
-function pick(G,title,text,items,count,done,chosen=[]){
- if(chosen.length===count){done(chosen);return;}
- G.ask(title,text+(chosen.length?' Scelti: '+chosen.map(k=>items.find(i=>i[0]===k)[1]).join(' → ')+'.':''),
-  items.filter(([k])=>!chosen.includes(k)).map(([k,label])=>[label,()=>pick(G,title,text,items,count,done,[...chosen,k])]),'Lascia stare');
-}
 const near=(G,c,[px,pz],r=1.5)=>Math.hypot(G.pos().x-c.x-px,G.pos().z-pz)<r;
 const atDoor=(G,c)=>Math.hypot(G.pos().x-c.x,G.pos().z-c.hz)<2;
+// Apre un pannello da manipolare: done() dice se è risolto, poi scatta una volta solve().
+function puzzle(G,cfg,done,solve){
+ let over=false;
+ const card={...cfg,check:()=>{if(over||!done())return false;over=true;return true;},solved:solve};
+ G.puzzle(card);
+}
+const pieces=(st,n)=>PROPS[n].items.map(i=>i[0]).filter(id=>got(st,id));
+// Dopo ogni specchio girato: il raggio arriva alla donna vera?
+function light(G,st){
+ const p=PROPS[3];
+ if(st.solved||!traceBeam(p.source,[1,0],st.mirrors,p.target).hit)return;
+ st.solved=true;G.note('mirror');G.chime();
+ G.say('La luce la trova','Il raggio si ferma sulla donna col nastro a destra: getta un’ombra, è vera. L’altra, senza luce, si spegne. Virgilio: «Un riflesso non ha ombra. Io mi sarei fidato degli occhi». La porta si apre.','Vai alla porta');
+}
 
 const USE={
  3(G,st,c){
-  const p=PROPS[3];
-  if(near(G,c,p.figure,1.6)){G.say('La donna di spalle','Sta immobile accanto alla cornice, di spalle come te. Ha un nastro rosso al polso destro. Non risponde.');return;}
-  if(near(G,c,p.frame,2.3)){
-   if(!st.aligned){
-    const turn=d=>()=>{st.frame=Math.max(0,Math.min(2,st.frame+d));
-     if(st.frame===2){st.aligned=true;G.chime();G.say('Il rintocco','I due segni sul pavimento si sovrappongono. Il bordo della cornice si accende. Ora nel vetro ci sono due donne.','Guarda');}};
-    G.ask('La cornice mobile','Sulla cornice c’è una freccia. A terra, due righe quasi parallele.',
-     [['Ruota a destra',turn(1)],['Ruota a sinistra',turn(-1)]],'Lascia così');return;
+  const m=st.mirrors.find(m=>near(G,c,[m.x,m.z],1.4));
+  if(m){
+   if(!m.glass){
+    if(!got(st,'vetro')){G.say('La cornice vuota','A questo specchio manca il vetro: il raggio si perde qui. Dev’essere in giro per la sala.');return;}
+    m.glass=true;G.chime();G.say('Il vetro torna al suo posto','Ora anche questo specchio riflette. Giralo per guidare il raggio.','Continua',()=>light(G,st));return;
    }
-   if(!st.solved){
-    G.ask('Qual è il riflesso?','Nel vetro la donna compare due volte: a sinistra con il nastro sul lato sinistro, a destra con il nastro sul lato destro. Tu e quella vera guardate nella stessa direzione.',
-     [['Quella con il nastro sul lato destro',()=>{st.solved=true;G.note('mirror');G.chime();
-       G.say('Collegamento · Virgilio','«Da qui non distinguo i riflessi, devo fidarmi di lei.» L’altra figura abbassa il polso quando quella vera non si muove, e si spegne. La porta si apre.','Vai alla porta');}],
-      ['Quella con il nastro sul lato sinistro',()=>G.say('Non è uno specchio','Uno specchio inverte il lato: il polso destro di chi guarda nella tua direzione resta alla tua destra. Quella figura ti sta imitando.','Ci ripenso')]],'Aspetta');return;
-   }
+   if(!st.solved){m.turn=(m.turn+1)%3;G.chime();light(G,st);return;}
   }
-  if(atDoor(G,c)){if(st.solved)G.finish();else G.say('La porta','È chiusa. La cornice al centro della sala non è ancora al suo posto.');return;}
-  G.say('Gli specchi','Cornici sulle pareti, tutte uguali. Quella al centro si può ruotare.');
+  if(atDoor(G,c)){if(st.solved)G.finish();else G.say('La porta','È chiusa. Due donne uguali ti guardano le spalle: la luce deve arrivare a quella vera.');return;}
+  G.say('Gli specchi','La lanterna manda un raggio dritto. Gli specchi sulle pedane si girano: porta la luce sulla donna con il nastro al polso destro.');
  },
  4(G,st,c){
   const p=PROPS[4];
-  const sheets=[['a','Rev. 1','Timbro tondo originale, 2002. Sul retro nulla.'],['b','Rev. 2 · grigia','Timbro originale, 2004. Sul retro nulla.'],
-   ['c','Rev. 2 · crema','Timbro sbiadito, datata 2001, prima della revisione 1. Sul retro: COPIA.'],['d','Rev. 3 · grigia','Timbro a stampa, senza firma. Sul retro: COPIA CONFORME NON VERIFICATA.'],['e','Rev. 3 · crema','Timbro originale e firma, 2006. Sul retro nulla.']];
-  const i=p.folders.findIndex(q=>near(G,c,q));
-  if(i>=0){G.say('Fascicolo '+sheets[i][1],sheets[i][2]);return;}
   if(near(G,c,p.cart,1.8)&&!st.solved){
-   pick(G,'Il carrello dei duplicati','Metti in fila le tre revisioni originali, dalla prima all’ultima.',sheets.map(s=>[s[0],s[1]]),3,got=>{
-    if(got.join('')==='abe'){st.solved=true;G.note('revisions');G.chime();G.say('La carta crolla','Tolte le copie, la catena è chiara. Il carrello scorre di lato e la montagna di fogli si apre.','Passa');return;}
-    const copy=got.find(k=>k==='c'||k==='d');
-    G.say('Il carrello non si muove',copy?'La scheda '+sheets.find(s=>s[0]===copy)[1]+' è una copia: guarda il retro.':'Gli originali sono giusti, l’ordine no. Segui le revisioni.','Riprova');
-   });return;
+   if(count(st,4)<6){G.say('Il tavolo di ricomposizione','Sul carrello c’è l’impronta di un foglio strappato. Hai '+count(st,4)+' frammenti su 6.');return;}
+   puzzle(G,{type:'jigsaw',title:'Il verbale strappato',text:'Tocca un pezzo e poi una casella. Toccalo di nuovo per girarlo.',art:'verbale',state:st.torn,pieces:pieces(st,4),holes:[]},
+    ()=>jigsawSolved(st.torn),()=>{st.solved=true;G.note('revisions');G.chime();
+     G.say('Il foglio è intero','È la revisione originale, con timbro e firma del 2006. Le copie non servono più: la montagna di carta si apre.','Passa');});return;
   }
   if(atDoor(G,c)&&st.solved){G.finish();return;}
-  G.say('Carta ovunque','Copie di copie fino al soffitto. Cinque fascicoli sono rimasti sui tavoli.');
+  G.say('Carta ovunque','Copie di copie fino al soffitto. L’originale è stato strappato: i frammenti brillano sul pavimento.');
  },
  5(G,st,c){
   const p=PROPS[5];
   if(near(G,c,p.a)){G.say('Ricevuta A','Deposito documentale. Ingresso n. 14 · uscita n. 18 · 2006. Firma per autorizzazione: L. Vieri.');return;}
-  if(near(G,c,p.b)){G.note('transfers');G.say('Registro del deposito B','Trasferimento n. 14 ricevuto dal deposito principale, 2006. Nessun protocollo in uscita.');return;}
+  if(near(G,c,p.b)){G.say('Registro del deposito B','Trasferimento n. 14 ricevuto dal deposito principale, 2006. Nessun protocollo in uscita.');return;}
   if(near(G,c,p.c)){G.say('Fascicolo C','Ingresso n. 14 · anno 2009. Forniture per le pulizie.');return;}
-  if(near(G,c,p.santi)){G.note('santi');G.say('Marco Santi','Una cassa, un tesserino: Marco Santi, archivista, la seconda vittima. Aveva il registro dei trasferimenti: è quello sul leggio del deposito B.');return;}
-  if(near(G,c,p.desk,1.8)&&!st.solved){
-   pick(G,'Il banco di confronto','Quali due documenti affianchi?',[['A','Ricevuta A'],['B','Registro deposito B'],['C','Fascicolo C']],2,got=>{
-    if(got.sort().join('')!=='AB'){G.say('Non coincidono','Uno dei due riguarda un altro anno. Il confronto resta aperto.','Riprova');return;}
-    G.ask('Il numero in comune','Ricevuta A e registro del deposito B. Quale numero li lega?',
-     [['14',()=>{st.solved=true;G.note('receipt');G.chime();
-       G.say('Collegamento · Vanni','«Confronto la sua copia con i dati acquisiti. Confermato: l’uscita è autorizzata da Leone Vieri, allora direttore del deposito. Bellini e Santi avevano un pezzo ciascuno.»','Continua',()=>accuse(G));}],
-      ['18',()=>G.say('Non coincide','Il 18 è l’uscita della ricevuta: nel registro B non compare.','Riprova')],
-      ['2006',()=>G.say('È l’anno','L’anno è lo stesso su molti documenti. Serve il numero del trasferimento.','Riprova')]],'Aspetta');
-   });return;
+  if(near(G,c,p.santi)){
+   G.note('santi');if(!got(st,'manovella'))st.inv.push('manovella');
+   G.say('Marco Santi','Il tesserino di Marco Santi, la seconda vittima. Sul retro: «Cassetta in fondo: prima il numero del trasferimento, poi le ultime due cifre dell’anno». Accanto c’è una manovella: la prendi.');return;
   }
-  if(atDoor(G,c)){if(st.solved)G.finish();else G.say('La grata','Si apre solo con il confronto giusto sul banco in fondo.');return;}
-  G.say('Cassette di custodia','Centinaia di sportelli numerati. Quello che serve è sui leggii.');
+  if(near(G,c,p.desk,1.8)&&!st.solved){
+   if(!st.crank){
+    if(!got(st,'manovella')){G.say('La cassetta bloccata','Quattro ghiere numerate, ferme. Sul fianco c’è il perno di una manovella che non c’è.');return;}
+    st.crank=true;G.chime();G.say('La manovella','La innesti sul perno. Ora le ghiere girano.','Continua');return;
+   }
+   puzzle(G,{type:'dials',title:'La cassetta di custodia',text:'Gira le ghiere.',state:st.safe},
+    ()=>wheelsMatch(st.safe,'1406'),()=>{st.solved=true;G.note('receipt');G.note('transfers');G.chime();
+     G.say('La cassetta si apre','Dentro c’è il registro originale dei trasferimenti. Vanni: «Confronto con i dati acquisiti. L’uscita n. 14 è autorizzata da Leone Vieri, allora direttore del deposito».','Continua',()=>accuse(G));});return;
+  }
+  if(atDoor(G,c)){if(st.solved)G.finish();else G.say('La grata','Si apre solo quando la cassetta in fondo è aperta.');return;}
+  G.say('Cassette di custodia','Centinaia di sportelli. I leggii hanno le carte, la cassetta che conta è in fondo.');
  },
  6(G,st,c){
   const p=PROPS[6];
   if(st.escape==='run')return;
-  const scenes=['Una porta aperta. Qualcuno entra con un carrello vuoto. L’orologio non si vede.','Due uomini caricano faldoni e li portano via. Uno firma senza leggere.','Una campanella d’allarme, gente che corre nel corridoio. Fumo.'];
+  const finds=[['lanterna','Una porta aperta. Qualcuno entra con un carrello vuoto. A terra resta il corpo di una lanterna: lo prendi.'],
+   ['olio','Due uomini caricano faldoni e li portano via. Uno lascia cadere olio e stoppino: li prendi.'],
+   ['vetro','Una campanella d’allarme, gente nel corridoio, fumo. Raccogli un vetro verde.']];
   const v=p.views.findIndex(q=>near(G,c,q,1.3));
-  if(v>=0){if(!st.view.includes(v))st.view.push(v);G.say('Punto di vista '+(v+1),scenes[v]);return;}
-  if(near(G,c,p.register)){st.view.includes('r')||st.view.push('r');G.say('Registro di custodia','12 novembre 2006. Ore 16:10 ingresso. Ore 16:25 trasferimento. Ore 16:40 allarme.');return;}
+  if(v>=0){const [id,text]=finds[v];if(!st.view.includes(v))st.view.push(v);if(!got(st,id))st.inv.push(id);G.say('Punto di vista '+(v+1),text);return;}
+  if(near(G,c,p.register)){G.say('Registro di custodia','12 novembre 2006. Ore 16:10 ingresso. Ore 16:25 trasferimento. Ore 16:40 allarme.');return;}
   if(near(G,c,p.desk,1.7)&&!st.solved){
-   if([0,1,2].some(k=>!st.view.includes(k))){G.say('Il leggio degli eventi','Tre riquadri vuoti. Prima guarda la scena dai tre punti segnati a terra.');return;}
-   pick(G,'Ricomponi l’ordine','Che cosa è successo prima?',[['allarme','L’allarme'],['ingresso','L’ingresso'],['trasferimento','Il trasferimento']],3,got=>{
-    if(got.join()!=='ingresso,trasferimento,allarme'){G.say('Le ombre si confondono','Qualcosa non torna con gli orari. Il registro di custodia è su un tavolo qui accanto.','Riprova');return;}
-    st.solved=true;G.note('sequence');G.chime();
-    G.say('Le ombre si voltano','Prima il trasferimento, poi l’incendio. Le figure si girano tutte verso di te. In fondo si accende una luce verde: corri, e usa i ripari verdi per lasciarle passare. Correre consuma il fiato.','Via',()=>{st.escape='run';st.threat=-5;st.stamina=1;st.t=0;});
-   });return;
+   if(!st.lantern){
+    if(['lanterna','olio','vetro'].some(id=>!got(st,id))){G.say('Il leggio degli eventi','È troppo buio per leggere. Servono i pezzi di una lanterna: sono nei tre punti segnati a terra.');return;}
+    puzzle(G,{type:'assemble',title:'Costruisci la lanterna',text:'Monta i pezzi nell’ordine in cui si può davvero montare.',state:st.lamp,
+      parts:[['vetro','Vetro verde'],['lanterna','Corpo della lanterna'],['olio','Olio e stoppino']],recipe:['lanterna','olio','vetro']},
+     ()=>crafted(st.lamp,['lanterna','olio','vetro']),()=>{st.lantern=true;G.chime();G.say('La luce verde','La lanterna si accende. Sul leggio compaiono tre riquadri: la sera del 2006 va rimessa in ordine.','Continua');});return;
+   }
+   puzzle(G,{type:'assemble',title:'La sera del 12 novembre',text:'Metti le tre scene nell’ordine in cui accaddero.',state:st.events,
+     parts:[['allarme','L’allarme'],['ingresso','L’ingresso'],['trasferimento','Il trasferimento']],recipe:['ingresso','trasferimento','allarme']},
+    ()=>crafted(st.events,['ingresso','trasferimento','allarme']),()=>{st.solved=true;G.note('sequence');G.chime();
+     G.say('Le ombre si voltano','Prima il trasferimento, poi l’incendio. Le figure si girano tutte verso di te. In fondo si accende una luce verde: corri, e usa i cerchi verdi per lasciarle passare. Correre consuma il fiato.','Via',()=>{st.escape='run';st.threat=-5;st.stamina=1;st.t=0;});});return;
   }
   if(atDoor(G,c)&&st.escape==='safe'){G.finish();return;}
-  G.say('La camera della folla','Ombre che ripetono sempre gli stessi gesti. Niente di quello che vedi può toccarti, per ora.');
+  G.say('La camera della folla','Ombre che ripetono sempre gli stessi gesti. Tre punti a terra sono più chiari.');
  },
  7(G,st,c){
   const p=PROPS[7];
   const docs=[['Registro originale','Incendio al deposito: 12 novembre 2006. Firma dei due custodi di turno.'],['Ricevuta d’archivio','Consegna del verbale: fa riferimento ai fatti del 12 novembre 2006.'],
-   ['Verbale · copia A','Data dei fatti: 12 novembre 2006. «Incidente elettrico».'],['Verbale · copia B','Data dei fatti: 14 novembre 2006. «Incidente elettrico». Il 4 è scritto sopra una cancellatura.']];
+   ['Verbale · copia A','Data dei fatti: 12 novembre 2006. «Incidente elettrico».'],['Verbale · copia B','Data dei fatti: 14 novembre 2006. Il 4 sembra ripassato sopra qualcosa.']];
   const i=p.lecterns.findIndex(q=>near(G,c,q));
-  if(i>=0){st.view.includes(i)||st.view.push(i);G.say(docs[i][0],docs[i][1]);return;}
+  if(i>=0){G.say(docs[i][0],docs[i][1]);return;}
   if(near(G,c,p.desk,1.8)&&!st.solved){
-   G.ask('Quale verbale è alterato?','Scegli la copia che non torna.',[['Copia A',()=>G.say('Ancora in conflitto','La copia A concorda con registro e ricevuta. Il conflitto resta sulla B.','Riprova')],
-    ['Copia B',()=>G.ask('La prova','Che cosa alleghi per dimostrarlo?',[['Il registro originale',()=>{st.solved=true;G.note('altered');G.chime();
-       G.say('Collegamento · Virgilio','«Ho sbagliato. Avevo preso il 14 da una trascrizione e l’ho data per buona. Faccia verificare a Vanni, non a me.» La porta si apre.','Vai alla porta');}],
-      ['La copia A',()=>G.say('Non basta','Una copia non prova un’altra copia. Serve un originale.','Riprova')]],'Aspetta')]],'Aspetta');return;
+   if(count(st,7)<2){G.say('Il tavolo da ricalco','Per scoprire che cosa c’è sotto una correzione servono carta velina e una matita grassa. Sono in questa sala.');return;}
+   puzzle(G,{type:'trace',title:'Il ricalco',text:'Sovrapponi la velina alla copia B con le frecce. Quando combacia, sfregaci sopra la matita.',state:st.sheet},
+    ()=>aligned(st.sheet)&&st.sheet.rub>=1,()=>{st.solved=true;G.note('altered');G.chime();
+     G.say('Sotto il 4 c’è un 2','Il ricalco fa affiorare il solco della prima scrittura: 12 novembre, poi corretto in 14. Virgilio: «Avevo preso il 14 da una trascrizione. Ho sbagliato». La porta si apre.','Vai alla porta');});return;
   }
-  if(atDoor(G,c)){if(st.solved)G.finish();else G.say('La porta','Chiusa. Il banco in fondo chiede quale versione è falsa.');return;}
-  G.say('La biblioteca','Scaffali di versioni ufficiali, tutte rilegate allo stesso modo. Quattro leggii sono illuminati.');
+  if(atDoor(G,c)){if(st.solved)G.finish();else G.say('La porta','Chiusa. Il tavolo in fondo aspetta una prova, non un’opinione.');return;}
+  G.say('La biblioteca','Scaffali di versioni ufficiali. Quattro leggii sono illuminati.');
  },
  8(G,st,c){
   const p=PROPS[8],front=[p.wall[0]-1.2,p.wall[1]];
-  if(near(G,c,p.torch,1.1)&&!st.torch){st.torch=true;G.chime();G.say('Luce radente','Di taglio, la torcia mostra un bordo netto attorno al corridoio. Non ha profondità: è dipinto su un pannello.','Vai al pannello');return;}
-  if(near(G,c,front,2)){
-   if(!st.torch){G.say('Il corridoio','Sembra proseguire per metri, ma i passi non fanno eco. Virgilio: «Verifichi la profondità. Di lato, forse, con la torcia».');return;}
-   if(!st.panel){st.panel=true;G.note('report');G.say('Dietro il pannello','Una cartella: la segnalazione di Lucia Rinaldi, 9 novembre 2006. Denunciava il trasferimento tre giorni prima dell’incendio e chiedeva di metterlo agli atti. In fondo: «allego fotografia, catalogo n. 0614».','Cerca il catalogo');return;}
+  if(near(G,c,p.torch,1.1)&&!st.torch){
+   if(count(st,8)<4){G.say('Il segno a terra','Da qui, di lato, una luce di taglio direbbe se il corridoio è vero. Ti manca una torcia: hai '+count(st,8)+' pezzi su 4.');return;}
+   puzzle(G,{type:'assemble',title:'Costruisci la torcia',text:'Una torcia che prenda fuoco e resti accesa.',state:st.stick,
+     parts:[['fiammiferi','Fiammiferi'],['olio','Olio'],['legno','Bastone'],['stoffa','Stoffa']],recipe:['legno','stoffa','olio','fiammiferi']},
+    ()=>crafted(st.stick,['legno','stoffa','olio','fiammiferi']),()=>{st.torch=true;G.chime();G.say('Luce radente','Di taglio, la fiamma mostra un bordo netto attorno al corridoio. Non ha profondità: è dipinto su un pannello.','Vai al pannello');});return;
+  }
+  if(near(G,c,front,2)&&!st.panel){
+   if(!st.torch){G.say('Il corridoio','Sembra proseguire per metri, ma i passi non fanno eco. Virgilio: «Verifichi la profondità. Di lato, con una luce».');return;}
+   puzzle(G,{type:'rings',title:'La serratura dipinta',text:'Gira i tre anelli finché il corridoio torna in prospettiva.',state:st.rings},
+    ()=>wheelsMatch(st.rings,'000'),()=>{st.panel=true;G.note('report');G.chime();
+     G.say('Dietro il pannello','Una cartella: la segnalazione di Lucia Rinaldi, 9 novembre 2006. Denunciava il trasferimento tre giorni prima dell’incendio. In fondo: «allego fotografia, catalogo n. 0614».','Cerca il catalogo');});return;
   }
   if(near(G,c,p.catalog,1.7)&&!st.solved){
    if(!st.panel){G.say('Il catalogo fotografico','Migliaia di schede. Senza un numero non sai che cosa cercare.');return;}
-   const wrong=()=>G.say('Non è questa','La scheda descrive un’altra immagine. Il numero è nella segnalazione.','Riprova');
-   G.ask('Il catalogo fotografico','Quale scheda confronti con il numero sul bordo della foto?',[['0416',wrong],['0614',()=>{st.solved=true;G.note('photo-lucia');G.chime();
+   puzzle(G,{type:'dials',title:'Lo schedario',text:'Componi il numero di catalogo per estrarre la scheda.',state:st.catalog},
+    ()=>wheelsMatch(st.catalog,'0614'),()=>{st.solved=true;G.note('photo-lucia');G.chime();
      G.say('La scheda 0614','«Lucia Rinaldi davanti a Santa Maria Novella, 2006.» Il cappotto è quello che porti oggi. La persona della foto non sei tu: è tua madre.','Continua',()=>{
-      if(G.has('accused'))G.say('Rettifica','Scrivi a Vanni che il sospetto messo a verbale su Lucia era sbagliato: la foto la mostra, non la accusa. «Registrata la rettifica, Rinaldi.»','Invia',()=>G.note('retraction'));});}],['4106',wrong]],'Aspetta');return;
+      if(G.has('accused'))G.say('Rettifica','Scrivi a Vanni che il sospetto messo a verbale su Lucia era sbagliato: la foto la mostra, non la accusa. «Registrata la rettifica, Rinaldi.»','Invia',()=>G.note('retraction'));});});return;
   }
   if(atDoor(G,c)){if(st.solved)G.finish();else G.say('La porta','Prima di uscire ti serve sapere chi c’è in quella fotografia.');return;}
-  G.say('Il chiostro','Colonne, una Madonna senza volto, e in fondo a destra un corridoio che non compare nella pianta.');
+  G.say('Il chiostro','Colonne, e in fondo a destra un corridoio che non compare nella pianta.');
  },
  9(G,st,c){
   const p=PROPS[9];
   if(near(G,c,p.neri,1.8)){
-   G.say('Paolo Neri',st.solved?'«La squadra sta arrivando. Ce la faccio.»':'«Rinaldi? Siamo nella sesta stanza, quella che hanno tolto dalle piante: da sopra nessuno la trova. Dica a Vanni dove siamo, non a lui. Ha ucciso Giulia e Marco per le loro carte. Io sono vivo perché non ha ancora la mia.»');st.stage=Math.max(st.stage,1);return;
+   G.say('Paolo Neri',st.solved?'«La squadra sta arrivando. Ce la faccio.»':'«Rinaldi? Ha ucciso Giulia e Marco per le loro carte. Io sono vivo perché non ha ancora la mia. La pianta del deposito l’ho strappata in cinque pezzi: la rimetta insieme e troverà il posto che manca.»');return;
   }
   if(near(G,c,p.vieri,2)){
-   G.say('Leone Vieri',st.solved?'Si siede e non dice più nulla. Aspetta.':'«Nel 2006 quelle carte mi servivano altrove, poi è arrivato il fuoco. Sua madre voleva parlarne. Ora lo scriverà lei, Rinaldi: il deposito era di Lucia. Per questo le ho lasciato la sua foto, e tutte quelle scene. Mi dia la copia di Neri.»','Non rispondere');return;
+   G.say('Leone Vieri',st.solved?'Si siede e non dice più nulla. Aspetta.':'«Nel 2006 quelle carte mi servivano altrove, poi è arrivato il fuoco. Sua madre voleva parlarne. Ora lo scriverà lei: il deposito era di Lucia. Per questo le ho lasciato la sua foto, e tutte quelle scene.»','Non rispondere');return;
   }
   if(near(G,c,p.desk,1.8)&&!st.solved){
-   const all=[['report','Segnalazione di Lucia'],['transfers','Registro dei trasferimenti'],['altered','Verbale alterato'],['mirror','La sala degli specchi'],['santi','Il tesserino di Santi'],['neri-page','La pagina di Neri']].filter(([k])=>G.has(k));
-   const room=()=>G.ask('La posizione','Vanni: «Non vi vedo su nessuna pianta. Dove siete?»',[
-     ['La sesta, dietro la bilancia',()=>{G.note('position');verdict(G,st);}],
-     ['La nona, sotto il ghiaccio',()=>G.say('Vanni','«In pianta la nona c’è già. Ricontrolli il taccuino di Neri.»','Riprova')],
-     ['La corte del Diavolino',()=>G.say('Vanni','«La corte l’abbiamo trovata. Mi serve la stanza dove siete adesso.»','Riprova')]],'Aspetta');
-   if(all.length<3){room();return;}
-   pick(G,'Il dossier','Scegli i tre documenti che dimostrano la falsificazione.',all,3,got=>{
-    const good=['report','transfers','altered'].every(k=>got.includes(k));st.proof=good;
-    if(!good){G.ask('Conclusione provvisoria','Questi documenti non bastano a sostenere la falsificazione.',[['Riguardo le prove',()=>{}],['Comunico solo la posizione',room]],'Aspetta');return;}
-    G.ask('La data','Segnalazione, registro e verbale originale concordano. In che giorno bruciò il deposito?',
-     [['12 novembre 2006',room],['14 novembre 2006',()=>G.say('È la data alterata','Il 14 compare solo nella copia B.','Riprova')]],'Aspetta');
-   });return;
+   if(st.stage===0){
+    if(count(st,9)<5){G.say('Il tavolo del giudizio','La pianta va ricomposta: hai '+count(st,9)+' pezzi su 5.');return;}
+    puzzle(G,{type:'jigsaw',title:'La pianta del deposito',text:'Sei posti, cinque pezzi. Le stanze hanno un numero: lascia vuoto il posto di quella che manca.',art:'pianta',state:st.plan,pieces:pieces(st,9),holes:[5]},
+     ()=>jigsawSolved(st.plan,[5]),()=>{st.stage=1;G.note('position');G.chime();
+      G.say('La sesta stanza','La casella che resta vuota è la sesta: non è in nessuna pianta perché è quella in cui sei. Vanni riceve la posizione.','Continua');});return;
+   }
+   const good=['report','transfers','altered'];
+   const have=[['report','Segnalazione di Lucia'],['transfers','Registro dei trasferimenti'],['altered','Verbale alterato'],['mirror','La sala degli specchi'],['santi','Il tesserino di Santi'],['neri-page','La pagina di Neri']].filter(([k])=>G.has(k));
+   if(!good.every(k=>G.has(k))){verdict(G,st);return;}
+   if(st.stage===1){
+    puzzle(G,{type:'scale',title:'La bilancia',text:'Sul piatto di Vieri c’è il suo verbale. Metti sull’altro le tre carte che lo smentiscono.',state:st.pan,parts:have,alt:['Trasmetto solo la posizione',()=>verdict(G,st)]},
+     ()=>st.pan.length===3&&good.every(k=>st.pan.includes(k)),()=>{st.stage=2;st.proof=true;G.chime();
+      G.say('La bilancia si abbassa','Il piatto delle prove pesa di più. Resta un sigillo sul dossier: giorno e mese dell’incendio vero.','Continua');});return;
+   }
+   puzzle(G,{type:'dials',title:'Il sigillo del dossier',text:'Giorno e mese dell’incendio.',state:st.date},()=>wheelsMatch(st.date,'1211'),()=>verdict(G,st));return;
   }
   G.say('La sala del giudizio','Ghiaccio alle pareti, una bilancia enorme. Neri è seduto in fondo. Vieri sta in mezzo.');
  }
@@ -411,7 +458,12 @@ export function ending(kind,has,missing){
  return {title:kind==='truth'?'La verità agli atti':'Il fascicolo aperto',text};
 }
 
-export function chapterInteract(G,st){const n=chapterAt(G.pos().x);if(n)USE[n](G,st,CHAPTERS[n]);}
+export function chapterInteract(G,st){
+ const n=chapterAt(G.pos().x);if(!n)return;
+ const c=CHAPTERS[n],item=PROPS[n].items.find(([id,x,z])=>!got(st,id)&&near(G,c,[x,z],1.3));
+ if(item){st.inv.push(item[0]);G.chime();G.say('Raccolto',item[3]+'. '+(PROPS[n].items.length>1?count(st,n)+' di '+PROPS[n].items.length+'.':'Lo metti in tasca.'),'Prendi');return;}
+ USE[n](G,st,c);
+}
 export const INTRO={
  3:'Sale di specchi sotto Santa Maria Maggiore. Al centro una cornice che gira. Accanto, una donna di spalle con un nastro al polso.',
  4:'Un deposito soffocato dalle copie. La carta si muove da sola e chiude il passaggio.',
@@ -422,20 +474,22 @@ export const INTRO={
  9:'Gelo. Questa stanza non è in nessuna pianta. Una bilancia, Neri seduto in fondo, e Leone Vieri in piedi che ti aspettava.'
 };
 export function chapterGoal(n,st){
- if(n===3)return st.solved?'Raggiungi la porta':st.aligned?'Indica il riflesso vero':'Allinea la cornice';
- if(n===4)return st.solved?'Raggiungi la porta':'Ordina le revisioni originali';
- if(n===5)return st.solved?'Raggiungi la porta':'Collega i documenti del 2006';
- if(n===6)return st.escape==='run'?'Raggiungi la luce verde':st.escape==='safe'?'Raggiungi la porta':st.view.filter(v=>v!=='r').length<3?'Guarda la scena dai tre punti':'Ricomponi l’ordine al leggio';
- if(n===7)return st.solved?'Raggiungi la porta':'Trova il verbale alterato';
- if(n===8)return st.solved?'Raggiungi la porta':!st.torch?'Verifica il corridoio':!st.panel?'Apri il pannello':'Confronta il catalogo';
- return st.solved?'':st.stage?'Componi il dossier al tavolo':'Parla con Neri';
+ const have=(what)=>what+' ('+count(st,n)+'/'+PROPS[n].items.length+')';
+ if(n===3)return st.solved?'Raggiungi la porta':!got(st,'vetro')?'Cerca il vetro e gira gli specchi':!st.mirrors[2].glass?'Monta il vetro nella cornice vuota':'Porta la luce sulla donna vera';
+ if(n===4)return st.solved?'Raggiungi la porta':count(st,4)<6?have('Raccogli i frammenti'):'Ricomponi il verbale al carrello';
+ if(n===5)return st.solved?'Raggiungi la porta':!got(st,'manovella')?'Cerca come aprire la cassetta':!st.crank?'Monta la manovella':'Componi la combinazione';
+ if(n===6){const parts=['lanterna','olio','vetro'].filter(id=>got(st,id)).length;
+  return st.escape==='run'?'Raggiungi la luce verde':st.escape==='safe'?'Raggiungi la porta':parts<3?'Raccogli i pezzi nei tre punti ('+parts+'/3)':!st.lantern?'Costruisci la lanterna al leggio':'Rimetti in ordine la sera del 2006';}
+ if(n===7)return st.solved?'Raggiungi la porta':count(st,7)<2?have('Cerca velina e matita'):'Ricalca la copia al tavolo';
+ if(n===8)return st.solved?'Raggiungi la porta':!st.torch?(count(st,8)<4?have('Raccogli i pezzi della torcia'):'Monta la torcia sul segno a terra'):!st.panel?'Sblocca il pannello dipinto':'Estrai la scheda dallo schedario';
+ return st.solved?'':st.stage===0?(count(st,9)<5?have('Raccogli la pianta strappata'):'Ricomponi la pianta al tavolo'):st.stage===1?'Pesa le prove':'Apri il sigillo del dossier';
 }
 export function chapterHint(n,st){
- if(n===3)return st.aligned?'Guardi il nastro: lei e la donna guardate nella stessa direzione, e uno specchio tiene il suo destro alla vostra destra.':'La donna porta un nastro. Poi provi a ruotare la cornice finché le due righe a terra si sovrappongono.';
- if(n===4)return 'Legga i timbri e il retro dei fogli. Solo tre sono originali.';
- if(n===5)return 'Due documenti parlano dello stesso anno e dello stesso trasferimento. Il terzo no.';
- if(n===6)return st.escape==='run'?'Il verde è riparo. Ci resti finché passano.':'Guardi dai tre punti a terra. Gli orari sono sul registro di custodia.';
- if(n===7)return 'Confronti solo le date. Un originale vale più di due copie.';
- if(n===8)return !st.torch?'Verifichi la profondità: si metta sul segno a terra, di lato, con la luce di taglio.':!st.panel?'Il bordo illuminato indica il pannello.':'Il numero di catalogo è scritto nella segnalazione.';
- return 'Lei ha: '+['segnalazione di Lucia','registro dei trasferimenti','verbale alterato'].join(', ')+'. La stanza mancante gliela dice Neri.';
+ if(n===3)return !st.mirrors[2].glass?'Uno specchio ha la cornice vuota. Cerchi il vetro, poi lo monti.':'Segua il raggio: dove finisce, lì c’è lo specchio da girare. Uno va messo di taglio per lasciarlo passare.';
+ if(n===4)return 'Raccolga tutti i frammenti. Sul tavolo, il titolo va in alto e la firma in basso a destra.';
+ if(n===5)return 'Ricevuta A e registro B hanno un numero in comune. Il tesserino di Santi dice come usarlo.';
+ if(n===6)return st.escape==='run'?'Il verde è riparo. Ci resti finché passano.':!st.lantern?'Prima il corpo, poi quello che brucia, infine il vetro.':'Gli orari sono sul registro di custodia.';
+ if(n===7)return 'La velina va diritta e centrata prima di sfregare.';
+ if(n===8)return !st.torch?'Legno, stoffa, olio, poi la fiamma.':!st.panel?'Parta dall’anello grande: le linee devono arrivare tutte allo stesso punto.':'Il numero di catalogo è scritto nella segnalazione.';
+ return st.stage===0?'Ogni stanza ha il suo numero: in ordine da sinistra, tre per fila.':st.stage===1?'Servono la denuncia, il registro e il verbale falso.':'La data è quella del registro originale.';
 }

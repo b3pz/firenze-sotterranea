@@ -2,7 +2,25 @@
 <style>
 #busRide{position:fixed;inset:0;z-index:30;background:#1d1712;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px}#busRide[hidden]{display:none}#busRide .win{position:relative;width:min(900px,96vw,108vh);aspect-ratio:3/2;border-radius:14px;overflow:hidden;background:linear-gradient(#7fa6c4,#e8cfa4 55%,#4a443c 55%)}#busRide img{position:absolute;inset:0;width:100%;height:100%}#busRide .far,#busRide .near{position:absolute;left:0;bottom:45%;width:300%;height:30%;background:repeating-linear-gradient(90deg,#a56a3f 0 70px,#c99457 70px 130px,#8f5236 130px 215px,#d3ab6b 215px 260px);animation:bus 2.6s linear}#busRide .far{opacity:.55;bottom:52%;animation-duration:4.5s}#busRide .near{height:22%;clip-path:polygon(0 20%,9% 20%,9% 0,21% 0,21% 30%,37% 30%,37% 8%,52% 8%,52% 25%,70% 25%,70% 0,83% 0,83% 18%,100% 18%,100% 100%,0 100%)}@keyframes bus{to{transform:translateX(-60%)}}#caseChoices button{display:block;width:100%;margin:6px 0}
 *{box-sizing:border-box}body{margin:0;background:#171719;color:#f1e4ce;font:16px system-ui}canvas{display:block;width:100vw;height:100dvh;touch-action:none}header,footer,aside{position:fixed;pointer-events:none;background:#19191bdc;padding:12px 16px;border:1px solid #82735c;border-radius:8px}header{top:12px;left:12px}footer{bottom:12px;left:12px;font-size:13px}aside{top:12px;right:12px;max-width:290px}small{color:#d7ad71;display:block;letter-spacing:.13em}button{background:#40372d;color:#fff0d6;border:1px solid #a68b66;border-radius:6px;padding:10px 15px;cursor:pointer}aside,footer button{pointer-events:auto}#modal{position:fixed;inset:0;background:#161414a8;display:grid;place-items:center}#modal[hidden]{display:none}article #body{white-space:pre-line}article{max-height:92dvh;overflow:auto;background:#25211e;border:1px solid #917858;border-radius:12px;padding:25px;max-width:450px;margin:16px}#ret{position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);pointer-events:none;color:white}#touch{position:fixed;bottom:80px;left:14px;display:none;gap:5px}#touch button{touch-action:none}@media(pointer:coarse){#touch{display:flex}}
-#presence{position:fixed;inset:0;pointer-events:none;opacity:0}#presenceText{position:fixed;left:50%;bottom:130px;transform:translateX(-50%);pointer-events:none;color:#ffd9b0;font-weight:600;text-align:center;text-shadow:0 0 6px #000;width:92vw}#radarWrap[hidden]{display:none}#modal{z-index:4}
+#presence{position:fixed;inset:0;pointer-events:none;opacity:0}#presenceText{position:fixed;left:50%;bottom:130px;transform:translateX(-50%);pointer-events:none;color:#ffd9b0;font-weight:600;text-align:center;text-shadow:0 0 6px #000;width:92vw}#radarWrap[hidden]{display:none}
+@media(max-width:600px){
+header{top:6px;left:6px;right:6px;padding:5px 10px}header small{display:none}
+aside{top:44px;left:6px;right:6px;max-width:none;padding:5px 8px}aside small{display:none}#goal{font-size:13px;margin-bottom:4px}
+aside button{padding:4px 8px;font-size:12px;min-height:30px}#shareView,#nightBtn{display:none}
+footer{font-size:0;padding:6px;left:auto;right:118px;bottom:8px}footer button{font-size:14px}
+}
+#puzzle{position:fixed;inset:0;z-index:6;background:#0d0c0bd9;display:grid;place-items:center;padding:10px;overflow:auto}#puzzle[hidden]{display:none}
+#puzzle article{width:min(440px,100%);max-height:94dvh;overflow:auto;text-align:center;background:#24201d;border:1px solid #82735c;border-radius:12px;padding:14px}
+#puzzle h2{margin:0 0 6px}#puzzle p{margin:6px 0}#puzzle button{min-height:40px;min-width:44px}
+.pz-row{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:10px 0}
+.pz-grid{display:grid;grid-template-columns:repeat(3,100px);gap:3px;justify-content:center;margin:10px 0}
+#puzzle .pz-cell{width:100px;height:100px;padding:0;border:1px dashed #b89a65;background:#171512;border-radius:0}
+.pz-tray{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;min-height:104px}
+#puzzle canvas.pz-piece{display:block;width:100px;height:100px;cursor:pointer;touch-action:manipulation}#puzzle canvas.pz-piece.on{outline:3px solid #ffd46b}
+#puzzle .pz-cell canvas{width:98px;height:98px}
+.pz-dial{display:flex;flex-direction:column;gap:6px;align-items:center}.pz-dial b{font:bold 34px serif;background:#e9dfc2;color:#2a2018;border-radius:6px;width:48px}
+.pz-bench{min-height:64px;display:grid;place-items:center;border:1px dashed #b89a65;border-radius:8px;margin:8px 0;padding:6px}
+#puzzle .pz-body>canvas{width:min(100%,320px);height:auto;margin:0 auto;display:block}#puzzle canvas.pz-paper{touch-action:none}#modal{z-index:4}
 </style>
 <canvas id="view"></canvas><div id="ret">·</div><div id="presence"></div><div id="presenceText" role="status"></div><header><small>FIRENZE SOTTERRANEA</small><b id="zone">Banchina · 09:47</b></header>
 <aside><small>OBIETTIVO</small><div id="goal"></div><button id="hint">Virgilio</button> <button id="reset">Ricomincia</button> <button id="mapBtn">Mappa</button> <button id="notes">Taccuino</button> <button id="shareView">Copia vista</button> <button id="nightBtn" aria-pressed="false">Anteprima notte</button> <button id="sound" aria-pressed="true">Audio attivo</button></aside>
@@ -10,7 +28,7 @@
 <div id="touch"><button data-k="w">▲</button><button data-k="a">◀</button><button data-k="s">▼</button><button data-k="d">▶</button></div>
 <div id="busRide" hidden><div class="win"><div class="far"></div><div class="near"></div><img id="busInside" alt=""></div><p>In viaggio verso <b id="busTo"></b></p></div>
 <div id="modal"><article><small>CAPITOLO ZERO</small><h2 id="title"></h2><p id="body"></p><button id="next">Continua</button></article></div>
-<div id="radarWrap"><button id="radarButton" aria-label="Apri la mappa, tasto M"><canvas id="radar" width="220" height="220"></canvas></button><span>MAPPA · M</span></div>
+<div id="puzzle" hidden></div><div id="radarWrap"><button id="radarButton" aria-label="Apri la mappa, tasto M"><canvas id="radar" width="220" height="220"></canvas></button><span>MAPPA · M</span></div>
 <section id="mapPanel" hidden>
 <article id="mapArticle"><small>FIRENZE SOTTERRANEA</small><h2>Mappa di esplorazione</h2>
 <canvas id="bigMap" width="660" height="680"></canvas>
