@@ -125,3 +125,4 @@ Nessuna.
 - 104_velina_e_copia.png disponibile, 1536x768. Velina a destra con opacità 55%.
 - 105_banco_e_quadranti.png disponibile, 1024x1024.
 - 106_parti_lanterna_torcia.png disponibile, 1536x1024.
+- 107_tavoli.png disponibile, 1024x1024.
