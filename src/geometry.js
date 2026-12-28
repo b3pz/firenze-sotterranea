@@ -1666,24 +1666,22 @@ function buildCity(b,only=null){
   drawCut(q.wide,[...walkCuts,...priorWalk],.14,[.57,.51,.42],42);
   priorWalk.push({poly:q.wide,box:bounds(q.wide)});
  }
- const priorRoad=[...plazas];
- for(const q of validRoads){
+ // Through streets continue across squares. Lay them out first, then
+ // subtract their footprints from each square and from subsequent surfaces.
+ const through=validRoads.filter(q=>!q.r.name.startsWith('Piazza'));
+ const priorRoad=[];
+ for(const q of through){
   const mode=roadMode(q.r);
-  drawCut(q.poly,priorRoad,.045,mode==='traffic'?[.25,.25,.23]:[.51,.45,.36],mode==='traffic'?41:43);
+  drawCut(q.poly,priorRoad,.065,mode==='traffic'?[.25,.25,.23]:[.51,.45,.36],mode==='traffic'?41:43);
   priorRoad.push({poly:q.poly,box:q.box});
  }
- for(const pl of urbanPlazas){
-  const pts=pl.points;
-  for(let i=1;i<pts.length-1;i++){
-   const v=j=>[pts[j][0],.065,pts[j][1]];
-   b.quad(v(0),v(i),v(i+1),v(i+1),[.58,.51,.40],43);
-  }
-  // Narrow perimeter courses define the square without blocking its entrances.
-  for(let i=0;i<pts.length;i++){
-   const [x0,z0]=pts[i],[x1,z1]=pts[(i+1)%pts.length],dx=x1-x0,dz=z1-z0,l=Math.hypot(dx,dz),nx=-dz/l*.19,nz=dx/l*.19;
-   b.quad([x0,.073,z0],[x1,.073,z1],[x1+nx,.073,z1+nz],[x0+nx,.073,z0+nz],[.39,.35,.29],42);
-  }
+ const priorPlazas=[...priorRoad];
+ for(const pl of plazas){
+  drawCut(pl.poly,priorPlazas,.065,[.58,.51,.40],43);
+  priorPlazas.push(pl);
  }
+ for(const q of validRoads.filter(q=>q.r.name.startsWith('Piazza')))
+  drawCut(q.poly,priorPlazas,.065,[.58,.51,.40],43);
  // Santa Trinita lies downstream of Ponte Vecchio. Its open parapets
  // and three flattened arches leave the view across the Arno unobstructed.
  {
