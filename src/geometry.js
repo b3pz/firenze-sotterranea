@@ -105,16 +105,24 @@ export function buildStation(){
     b.box(x,1.35,z+9,1.65,2.7,18,[.55,.59,.59]);
     b.box(x,2.69,z+9,1.68,.16,17.9,metal);
     for(const end of [z-.025,z+18.025]){
-     const sign=end<z?-1:1;
-     b.box(x,.65,end,1.63,.24,.055,[.54,.12,.10]);
-     b.box(x,1.96,end,1.37,.91,.06,dark);
-     b.box(x,1.99,end+sign*.036,1.16,.68,.035,glass,5);
-     b.box(x,1.99,end+sign*.06,.055,.72,.035,metal);
-     for(const dx of [-.56,.56]){
-      b.box(x+dx,1.02,end,.22,.20,.08,metal);
-      b.box(x+dx,1.04,end+sign*.05,.15,.12,.035,[.92,.76,.44],4);
+     const sign=end<z?-1:1,face=end+sign*.055;
+     const profile=[[-.825,.30],[-.825,2.35],[-.65,2.68],[.65,2.68],[.825,2.35],[.825,.30]];
+     // Bevelled cab face with a wraparound windscreen and recessed lamps.
+     for(let j=1;j<profile.length-1;j++){
+      const pt=i=>[x+profile[i][0],profile[i][1],face];
+      b.quad(pt(0),pt(j),pt(j+1),pt(j+1),[.52,.56,.55],16);
      }
-     b.box(x,.34,end+sign*.12,.34,.18,.38,metal);
+     b.box(x,1.98,face+sign*.028,1.46,.92,.05,[.13,.18,.18]);
+     for(const side of [-1,1]){
+      b.box(x+side*.345,2.02,face+sign*.060,.62,.72,.035,[.27,.38,.40],5);
+      b.box(x+side*.40,1.74,face+sign*.085,.42,.025,.025,metal);
+      b.box(x+side*.58,1.10,face+sign*.03,.28,.23,.055,metal);
+      b.box(x+side*.58,1.10,face+sign*.066,.20,.14,.035,[.89,.75,.47],4);
+     }
+     b.box(x,.68,face+sign*.018,1.62,.24,.055,[.54,.12,.10]);
+     b.box(x,.35,face+sign*.04,1.35,.20,.11,metal);
+     b.box(x,.34,face+sign*.20,.31,.16,.34,metal);
+     b.box(x,2.53,face+sign*.025,.33,.13,.06,[.93,.77,.45],4);
     }
     for(let u=z+.05;u+3.32<z+18;u+=3.32){
      spriteStation(b,x+.835,.08,u+1.66,3.32,2.57,0,30,'z');
@@ -122,27 +130,47 @@ export function buildStation(){
     }
    }
   }
+  // The head canopy covers the full transverse platform. Every sign and
+  // column below it is attached to a real structural member.
+  b.box(-9.0,4.43,13.6,27.5,.18,3.4,metal);
+  for(let x=-22.5;x<4.4;x+=2.7){
+   b.box(x+1.35,4.54,13.6,2.56,.07,3.24,[.38,.47,.49],5);
+   b.box(x,4.32,13.6,.10,.15,3.4,metal);
+  }
+  b.box(-22.7,2.15,-29,.32,4.3,87,facade,16);
+  b.box(-22.46,.36,-29,.19,.72,87,[.43,.41,.35],16);
+  for(let z=-70;z<13;z+=3.5){
+   b.box(-22.48,2.45,z,.12,2.65,3.12,wingFrame);
+   b.box(-22.39,2.45,z,.08,2.43,2.91,[.30,.38,.40],5);
+   b.box(-22.32,2.45,z,.07,2.43,.06,wingFrame);
+  }
   // Main hall, alternating stone floor bands
   b.box(0,-.15,25,16,.3,26,[.68,.59,.48],6);
-  b.box(-8.1,2.8,26.5,.3,5.6,23,stone,3);
-  b.box(8.1,2.8,25,.3,5.6,26,stone,3);
+  b.box(-8.1,2.8,26.5,.3,5.6,23,facade,16);
+  b.box(8.1,2.8,25,.3,5.6,26,facade,16);
   b.box(0,5.6,25,16.3,.24,26,dark,2);
   // Portal from platform, with clear central passage
   for(let z of [12,38]){
-    if(z===38)b.box(-5.5,2.7,z,5,5.4,.34,stone,3);
-    b.box(5.5,2.7,z,5,5.4,.34,stone,3);
-    b.box(0,4.65,z,6,1.5,.36,stone,3);
+    if(z===38)b.box(-5.5,2.7,z,5,5.4,.34,facade,16);
+    b.box(5.5,2.7,z,5,5.4,.34,facade,16);
+    b.box(0,4.65,z,6,1.5,.36,facade,16);
     b.box(0,3.93,z,6,.12,.4,trim);
   }
   for(let z=14;z<37;z+=3.5){
-    for(let x of [-7.86,7.86]){
-      b.box(x,1.45,z,.16,2.8,2.55,trim);
-      b.box(x+(x<0?.09:-.09),1.6,z,.13,2.25,2.25,glass,5);
-      b.box(x,3.6,z,.22,.11,3.4,gold);
-    }
     b.box(0,5.38,z,16,.14,.12,metal);
     b.box(0,5.26,z,2.3,.09,.22,[.95,.74,.43],4);
   }
+  // The opposite side of the concourse is a continuous shop gallery.
+  // Its painted frontage covers the wall without covering the platform portal.
+  b.box(-7.74,2.38,24,.24,4.76,13.2,trim);
+  b.picture([-7.55,4.76,17.4],[-7.55,4.76,30.6],
+   [-7.55,0,30.6],[-7.55,0,17.4],[0,0,1,1],38);
+  for(const z of [17.42,21.8,26.2,30.58]){
+   b.box(-7.43,2.38,z,.18,4.76,.10,[.36,.24,.14]);
+   b.box(-7.38,.22,z,.23,.44,.17,facade,16);
+  }
+  b.box(-7.43,4.84,24,.25,.16,13.6,facade,16);
+  b.box(-7.44,.07,24,.24,.14,13.3,trim);
   // Waiting room seats and the folded newspaper, on the right of the passage.
   for(const z of [18,20,22]){
     bench(b,2.8,z);
@@ -197,9 +225,9 @@ export function buildStation(){
    [7.54,0,17.4],[7.54,0,30.6],[0,0,1,1],38);
   for(const z of [17.42,21.8,26.2,30.58]){
    b.box(7.43,2.38,z,.18,4.76,.10,[.36,.24,.14]);
-   b.box(7.38,.22,z,.23,.44,.17,stone,3);
+   b.box(7.38,.22,z,.23,.44,.17,facade,16);
   }
-  b.box(7.43,4.84,24,.25,.16,13.6,stone,3);
+  b.box(7.43,4.84,24,.25,.16,13.6,facade,16);
   b.box(7.44,.07,24,.24,.14,13.3,trim);
   // Wall clock and departure board above the exit.
   b.box(-4.9,4.69,37.70,3.4,1.2,.12,metal);
@@ -239,7 +267,7 @@ export function buildStation(){
   const digitSegments=[[0,1,1,0],[.5,.5,0,1],[.5,-.5,0,1],[0,-1,1,0],[-.5,-.5,0,1],[-.5,.5,0,1],[0,0,1,0]];
   const numbers=[[1,2],[0,1,6,4,3],[0,1,6,2,3],[5,6,1,2]];
   for(const [i,x] of [-1,-6.7,-11.5,-16.3].entries()){
-   b.box(x,3.8,13.3,.055,.8,.055,metal);
+   b.box(x,3.97,13.3,.055,.78,.055,metal);
    b.box(x,3.22,13.3,.78,.85,.10,dark);
    for(const seg of numbers[i]){
     const [u,v,horizontal,vertical]=digitSegments[seg];
