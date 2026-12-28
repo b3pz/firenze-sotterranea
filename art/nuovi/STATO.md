@@ -149,3 +149,4 @@ Nessuna.
 - Claude: montate 116 e 117 (informatori in città; ritratti ricavati da lì). In attesa: 119. La 118 è facoltativa: solo se i busti vengono più espressivi.
 - Claude: montate 118 e 119. Coda vuota.
 - Claude: tolte cabina telefonica e idrante. NUOVE in coda: 120-131 (lotto 21 in docs/prompt-asset.md). Priorità: 120, 121, 122, 123. Fai git pull e generale.
+- 120_uffizi.png disponibile, 2048×2048, quattro prospetti ridimensionati e allineati da riferimento fotografico.
