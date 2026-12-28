@@ -578,16 +578,36 @@ for(const [ri,r] of cityStreets.entries()){
   }
  }
 }
-// Close the edges of the principal squares, leaving street entrances open.
+// Follow the actual polygon edges of every square. The same footprints
+// are used for rendering and collision; road openings remain clear.
 for(const [pi,pl] of urbanPlazas.entries()){
- if(!['Piazza della Signoria','Piazza della Repubblica','Santissima Annunziata'].includes(pl.name))continue;
- const xs=pl.points.map(q=>q[0]),zs=pl.points.map(q=>q[1]);
- const x=(Math.min(...xs)+Math.max(...xs))/2,z=(Math.min(...zs)+Math.max(...zs))/2;
- const hw=(Math.max(...xs)-Math.min(...xs))/2,hd=(Math.max(...zs)-Math.min(...zs))/2;
- for(const side of [-1,1]){
-  for(let t=-hd+4;t<hd-3;t+=7.1)addFront(x+side*(hw+3.1),z+t,0,-side,7,5.8,pi+Math.floor(t+hd));
-  for(let t=-hw+4;t<hw-3;t+=7.1)addFront(x+t,z+side*(hd+3.1),-side,0,7,5.8,pi+Math.floor(t+hw));
+ const center=pl.points.reduce((v,p)=>[v[0]+p[0]/pl.points.length,v[1]+p[1]/pl.points.length],[0,0]);
+ for(let j=0;j<pl.points.length;j++){
+  const a=pl.points[j],c=pl.points[(j+1)%pl.points.length],dx=c[0]-a[0],dz=c[1]-a[1],len=Math.hypot(dx,dz);
+  if(len<5)continue;
+  const ux=dx/len,uz=dz/len;
+  let nx=-uz,nz=ux;
+  if((center[0]-(a[0]+c[0])/2)*nx+(center[1]-(a[1]+c[1])/2)*nz>0){nx=-nx;nz=-nz;}
+  const count=Math.max(1,Math.floor(len/7)),w=len/count;
+  for(let k=0;k<count;k++){
+   const t=(k+.5)*w,x=a[0]+ux*t+nx*3.4,z=a[1]+uz*t+nz*3.4;
+   if(cityStreets.some(r=>onRoad(x,z,r,4.2)))continue;
+   addFront(x,z,nz,-nx,w-.08,5.8,Math.abs(pi*17+j*7+k));
+  }
  }
+}
+// Interior blocks fill the gaps behind street fronts. Reject any parcel
+// touching a street, square, monument, river or existing frontage.
+for(let x=-70;x<850;x+=7.5)for(let z=122;z<940;z+=7.5){
+ const w=7.42,d=7.42;
+ const nearest=Math.min(...cityStreets.map(r=>lineDist(x,z,r.points)));
+ if(nearest>34||nearest<9||lineDist(x,z,river.points)<river.width/2+8)continue;
+ if(cityStreets.some(r=>roadHitsBox(x,z,w+1,d+1,r)))continue;
+ if([...cityPlaces,...cityExtras,...cityBlocks].some(q=>Math.abs(x-q.x)<(w+q.w)/2+.15&&Math.abs(z-q.z)<(d+q.d)/2+.15))continue;
+ if(streetFronts.some(q=>frontageOverlaps(x,z,1,0,w,d,{x:q.x,z:q.z,w:Math.abs(q.ux)*q.w+Math.abs(q.uz)*q.d,d:Math.abs(q.uz)*q.w+Math.abs(q.ux)*q.d},.15)))continue;
+ if(urbanPlazas.some(pl=>[[x,z],[x-w/2,z-d/2],[x+w/2,z-d/2],[x+w/2,z+d/2],[x-w/2,z+d/2]].some(([a,b])=>inPlaza(a,b,pl))))continue;
+ const seed=Math.abs(Math.sin(x*12.7+z*4.3));
+ cityBlocks.push({x,z,w,d,h:8+Math.floor(seed*4)*1.45,kind:'house',infill:true});
 }
 export function streetAt(x,z){
  if(z<104)return 'Strade di Firenze';
@@ -1238,8 +1258,8 @@ function buildCity(b,only=null){
  for(let i=1;i<rp.length;i++){
   const a=rp[i-1],c=rp[i];
   // Fixed outer edges avoid seams at the ends of the segments.
-  b.quad([-160,groundY,a.z],[a.x-half,groundY,a.z],[c.x-half,groundY,c.z],[-160,groundY,c.z],[.49,.43,.34],42);
-  b.quad([a.x+half,groundY,a.z],[1100,groundY,a.z],[1100,groundY,c.z],[c.x+half,groundY,c.z],[.49,.43,.34],42);
+  b.quad([-160,groundY,a.z],[a.x-half,groundY,a.z],[c.x-half,groundY,c.z],[-160,groundY,c.z],[.32,.30,.24],17);
+  b.quad([a.x+half,groundY,a.z],[1100,groundY,a.z],[1100,groundY,c.z],[c.x+half,groundY,c.z],[.32,.30,.24],17);
   strip(a,c,-half,half,waterY,[.20,.34,.37],5);
   for(const side of [-1,1]){
    const ax=a.x+side*half,cx=c.x+side*half;
@@ -1511,7 +1531,7 @@ function buildCity(b,only=null){
   }else roof(b,x,h+.3,z,w+.5,d+.5,kind==='house'?2:3);
   if(kind==='house'){
    // Street-level shopfronts are painted onto the actual wall, on both sides.
-   if(z<430 && x<390 && Math.abs(Math.sin(x*3+z))>.35){
+   if(!p.infill && z<430 && x<390 && Math.abs(Math.sin(x*3+z))>.35){
     for(const side of [-1,1]){
      const xx=x+side*(w/2+.025),lo=z-d*.42,hi=z+d*.42;
      const uv=[.01,.01,.99,.99];
