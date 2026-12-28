@@ -87,3 +87,4 @@ Nessuna.
 - 81_specchi.png disponibile, 1024×1024. Nastro a destra e a sinistra rispettivamente.
 - 82_carta_e_custodia.png disponibile, 1024×1024.
 - 83_ombre_senza_volto.png disponibile, 1536×1024.
+- 84_arredi.png disponibile, 1536×1024.
