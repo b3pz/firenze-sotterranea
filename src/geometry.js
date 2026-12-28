@@ -1704,8 +1704,8 @@ function streetFurnishings(b){
   ['Colonna della Giustizia','Santissima Annunziata','Piazza della Repubblica','Rogo di Savonarola'].includes(q.name)?[[q.x,q.z]]:
   q.name==='Santa Croce'?[[q.x-q.w/2-2,q.z]]:q.name==='San Lorenzo'?[[q.x+q.w*.42,q.z-q.d/2-4.1]]:[]);
  const kinds=[[10,1.7,1.5],[11,2.4,2.8],[6,.95,1.9],[10,1.7,1.5],[15,1.8,.75],[7,1.7,1.15],
-  [100,2,2],[111,2.8,2.8],[109,1.3,1.3],[115,3.8,3.8],[10,1.7,1.5],[112,2.6,2.6],[102,1.4,1.4],[6,.95,1.9],
-  [108,1.3,1.3],[110,2.5,2.5],[114,.9,.9],[106,1.5,1.5],[107,.75,.75]];
+  [100,2,2],[111,2.8,2.8],[109,1.3,1.3],[115,3.8,3.8],[10,1.7,1.5],[102,1.4,1.4],[6,.95,1.9],
+  [108,1.3,1.3],[110,2.5,2.5],[106,1.5,1.5],[107,.75,.75]];
  let n=0;
  for(const pl of openPlazas){
   const cx=pl.points.reduce((v,q)=>v+q[0],0)/pl.points.length,cz=pl.points.reduce((v,q)=>v+q[1],0)/pl.points.length;

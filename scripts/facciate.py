@@ -119,9 +119,24 @@ for i in range(4):
  wide.paste(p.resize((506,506),Image.LANCZOS),(3072+(i%2)*512+3,1024+(i//2)*512+3))
 # monumenti (22,23,53,58,59,60) e lapide (24): seconda metà dell'atlante, 4 viste da 512 in fila
 tall=Image.new('RGBA',(4096,4096),(0,0,0,0));tall.paste(wide,(0,0))
+def buchi(p):
+ # il bianco chiuso fra le zampe dei cavalli: non si raggiunge dai bordi
+ px=p.load();w,h=p.size;visti=set()
+ bianco=lambda x,y:px[x,y][3] and min(px[x,y][:3])>240
+ for y0 in range(int(h*.62)):
+  for x0 in range(w):
+   if (x0,y0) in visti or not bianco(x0,y0):continue
+   zona=[(x0,y0)];visti.add((x0,y0))
+   for x,y in zona:
+    for a,b in ((x+1,y),(x-1,y),(x,y+1),(x,y-1)):
+     if 0<=a<w and 0<=b<h and (a,b) not in visti and bianco(a,b):visti.add((a,b));zona.append((a,b))
+   if len(zona)>60:
+    for x,y in zona:px[x,y]=(255,255,255,0)
+ return p
 for n,name in enumerate(('22_colonna_della_giustizia','23_fontana_del_porcellino','53_marzocco','58_ferdinando_primo','59_dante','60_colonna_dell_abbondanza')):
  im=sheet(name+'.png');w=im.width//2
  vs=[cut(im.crop(((i%2)*w,(i//2)*w,(i%2+1)*w,(i//2+1)*w))) for i in range(4)]
+ if name=='58_ferdinando_primo':vs=[buchi(v) for v in vs]
  k=504/max(max(v.size) for v in vs)
  for i,v in enumerate(vs):
   v=v.resize((max(1,round(v.width*k)),max(1,round(v.height*k))),Image.LANCZOS)
@@ -263,7 +278,9 @@ for n,(x,y) in zip(('52_david','55_cosimo_primo','54_fontana_del_nettuno','56_pe
  im=arte(n).resize((1024,1024),Image.LANCZOS)
  viste=[]
  for i in range(4):
-  p=bordo(im.crop(((i%2)*512,(i//2)*512,(i%2+1)*512,(i//2+1)*512)),247);viste.append(p.crop(p.getbbox()))
+  p=bordo(im.crop(((i%2)*512,(i//2)*512,(i%2+1)*512,(i//2+1)*512)),247)
+  if n=='55_cosimo_primo':p=buchi(p)
+  viste.append(p.crop(p.getbbox()))
  k=min(508/max(p.width for p in viste),508/max(p.height for p in viste))
  for i,p in enumerate(viste):
   p=p.resize((round(p.width*k),round(p.height*k)),Image.LANCZOS)

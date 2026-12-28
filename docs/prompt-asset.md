@@ -209,3 +209,22 @@ Fondo bianco puro, stesso stile dipinto, personaggi e oggetti interi, piedi/base
 - **117_informatori_b.png** (1536x2048): come la 116. Righe: 1 fioraia; 2 bibliotecario; 3 portinaia; 4 anziana custode del chiostrino.
 - **118_ritratti_informatori.png** (1536x768): griglia 4x2, celle 384x384, busto di fronte degli stessi otto, nello stesso ordine (sacrestano, tipografo, orefice, vicina / fioraia, bibliotecario, portinaia, custode).
 - **119_arredi_4_lati.png** (1536x2048): griglia 4x4, celle 384x512. Righe: carrello dell'archivio, leggio, schedario a cassetti, pozzo della corte. Colonne: fronte, destra, retro, sinistra, stessa scala e stessa altezza.
+
+## Lotto 21: fedeltà a Firenze (120-125), arredo nitido (126) e scene della storia (127-131)
+Regole: fedeltà agli edifici veri (guarda foto reali), niente elementi inventati, nessuna scritta. Fondo bianco puro, bordi netti, niente bianco chiuso dentro arcate o fra le colonne (lì va dipinto ciò che si vede, in ombra).
+Edifici: stesso formato "EDIFICIO 4 LATI" della 04 (griglia 2x2: fronte, fianco destro, retro, fianco sinistro), 2048x2048.
+- **120_uffizi.png**: braccio degli Uffizi di Vasari: portico a pilastri e colonne doriche, statue nelle nicchie, piano con finestre a timpano, loggiato in alto. NIENTE torri né bifore gotiche.
+- **121_bargello.png**: fortezza medievale in pietraforte bruna, merlature, finestre ad arco, torre Volognana. Nessun marmo.
+- **122_badia_fiorentina.png**: chiesa in pietra semplice, portale rinascimentale, campanile esagonale a cuspide. Nessuna facciata in marmo policromo.
+- **123_loggia_mercato_nuovo.png**: loggia APERTA del Cinquecento, archi a tutto sesto su colonne corinzie, pilastri d'angolo con nicchie, tetto a falde basse.
+- **124_cappelle_medicee.png**: retro di San Lorenzo, corpo ottagonale in pietra con grande cupola di cotto e finestroni.
+- **125_santissima_annunziata.png**: facciata con portico a sette arcate su colonne corinzie, intonaco chiaro e pietra serena.
+
+- **126_arredo_nitido.png** (2048x2048, griglia 4x2, celle 512x1024, oggetti interi): lampione fiorentino in ghisa; orologio stradale; edicola dei giornali; ombrellone da caffè aperto; tabernacolo con Madonna su mensola; buchetta del vino in pietra; fontanella in ghisa; rastrelliera con bicicletta. (Niente cabine telefoniche inglesi né idranti americani: li ho tolti.)
+
+Scene della storia, illustrazioni piene (NON fondo bianco), 1536x1024, stesso tratto. Andrea è quello della 25 e Lucia quella dei ritratti 94: visi e cappotto coerenti.
+- **127_foto_lampione.png**: fotografia stampata di Andrea Rinaldi visto di spalle davanti a Palazzo Vecchietti, di sera, presa di nascosto.
+- **128_foto_0614.png**: foto del 2006, un po' sbiadita: Lucia Rinaldi davanti a Santa Maria Novella, con il cappotto verde-bruno che oggi porta il protagonista.
+- **129_notte_del_2006.png**: deposito in fiamme, fuoco rosso che sale da una porta nel pavimento, Lucia con il disco di bronzo, compagni dietro di lei.
+- **130_evocazione.png**: Leone Vieri più giovane con gli uomini della Soglia davanti alla porta che si apre.
+- **131_porta_sigillata.png**: il finale: la porta di pietra richiusa, il sigillo del giglio di nuovo intero.
