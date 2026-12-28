@@ -72,3 +72,7 @@ Nessuna.
 - 51_auto_epoca_turchese: seconda variante turchese, 8 viste 1536×1024, derivata dalla rossa.
 - 51_auto_epoca_avorio: terza variante avorio, 8 viste 1536×1024, derivata dalla rossa.
 - 49_arcone_piazza_della_repubblica: salvato 49_arcone_piazza_della_repubblica.png, 1536×1024 con apertura e sfondo trasparenti.
+- 50_palazzo_via_cavour: salvato 50_palazzo_via_cavour.png, 1024×1024, quattro prospetti in bugnato con ingresso sul fronte.
+- 48_piazza_della_repubblica: salvato 48_piazza_della_repubblica.png, 1024×1024, quattro prospetti con portici e caffè sul fronte. Griglia 2×2 verificata visivamente.
+- Coda 50, 48 completata in locale. Nessun elemento in «Da rifare». In attesa di nuove richieste.
+- 48_piazza_della_repubblica e 50_palazzo_via_cavour: asset presenti in art/nuovi/, pronti per il montaggio.
