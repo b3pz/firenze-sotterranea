@@ -233,3 +233,16 @@ Scene della storia, illustrazioni piene (NON fondo bianco), 1536x1024, stesso tr
 
 - **132_evocazione_2006.png** (1536x1024, scena piena, sostituisce la 130): la 130 mostra persone in abiti dell'Ottocento, ma i fatti sono del **2006**. Serve Leone Vieri di vent'anni più giovane (stesso viso del ritratto, sui 45 anni, capelli scuri appena brizzolati) in abiti del 2006, con quattro o cinque uomini della Soglia in impermeabili e giacche moderne, davanti a una botola di pietra nel pavimento di un deposito d'archivio da cui esce luce rossa. Scaffali metallici e faldoni come nella 129. Nessun cappello d'epoca, nessun mantello.
 - **133_rastrelliera.png** (1536x1024, fondo bianco): rastrelliera con una bicicletta vista di lato, TUTTA dentro l immagine. In 126 la bici ha la ruota posteriore tagliata e spezzata in due.
+
+## Lotto 23: copertina per B3PZ World (134-136)
+Il gioco entra nella raccolta B3PZ World. Servono tre immagini, stesso stile del resto (disegno dipinto, inchiostro, gouache). Allega come riferimento i ritratti di Andrea (`92_ritratti_a.png`).
+
+**134_copertina.png (1024x1024)**: copertina quadrata da avventura investigativa horror.
+- Andrea di spalle, con il cappotto di sua madre, in mano il disco di bronzo con il giglio; davanti a lui Firenze al crepuscolo con la cupola del Duomo; la strada si apre in una scala che scende verso una luce ambra e verde petrolio; in fondo, l'ombra di una figura cornuta. Niente sangue.
+- Il sito copre la parte bassa con il logo: volto, disco, cupola e ombra devono stare nel 55% SUPERIORE. Nel 45% inferiore solo la scala e il buio.
+- Lascia libera una fascia a sinistra del 6% (dorso della custodia).
+- Unica scritta: "B3PZ" piccola, in alto al centro. Nessun titolo.
+
+**135_logo.png (1536x1024, sfondo trasparente)**: il titolo "FIRENZE SOTTERRANEA" su due righe ("FIRENZE" grande, "SOTTERRANEA" sotto), lettere incise da lapide rinascimentale in oro antico, con un piccolo giglio. Nessun'altra scritta. Deve leggersi anche largo 250 px, su fondo verde quasi nero.
+
+**136_copertina_larga.png (1536x1024)**: la stessa scena in orizzontale, per lo sfondo del sito. Soggetti dentro la fascia centrale 16:9 (margine di 80 px sopra e sotto). Nessuna scritta.

@@ -187,3 +187,5 @@ Nessuna.
 
 ## 28/12 sera: partita intera giocata in automatico (prologo → epilogo)
 Corretto: Bargello e Badia erano irraggiungibili a piedi (aggiunta Via Dante Alighieri); incongruenze di storia e indizi; testi di lavorazione sui monumenti; ritratti con fondo pergamena; dialoghi sul telefono; soffitto e cartellini del corridoio. Nessuna immagine nuova richiesta.
+
+- 28/12 sera: nuova richiesta, lotto 23 in docs/prompt-asset.md (134 copertina, 135 logo, 136 copertina larga) per B3PZ World.
