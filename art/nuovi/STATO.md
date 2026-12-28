@@ -30,3 +30,4 @@ Nessuna.
 - 43_alfabeto: salvato alfabeto A–Z e 0–9 in ordine, 1024²; allineamento delle righe leggermente irregolare rispetto alla griglia ideale.
 - 44_segnali_stradali: salvato 44_segnali_stradali.png, 1536×1024.
 - 45_semaforo: salvato 45_semaforo.png, 1536×1024.
+- 17_arredo: salvato 17_arredo.png, 1024×1024.
