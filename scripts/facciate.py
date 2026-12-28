@@ -217,6 +217,13 @@ vita.paste(arco.crop(box).resize((1024,920),Image.LANCZOS),(0,3144))
 p50=Image.open('art/nuovi/50_palazzo_via_cavour.png').convert('RGBA').resize((1024,1024),Image.LANCZOS)
 for i,box in enumerate(((10,3,506,510),(534,3,1014,510))):
  vita.paste(p50.crop(box).resize((512,512),Image.LANCZOS),(1024+i*512,3144))
+# cavallo nero (76): 8 viste in caselle 256x220 da (1024,3656), stessa scala
+h=Image.open('art/nuovi/76_cavallo_nero.png').convert('RGBA').resize((1536,1024),Image.LANCZOS)
+clear(h,[(u,v) for u in range(0,1536,6) for v in (0,511,1023)]+[(u,v) for v in range(0,1024,6) for u in (0,384,768,1152,1535)],232)
+for i in range(8):
+ p=h.crop(((i%4)*384,(i//4)*512,(i%4+1)*384,(i//4+1)*512));p=p.crop(p.getbbox())
+ p=p.resize((round(p.width*.7),round(p.height*.7)),Image.LANCZOS)
+ vita.paste(p,(1024+(i%4)*256+(256-p.width)//2,3656+(i//4)*220+218-p.height))
 out=io.BytesIO();vita.save(out,'WEBP',quality=84)
 open('public/facade-sheets/vita.b64','w').write(base64.b64encode(out.getvalue()).decode())
 vita.save('/tmp/fsqa/vita.png')

@@ -893,7 +893,7 @@ function init(){
    if(Math.floor(time*20)!==lifeTime){
     lifeTime=Math.floor(time*20);
     const extra=new Mesh();
-    if(underground(p.x))dungeonDynamic(extra,p.x,under,time);
+    if(underground(p.x))dungeonDynamic(extra,p,under,time);
     else if(caseNotes.has('devil-match')&&!caseNotes.has('chapter1'))for(const m of marks()){
      extra.oval(m.x,.13,m.z,.55,.012,.55,[.92,.90,.82]);extra.oval(m.x,.145,m.z,.40,.012,.40,[.30,.27,.24]);
     }

@@ -124,22 +124,20 @@ function archive(b){
 export function buildDungeon(b,wallMat){court(b,wallMat);archive(b);}
 
 // Parti che si muovono: carrello, faldone 06, porta della corte, sagoma della presenza.
-export function dungeonDynamic(b,x,state,time){
- if(x<1650){
+export function dungeonDynamic(b,eye,state,time){
+ if(eye.x<1650){
   const d=COURT.door;
   if(state.presence.phase!=='done')b.box(d.x,1.5,8.92,2.2,3,.14,WOOD,16);
   else{b.box(d.x,1.5,8.94,2.2,3,.06,DARK);b.box(d.x,3.15,8.85,2.5,.2,.2,LAMP);}
   const s=state.presence;
   if((s.phase==='hunt'&&s.distance<22)||s.phase==='passing'){
-   // Il cavallo nero: attraversa la corte davanti alla nicchia.
-   const z=s.phase==='hunt'?-8.4+(22-s.distance)*.5:2.6+s.t*1.6,px=COURT.x+.8,
-    bob=Math.abs(Math.sin(time*7))*.12,c=[.015,.012,.016];
-   if(z<8.5){
-    b.oval(px,1.35+bob,z,.42,.5,1.05,c);b.oval(px,2.05+bob,z+.95,.22,.55,.3,c,0,.5);
-    b.oval(px,2.55+bob,z+1.3,.18,.2,.38,c);
-    for(const [i,[dx,dz]] of [[-.25,-.7],[.25,-.7],[-.25,.7],[.25,.7]].entries())
-     b.box(px+dx,.5,z+dz+Math.sin(time*7+i*1.7)*.22,.14,1,.14,c);
-    for(const dx of [-.08,.08])b.box(px+dx,2.6+bob,z+1.66,.05,.05,.03,[.9,.25,.1]);
+   // Il cavallo nero (76): attraversa la corte davanti alla nicchia, visto da otto lati.
+   const hz=s.phase==='hunt'?-8.4+(22-s.distance)*.5:2.6+s.t*1.6,hx=COURT.x+.8,bob=Math.abs(Math.sin(time*7))*.07;
+   if(hz<8.5){
+    const view=((Math.round(Math.atan2(eye.x-hx,eye.z-hz)/(Math.PI/4))%8)+8)%8,n=(8-view)%8;
+    const l=Math.hypot(eye.x-hx,eye.z-hz)||1,ux=(eye.z-hz)/l*1.45,uz=-(eye.x-hx)/l*1.45,x0=1024+(n%4)*256,y0=3656+Math.floor(n/4)*220;
+    const q=(u,y)=>[hx+ux*u,y+bob,hz+uz*u];
+    b.picture(q(-1,2.5),q(1,2.5),q(1,0),q(-1,0),[(x0+1)/2048,(y0+1)/4096,(x0+255)/2048,(y0+219)/4096],91);
    }
   }
   return;
