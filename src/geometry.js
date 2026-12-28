@@ -168,7 +168,12 @@ export function buildStation(){
   }
   for(let z=14;z<37;z+=3.5){
     b.box(0,5.38,z,16,.14,.12,metal);
-    b.box(0,5.26,z,2.3,.09,.22,[.95,.74,.43],4);
+    // Suspended luminaires, with a thin diffuser and a metal housing.
+    for(const x of [-3.6,3.6]){
+     for(const dx of [-.68,.68])b.box(x+dx,5.19,z,.025,.32,.025,metal);
+     b.box(x,5.02,z,1.8,.075,.22,metal);
+     b.box(x,4.967,z,1.69,.035,.16,[1,.87,.63],4);
+    }
   }
   // The opposite side of the concourse is a continuous shop gallery.
   // Its painted frontage covers the wall without covering the platform portal.
@@ -192,7 +197,7 @@ export function buildStation(){
   // Glass roof panels and clock above the exit
   b.box(4.5,5.43,25,5.5,.07,24,[.40,.51,.55],5);
   for(let z=13;z<37;z+=1.4)b.box(4.5,5.36,z,5.5,.06,.055,metal);
-  b.quad([-.55,5.23,37.60],[.55,5.23,37.60],[.55,4.13,37.60],[-.55,4.13,37.60],stone,8);
+
   // Rationalist travertine frontage, with a low horizontal profile.
   // The head building is parallel to the transverse concourse.
   const trav=[.72,.66,.54],joint=[.48,.44,.36],frame=[.24,.27,.25];
@@ -239,9 +244,13 @@ export function buildStation(){
   }
   b.box(7.43,4.84,24,.25,.16,13.6,facade,16);
   b.box(7.44,.07,24,.24,.14,13.3,trim);
-  // Wall clock and departure board above the exit.
-  b.box(-4.9,4.69,37.70,3.4,1.2,.12,metal);
-  b.quad([-6.52,5.26,37.60],[-3.28,5.26,37.60],[-3.28,4.12,37.60],[-6.52,4.12,37.60],stone,9);
+  // Hang the clock and compact departure board in front of the glazing.
+  // Faces look toward the platforms and remain clear of the exit canopy.
+  for(const x of [-3.1,0])b.box(x,4.91,33.2,.045,.88,.045,metal);
+  b.box(0,4.12,33.2,.82,.82,.12,metal);
+  b.picture([-.38,4.50,33.13],[.38,4.50,33.13],[.38,3.74,33.13],[-.38,3.74,33.13],[0,0,1,1],8);
+  b.box(-3.1,4.12,33.2,2.15,.78,.12,metal);
+  b.picture([-4.10,4.46,33.13],[-2.10,4.46,33.13],[-2.10,3.78,33.13],[-4.10,3.78,33.13],[0,0,1,1],9);
 
   // Planters and clipped hedges along the edge of the forecourt.
   for(let z=41;z<50;z+=3.2)spriteFace(b,-14.5,0,z,2.1,1.55,cell(8,3,3),21,0,1);
