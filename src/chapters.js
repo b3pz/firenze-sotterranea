@@ -256,11 +256,12 @@ export function chapterDynamic(b,eye,st,time){
  if(n===8)figure(b,eye,x+p.catalog[0],p.catalog[1],1.1,1.45,furniture(4));
  if(n===3){
   for(const m of st.mirrors){
-   b.box(x+m.x,.42,m.z,.1,.84,.1,[.62,.48,.24]);b.box(x+m.x,.86,m.z,.34,.08,.34,[.62,.48,.24]);
-   // lo specchio dipinto, orientato in pianta: «/» lungo x=z, «\» lungo x=-z, di taglio lungo il raggio
-   const [ux,uz]=m.turn===0?[.34,.34]:m.turn===1?[.34,-.34]:[.48,0],at=(k,y)=>[x+m.x+ux*k,y,m.z+uz*k];
-   if(m.glass)b.picture(at(-1,1.9),at(1,1.9),at(1,.9),at(-1,.9),vUV(2048,3072,512,512),91);
-   else for(const k of [-1,1])b.box(x+m.x+ux*k*.8,1.38,m.z+uz*k*.8,.09,.96,.09,[.86,.68,.30]);
+   // senza vetro resta la cornice vuota (81); col vetro si vede lo specchio girevole (100) dal lato giusto
+   if(!m.glass){sprite(b,eye,x+m.x,0,m.z,1.9,1.9,vUV(2560,3072,512,512));continue;}
+   const face=[-Math.PI/4,Math.PI/4,0][m.turn],seen=Math.atan2(eye.x-x-m.x,eye.z-m.z);
+   let d=face-seen;if(Math.cos(d)<0)d+=Math.PI;
+   const k=((Math.round(d/(Math.PI/4))%8)+8)%8;
+   figure(b,eye,x+m.x,m.z,1.55,2.07,cuv(2560+(k%4)*256,3072+Math.floor(k/4)*341,256,341));
   }
   const beam=traceBeam(p.source,[1,0],st.mirrors,p.target);
   for(let i=1;i<beam.path.length;i++){
@@ -282,7 +283,7 @@ export function chapterDynamic(b,eye,st,time){
   const [dx,dz]=p.desk;
   b.box(x+dx,1.32,dz,.9,.7,.5,IRON);
   for(let i=0;i<4;i++)b.box(x+dx+.27-i*.18,1.36,dz-.27,.13,.2,.04,st.solved?GREEN:[.82,.66,.26]);
-  if(st.crank){const a=time*(st.solved?0:1);b.box(x+dx-.55+Math.cos(a)*.08,1.32+Math.sin(a)*.08,dz-.2,.09,.26,.09,[.82,.66,.26]);}
+  if(st.crank){const k=st.solved?2:Math.floor(time*3)%8;figure(b,eye,x+dx-.6,dz-.25,.55,.55,cuv(3584+(k%4)*128,3072+Math.floor(k/4)*128,128,128),1.05);}
  }else if(n===6){
   if(st.escape==='idle')for(let i=0;i<9;i++){
    const zz=-13+(i*2.9)%13,xx=((i*37)%7-3)*1.2+Math.sin(time*.6+i)*.25;

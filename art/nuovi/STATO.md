@@ -129,3 +129,4 @@ Nessuna.
 - 108_ponte_e_colonne.png disponibile, 1536x1024.
 - 109_segni_a_terra.png disponibile, 1024x1024.
 - 110_presenza.png disponibile, 1536x1024.
+- Claude: montate 97-102. ATTENZIONE: per la 103 c'è il commit ma manca il file art/nuovi/103_pianta_deposito.png: rifai git add del file e push. Poi continua con 104-113.

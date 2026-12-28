@@ -1,18 +1,17 @@
 // Pannelli da manipolare con dito o mouse. Lo stato vive nella stanza: chiudendo non si perde nulla.
-import {UI_ART} from './ui-art.js';
+import {UI_ART,PUZZLE_ART} from './ui-art.js';
 import {placePiece,turnPiece,spin,addPart,nudge,aligned} from './mechanics.js';
 
 const node=(tag,props={},parent)=>{const e=document.createElement(tag);Object.assign(e,props);if(parent)parent.appendChild(e);return e;};
 const sheet=(w,h)=>{const c=node('canvas');c.width=w;c.height=h;return [c,c.getContext('2d')];};
 
+const picture=(src,ready)=>{const img=new Image();img.onload=()=>ready(img);img.src=src;return img;};
+
 // Disegno intero dei due mosaici, 3 caselle per 2, caselle da 100.
-function drawing(kind){
- const [c,g]=sheet(300,200);
+function drawing(kind,ready){
+ const [c,g]=sheet(600,400);g.scale(2,2);
  if(kind==='verbale'){
-  g.fillStyle='#e9dfc2';g.fillRect(0,0,300,200);g.fillStyle='#2a2018';g.font='bold 20px serif';g.fillText('VERBALE · REV. 3',62,30);
-  g.font='13px serif';for(const [i,t] of ['Deposito documentale, Firenze','Incendio del 12 novembre 2006','I custodi di turno dichiarano','che il deposito era chiuso','e nessuna carta era uscita.'].entries())g.fillText(t,22,62+i*22);
-  g.strokeStyle='#8c2f24';g.lineWidth=3;g.beginPath();g.arc(248,158,27,0,7);g.stroke();g.font='bold 10px serif';g.fillStyle='#8c2f24';g.fillText('ARCHIVIO',226,162);
-  g.strokeStyle='#1c2b55';g.lineWidth=2;g.beginPath();g.moveTo(30,182);for(let i=0;i<14;i++)g.lineTo(38+i*9,182-(i%3)*9);g.stroke();
+  picture(PUZZLE_ART.verbale,img=>{g.drawImage(img,0,0,300,200);ready();});
  }else{
   g.fillStyle='#d8cba6';g.fillRect(0,0,300,200);g.strokeStyle='#3b2e1c';
   for(let i=0;i<5;i++){const x=(i%3)*100,y=Math.floor(i/3)*100;
@@ -24,10 +23,10 @@ function drawing(kind){
 }
 
 function jigsaw(box,cfg,changed){
- const art=drawing(cfg.art),j=cfg.state;
+ const art=drawing(cfg.art,()=>draw()),j=cfg.state;
  const grid=node('div',{className:'pz-grid'},box),tray=node('div',{className:'pz-tray'},box);
  const tile=(p,host)=>{
-  const [c,g]=sheet(100,100);g.translate(50,50);g.rotate(j.turn[p]*Math.PI/2);g.drawImage(art,(p%3)*100,Math.floor(p/3)*100,100,100,-50,-50,100,100);
+  const [c,g]=sheet(200,200);g.translate(100,100);g.rotate(j.turn[p]*Math.PI/2);g.drawImage(art,(p%3)*200,Math.floor(p/3)*200,200,200,-100,-100,200,200);
   c.className='pz-piece'+(j.held===p?' on':'');c.dataset.piece=p;host.appendChild(c);return c;
  };
  const draw=()=>{
@@ -51,8 +50,8 @@ function jigsaw(box,cfg,changed){
 function dials(box,cfg,changed){
  const row=node('div',{className:'pz-row'},box);
  cfg.state.forEach((v,i)=>{
-  const col=node('div',{className:'pz-dial'},row),up=node('button',{textContent:'▲'},col),face=node('b',{textContent:v},col),down=node('button',{textContent:'▼'},col);
-  const turn=d=>()=>{spin(cfg.state,i,d);face.textContent=cfg.state[i];changed();};
+  const col=node('div',{className:'pz-dial'},row),up=node('button',{textContent:'▲'},col),face=node('img',{src:PUZZLE_ART.digits[v],alt:v,className:'pz-wheel'},col),down=node('button',{textContent:'▼'},col);
+  const turn=d=>()=>{spin(cfg.state,i,d);face.src=PUZZLE_ART.digits[cfg.state[i]];face.alt=cfg.state[i];changed();};
   up.onclick=turn(1);down.onclick=turn(-1);up.dataset.dial=i;
  });
 }
@@ -72,15 +71,18 @@ function assemble(box,cfg,changed){
 }
 
 function scale(box,cfg,changed){
- const [c,g]=sheet(320,120);box.appendChild(c);
- const pan=cfg.state,row=node('div',{className:'pz-row'},box);
+ const [c,g]=sheet(640,440);box.appendChild(c);
+ const pan=cfg.state,row=node('div',{className:'pz-row'},box),art=[];
+ // disegna un pezzo largo w, con l'angolo alto a metà di x
+ const put=(i,x,y,w)=>{const a=art[i];if(a?.complete&&a.width)g.drawImage(a,x-w/2,y,w,w*a.height/a.width);};
  const draw=()=>{
-  const tilt=(pan.length-2.5)*.07;g.clearRect(0,0,320,120);g.strokeStyle='#c9a85c';g.fillStyle='#c9a85c';g.lineWidth=5;
-  g.beginPath();g.moveTo(160,110);g.lineTo(160,25);g.moveTo(160-110*Math.cos(tilt),25-110*Math.sin(tilt));g.lineTo(160+110*Math.cos(tilt),25+110*Math.sin(tilt));g.stroke();
+  const tilt=(pan.length-2.5)*.07;g.clearRect(0,0,640,440);
+  put(0,320,60,130);
+  g.save();g.translate(320,100);g.rotate(tilt);const beam=art[1];if(beam?.complete&&beam.width){const h=440*beam.height/beam.width;g.drawImage(beam,-220,-h/2,440,h);}g.restore();
   for(const [s,n] of [[-1,null],[1,pan.length]]){
-   const x=160+s*110*Math.cos(tilt),y=25+s*110*Math.sin(tilt)+55;g.lineWidth=1;
-   g.beginPath();g.moveTo(x,y-55);g.lineTo(x-34,y);g.moveTo(x,y-55);g.lineTo(x+34,y);g.stroke();g.fillRect(x-36,y,72,5);
-   for(let k=0;k<(n===null?3:n);k++)g.fillRect(x-24+(k%3)*17,y-10-Math.floor(k/3)*10,14,9);
+   const x=320+s*200*Math.cos(tilt),y=100+s*200*Math.sin(tilt);
+   put(2,x,y,170);
+   for(let k=0;k<(n===null?3:n);k++)put(3,x-24+(k%3)*24,y+150-k*14,82);
   }
   row.textContent='';
   for(const [k,label] of cfg.parts){
@@ -88,6 +90,7 @@ function scale(box,cfg,changed){
    b.onclick=()=>{const i=pan.indexOf(k);if(i>=0)pan.splice(i,1);else if(pan.length<3)pan.push(k);draw();changed();};
   }
  };
+ PUZZLE_ART.scale.forEach((src,i)=>{art[i]=picture(src,()=>draw());});
  draw();
 }
 
@@ -126,18 +129,9 @@ function trace(box,cfg,changed){
 function rings(box,cfg,changed){
  const [c,g]=sheet(260,260);c.className='pz-paper';box.appendChild(c);
  const s=cfg.state,row=node('div',{className:'pz-row'},box),sigillo=cfg.art==='sigillo',radii=sigillo?[[93,128],[57,93],[0,57]]:[[84,122],[48,84],[14,48]];
- // Il corridoio dipinto: non è simmetrico, quindi c'è un solo verso giusto per ogni anello.
- const [art,a]=sheet(260,260),face=(pts,col)=>{a.fillStyle=col;a.beginPath();pts.forEach(([x,y],i)=>i?a.lineTo(x,y):a.moveTo(x,y));a.fill();};
- if(cfg.art!=='sigillo'){
- face([[0,0],[260,0],[160,95],[100,95]],'#8a7656');face([[0,260],[260,260],[160,175],[100,175]],'#3a2a1c');
- face([[0,0],[100,95],[100,175],[0,260]],'#6b573c');face([[260,0],[160,95],[160,175],[260,260]],'#55432f');
- a.strokeStyle='#e8cf92';a.lineWidth=3;a.beginPath();
- for(const [x0,y0,x1,y1] of [[0,0,100,95],[260,0,160,95],[0,260,100,175],[260,260,160,175],[130,0,130,95],[65,260,115,175],[195,260,145,175]]){a.moveTo(x0,y0);a.lineTo(x1,y1);}a.stroke();
- a.fillStyle='#120d09';a.fillRect(100,95,60,80);a.fillStyle='#ffd46b';for(const [x,y] of [[130,45],[42,105],[58,120]]){a.beginPath();a.arc(x,y,9,0,7);a.fill();}
- }else{
-  // il sigillo dipinto (96): le tre fasce combaciano con gli anelli
-  const img=new Image();img.onload=()=>{a.drawImage(img,2,2,256,256);draw();};img.src=UI_ART.seal;
- }
+  const [art,a]=sheet(260,260);
+ // il disco dipinto: il sigillo (96) o il corridoio (97), che ha un solo verso giusto per ogni anello
+ picture(sigillo?UI_ART.seal:PUZZLE_ART.corridor,img=>{a.drawImage(img,2,2,256,256);draw();});
  const draw=()=>{
   g.clearRect(0,0,260,260);
   (sigillo?radii:[...radii,[0,14]]).forEach(([r0,r1],i)=>{

@@ -55,3 +55,17 @@ s=taglia(apri('96_sigillo_anelli')).resize((512,512),Image.LANCZOS);ui['seal']=p
 open('src/ui-art.js','a').write('export const UI_ART='+json.dumps(ui)+';\n')
 print({k:len(v) for k,v in ui.items()},[x.size for x in pezzi])
 f.save('/tmp/fsqa/balloon.png')
+
+# Enigmi: corridoio ad anelli (97), ghiere (98), bilancia (101), verbale del mosaico (102)
+ui={'corridor':png(taglia(apri('97_anelli_corridoio')).resize((512,512),Image.LANCZOS),88)}
+d=apri('98_ghiere')
+def pezzo(im,box,lato):
+ p=taglia(im.crop(box));p.thumbnail((lato,lato),Image.LANCZOS);return png(p)
+ui['digits']=[pezzo(d,((i%5)*300,(i//5)*300,(i%5+1)*300,(i//5+1)*300),120) for i in range(10)]
+s=apri('101_bilancia_pezzi')
+ui['scale']=[pezzo(s,((i%2)*512,(i//2)*512,(i%2+1)*512,(i//2+1)*512),256) for i in range(4)]
+# il bianco racchiuso fra le catene del piatto
+p=taglia(s.crop((0,512,512,1024)));p.thumbnail((256,256),Image.LANCZOS)
+p.putdata([(r,g,b,0 if min(r,g,b)>232 else al) for r,g,b,al in p.getdata()]);ui['scale'][2]=png(p)
+ui['verbale']=png(apri('102_documento_verbale').resize((600,400),Image.LANCZOS),86)
+open('src/ui-art.js','a').write('export const PUZZLE_ART='+json.dumps(ui)+';\n')

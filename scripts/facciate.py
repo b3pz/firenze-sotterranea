@@ -288,6 +288,12 @@ for n,x,cw,cols in (('88_confraternita',0,384,4),('89_oggetti_soglia',1536,512,2
   p=bordo(im.crop(((i%cols)*w,(i//cols)*h,(i%cols+1)*w,(i//cols+1)*h)),246);p=p.crop(p.getbbox())
   k=min((cw-4)/p.width,508/p.height);p=p.resize((round(p.width*k),round(p.height*k)),Image.LANCZOS)
   cripta.paste(p,(x+(i%cols)*cw+(cw-p.width)//2,3072+(i//cols)*512+510-p.height))
+def fotogrammi(n,x,y,cw,ch):
+ im=arte(n);w,h=im.width//4,im.height//2
+ for i in range(8):
+  p=bordo(im.crop(((i%4)*w,(i//4)*h,(i%4+1)*w,(i//4+1)*h)),244).resize((cw,ch),Image.LANCZOS);cripta.paste(p,(x+(i%4)*cw,y+(i//4)*ch))
+fotogrammi('100_specchio_girevole',2560,3072,256,341)
+fotogrammi('99_manovella',3584,3072,128,128)
 out=io.BytesIO();cripta.save(out,'WEBP',quality=84)
 open('public/facade-sheets/cripta.b64','w').write(base64.b64encode(out.getvalue()).decode())
 cripta.save('/tmp/fsqa/cripta.png')
