@@ -117,3 +117,4 @@ Nessuna.
 - 97_anelli_corridoio.png disponibile, 1024x1024.
 - 98_ghiere.png disponibile, 1500x600.
 - 99_manovella.png disponibile, 1536x1024. Perni riallineati al centro delle celle.
+- 100_specchio_girevole.png disponibile, 1536x1024.
