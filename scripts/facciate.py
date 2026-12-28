@@ -56,6 +56,47 @@ for slot,name in ((11,'68_autobus.png'),(12,'69_palina.png')):
   atlas.paste(p.resize((512,512),Image.LANCZOS),((slot%4)*1024+(f%2)*512,(slot//4)*1024+(f//2)*512))
 for f,p in enumerate(views('12_casa_fiorentina_b.png')):
  atlas.paste(p.resize((512,512),Image.LANCZOS),(1*1024+(f%2)*512,3*1024+(f//2)*512))
+# casa in pietra (13): foglio pieno, griglia a metà
+casa=Image.open('art/nuovi/13_casa_fiorentina_c.png').convert('RGBA')
+for f in range(4):
+ x,y=f%2,f//2;w,h=casa.size
+ p=casa.crop((x*w//2+4,y*h//2+1,(x+1)*w//2-4,(y+1)*h//2-1))
+ atlas.paste(p.resize((512,512),Image.LANCZOS),(2*1024+x*512,3*1024+y*512))
+# cartelli: alfabeto, targa, segnali e semafori in un secondo atlante 2048
+signs=Image.new('RGBA',(2048,2048),(0,0,0,0))
+abc=Image.open('art/nuovi/43_alfabeto.png').convert('L')
+ink=abc.point(lambda v:255 if v<140 else 0)
+def bands(line):
+ out=[];start=None
+ for i,v in enumerate(line+[0]):
+  if v and start is None:start=i
+  if not v and start is not None:
+   if i-start>6:out.append((start,i))
+   start=None
+ return out
+rows=bands([1 if ink.crop((0,y,ink.width,y+1)).getbbox() else 0 for y in range(ink.height)])
+assert len(rows)==6,rows
+for r,(y0,y1) in enumerate(rows):
+ cols=bands([1 if ink.crop((x,y0,x+1,y1)).getbbox() else 0 for x in range(ink.width)])
+ assert len(cols)==6,(r,cols)
+ for c,(x0,x1) in enumerate(cols):
+  a=abc.crop((x0-2,y0-2,x1+2,y1+2)).point(lambda v:max(0,min(255,(200-v)*2)))
+  g=Image.new('RGBA',a.size,(38,30,24,0));g.putalpha(a)
+  signs.paste(g.resize((150,160),Image.LANCZOS),(c*170+10,r*170+5))
+def cut(p):
+ a,b=p.size
+ clear(p,[(u,v) for u in range(0,a,7) for v in (0,b-1)]+[(u,v) for v in range(0,b,7) for u in (0,a-1)])
+ return p.crop(p.getbbox())
+tg=Image.open('art/nuovi/42_targhe_delle_vie.png').convert('RGBA')
+signs.paste(cut(tg.crop((0,0,768,512))).resize((1024,512),Image.LANCZOS),(1024,0))
+for n,name in enumerate(('44_segnali_stradali.png','45_semaforo.png')):
+ im=Image.open('art/nuovi/'+name).convert('RGBA')
+ for i in range(8):
+  p=cut(im.crop(((i%4)*384,(i//4)*512,(i%4+1)*384,(i//4+1)*512)))
+  signs.paste(p.resize((250,378),Image.LANCZOS),(n*1024+(i%4)*256+3,1024+(i//4)*384+3))
+b2=io.BytesIO();signs.save(b2,'WEBP',quality=88)
+open('public/facade-sheets/segni.b64','w').write(base64.b64encode(b2.getvalue()).decode())
+signs.save('/tmp/fsqa/segni.png')
 # interno dell'autobus: il finestrino bianco diventa un buco
 inside=Image.open('art/nuovi/70_finestrino.png').convert('RGBA')
 ImageDraw.floodfill(inside,(inside.width//2,inside.height//4),(0,0,0,0),thresh=40)

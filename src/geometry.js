@@ -1044,7 +1044,7 @@ export function facadeBox(b,x,z,w,h,d,index=0,y=0,style=index===3?'church':'pala
 // Facciate dipinte in art/nuovi: quattro lati per edificio nell'atlante 4x4.
 export const hero={'San Lorenzo':0,'Santa Maria Maggiore':1,'Battistero di San Giovanni':2,'Palazzo Strozzi':3,
  'Ospedale degli Innocenti':4,'Palazzo Pucci · finestra murata':5,'Palazzo Vecchietti':6,'Loggia della Signoria':7,
- 'Bottega A':8,'Bottega B':9,'Casa fiorentina':10,'Casa rossa':13};
+ 'Bottega A':8,'Bottega B':9,'Casa fiorentina':10,'Casa rossa':13,'Casa di pietra':14};
 const face=(f,top=0)=>[(f%2)/2+.002,Math.floor(f/2)/2+.002+top*.5,(f%2)/2+.498,Math.floor(f/2)/2+.498];
 // gable: quota (0..1) della gronda misurata dall'alto del disegno; il frontone resta sagomato.
 export function heroBox(b,x,z,w,h,d,slot,gable=0,flip=false){
@@ -1313,27 +1313,15 @@ export function cityLifeMesh(time,eye={x:0,z:0},carViews=new Map(),night=false){
    const back=widest/2+1.8,side=arm.width/2+.55;
    const x=n.x+arm.dx*back-arm.dz*side,z=n.z+arm.dz*back+arm.dx*side;
    if(openStreets.some(r=>roadMode(r)==='traffic'&&lineDist(x,z,r.points)<r.width/2))continue;
-   b.box(x,1.55,z,.11,3.1,.11,metal);
-   b.box(x,3.05,z,.40,1.05,.40,dark);
-   const phase=signalPhase(time,arm.axis);
-   for(let j=0;j<3;j++){
-    const active=['red','amber','green'][j]===phase;
-    const col=[[.78,.16,.10],[.91,.62,.15],[.17,.71,.31]][j];
-    b.oval(x,3.38-j*.32,z,.27,.13,.27,active?col.map(v=>Math.min(1,v*1.35)):col.map(v=>v*.28),0);
-   }
+   flatSign(b,x,z,arm.dx,arm.dz,1.15,3.6,roadUV(1,['red','amber','green'].indexOf(signalPhase(time,arm.axis))),roadUV(1,5));
   }
  }
  for(const c of urbanLayout.signals){
   if(!close(c.x,c.z))continue;
-  const phase=signalPhase(time,c.axis);
+  const lamp=roadUV(1,['red','amber','green'].indexOf(signalPhase(time,c.axis)));
   for(const side of [-1,1]){
    const x=c.x+c.tz*side*(c.width/2+.6),z=c.z-c.tx*side*(c.width/2+.6);
-   b.box(x,1.55,z,.11,3.1,.11,metal);b.box(x,3.05,z,.40,1.05,.40,dark);
-   for(let j=0;j<3;j++){
-    const active=['red','amber','green'][j]===phase;
-    const col=[[.78,.16,.10],[.91,.62,.15],[.17,.71,.31]][j];
-    b.oval(x,3.38-j*.32,z,.27,.13,.27,active?col.map(v=>Math.min(1,v*1.35)):col.map(v=>v*.28),0);
-   }
+   flatSign(b,x,z,c.tx*side,c.tz*side,1.15,3.6,lamp,roadUV(1,5));
   }
  }
  const p=cityPlaces[0],bx=p.x+p.w/2+.06,bz=p.z-p.d/2+.85;
@@ -1410,22 +1398,29 @@ const signGlyphs={
  V:'11111111110a04',W:'11111115151b11',X:'11110a040a1111',
  Y:'11110a04040404',Z:'1f01020408101f'
 };
+// Secondo atlante 2048: alfabeto, targa, segnali (44) e semafori (45).
+const signUV=(x,y,w,h)=>[(x+1)/2048,(y+1)/2048,(x+w-1)/2048,(y+h-1)/2048];
+const letterUV=ch=>{const i='ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789'.indexOf(ch);return i<0?null:signUV((i%6)*170+4,Math.floor(i/6)*170,162,170);};
+const roadUV=(sheet,i)=>signUV(sheet*1024+(i%4)*256+3,1024+Math.floor(i/4)*384+3,250,378);
+// Cartello piatto su palo: fronte verso +t, retro verso -t.
+function flatSign(b,x,z,tx,tz,w,h,front,back){
+ const nx=tz,nz=-tx;
+ for(const [v,uv] of [[.03,front],[-.03,back]]){
+  const s=v>0?-1:1,at=(u,y)=>[x+nx*u*s+tx*v,y,z+nz*u*s+tz*v];
+  b.picture(at(-w/2,h),at(w/2,h),at(w/2,0),at(-w/2,0),uv,86);
+ }
+}
 function streetSign(b,x,z,tx,tz,label){
- const nx=tz,nz=-tx,at=(u,y,v)=>[x+nx*u+tx*v,y,z+nz*u+tz*v];
- b.box(x,1.05,z,.075,2.1,.075,metal);
- const width=label.length*.205+.30;
+ const nx=tz,nz=-tx;
+ b.box(x,1.0,z,.075,2.0,.075,metal);
+ const step=.19,width=label.length*step+.42;
  for(const v of [-.055,.055]){
-  b.quad(at(-width/2,1.86,v),at(width/2,1.86,v),at(width/2,2.22,v),at(-width/2,2.22,v),[.20,.28,.26]);
+  const s=v>0?-1:1,at=(u,y,o)=>[x+nx*u*s+tx*o,y,z+nz*u*s+tz*o];
+  b.picture(at(-width/2,2.34,v),at(width/2,2.34,v),at(width/2,1.86,v),at(-width/2,1.86,v),signUV(1024,0,1024,512),86);
   for(let n=0;n<label.length;n++){
-   const glyph=signGlyphs[label[n]];if(!glyph)continue;
-   for(let row=0;row<7;row++){
-    const bits=parseInt(glyph.slice(row*2,row*2+2),16);
-    for(let col=0;col<5;col++)if(bits&(1<<(4-col))){
-     const u=-width/2+.15+n*.205+col*.034,y=2.16-row*.035;
-     const uu=v>0?-u:u,ww=v>0?-.029:.029;
-     b.quad(at(uu,y,v*1.04),at(uu+ww,y,v*1.04),at(uu+ww,y-.029,v*1.04),at(uu,y-.029,v*1.04),[.88,.82,.65]);
-    }
-   }
+   const uv=letterUV(label[n]);if(!uv)continue;
+   const u=-width/2+.22+n*step;
+   b.picture(at(u,2.23,v*1.12),at(u+step*.96,2.23,v*1.12),at(u+step*.96,1.97,v*1.12),at(u,1.97,v*1.12),uv,86);
   }
  }
 }
@@ -1752,7 +1747,7 @@ function continuousFronts(b){
   const painted=!shop&&q.seed%3===1;
   if(shop)shopDetails(m,q,zz);
   else if(painted){
-   const w=q.w/2,mat=70+hero[q.seed%2?'Casa fiorentina':'Casa rossa'];
+   const w=q.w/2,mat=70+hero[['Casa fiorentina','Casa rossa','Casa di pietra'][q.seed%9%3===0?0:q.seed%2+1]];
    m.picture([-w,q.h,zz],[w,q.h,zz],[w,0,zz],[-w,0,zz],[.002,.002,.498,.498],mat);
   }else{
    m.box(0,1.35,zz,1.48,2.7,.12,[.30,.23,.15],16);
@@ -1921,7 +1916,7 @@ function buildCity(b,only=null){
    b.box(x,.45,z,.17,.9,.17,[.16,.17,.18]);b.box(x,.93,z,.23,.09,.23,[.72,.62,.34]);
   }
   const x=m.x+nx*(half+.6),z=m.z+nz*(half+.6);
-  streetSign(b,x,z,m.tx,m.tz,'PEDONALE');
+  b.box(x,.6,z,.07,1.2,.07,metal);flatSign(b,x,z,m.tx,m.tz,1.15,2.35,roadUV(0,0),roadUV(0,0));
  }
  // Santa Trinita lies downstream of Ponte Vecchio. Its open parapets
  // and three flattened arches leave the view across the Arno unobstructed.
@@ -2130,7 +2125,7 @@ function buildCity(b,only=null){
   }
   const isVecchio=p.name==='Palazzo Vecchio';
   const baseH=isVecchio?h*.42:h;
-  if(kind==='house'&&Math.floor(Math.abs(x*7+z*3))%3===0)heroBox(b,x,z,w,h,d,hero[Math.floor(Math.abs(x+z*5))%2?'Casa fiorentina':'Casa rossa']);
+  if(kind==='house'&&Math.floor(Math.abs(x*7+z*3))%3===0)heroBox(b,x,z,w,h,d,hero[['Casa fiorentina','Casa rossa','Casa di pietra'][Math.floor(Math.abs(x+z*5))%3]]);
   else facadeBox(b,x,z,w,baseH,d,1+districtIndex(x,z)+(Math.floor(Math.abs(x+z))%3)*4,0,isVecchio?'vecchio':kind==='house'?'house':kind==='palace'||kind==='tower'||p.name==='Santa Maria Maggiore'?'palace':'church');
   b.box(x,baseH,z,w+.7,.5,d+.7,stone);
   if(kind==='tower'){
