@@ -153,3 +153,4 @@ Nessuna.
 - 121_bargello.png disponibile, 2048×2048, quattro prospetti da riferimento fotografico.
 - 122_badia_fiorentina.png disponibile, 2048×2048, quattro prospetti da riferimento fotografico.
 - Claude: montata la 120 (Uffizi). In attesa: 121-131.
+- 123_loggia_mercato_nuovo.png disponibile, 2048×2048, quattro prospetti con archi aperti e interno dipinto.
