@@ -143,7 +143,7 @@ function rings(box,cfg,changed){
  const draw=()=>{
   g.clearRect(0,0,260,260);
   [...radii,[0,14]].forEach(([r0,r1],i)=>{
-   g.save();g.beginPath();g.arc(130,130,r1,0,7);g.arc(130,130,r0,0,7,true);g.clip();
+   g.save();g.beginPath();g.arc(130,130,r1,0,2*Math.PI);g.arc(130,130,r0,2*Math.PI,0,true);g.clip();
    g.translate(130,130);g.rotate((s[i]||0)*Math.PI/4);g.drawImage(art,-130,-130);g.restore();
    g.strokeStyle='#0d0b09';g.lineWidth=2;g.beginPath();g.arc(130,130,r1,0,7);g.stroke();
   });
