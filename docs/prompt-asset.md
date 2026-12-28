@@ -246,3 +246,22 @@ Il gioco entra nella raccolta B3PZ World. Servono tre immagini, stesso stile del
 **135_logo.png (1536x1024, sfondo trasparente)**: il gioco ora si chiama "La Sesta Stanza". Scritta su due righe: "LA SESTA" e sotto "STANZA", grande; lettere incise da lapide rinascimentale in oro antico, con un piccolo giglio. Sotto, piccolo: "UN MISTERO A FIRENZE". Nessun'altra scritta. Deve leggersi anche largo 250 px, su fondo verde quasi nero.
 
 **136_copertina_larga.png (1536x1024)**: la stessa scena in orizzontale, per lo sfondo del sito. Soggetti dentro la fascia centrale 16:9 (margine di 80 px sopra e sotto). Nessuna scritta.
+
+## Lotto 24: ancoraggio, limiti della città e guida (137-149) — FALLO SUBITO, in quest'ordine
+
+Salva tutto in `art/nuovi/` con il nome indicato e segna ogni file in `STATO.md`. Stesso stile dipinto.
+Dove è scritto "4 VISTE": lo stesso oggetto, stessa scala e stessa linea di terra, nelle colonne fronte, destra, retro, sinistra (come la 119). Fondo bianco puro, niente ombre a terra, niente bianco chiuso dentro i disegni.
+
+- **137_spalletta_arno.png** (1536x1024, due fasce da 1536x512, ripetibili in orizzontale senza giunte): sopra, la spalletta del Lungarno vista di fronte (muretto pieno in pietraforte e pietra serena, cimasa larga, zoccolo); sotto, la cimasa vista dall'alto. La fascia riempie tutta l'altezza del suo riquadro, niente fondo.
+- **138_limiti_4_viste.png** (1536x2048, griglia 4x4, celle 384x512, 4 VISTE): siepe di bosso in cassone di cotto; fioriera lunga in pietra con fiori; transenna da cantiere con telo; bancarella chiusa con telone.
+- **139_arredi_4_viste.png** (1536x2048, griglia 4x4, 4 VISTE): panchina; bicicletta in rastrelliera; tavolino con due sedie; edicola dei giornali.
+- **140_cose_strada_4_viste.png** (1536x2048, griglia 4x4, 4 VISTE): carretto coi limoni; carriola; cassette di frutta; sacchi.
+- **141_botteghe_ponte_vecchio_alte.png** (2048x2048, griglia 2x2, celle 1024x1024, facciate piene di fronte): quattro botteghe orafe del Ponte Vecchio A DUE PIANI (bottega a terra con sporti di legno, sopra una o due file di finestre, gronda in cima). Proporzione: la facciata è alta circa una volta e mezzo la larghezza del singolo negozio; riempi tutto il riquadro.
+- **142_chiusure_strada.png** (2048x2048, griglia 2x2, pannelli di fronte, fondo bianco): arco con cancello di ferro chiuso; cantiere con impalcatura e telo; portone carraio antico chiuso in un muro; recinzione ferroviaria con siepe (lato stazione).
+- **143_benzinaio_4_viste.png** (2048x1024, 4 VISTE, celle 512x1024): piccolo distributore italiano anni '60 con chiosco, pensilina e due pompe. Marca inventata, nessun marchio vero.
+- **144_cruscotto.png** (1536x1024, SFONDO TRASPARENTE): abitacolo di una piccola utilitaria italiana d'epoca (come la 51) visto dagli occhi di chi guida: cruscotto, tachimetro e indicatore benzina SENZA lancette, montanti, specchietto, cofano appena visibile. Il parabrezza è completamente trasparente. SENZA volante.
+- **145_volante.png** (1024x1024, sfondo trasparente): solo il volante con le due mani del protagonista (maniche del cappotto della 25), visto di fronte, centrato esattamente nel mezzo del riquadro perché lo faccio ruotare.
+- **146_parabrezza_crepato.png** (1536x1024, sfondo trasparente): tre fasce da 1536x341: crepa piccola, crepa grande, vetro rotto a ragnatela.
+- **147_auto_ammaccata.png** (stessa impaginazione a 8 viste della 51 turchese, stessa scala): la stessa auto con parafanghi e cofano ammaccati, un fanale rotto.
+- **148_benzinaio_uomo.png** (1536x512, 4 VISTE, celle 384x512): benzinaio anziano in tuta e berretto. Più **148b_ritratto_benzinaio.png** (384x384, busto di fronte).
+- **149_oggetti_missioni.png** (1536x768, griglia 4x2, celle 384x384): per le missioni secondarie: lettera sigillata; mazzo di chiavi; anello; spartito; gatto soriano seduto; tanica di benzina; vecchia macchina fotografica; pacco legato con lo spago.
