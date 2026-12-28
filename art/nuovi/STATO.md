@@ -77,3 +77,4 @@ Nessuna.
 - Coda 50, 48 completata in locale. Nessun elemento in «Da rifare». In attesa di nuove richieste.
 - 48_piazza_della_repubblica e 50_palazzo_via_cavour: asset presenti in art/nuovi/, pronti per il montaggio.
 - 76_cavallo_nero: salvato 76_cavallo_nero.png, 1536×1024, otto viste al passo su bianco, griglia 4×2 riallineata.
+- 77_scaffalatura_archivio: salvato 77_scaffalatura_archivio.png, 1024×1024, quattro varianti frontali con quattro ripiani.
