@@ -1,9 +1,10 @@
 import {bounds as actorBounds} from './actor-bounds.js';
-import {busStops,buildStation,Mesh,stationStand,cityPlaces,cityBlocks,streetFronts,streetAt,river,landmarkMesh,cityLifeMesh,cityStreets,cityWalkers,urbanPlazas,roadMode,safeSpawn,cityStand,cityExtras,shopEntrances,stationShopEntrances,shopRoomStand,onCarriage,riverX} from './geometry.js';
+import {busStops,buildStation,Mesh,stationStand,cityPlaces,cityBlocks,streetFronts,streetAt,river,landmarkMesh,cityLifeMesh,cityStreets,cityWalkers,urbanPlazas,roadMode,safeSpawn,cityStand,cityExtras,shopEntrances,stationShopEntrances,shopRoomStand,onCarriage,riverX,gasStation,parkedSpots,trafficSpots} from './geometry.js';
 import {COURT,ARCHIVE,underground,dungeonStand,newPresence,stepPresence,dungeonDynamic} from './dungeon.js';
 import {CASE,INQUIRY_NOTES,pendingStep,ready} from './inquiry.js';
 import {speaker,inventory} from './inventory.js';
 import {PEOPLE,personStep,questState,questPlace} from './quests.js';
+import {newCar,broken,stepCar} from './driving.js';
 import {PORTRAITS,ICONS,UI_ART,INFORMANTS_ART,SCENES} from './ui-art.js';
 import {NOTES,CHAPTERS,PROPS,newRoomState,chapterSpawn,chapterStand,chapterDynamic,chapterInteract,stepChase,ending,INTRO,chapterGoal,chapterHint} from './chapters.js';
 import {openPuzzle} from './puzzle-ui.js';
@@ -89,7 +90,7 @@ function atmosphere(t){
  }
  guide(moved);
  if(!audio||!soundOn||audio.state!=='running')return;
- if(!paused&&moved<6&&(walked+=moved)>.85){
+ if(!driving&&!paused&&moved<6&&(walked+=moved)>.85){
   walked=0;
   if(below||insideShop){noiseBurst(520,'lowpass',.9,.09);noiseBurst(420,'lowpass',.3,.09,.13);}
   else if(p.z>=130&&onCarriage(p.x,p.z))noiseBurst(850,'lowpass',.55,.07);
@@ -357,7 +358,7 @@ const G={
  }
 };
 function restart(){
- try{localStorage.removeItem('firenze-sotterranea');localStorage.removeItem('sesta-guida-mappa');pins=[];track='main';hailed.clear();}catch{}
+ try{localStorage.removeItem('firenze-sotterranea');localStorage.removeItem('sesta-guida-mappa');pins=[];track='main';hailed.clear();localStorage.removeItem('sesta-auto');driving=null;showCockpit(false);cars=parkedSpots.map((q,i)=>newCar(q.x,q.z,q.yaw,'mia-'+i));}catch{}
  visited.clear();caseNotes.clear();under=newUnder();room=newRoomState();roomChapter=0;stage=0;p={x:1,z:-9,yaw:0,pitch:0};intro();
 }
 function notebook(){
@@ -473,6 +474,7 @@ function cityDistance(q){
 function distance(){if(stage===3)return cityDistance(cityTarget());return stage===0?Math.hypot(p.x-2.65,p.z-20):Math.hypot(p.x-4,p.z-46);}
 function interact(){
  if(paused)return;
+ if(driving){carInteract();return;}
  if(insideShop){
   if(p.z< -3.2){
    const exit=insideShop;insideShop=null;p={x:exit.x,z:exit.z,yaw:exit.yaw,pitch:0};
@@ -488,6 +490,7 @@ function interact(){
  }
  if(underground(p.x)){p.x<1650?courtInteract():p.x<1750?archiveInteract():chapterInteract(G,room);return;}
  const open=openStep();
+ const ride=nearCar();if(ride&&!atStep(open)&&!nearErrand()&&!nearPerson()){takeCar(ride);return;}
  if(!atStep(open)){
   const chore=nearErrand();if(chore){errand(chore);return;}
   const person=nearPerson();if(person){meet(person);return;}
@@ -629,6 +632,81 @@ function findRoute(from,to){
  }
  return out;
 }
+// Auto: cinque in sosta, se ne prende una alla volta. Benzina e danni restano salvati.
+let cars=parkedSpots.map((q,i)=>newCar(q.x,q.z,q.yaw,'mia-'+i)),driving=null,shake=0,lookOff=0,lastYaw=0,engine=null,engineGain=null;
+try{const saved=JSON.parse(localStorage.getItem('sesta-auto'));if(saved)for(const c of cars)Object.assign(c,saved.find(o=>o.id===c.id)||{},{speed:0,steer:0});}catch{}
+const keepCars=()=>{try{localStorage.setItem('sesta-auto',JSON.stringify(cars));}catch{}};
+const nearCar=()=>stage===3&&!driving&&!underground(p.x)&&!insideShop?cars.find(c=>Math.hypot(c.x-p.x,c.z-p.z)<2.8)||null:null;
+const atPump=()=>driving&&Math.hypot(driving.x-gasStation.x,driving.z-gasStation.z)<8;
+const carRoad=(x,z)=>onCarriage(x,z,.5);
+const dash=layer('dash','position:fixed;inset:0;pointer-events:none;z-index:1;display:none',canvas);
+dash.innerHTML=`<svg id="cracks" viewBox="0 0 100 60" preserveAspectRatio="none" style="position:absolute;inset:0;width:100%;height:70%" fill="none" stroke="#f4f7ff" stroke-width=".25">
+<path class="c1" opacity="0" d="M72 14l5 3 7-1M72 14l-4 5-1 7M72 14l2-7 6-4"/>
+<path class="c2" opacity="0" d="M28 22l-9-4-8 2M28 22l-6 9-9 3M28 22l3 11-2 9M28 22l10-8 4-10M20 18l2 13M31 33l-9-2"/>
+<path class="c3" opacity="0" d="M50 30l-22-18M50 30l26-20M50 30l-34 6M50 30l36 12M50 30l-8 26M50 30l12 24M50 30l2-30M40 22l10-6 11 6 2 12-11 9-14-7z"/></svg>
+<svg viewBox="0 0 400 170" preserveAspectRatio="xMidYMax slice" style="position:absolute;left:0;bottom:0;width:100%;height:min(38vh,56vw)">
+<path d="M0 62Q200 18 400 62V170H0z" fill="#3c2a20" stroke="#17100c" stroke-width="3"/><path d="M0 76Q200 36 400 76" fill="none" stroke="#c9b183" stroke-width="3"/>
+<g fill="#efe3c6" stroke="#8a6a35" stroke-width="3"><circle cx="112" cy="98" r="27"/><circle cx="288" cy="98" r="21"/></g>
+<g stroke="#8a2318" stroke-width="2.5" stroke-linecap="round"><line id="needle" x1="112" y1="98" x2="112" y2="76"/><line id="gauge" x1="288" y1="98" x2="288" y2="81"/></g>
+<g fill="#4a3826" font="9px system-ui" font-size="9" text-anchor="middle"><text x="112" y="117">km/h</text><text x="288" y="113">benzina</text></g>
+<circle id="lamp" cx="330" cy="98" r="6" fill="#4b2018"/><text id="carInfo" x="200" y="66" fill="#ffe9bd" font-size="11" text-anchor="middle"></text>
+<g id="wheel"><circle cx="200" cy="150" r="66" fill="none" stroke="#1b1411" stroke-width="13"/><circle cx="200" cy="150" r="66" fill="none" stroke="#5a4636" stroke-width="3"/>
+<path d="M136 150H264M200 150V86" stroke="#1b1411" stroke-width="9"/><circle cx="200" cy="150" r="17" fill="#d9c79c" stroke="#1b1411" stroke-width="3"/>
+<g fill="#c98f6a" stroke="#4a2f20" stroke-width="2"><ellipse cx="143" cy="117" rx="11" ry="15" transform="rotate(40 143 117)"/><ellipse cx="257" cy="117" rx="11" ry="15" transform="rotate(-40 257 117)"/></g></g></svg>`;
+const part=id=>dash.querySelector('#'+id);
+function showCockpit(on){
+ dash.style.display=on?'block':'none';$('#radarWrap').classList.toggle('drive',on);$('#touch').classList.toggle('drive',on);
+}
+function takeCar(c){
+ driving=c;c.speed=0;c.steer=0;p={x:c.x,z:c.z,yaw:c.yaw,pitch:-.05};lastYaw=c.yaw;lookOff=0;showCockpit(true);
+ if(broken(c))say('È conciata male','Il motore non parte. Fallo aggiustare: un incarico per il benzinaio, che con un colpo di telefono viene a prendersela.','Chiama',()=>{c.x=gasStation.x;c.z=gasStation.z;c.yaw=Math.atan2(gasStation.ux,gasStation.uz);c.damage=0;c.fuel=Math.max(c.fuel,30);p.x=c.x;p.z=c.z;p.yaw=c.yaw;lastYaw=c.yaw;keepCars();});
+}
+function leaveCar(){
+ const c=driving,out=[1,-1].map(s=>safeSpawn(c.x+Math.cos(c.yaw)*s*2,c.z-Math.sin(c.yaw)*s*2,cityStand)).find(Boolean);
+ driving=null;c.speed=0;p={x:out.x,z:out.z,yaw:c.yaw,pitch:0};showCockpit(false);keepCars();
+ if(engineGain)engineGain.gain.value=0;
+}
+function carInteract(){
+ const c=driving;
+ if(atPump()&&Math.abs(c.speed)<1){
+  G.ask('Distributore Il Giglio','«Buongiorno. Benzina al '+Math.round(c.fuel)+'%, carrozzeria '+(c.damage<10?'a posto':c.damage<60?'ammaccata':'da buttare')+'.»',
+   [['Fai il pieno',()=>{c.fuel=100;chime();keepCars();}],['Ripara i danni',()=>{c.damage=0;chime();keepCars();}],['Scendi',leaveCar]],'Riparti');return;
+ }
+ if(Math.abs(c.speed)<1)leaveCar();
+}
+function crash(power){
+ shake=Math.min(1,power/8);
+ if(audio&&soundOn&&audio.state==='running'){noiseBurst(300,'lowpass',2.2,.35);noiseBurst(2600,'highpass',.6,.18,.04);}
+ keepCars();
+ if(broken(driving))say('Motore fuso','Troppi urti: l’auto non va più. Scendi, oppure risali più tardi e chiama il benzinaio.','Scendi',leaveCar);
+}
+function driveTick(dt,t){
+ const c=driving;
+ if(!c)return;
+ if(underground(p.x)||insideShop||Math.hypot(p.x-c.x,p.z-c.z)>6){driving=null;showCockpit(false);if(engineGain)engineGain.gain.value=0;return;}
+ let power=0;
+ if(!paused&&!mapOpen){
+  const down=(...k)=>k.some(k=>keys.has(k))?1:0;
+  power=stepCar(c,{gas:down('w','arrowup')-down('s','arrowdown'),turn:down('d','arrowright')-down('a','arrowleft')},dt,carRoad,trafficSpots());
+  // trascinando si guarda di lato, poi lo sguardo torna sulla strada
+  lookOff=Math.max(-1.2,Math.min(1.2,lookOff+Math.atan2(Math.sin(p.yaw-lastYaw),Math.cos(p.yaw-lastYaw))))*(drag?1:Math.max(0,1-dt*3));
+  if(power)crash(power);
+  if(!driving)return;
+  p.x=c.x;p.z=c.z;p.yaw=lastYaw=c.yaw+lookOff;
+ }
+ shake=Math.max(0,shake-dt*2.5);
+ p.pitch=-.05+Math.sin(t*.07)*shake*.05+Math.sin(t*.03)*Math.abs(c.speed)*.0004;
+ part('wheel').setAttribute('transform','rotate('+(c.steer*105).toFixed(1)+' 200 150)');
+ const turn=(id,cx,f)=>part(id).setAttribute('transform','rotate('+(-120+240*f).toFixed(1)+' '+cx+' 98)');
+ turn('needle',112,Math.min(1,Math.abs(c.speed)*3.6/60));turn('gauge',288,c.fuel/100);
+ part('lamp').setAttribute('fill',c.damage>60||c.fuel<15?'#ff5b3c':c.damage>30?'#ffb13c':'#4b2018');
+ part('carInfo').textContent=c.fuel<=0?'Senza benzina':c.fuel<15?'Sei in riserva: il benzinaio è sulla mappa':c.damage>60?'L’auto è messa male':'';
+ ['c1','c2','c3'].forEach((k,i)=>dash.querySelector('.'+k).setAttribute('opacity',c.damage>[30,55,80][i]?'.8':'0'));
+ if(audio&&soundOn&&audio.state==='running'){
+  if(!engine){engine=audio.createOscillator();const f=audio.createBiquadFilter();f.type='lowpass';f.frequency.value=260;engine.type='sawtooth';engineGain=audio.createGain();engineGain.gain.value=0;engine.connect(f);f.connect(engineGain);engineGain.connect(master);engine.start();}
+  engine.frequency.setTargetAtTime(48+Math.abs(c.speed)*9,audio.currentTime,.08);engineGain.gain.setTargetAtTime(paused||c.fuel<=0?0:.09,audio.currentTime,.1);
+ }
+}
 // La guida segue una cosa per volta: la missione, un incarico o un segnaposto salvato.
 let route=[],routeKey='',routeAt=0,pins=[],track='main';
 try{
@@ -691,12 +769,13 @@ function hail(t){
 function mapGoal(){
  return stage===3?cityTarget():stage===0?{x:2.65,z:20}:{x:4,z:46};
 }
-const navTarget=()=>trackedPin()||(trackedQuest()?questSpot(trackedQuest()):mapGoal());
-const guideColor=()=>trackedPin()?'#56c3ff':trackedQuest()?'#8fe07a':'#ffc04d';
+const navTarget=()=>track==='gas'?gasStation:trackedPin()||(trackedQuest()?questSpot(trackedQuest()):mapGoal());
+const guideColor=()=>track==='gas'?'#ff7a5c':trackedPin()?'#56c3ff':trackedQuest()?'#8fe07a':'#ffc04d';
 function updateRoute(now){
  if(insideShop||underground(p.x))return;
  const to=navTarget(),k=to.x+','+to.z;
  // arrivato al segnaposto si torna alla missione, ma il punto resta salvato
+ if(track==='gas'&&atPump()){follow('main');return;}
  if(trackedPin()&&rectGap(p.x,p.z,trackedPin())<4){follow('main');return;}
  // si accorcia il tratto già percorso; si ricalcola se la meta cambia o se si esce dalla strada
  let at=0,off=Infinity;route.forEach((q,i)=>{const d=Math.hypot(q.x-p.x,q.z-p.z);if(d<off){off=d;at=i;}});
@@ -776,6 +855,8 @@ function drawMap(el,large=false){
   for(const q of places)diamond(q.x,q.z,6*dpr,visited.has(q.name)?'#9fe08a':'#f1d29a');
  }else for(const q of places)diamond(q.x,q.z,4,visited.has(q.name)?'#9fe08a':'#f1d29a');
  diamond(goalPoint.x,goalPoint.z,(large?10:8)*dpr,'#ffb854');
+ const mark=(x,z,text,col)=>{const [a,b]=screen(x,z),r=(large?9:7)*dpr;c.fillStyle=col;c.strokeStyle='#241708';c.lineWidth=2*dpr;c.beginPath();c.rect(a-r,b-r,2*r,2*r);c.fill();c.stroke();c.fillStyle='#fff';c.font='bold '+1.4*r+'px system-ui';c.textAlign='center';c.textBaseline='middle';c.fillText(text,a,b+dpr);c.textBaseline='alphabetic';};
+ if(stage===3){for(const q of cars)if(q!==driving)mark(q.x,q.z,'A','#3f6f8a');mark(gasStation.x,gasStation.z,'B','#b23a2a');}
  for(const q of pins)drop(q.x,q.z,(large?(q===trackedPin()?10:7):6)*dpr);
  if(stage===3)for(const q of PEOPLE){const s=questState(q,known);if(s!=='done'){const a=personSpot(q);dot(a.x,a.z,(large?6:4)*dpr,s==='new'?'#d9a0ff':'#8fe07a');}}
  for(const q of activeQuests()){const a=questSpot(q);diamond(a.x,a.z,(large?9:7)*dpr,'#8fe07a');}
@@ -820,12 +901,12 @@ function drawMap(el,large=false){
 }
 function redrawMap(){
  drawMap($('#bigMap'),true);$('#pinClear').hidden=!trackedPin();
- const bar=$('#mapTracks'),list=[['main','★ Missione'],...activeQuests().map(q=>['q:'+q.id,'◆ '+q.title]),...pins.map((q,i)=>['pin:'+i,'● '+(q.name||'Punto '+(i+1))])];
+ const bar=$('#mapTracks'),list=[['main','★ Missione'],...activeQuests().map(q=>['q:'+q.id,'◆ '+q.title]),...(stage===3?[['gas','⛽ Benzinaio']]:[]),...pins.map((q,i)=>['pin:'+i,'● '+(q.name||'Punto '+(i+1))])];
  bar.replaceChildren(...list.map(([id,label])=>{
   const b=document.createElement('button');b.type='button';b.textContent=label;b.setAttribute('aria-pressed',String(id===track||id==='main'&&!trackedPin()&&!trackedQuest()));
   b.onclick=()=>{follow(id);routeAt=0;updateRoute(performance.now());redrawMap();};return b;
  }));
- $('#mapInfo').textContent=(trackedPin()?'Segnaposto':trackedQuest()?'Incarico':'Missione')+' · '+Math.round(routeLength())+' m a piedi. Tocca la mappa per salvare un punto.';
+ $('#mapInfo').textContent=(track==='gas'?'Benzinaio':trackedPin()?'Segnaposto':trackedQuest()?'Incarico':'Missione')+' · '+Math.round(routeLength())+' m a piedi. Tocca la mappa per salvare un punto.';
 }
 function centerMap(){const m=insideShop||under.back||p;view.x=m.x;view.z=m.z;}
 function zoomMap(f,sx,sy){
@@ -1327,7 +1408,7 @@ function init(){
  function sprites(w,h,sy,cy,spitch,cp,time){
   gl.useProgram(sp);gl.uniform1f(su.nightMode,night?1:0);gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,tex);gl.bindBuffer(gl.ARRAY_BUFFER,sb);
   for(const [a,n,off] of [[sa,3,0],[ta,2,12]]){gl.enableVertexAttribArray(a);gl.vertexAttribPointer(a,n,gl.FLOAT,false,20,off);}
-  gl.uniform3f(su.eye,p.x,1.65,p.z);gl.uniform3f(su.rightV,cy,0,-sy);
+  gl.uniform3f(su.eye,p.x,driving?1.3:1.65,p.z);gl.uniform3f(su.rightV,cy,0,-sy);
   gl.uniform3f(su.upV,-sy*spitch,cp,-cy*spitch);gl.uniform3f(su.forwardV,sy*cp,spitch,cy*cp);gl.uniform1f(su.aspect,w/h);
   for(let type=0;type<actorNames.length;type++){
    const name=actorNames[type],entry=actorTextures[type],atlas=actorBounds[name];
@@ -1402,7 +1483,7 @@ function init(){
   gl.clearColor(...(night?[.07,.09,.16,1]:[.48,.52,.55,1]));
   gl.viewport(0,0,w,h);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
   drawSky(sy,cy,sp,cp,w/h);bindStatic();
-  gl.uniform3f(u.eye,p.x,1.65,p.z);gl.uniform3f(u.rightV,cy,0,-sy);
+  gl.uniform3f(u.eye,p.x,driving?1.3:1.65,p.z);gl.uniform3f(u.rightV,cy,0,-sy);
   gl.uniform3f(u.upV,-sy*sp,cp,-cy*sp);gl.uniform3f(u.forwardV,sy*cp,sp,cy*cp);
   gl.uniform1f(u.aspect,w/h);gl.uniform3f(u.offsetV,0,0,0);
   gl.drawArrays(gl.TRIANGLES,0,data.length/10);
@@ -1415,7 +1496,7 @@ function init(){
     else if(caseNotes.has('devil-match')&&!caseNotes.has('chapter1'))for(const m of marks()){
      extra.oval(m.x,.13,m.z,.55,.012,.55,[.92,.90,.82]);extra.oval(m.x,.145,m.z,.40,.012,.40,[.30,.27,.24]);
     }
-    const city=underground(p.x)?[]:cityLifeMesh(time,p,carViews,night);
+    const city=underground(p.x)?[]:cityLifeMesh(time,p,carViews,night,cars.filter(c=>c!==driving));
     lifeData=new Float32Array(city.length+extra.v.length);lifeData.set(city);lifeData.set(extra.v,city.length);
     gl.bufferData(gl.ARRAY_BUFFER,lifeData,gl.DYNAMIC_DRAW);
    }
@@ -1434,7 +1515,8 @@ try{
   underTick(dt,t);
   atmosphere(t);
   hail(t);
-  if(!paused&&!mapOpen){
+  driveTick(dt,t);
+  if(!paused&&!mapOpen&&!driving){
    let down=k=>keys.has(k)?1:0;
    p.yaw+=(down('arrowright')-down('arrowleft'))*dt*1.7;
    p.pitch=Math.max(-1.35,Math.min(1.35,p.pitch+(down('arrowup')-down('arrowdown'))*dt*1.4));
@@ -1472,7 +1554,9 @@ try{
   else if(atStep(openStep()))goal.textContent='Spazio · Indaga: '+openStep().title;
   else if(nearErrand())goal.textContent='Spazio · '+nearErrand().steps[personStep(nearErrand(),known)].title;
   else if(nearPerson())goal.textContent='Spazio · Parla con '+nearPerson().name;
+  else if(nearCar())goal.textContent='Spazio · Sali in auto';
   else if(atEntrance()&&ready(nextChapter(),known))goal.textContent='Spazio · Scendi nei sotterranei';
+  if(driving)goal.textContent=Math.abs(driving.speed)<1?(atPump()?'Spazio · Benzinaio':'Spazio · Scendi'):objective;
   // Il suggerimento d'azione sta in basso, l'obiettivo resta in alto.
   const action=/^Spazio/.test(goal.textContent)?goal.textContent.replace(/^Spazio( · | )/,''):'';
   if(action)goal.textContent=objective;

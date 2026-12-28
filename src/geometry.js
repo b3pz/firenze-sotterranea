@@ -954,6 +954,7 @@ export function busStops(){
  return busCache;
 }
 
+var gasSolids;
 export function cityStand(x,z){
  if(!Number.isFinite(x)||!Number.isFinite(z)||z<104||z>1100||x< -160||x>1100)return false;
  // Sul Ponte Vecchio si cammina nel passaggio tra le botteghe, non dentro.
@@ -961,6 +962,7 @@ export function cityStand(x,z){
  const onBridge=along<bridge.w/2+12&&across<(along<bridge.w/2?5.5:bridge.d/2);
  if(offBank(x,z)<.45&&!onBridge)return false;
 
+ if(gasSolids?.some(p=>Math.hypot(x-p.x,z-p.z)<p.r+.3))return false;
  if(marketStalls.some(p=>Math.abs(x-p.x)<p.w/2+.24&&Math.abs(z-p.z)<p.d/2+.24))return false;
  if(signoriaStatues.some(p=>Math.hypot(x-p.x,z-p.z)<p.r+.35))return false;
  if(cityBlocks.some(p=>near(x,z,p,.72)))return false;
@@ -1280,7 +1282,8 @@ function fixedViews(b,x,y,z,w,h,d,heading,uvs,mat){
   b.picture(pt(a[0],a[1],h),pt(c[0],c[1],h),pt(c[0],c[1],0),pt(a[0],a[1],0),uvs(k,side),mat);
  }
 }
-export function cityLifeMesh(time,eye={x:0,z:0},carViews=new Map(),night=false){
+export const trafficSpots=()=>traffic.cars.map(c=>vehiclePosition(c.edge,c.d));
+export function cityLifeMesh(time,eye={x:0,z:0},carViews=new Map(),night=false,extraCars=[]){
  const b=new Mesh(),close=(x,z)=>Math.hypot(x-eye.x,z-eye.z)<110;
  // One elevation per statue. The plinth remains at the surveyed game position
  // and the selected view follows the observer around that position.
@@ -1356,6 +1359,7 @@ export function cityLifeMesh(time,eye={x:0,z:0},carViews=new Map(),night=false){
   const d=t<approach?t*3.5:t<release?wait:wait+(t-release)*3.5;
   car('station-'+side,side*1.65,start+dir*Math.min(47,d),side>0?0:Math.PI);
  }
+ for(const q of extraCars)car(q.id,q.x,q.z,q.yaw);
  for(const c of traffic.update(time,eye)){
   const q=vehiclePosition(c.edge,c.d);car(c.id,q.x,q.z,q.heading);
  }
@@ -1410,6 +1414,56 @@ export function cityWalkers(time,eye){
 // Dove finisce il terreno percorribile c'è sempre qualcosa da vedere: un muro di casa,
 // una fioriera con la siepe, oppure la spalletta sull'Arno. Mai un muro invisibile.
 export function onCarriage(x,z,margin=0){return openStreets.some(r=>roadMode(r)==='traffic'&&lineDist(x,z,r.points)<r.width/2+margin);}
+// Il benzinaio sta sul tratto di carreggiata più lontano dal centro, con il lato libero per la pensilina.
+function farthestPump(){
+ const centre=cityPlaces.find(p=>p.name==='Piazza della Signoria'),all=[];
+ for(const r of openStreets)if(roadMode(r)==='traffic')for(let i=1;i<r.points.length;i++){
+  const a=r.points[i-1],b=r.points[i],len=Math.hypot(b.x-a.x,b.z-a.z);
+  for(let t=4;t<len-4;t+=4)for(const side of [-1,1]){
+   const ux=(b.x-a.x)/len,uz=(b.z-a.z)/len,nx=uz*side,nz=-ux*side,x=a.x+ux*t,z=a.z+uz*t;
+   if(z>130)all.push({x,z,ux,uz,nx,nz,half:r.width/2,far:Math.hypot(x-centre.x,z-centre.z)});
+  }
+ }
+ const clear=q=>[2,3.5,5,6.5].every(o=>[-4,0,4].every(u=>{
+  const x=q.x+q.nx*(q.half+o)+q.ux*u,z=q.z+q.nz*(q.half+o)+q.uz*u;
+  return !onCarriage(x,z)&&offBank(x,z)>2&&!cityBlocks.some(b=>near(x,z,b,.5))&&!cityPlaces.some(b=>near(x,z,b,.5))&&
+   !streetFronts.some(f=>{const dx=x-f.x,dz=z-f.z;return Math.abs(dx*f.ux+dz*f.uz)<f.w/2+.5&&Math.abs(dx*f.uz-dz*f.ux)<f.d/2+.5;});
+ }));
+ all.sort((a,b)=>b.far-a.far);
+ return all.find(clear)||all[0];
+}
+export const gasStation=farthestPump();
+// Punti del piazzale: chiosco e pompe, dove non si passa a piedi.
+const gasPoint=(u,o)=>({x:gasStation.x+gasStation.ux*u+gasStation.nx*(gasStation.half+o),z:gasStation.z+gasStation.uz*u+gasStation.nz*(gasStation.half+o)});
+gasSolids=[{...gasPoint(0,5),r:1.5},{...gasPoint(-2,1.8),r:.45},{...gasPoint(2,1.8),r:.45}];
+// Auto che si possono prendere, accostate al cordolo.
+export const parkedSpots=['Via de’ Panzani','Via de’ Cerretani','Via de’ Tornabuoni','Via de’ Martelli','Lungarno degli Acciaiuoli'].map(name=>{
+ const r=openStreets.find(r=>r.name===name&&roadMode(r)==='traffic');if(!r)return null;
+ for(let i=1;i<r.points.length;i++){
+  const a=r.points[i-1],b=r.points[i],len=Math.hypot(b.x-a.x,b.z-a.z),ux=(b.x-a.x)/len,uz=(b.z-a.z)/len;
+  for(const f of [.5,.35,.65,.2,.8]){
+   const off=r.width/2-1.2,x=a.x+ux*len*f+uz*off,z=a.z+uz*len*f-ux*off;
+   if(z>135&&onCarriage(x,z,-.9)&&onCarriage(x+ux*2,z+uz*2,-.9))return {x,z,yaw:Math.atan2(ux,uz),name};
+  }
+ }
+ return null;
+}).filter(Boolean);
+function gasMesh(b){
+ const g=gasStation,at=(u,o,y)=>{const q=gasPoint(u,o);return [q.x,y,q.z];};
+ const slab=(u0,u1,o0,o1,y0,y1,col)=>{
+  const f=(p,q,r,s)=>b.quad(p,q,r,s,col,0);
+  f(at(u0,o0,y0),at(u1,o0,y0),at(u1,o0,y1),at(u0,o0,y1));f(at(u1,o1,y0),at(u0,o1,y0),at(u0,o1,y1),at(u1,o1,y1));
+  f(at(u0,o1,y0),at(u0,o0,y0),at(u0,o0,y1),at(u0,o1,y1));f(at(u1,o0,y0),at(u1,o1,y0),at(u1,o1,y1),at(u1,o0,y1));
+  f(at(u0,o0,y1),at(u1,o0,y1),at(u1,o1,y1),at(u0,o1,y1));f(at(u0,o0,y0),at(u1,o0,y0),at(u1,o1,y0),at(u0,o1,y0));
+ };
+ const red=[.62,.16,.12],cream=[.90,.84,.68],dark=[.22,.20,.18],glass=[.32,.46,.50];
+ slab(-4,4,.6,6.6,.05,.17,[.55,.53,.49]);
+ for(const u of [-3.6,3.6])slab(u-.09,u+.09,1.0,1.18,.17,3.4,cream);
+ slab(-4.2,4.2,.4,4.2,3.4,3.62,cream);slab(-4.25,4.25,.35,4.25,3.62,3.95,red);
+ slab(-1.4,1.4,4.3,6.2,.17,2.7,cream);slab(-1.55,1.55,4.15,6.35,2.7,2.95,red);
+ slab(-1.0,1.0,4.26,4.3,1.0,2.1,glass);slab(-.35,.35,4.22,4.27,.17,2.1,dark);
+ for(const u of [-2,2]){slab(u-.28,u+.28,1.55,2.05,.17,1.5,red);slab(u-.2,u+.2,1.52,2.08,1.0,1.35,cream);slab(u-.22,u+.22,1.62,1.98,1.5,1.75,[.95,.78,.30]);}
+}
 let edgeCache=null;
 export function cityEdges(){
  if(edgeCache)return edgeCache;
@@ -1438,7 +1492,7 @@ export function cityEdges(){
   if(offBank(ex,ez)<1.6)return;
   if(solid(ex+nx*.6,ez+nz*.6,1.1))return;
   const px=ex+nx*.15,pz=ez+nz*.15;
-  if(onCarriage(px,pz,-.1))return;
+  if(onCarriage(px,pz,-.1)||Math.hypot(px-gasStation.x,pz-gasStation.z)<gasStation.half+7)return;
   add(px,pz,-nz,nx,false);
  };
  for(const r of openStreets){
@@ -1460,6 +1514,7 @@ export function cityEdges(){
  return edgeCache=out;
 }
 function cityBoundaries(b){
+ gasMesh(b);
  const box=(q,u0,u1,half,y0,y1,col,mat=3)=>{
   const {x,z,tx,tz}=q,nx=-tz,nz=tx,at=(u,v,y)=>[x+tx*u+nx*v,y,z+tz*u+nz*v];
   b.quad(at(u0,-half,y0),at(u1,-half,y0),at(u1,-half,y1),at(u0,-half,y1),col,mat);
