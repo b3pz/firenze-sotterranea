@@ -71,3 +71,4 @@ Nessuna.
 - 51_auto_epoca_rosso: prima variante rosso bordeaux, 8 viste 1536×1024. Alcune sagome sfiorano le mezzerie; verificare i ritagli.
 - 51_auto_epoca_turchese: seconda variante turchese, 8 viste 1536×1024, derivata dalla rossa.
 - 51_auto_epoca_avorio: terza variante avorio, 8 viste 1536×1024, derivata dalla rossa.
+- 49_arcone_piazza_della_repubblica: salvato 49_arcone_piazza_della_repubblica.png, 1536×1024 con apertura e sfondo trasparenti.
