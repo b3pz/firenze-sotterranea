@@ -31,3 +31,4 @@ Nessuna.
 - 44_segnali_stradali: salvato 44_segnali_stradali.png, 1536×1024.
 - 45_semaforo: salvato 45_semaforo.png, 1536×1024.
 - 17_arredo: salvato 17_arredo.png, 1024×1024.
+- 18_pavimentazioni: salvate quattro texture 1024². La continuità dei bordi in ripetizione resta da verificare nel motore.
