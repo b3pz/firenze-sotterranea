@@ -26,3 +26,4 @@ Nessuna.
 - 70_finestrino: salvato 70_finestrino.png, interno 1536×1024 con finestrino bianco da sostituire.
 - 12_casa_fiorentina_b: salvata casa in intonaco rosso mattone, quattro prospetti 1024². Alcune gronde sfiorano il centro della griglia.
 - 13_casa_fiorentina_c: salvata casa in pietra grigia, 1024², quattro prospetti senza bordi disegnati.
+- 42_targhe_delle_vie: salvate quattro targhe vuote su bianco, 1536×1024.
