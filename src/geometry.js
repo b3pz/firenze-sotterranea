@@ -511,7 +511,7 @@ export const cityStreets=[
  road('Via di Calimala',8,rep,{x:348,z:348},{x:361,z:352},P(43.7690,11.2535)),
  road('Via dei Calzaiuoli',8,sign,P(43.7688,11.2550)),
  road('Via dei Gondi',9,sign,P(43.76929,11.25614)),
- road('Borgo degli Albizi',10,roma,P(43.7721,11.2594),P(43.7711,11.2620)),
+ road('Borgo degli Albizi',10,P(43.7721,11.2594),P(43.7719,11.2624)),
  road('Via del Proconsolo',10,P(43.7735,11.2569),P(43.7718,11.2572),P(43.7704,11.2572),P(43.7692,11.2572),sign),
  road('Via dell’Oriuolo',9,P(43.7730,11.2576),P(43.7711,11.2620)),
  road('Via Ghibellina',10,sign,P(43.7701,11.2590),P(43.7691,11.2630)),
@@ -596,9 +596,9 @@ function routeStreetAroundLandmarks(r){
 }
 for(const road of cityStreets)routeStreetAroundLandmarks(road);
 // Shared street classifications and plaza outlines for rendering, movement and map.
-const pedestrianNames=new Set(['Via di Calimala','Via delle Terme','Via Calzaiuoli','Via dei Calzaiuoli','Via Roma','Via del Corso','Via dei Pecori','Via de’ Panzani','Via de’ Cerretani','Piazza del Duomo','Via Por Santa Maria','Ponte Vecchio','Via degli Strozzi']);
-export const roadMode=r=>pedestrianNames.has(r.name)||r.name.startsWith('Piazza')?'pedestrian':
- ['Via della Scala','Via Cavour','Via Ghibellina','Lungarno degli Acciaiuoli','Lungarno degli Archibusieri','Via de’ Guicciardini','Via dei Banchi','Via de’ Tornabuoni','Via della Vigna Nuova','Via del Proconsolo','Borgo degli Albizi','Via dell’Oriuolo','Via Maggio'].includes(r.name)?'traffic':'shared';
+const trafficNames=new Set(['Via della Scala','Via dei Banchi','Via de’ Panzani','Via de’ Cerretani','Via de’ Tornabuoni','Via della Vigna Nuova',
+ 'Lungarno degli Acciaiuoli','Lungarno degli Archibusieri','Via Cavour','Via del Proconsolo','Via dell’Oriuolo','Via Ghibellina','Via de’ Guicciardini','Via Maggio']);
+export const roadMode=r=>trafficNames.has(r.name)?'traffic':'pedestrian';
 function outline(x,z,w,d){
  const a=w/2,b=d/2,k=Math.min(3,a*.20,b*.20);
  return [[x-a+k,z-b],[x+a-k,z-b],[x+a,z-b+k],[x+a,z+b-k],
@@ -1124,7 +1124,45 @@ export function carView(angle,previous){
  if(previous===undefined)return nearest;
  return Math.abs(wrap(angle-previous*step))>step/2+.14?nearest:previous;
 }
+// Incroci: da qui nascono strisce, semafori e ingressi delle zone pedonali.
+export const urbanLayout=(()=>{
+ const lines=openStreets.map(r=>{
+  const at=[0];for(let i=1;i<r.points.length;i++)at.push(at[i-1]+Math.hypot(r.points[i].x-r.points[i-1].x,r.points[i].z-r.points[i-1].z));
+  return {r,at,len:at.at(-1),mode:roadMode(r)};
+ });
+ const pos=(l,t)=>{
+  let i=1;while(i<l.at.length-1&&l.at[i]<t)i++;
+  const a=l.r.points[i-1],c=l.r.points[i],d=l.at[i]-l.at[i-1]||1,k=(t-l.at[i-1])/d;
+  return {x:a.x+(c.x-a.x)*k,z:a.z+(c.z-a.z)*k,tx:(c.x-a.x)/d,tz:(c.z-a.z)/d};
+ };
+ const crossings=[],mouths=[];
+ const inRoad=(x,z,self)=>lines.some(l=>l!==self&&l.mode==='traffic'&&lineDist(x,z,l.r.points)<l.r.width/2+.4);
+ for(const l of lines){
+  if(l.r.name.startsWith('Piazza')||l.r.name.startsWith('Ponte '))continue;
+  for(const o of lines){
+   if(o===l||o.mode!=='traffic'&&l.mode!=='traffic')continue;
+   // tratti di l che toccano la strada o
+   const hits=[];
+   for(let t=0;t<=l.len;t+=.5){const p=pos(l,t);if(lineDist(p.x,p.z,o.r.points)<.6)hits.push(t);}
+   if(!hits.length)continue;
+   const gap=o.r.width/2+1.7;
+   for(const t of [hits[0]-gap,hits.at(-1)+gap]){
+    if(t<1||t>l.len-1)continue;
+    const p=pos(l,t);
+    if(p.z<130||inRoad(p.x,p.z,l))continue;
+    const item={x:p.x,z:p.z,tx:p.tx,tz:p.tz,width:l.r.width,street:l.r.name};
+    if(l.mode==='traffic'){if(!crossings.some(q=>Math.hypot(q.x-p.x,q.z-p.z)<4.5))crossings.push(item);}
+    else if(o.mode==='traffic'&&!mouths.some(q=>Math.hypot(q.x-p.x,q.z-p.z)<4.5))mouths.push(item);
+   }
+  }
+ }
+ // Semafori pedonali sulle strisce principali, distanziati fra loro.
+ const signals=[];
+ for(const c of crossings)if(!signals.some(q=>Math.hypot(q.x-c.x,q.z-c.z)<28))signals.push({...c,axis:Math.abs(c.tx)>Math.abs(c.tz)?1:0});
+ return {crossings,mouths,signals};
+})();
 export const urbanNetwork=makeStreetNetwork(cityStreets,roadMode);
+urbanNetwork.stops=urbanLayout.signals;
 const traffic=new Traffic(urbanNetwork);
 // Fixed world-space planes, with different paintings on each elevation.
 function fixedViews(b,x,y,z,w,h,d,heading,uvs,mat){
@@ -1207,16 +1245,33 @@ export function cityLifeMesh(time,eye={x:0,z:0},carViews=new Map(),night=false){
 
  }
  for(const n of urbanNetwork.nodes){
-  if(n.axes.size<2||n.out.length<4||!close(n.x,n.z))continue;
-  for(const axis of [0,1]){
-   const x=n.x+(axis?3.5:-3.5),z=n.z+(axis?-3.5:3.5);
-   b.box(x,1.65,z,.10,3.3,.10,metal);
-   b.box(x,3.05,z,.46,1.15,.42,dark);
-   const phase=signalPhase(time,axis);
+  if(n.axes.size<2||n.out.length<3||!close(n.x,n.z))continue;
+  const widest=Math.max(...n.out.map(o=>o.width));
+  for(const arm of n.out){
+   // il palo sta sul marciapiede, a destra di chi arriva all'incrocio
+   const back=widest/2+1.8,side=arm.width/2+.55;
+   const x=n.x+arm.dx*back-arm.dz*side,z=n.z+arm.dz*back+arm.dx*side;
+   if(openStreets.some(r=>roadMode(r)==='traffic'&&lineDist(x,z,r.points)<r.width/2))continue;
+   b.box(x,1.55,z,.11,3.1,.11,metal);
+   b.box(x,3.05,z,.40,1.05,.40,dark);
+   const phase=signalPhase(time,arm.axis);
    for(let j=0;j<3;j++){
     const active=['red','amber','green'][j]===phase;
     const col=[[.78,.16,.10],[.91,.62,.15],[.17,.71,.31]][j];
-    b.oval(x,3.4-j*.34,z,.15,.15,.25,active?col:[.19,.20,.18],active?4:0);
+    b.oval(x,3.38-j*.32,z,.27,.13,.27,active?col.map(v=>Math.min(1,v*1.35)):col.map(v=>v*.28),0);
+   }
+  }
+ }
+ for(const c of urbanLayout.signals){
+  if(!close(c.x,c.z))continue;
+  const phase=signalPhase(time,c.axis);
+  for(const side of [-1,1]){
+   const x=c.x+c.tz*side*(c.width/2+.6),z=c.z-c.tx*side*(c.width/2+.6);
+   b.box(x,1.55,z,.11,3.1,.11,metal);b.box(x,3.05,z,.40,1.05,.40,dark);
+   for(let j=0;j<3;j++){
+    const active=['red','amber','green'][j]===phase;
+    const col=[[.78,.16,.10],[.91,.62,.15],[.17,.71,.31]][j];
+    b.oval(x,3.38-j*.32,z,.27,.13,.27,active?col.map(v=>Math.min(1,v*1.35)):col.map(v=>v*.28),0);
    }
   }
  }
@@ -1270,9 +1325,15 @@ function cityBoundaries(b){
    if(!seen.has(q)&&Math.hypot(q.x-run[i].x,q.z-run[i].z)<3.6){seen.add(q);run.push(q);}
   if(run.length<4)continue;
   for(const {x,z,tx,tz} of run){
-  const nx=tz,nz=-tx,at=(u,v,y)=>[x+tx*u+nx*v,y,z+tz*u+nz*v],wall=[.44,.37,.28];
-  for(const v of [-.2,.2])b.quad(at(-1.6,v,0),at(1.6,v,0),at(1.6,v,1.05),at(-1.6,v,1.05),wall,3);
-  b.quad(at(-1.65,-.27,1.08),at(1.65,-.27,1.08),at(1.65,.27,1.08),at(-1.65,.27,1.08),stone,3);
+   // Fila di fioriere in cotto: chiude il passaggio senza sembrare un rudere.
+   const nx=tz,nz=-tx,at=(u,v,y)=>[x+tx*u+nx*v,y,z+tz*u+nz*v];
+   const box=(u,v,lo,hi,col,mat)=>{
+    for(const [p,q] of [[[-u,-v],[u,-v]],[[u,-v],[u,v]],[[u,v],[-u,v]],[[-u,v],[-u,-v]]])
+     b.quad(at(p[0],p[1],lo),at(q[0],q[1],lo),at(q[0],q[1],hi),at(p[0],p[1],hi),col,mat);
+    b.quad(at(-u,-v,hi),at(u,-v,hi),at(u,v,hi),at(-u,v,hi),col,mat);
+   };
+   box(.75,.27,0,.5,[.58,.29,.17]);box(.80,.31,.5,.58,[.68,.37,.22]);
+   box(.66,.21,.58,.86,[.20,.33,.17]);box(.34,.17,.86,1.04,[.25,.40,.20]);
   }
  }
 }
@@ -1716,27 +1777,62 @@ function buildCity(b,only=null){
  // The Arno is handled by the river banks and the dedicated bridge.
  const validRoads=roads.filter(q=>lineDist((q.a.x+q.c.x)/2,(q.a.z+q.c.z)/2,river.points)>=half+1&&!q.r.name.startsWith('Ponte '));
  const walkCuts=[...plazas,...validRoads.map(q=>({poly:q.poly,box:q.box}))];
+ const asphalt=[.17,.18,.19],pavement=[.66,.65,.61],pedestrian=[.66,.50,.34];
+ const carriage=validRoads.filter(q=>roadMode(q.r)==='traffic');
+ const walking=validRoads.filter(q=>roadMode(q.r)!=='traffic');
+ // Prima le carreggiate: le piazze e le zone pedonali si fermano al loro bordo.
+ const done=[];
+ for(const q of carriage){drawCut(q.poly,done,.065,asphalt,44);done.push({poly:q.poly,box:q.box});}
+ const asphaltCuts=[...done];
+ for(const pl of plazas){drawCut(pl.poly,done,.066,pedestrian,43.3);done.push(pl);}
+ for(const q of walking){drawCut(q.poly,done,.066,pedestrian,43.3);done.push({poly:q.poly,box:q.box});}
+ // Marciapiedi grigi ai lati delle carreggiate, chiari e rialzati.
  const priorWalk=[];
- for(const q of validRoads){
-  drawCut(q.wide,[...walkCuts,...priorWalk],.14,[.55,.49,.39],43);
+ for(const q of carriage){
+  drawCut(q.wide,[...done,...priorWalk],.14,pavement,43.1);
   priorWalk.push({poly:q.wide,box:bounds(q.wide)});
  }
- // Through streets continue across squares. Lay them out first, then
- // subtract their footprints from each square and from subsequent surfaces.
- // Le piazze si pavimentano per intere; le strade si fermano al loro bordo.
- const through=validRoads.filter(q=>!q.r.name.startsWith('Piazza'));
- const priorPlazas=[];
- for(const pl of plazas){
-  drawCut(pl.poly,priorPlazas,.065,[.55,.49,.39],43);
-  priorPlazas.push(pl);
+ for(const q of walking){
+  drawCut(q.wide,[...done,...priorWalk],.064,pedestrian,43.3);
+  priorWalk.push({poly:q.wide,box:bounds(q.wide)});
  }
- for(const q of through){
-  const mode=roadMode(q.r);
-  drawCut(q.poly,priorPlazas,.065,mode==='traffic'?[.25,.25,.23]:[.55,.49,.39],mode==='traffic'?41:43);
-  priorPlazas.push({poly:q.poly,box:q.box});
+ const onAsphalt=(x,z,self)=>carriage.some(q=>q.r!==self&&lineDist(x,z,q.r.points)<q.r.width/2+.15);
+ for(const q of carriage){
+  const dx=q.c.x-q.a.x,dz=q.c.z-q.a.z,len=Math.hypot(dx,dz);if(len<.5)continue;
+  const tx=dx/len,tz=dz/len,nx=tz,nz=-tx,half=q.r.width/2;
+  const at=(t,v,y)=>[q.a.x+tx*t+nx*v,y,q.a.z+tz*t+nz*v];
+  const strip=(t0,t1,v0,v1,y,col)=>b.quad(at(t0,v0,y),at(t1,v0,y),at(t1,v1,y),at(t0,v1,y),col);
+  for(let t=0;t<len-.05;t+=1){
+   const u=Math.min(len,t+1);
+   for(const side of [-1,1]){
+    const p=at((t+u)/2,side*(half+.14),0);
+    if(onAsphalt(p[0],p[2],q.r))continue;
+    strip(t,u,side*half,side*(half+.28),.17,[.83,.81,.74]);
+    b.quad(at(t,side*half,.065),at(u,side*half,.065),at(u,side*half,.17),at(t,side*half,.17),[.45,.43,.39]);
+   }
+  }
+  // Mezzeria tratteggiata, interrotta agli incroci e sulle strisce.
+  for(let t=1;t+1.6<len;t+=3.6){
+   const p=at(t+.8,0,0);
+   if(onAsphalt(p[0],p[2],q.r)||urbanLayout.crossings.some(c=>Math.hypot(c.x-p[0],c.z-p[2])<3))continue;
+   strip(t,t+1.6,-.07,.07,.072,[.86,.84,.74]);
+  }
  }
- for(const q of validRoads.filter(q=>q.r.name.startsWith('Piazza')))
-  drawCut(q.poly,priorPlazas,.065,[.55,.49,.39],43);
+ for(const c of urbanLayout.crossings){
+  const nx=c.tz,nz=-c.tx,at=(u,v)=>[c.x+c.tx*u+nx*v,.078,c.z+c.tz*u+nz*v];
+  const n=Math.floor((c.width-.3)/.95),start=-(n-1)*.95/2;
+  for(let i=0;i<n;i++){const v=start+i*.95;b.quad(at(-1.2,v-.27),at(1.2,v-.27),at(1.2,v+.27),at(-1.2,v+.27),[.93,.92,.86]);}
+ }
+ // Ingressi pedonali: paletti e cartello blu, le auto non entrano.
+ for(const m of urbanLayout.mouths){
+  const nx=m.tz,nz=-m.tx,half=m.width/2;
+  for(let v=-half+.25;v<=half;v+=(m.width-.5)/3){
+   const x=m.x+nx*v,z=m.z+nz*v;
+   b.box(x,.45,z,.17,.9,.17,[.16,.17,.18]);b.box(x,.93,z,.23,.09,.23,[.72,.62,.34]);
+  }
+  const x=m.x+nx*(half+.6),z=m.z+nz*(half+.6);
+  streetSign(b,x,z,m.tx,m.tz,'PEDONALE');
+ }
  // Santa Trinita lies downstream of Ponte Vecchio. Its open parapets
  // and three flattened arches leave the view across the Arno unobstructed.
  {

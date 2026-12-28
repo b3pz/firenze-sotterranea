@@ -22,5 +22,5 @@ test('shops have accessible exits and city intersections exist',()=>{
  assert.ok(shopEntrances.length>=4);
  for(const q of shopEntrances)assert.ok(cityStand(q.x,q.z));
  assert.ok(shopRoomStand(1500,-3.7));assert.ok(!shopRoomStand(1504,0));
- assert.ok(urbanNetwork.nodes.some(n=>n.axes.size>1&&n.out.length>=4));
+ assert.ok(urbanNetwork.nodes.some(n=>n.axes.size>1&&n.out.length>=3));
 });

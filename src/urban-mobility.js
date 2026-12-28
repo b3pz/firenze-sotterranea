@@ -63,9 +63,14 @@ export class Traffic {
    group.sort((a,b)=>b.d-a.d);
    let ahead=Infinity;
    for(const c of group){
-    const e=c.edge,signal=e.to.axes.size>1&&e.to.out.length>=4;
+    const e=c.edge,signal=e.to.axes.size>1&&e.to.out.length>=3;
     const green=!signal||signalPhase(time,e.axis)==='green';
-    const limit=Math.min(ahead-5.2,green?e.len:e.len-2.8);
+    let limit=Math.min(ahead-5.2,green?e.len:e.len-6);
+    // Rosso o giallo sulle strisce: l'auto si ferma prima.
+    for(const s of this.net.stops||[]){
+     const dx=s.x-e.from.x,dz=s.z-e.from.z,stop=dx*e.dx+dz*e.dz-3;
+     if(Math.abs(dx*e.dz-dz*e.dx)<1.2&&stop>=c.d-.05&&stop<=e.len&&signalPhase(time,s.axis)!=='green')limit=Math.min(limit,stop);
+    }
     c.d=Math.max(c.d,Math.min(c.d+c.speed*dt,limit));
     ahead=c.d;
     if(c.d>=e.len-.02&&green)transfers.push(c);
