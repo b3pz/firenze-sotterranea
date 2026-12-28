@@ -1806,9 +1806,32 @@ function shopDetails(b,q,zz){
   }
  }
 }
+// Palazzi disegnati interi: portici (48) attorno a piazza della Repubblica, bugnato (50) in Via Cavour.
+function paintedPalace(m,q,kind){
+ const w=q.w/2,d=q.d/2+.035,h=q.h;
+ const sides=[[[-w,d],[w,d]],[[w,d],[w,-d]],[[w,-d],[-w,-d]],[[-w,-d],[-w,d]]];
+ sides.forEach(([a,c],i)=>{
+  const uv=kind==='portici'?face(i===0?[0,1,3][q.seed%3]:2):vitaUV(i===0&&q.seed%4===0?1024:1536,3144,512,512);
+  m.picture([a[0],h,a[1]],[c[0],h,c[1]],[c[0],0,c[1]],[a[0],0,a[1]],uv,kind==='portici'?heroMat(15):91);
+ });
+}
+function palaceKind(q){
+ if(q.back)return null;
+ const sq=cityPlaces.find(p=>p.name==='Piazza della Repubblica');
+ if(Math.abs(q.x-sq.x)<sq.w/2+10&&Math.abs(q.z-sq.z)<sq.d/2+10)return 'portici';
+ const road=openStreets.find(r=>r.name==='Via Cavour');
+ return road&&q.seed%2===0&&lineDist(q.x,q.z,road.points)<18?'cavour':null;
+}
 function continuousFronts(b){
  for(const q of streetFronts){
   const m=new Mesh();
+  const palace=palaceKind(q);
+  if(palace){
+   paintedPalace(m,q,palace);
+   houseRoof(m,0,q.h+.14,0,q.w+.34,q.d+.45,.85);
+   placeFront(b,m,q);
+   continue;
+  }
   facadeBox(m,0,0,q.w,q.h,q.d,1+districtIndex(q.x,q.z)+(q.seed%3)*4,0,'house');
   houseRoof(m,0,q.h+.14,0,q.w+.34,q.d+.45,.85);
   m.box(q.w*.27,q.h+1.35,0,.53,1.5,.53,stone,3);
@@ -1858,11 +1881,14 @@ function continuousFronts(b){
     m.quad([x,4.62,zz+.49],[x,4.26,zz+.66],[x,3.90,zz+.49],[x,4.26,zz+.32],red);
    }
   }
-  for(let i=0;i<m.v.length;i+=10){
-   const x=m.v[i],z=m.v[i+2],nx=m.v[i+3],nz=m.v[i+5];
-   b.v.push(q.x+q.ux*x+q.uz*z,m.v[i+1],q.z+q.uz*x-q.ux*z,
-    q.ux*nx+q.uz*nz,m.v[i+4],q.uz*nx-q.ux*nz,...m.v.slice(i+6,i+10));
-  }
+  placeFront(b,m,q);
+ }
+}
+function placeFront(b,m,q){
+ for(let i=0;i<m.v.length;i+=10){
+  const x=m.v[i],z=m.v[i+2],nx=m.v[i+3],nz=m.v[i+5];
+  b.v.push(q.x+q.ux*x+q.uz*z,m.v[i+1],q.z+q.uz*x-q.ux*z,
+   q.ux*nx+q.uz*nz,m.v[i+4],q.uz*nx-q.ux*nz,...m.v.slice(i+6,i+10));
  }
 }
 function buildCity(b,only=null){

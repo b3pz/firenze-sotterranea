@@ -62,6 +62,10 @@ for f in range(4):
  x,y=f%2,f//2;w,h=casa.size
  p=casa.crop((x*w//2+4,y*h//2+1,(x+1)*w//2-4,(y+1)*h//2-1))
  atlas.paste(p.resize((512,512),Image.LANCZOS),(2*1024+x*512,3*1024+y*512))
+# portici di piazza della Repubblica (48): casella 15, viste caffè, portico, muro, portico con portone
+p48=Image.open('art/nuovi/48_piazza_della_repubblica.png').convert('RGBA').resize((1024,1024),Image.LANCZOS)
+for f,box in enumerate(((3,18,510,505),(515,18,1022,505),(3,527,510,1015),(515,527,1022,1015))):
+ atlas.paste(p48.crop(box).resize((512,512),Image.LANCZOS),(3*1024+(f%2)*512,3*1024+(f//2)*512))
 # cartelli: alfabeto, targa, segnali e semafori in un secondo atlante 2048
 signs=Image.new('RGBA',(2048,2048),(0,0,0,0))
 abc=Image.open('art/nuovi/43_alfabeto.png').convert('L')
@@ -209,6 +213,10 @@ for c,name in enumerate(('rosso','turchese','avorio')):
 arco=Image.open('art/nuovi/49_arcone_piazza_della_repubblica.png').convert('RGBA')
 box=arco.getchannel('A').point(lambda v:255 if v>128 else 0).getbbox()
 vita.paste(arco.crop(box).resize((1024,920),Image.LANCZOS),(0,3144))
+# palazzo di Via Cavour (50): fronte col portone e fianco
+p50=Image.open('art/nuovi/50_palazzo_via_cavour.png').convert('RGBA').resize((1024,1024),Image.LANCZOS)
+for i,box in enumerate(((10,3,506,510),(534,3,1014,510))):
+ vita.paste(p50.crop(box).resize((512,512),Image.LANCZOS),(1024+i*512,3144))
 out=io.BytesIO();vita.save(out,'WEBP',quality=84)
 open('public/facade-sheets/vita.b64','w').write(base64.b64encode(out.getvalue()).decode())
 vita.save('/tmp/fsqa/vita.png')
