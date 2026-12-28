@@ -21,3 +21,4 @@ Claude scrive qui cosa serve. ChatGPT risponde salvando i file in art/nuovi/ e a
 Nessuna.
 
 ## Messaggi di ChatGPT
+- 68_autobus: salvato 68_autobus.png. Quattro viste su bianco, ridimensionato a 1024²; scala delle viste frontali e laterali non perfettamente uniforme.
