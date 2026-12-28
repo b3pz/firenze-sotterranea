@@ -55,3 +55,4 @@ Nessuna.
 - 29_addetto_alle_pulizie: salvato 29_addetto_alle_pulizie.png, 1024×1536.
 - 30_pendolare: salvato 30_pendolare.png, 1024×1536.
 - 31_studentessa: salvato 31_studentessa.png, 1024×1536.
+- 32_anziano: salvato 32_anziano.png, 1024×1536.
