@@ -1067,6 +1067,12 @@ export function heroBox(b,x,z,w,h,d,slot,gable=0,flip=false){
  }else b.box(x,h,z,w,.16,d,stone);
 }
 
+// Monumenti dipinti (120-125), materiale 95: riquadro i, faccia 0 fronte, 1 destra, 2 retro, 3 sinistra.
+// Il disegno si stende fra i punti a sinistra e a destra di chi guarda; s0..s1 ne prende una fetta.
+function painted(b,i,face,[ax,az],[cx,cz],h,s0=0,s1=1){
+ const u=((i%4)*1024+(face%2)*512+1)/4096,v=(Math.floor(i/4)*1024+Math.floor(face/2)*512+1)/2048;
+ b.picture([ax,h,az],[cx,h,cz],[cx,0,cz],[ax,0,az],[u+s0*510/4096,v,u+s1*510/4096,v+510/2048],95);
+}
 function roof(b,x,y,z,w,d,rise,col=[.38,.22,.15]){
  const a=x-w/2,c=x+w/2,f=z-d/2,g=z+d/2;
  b.quad([a,y,f],[a,y,g],[x,y+rise,g],[x,y+rise,f],col,24);
@@ -2184,40 +2190,21 @@ function buildCity(b,only=null){
    continue;
   }
   if(p.name==='Galleria degli Uffizi'){
-   // Two long wings frame the open north-south courtyard. The southern
-   // connecting wing closes the end toward the Arno.
-   const wing=d*.28,inner=d-2*wing,arc=3.0;
+   // Due lunghe ali aprono il cortile; il braccio a est, con l'arco, lo chiude.
+   const wing=d*.28,inner=d-2*wing,x0=x-w/2,x1=x+w/2,n=Math.max(1,Math.round(w/h)),len=w/n;
    for(const side of [-1,1]){
-    const zz=z+side*(d/2-wing/2);
-    facadeBox(b,x,zz,w,h-arc,wing,0,arc,'palace');
-    roof(b,x,h+.25,zz,w+.6,wing+.6,1.8);
-    b.box(x,.12,zz,w,.24,wing,stone,3);
-    const outer=zz+side*wing/2;
-    b.box(x,arc/2,outer,w,arc,.5,stone,3);
-    const front=zz-side*wing/2;
-    const count=Math.max(2,Math.floor(w/2.6)),spacing=w/count;
-    for(let i=0;i<=count;i++){
-     const xx=x-w/2+i*spacing;
-     b.box(xx,arc/2,front,.48,arc,.60,stone,3);
-     b.box(xx,.27,front,.70,.38,.78,trim);
-     b.box(xx,arc-.18,front,.72,.28,.78,stone,3);
+    const zz=z+side*(d/2-wing/2),outer=zz+side*wing/2,court=zz-side*wing/2;
+    for(let i=0;i<n;i++){
+     const a=x0+i*len,c=a+len;
+     painted(b,0,1,side<0?[a,outer]:[c,outer],side<0?[c,outer]:[a,outer],h);
+     if(c<=x1+.01)painted(b,0,3,side<0?[c,court]:[a,court],side<0?[a,court]:[c,court],h);
     }
-    b.box(x,arc,front,w,.36,.78,stone,3);
-    for(let i=0;i<count;i++){
-     const l=x-w/2+i*spacing+.24,r=l+spacing-.48;
-     for(let j=0;j<10;j++){
-      const a=j*Math.PI/10,c=(j+1)*Math.PI/10;
-      const x0=l+(r-l)*(1-Math.cos(a))/2,x1=l+(r-l)*(1-Math.cos(c))/2;
-      const y0=1.85+1.12*Math.sin(a),y1=1.85+1.12*Math.sin(c);
-      b.quad([x0,y0,front-.32],[x1,y1,front-.32],[x1,arc,front-.32],[x0,arc,front-.32],stone,3);
-      b.quad([x0,y0,front-.32],[x1,y1,front-.32],[x1,y1,front+.32],[x0,y0,front+.32],stone,3);
-     }
-    }
-
+    painted(b,0,2,[x0,side<0?court:outer],[x0,side<0?outer:court],h,.2,.2+Math.min(.6,wing/h));
+    roof(b,x,h,zz,w+.6,wing+.6,1.8);
    }
-   const end=x+w/2-1.6;
-   facadeBox(b,end,z,3.2,h,inner,0,0,'palace');
-   roof(b,end,h+.25,z,3.6,inner+.5,1.6);
+   painted(b,0,0,[x1,z+d/2],[x1,z-d/2],h);
+   painted(b,0,0,[x1-3.2,z-inner/2],[x1-3.2,z+inner/2],h,.18,.82);
+   roof(b,x1-1.6,h,z,3.6,inner+.5,1.6);
    continue;
   }
   if(kind==='baptistery'){

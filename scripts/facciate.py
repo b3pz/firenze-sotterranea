@@ -396,3 +396,21 @@ ombra(arredi,[(1024,1664,1280,1920),(1536,1664,2048,1920)])
 out=io.BytesIO();arredi.save(out,'WEBP',quality=85)
 open('public/facade-sheets/arredi.b64','w').write(base64.b64encode(out.getvalue()).decode())
 arredi.save('/tmp/fsqa/arredi.png')
+
+# monumenti fedeli (120-125): quinto atlante 4096x2048, un riquadro 1024 per edificio (fronte, destra, retro, sinistra)
+import glob
+monu=Image.new('RGBA',(4096,2048),(0,0,0,0))
+for i in range(6):
+ trovati=glob.glob('art/nuovi/%d_*.png'%(120+i))
+ if not trovati:continue
+ im=Image.open(trovati[0]).convert('RGBA');w,h=im.width//2,im.height//2
+ for f in range(4):
+  p=im.crop(((f%2)*w,(f//2)*h,(f%2+1)*w,(f//2+1)*h))
+  for s in [(x,y) for x in range(0,w,9) for y in (0,h-1)]+[(x,y) for y in range(0,h,9) for x in (0,w-1)]:
+   c=p.getpixel(s)
+   if c[3] and min(c[:3])>236: ImageDraw.floodfill(p,s,(0,0,0,0),thresh=30)
+  p=p.crop(p.getchannel('A').point(lambda v:255 if v>40 else 0).getbbox()).resize((512,512),Image.LANCZOS)
+  monu.paste(p,((i%4)*1024+(f%2)*512,(i//4)*1024+(f//2)*512))
+out=io.BytesIO();monu.save(out,'WEBP',quality=88)
+open('public/facade-sheets/monumenti.b64','w').write(base64.b64encode(out.getvalue()).decode())
+monu.save('/tmp/fsqa/monumenti.png')
