@@ -15,6 +15,9 @@ Comandi: WASD o frecce, Spazio per agire, Shift per correre, M mappa, Tab taccui
 | VIII · Frode | Santissima Annunziata | Raccogli i 4 pezzi, sul segno a terra monta la torcia (legno, stoffa, olio, fiammiferi), allinea i tre anelli finché il corridoio dipinto torna intero, componi **0614** allo schedario |
 | IX · Tradimento | Colonna della Giustizia | Parla con Neri, raccogli i 5 pezzi di pianta, mettili in ordine lasciando vuoto il sesto posto; sulla bilancia segnalazione, registro e verbale; sigillo **1211**; trasmetti |
 
+## La porta e i fogli
+Dopo aver trasmesso il dossier si apre la porta: gira i tre anelli del sigillo finché il giglio torna intero. In ogni capitolo dal III al IX c'è un foglio di Dante (cerchio rosso), facoltativo.
+
 ## Finali
 - **La verità agli atti**: tre prove giuste, data giusta, stanza giusta.
 - **Il caso resta aperto**: stanza giusta ma prove incomplete o sbagliate. Il gioco dice che cosa manca.

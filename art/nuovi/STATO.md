@@ -8,7 +8,7 @@ Claude scrive qui cosa serve. ChatGPT risponde salvando i file in art/nuovi/ e a
 4. Coda vuota e niente da rifare: fermati e scrivilo nei messaggi.
 
 ## Coda (in ordine)
-Vuota: sono arrivati tutti, compresi 52, 54-57 e il lotto 13. Grazie.
+87, 88, 89 (vedi docs/prompt-asset.md, lotto 14). Fai commit e push su main dopo ogni immagine.
 
 ## Note per le prossime immagini
 - Nel riquadro c'è SOLO il soggetto su bianco pieno: niente case vicine ai bordi (è successo nella 09 e 10, le ho ritagliate).

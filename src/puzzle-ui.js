@@ -127,11 +127,19 @@ function rings(box,cfg,changed){
  const s=cfg.state,row=node('div',{className:'pz-row'},box),radii=[[84,122],[48,84],[14,48]];
  // Il corridoio dipinto: non è simmetrico, quindi c'è un solo verso giusto per ogni anello.
  const [art,a]=sheet(260,260),face=(pts,col)=>{a.fillStyle=col;a.beginPath();pts.forEach(([x,y],i)=>i?a.lineTo(x,y):a.moveTo(x,y));a.fill();};
+ if(cfg.art!=='sigillo'){
  face([[0,0],[260,0],[160,95],[100,95]],'#8a7656');face([[0,260],[260,260],[160,175],[100,175]],'#3a2a1c');
  face([[0,0],[100,95],[100,175],[0,260]],'#6b573c');face([[260,0],[160,95],[160,175],[260,260]],'#55432f');
  a.strokeStyle='#e8cf92';a.lineWidth=3;a.beginPath();
  for(const [x0,y0,x1,y1] of [[0,0,100,95],[260,0,160,95],[0,260,100,175],[260,260,160,175],[130,0,130,95],[65,260,115,175],[195,260,145,175]]){a.moveTo(x0,y0);a.lineTo(x1,y1);}a.stroke();
  a.fillStyle='#120d09';a.fillRect(100,95,60,80);a.fillStyle='#ffd46b';for(const [x,y] of [[130,45],[42,105],[58,120]]){a.beginPath();a.arc(x,y,9,0,7);a.fill();}
+ }else{
+  // un giglio di bronzo: punta in alto, legatura in basso
+  face([[0,0],[260,0],[260,260],[0,260]],'#6b4a22');a.fillStyle='#f0d189';
+  const petal=(x,y,rx,ry,r)=>{a.save();a.translate(x,y);a.rotate(r);a.beginPath();a.ellipse(0,0,rx,ry,0,0,7);a.fill();a.restore();};
+  petal(130,66,24,62,0);petal(70,104,18,54,-.75);petal(190,104,18,54,.75);petal(130,196,16,44,0);
+  a.fillRect(72,140,116,18);a.beginPath();a.arc(130,236,9,0,7);a.fill();
+ }
  const draw=()=>{
   g.clearRect(0,0,260,260);
   [...radii,[0,14]].forEach(([r0,r1],i)=>{

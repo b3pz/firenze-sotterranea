@@ -24,6 +24,21 @@ export const NOTES={
  'position':'Ricostruita la pianta: la casella vuota è la sesta stanza, quella in cui ti trovi.'
 };
 
+// I nove fogli attribuiti a Dante (invenzione del gioco): uno per capitolo, raccontano la Soglia.
+export const PAGES={
+ 1:'«Sotto la mia città vi sono porte. La Confraternita della Soglia vuole aprirle perché i demoni salgano.»',
+ 2:'«Cancellano le stanze dalle carte, perché nessuno scenda a richiuderle.»',
+ 3:'«Ne trovai una socchiusa. Non vi entrai: guardai. E quel che vidi non mi lasciò più.»',
+ 4:'«Vidi cerchi, uno sotto l’altro, e a ciascuno la sua colpa. Lo scriverò come un viaggio, perché nessuno mi crederebbe testimone.»',
+ 5:'«Mi offrirono oro per tacere. Poi mi offrirono l’esilio.»',
+ 6:'«Quando una porta è aperta, ciò che sta sotto ripete i gesti di sopra: ombre, voci, bestie.»',
+ 7:'«Diranno che inventai. Lasciate che lo dicano: chi crede a un poema non cerca la porta.»',
+ 8:'«Fondai i Custodi del Giglio. Il sigillo passa di madre in figlio, a chi sa tacere e scendere.»',
+ 9:'«L’ultima porta si chiude solo da dentro, con il sigillo girato tre volte.»'
+};
+for(const [n,t] of Object.entries(PAGES))NOTES['foglio-'+n]='Foglio di Dante '+n+': '+t;
+const PAGE_AT={3:[5,-6],4:[-3,9],5:[0,-2.5],6:[4.2,12],7:[0,-6],8:[5.5,-6.5],9:[0,-4]};
+
 export const CHAPTERS={
  3:{roman:'III',name:'Lussuria',title:'Gli specchi',x:1800,hx:6,hz:7,entry:'Santa Maria Maggiore',floor:[.24,.20,.22],wall:[.32,.20,.24]},
  4:{roman:'IV',name:'Gola',title:'Il deposito delle copie',x:1900,hx:5,hz:11,entry:null,floor:[.30,.25,.18],wall:[.36,.30,.20]},
@@ -35,7 +50,7 @@ export const CHAPTERS={
 };
 
 export const newRoomState=()=>({solved:false,view:[],escape:'idle',threat:0,stamina:1,torch:false,panel:false,stage:0,proof:null,t:0,
- inv:[],crank:false,lantern:false,
+ inv:[],crank:false,lantern:false,door:false,seal:[2,5,7],
  // III: specchi (0 «/», 1 «\», 2 di taglio); a quello centrale manca il vetro
  mirrors:[{x:-1,z:-4,turn:0,glass:true},{x:3,z:-4,turn:1,glass:true},{x:3,z:1,turn:0,glass:false},{x:-3,z:1,turn:0,glass:true}],
  torn:newJigsaw(6,[1,2,3,1,0,2]),plan:newJigsaw(5,[2,1,3,0,1]),
@@ -213,6 +228,13 @@ export function chapterDynamic(b,eye,st,time){
  const n=chapterAt(eye.x);if(!n)return;
  const c=CHAPTERS[n],x=c.x,p=PROPS[n];
  if(n!==9)door(b,c,st.solved);
+ else if(st.door){
+  b.box(x,2.3,c.hz-.06,3.4,4.4,.04,[.05,0,0]);
+  for(let i=0;i<14;i++){const h=(time*.7+i*.29)%1;b.box(x+((i*7)%13-6)*.24,h*4.2,c.hz-.12,.12,.3*(1-h)+.05,.03,[1,.35*(1-h),.05]);}
+  for(const s of [-1,1])b.box(x+s*1.82,2.3,c.hz-.2,.24,4.6,.24,[.45,.10,.08]);
+ }
+ // il foglio di Dante, se non è già nel taccuino
+ if(PAGE_AT[n]&&!st.pageTaken){const [fx,fz]=PAGE_AT[n],y=.3+Math.sin(time*2)*.06;b.oval(x+fx,.03,fz,.36,.015,.36,[.75,.20,.12]);b.box(x+fx,y,fz,.3,.02,.4,[.90,.80,.55]);}
  // oggetti ancora da raccogliere
  for(const [id,ix,iz,,tone] of p.items){
   if(got(st,id))continue;
@@ -404,7 +426,7 @@ const USE={
    if(!st.panel){G.say('Il catalogo fotografico','Migliaia di schede. Senza un numero non sai che cosa cercare.');return;}
    puzzle(G,{type:'dials',title:'Lo schedario',text:'Componi il numero di catalogo per estrarre la scheda.',state:st.catalog},
     ()=>wheelsMatch(st.catalog,'0614'),()=>{st.solved=true;G.note('photo-lucia');G.chime();
-     G.say('La scheda 0614','«Lucia Rinaldi davanti a Santa Maria Novella, 2006.» Il cappotto è quello che porti oggi. La persona della foto non sei tu: è tua madre.','Continua',()=>{
+     G.say('La scheda 0614','«Lucia Rinaldi davanti a Santa Maria Novella, 2006.» Il cappotto è quello che porti oggi. La persona della foto non sei tu: è tua madre. Nella fodera trovi un disco di bronzo con un giglio e un biglietto di Lucia: «Sono una Custode del Giglio, come Dante volle. Se leggi, tocca a te tenere chiusa la porta».','Continua',()=>{
       if(G.has('accused'))G.say('Rettifica','Scrivi a Vanni che il sospetto messo a verbale su Lucia era sbagliato: la foto la mostra, non la accusa. «Registrata la rettifica, Rinaldi.»','Invia',()=>G.note('retraction'));});});return;
   }
   if(atDoor(G,c)){if(st.solved)G.finish();else G.say('La porta','Prima di uscire ti serve sapere chi c’è in quella fotografia.');return;}
@@ -413,10 +435,13 @@ const USE={
  9(G,st,c){
   const p=PROPS[9];
   if(near(G,c,p.neri,1.8)){
-   G.say('Paolo Neri',st.solved?'«La squadra sta arrivando. Ce la faccio.»':'«Rinaldi? Ha ucciso Giulia e Marco per le loro carte. Io sono vivo perché non ha ancora la mia. La pianta del deposito l’ho strappata in cinque pezzi: la rimetta insieme e troverà il posto che manca.»');return;
+   G.say('Paolo Neri',st.solved?'«La squadra sta arrivando. Ce la faccio.»':'«Rinaldi? È il maestro della Confraternita della Soglia. Ha ucciso Giulia e Marco: le loro carte dicono dove sono le porte. Io sono vivo perché non ha ancora la mia. La pianta del deposito l’ho strappata in cinque pezzi: la rimetta insieme e troverà il posto che manca.»');return;
   }
   if(near(G,c,p.vieri,2)){
-   G.say('Leone Vieri',st.solved?'Si siede e non dice più nulla. Aspetta.':'«Nel 2006 quelle carte mi servivano altrove, poi è arrivato il fuoco. Sua madre voleva parlarne. Ora lo scriverà lei: il deposito era di Lucia. Per questo le ho lasciato la sua foto, e tutte quelle scene.»','Non rispondere');return;
+   G.say('Leone Vieri',st.solved?'Si siede e non dice più nulla. Aspetta.':'«Nel 2006 quelle carte indicavano le porte. Ne aprimmo una, e il fuoco salì da sotto. Sua madre la richiuse: era l’ultima dei Custodi del Giglio, la compagnia di Dante. Lei scriverà che il deposito era di Lucia, e il sigillo me lo porterà: per questo la foto, e le scene dei cerchi.»','Non rispondere');return;
+  }
+  if(st.door&&!st.solved){
+   puzzle(G,{type:'rings',art:'sigillo',title:'Il sigillo di Lucia',text:'Gira i tre anelli finché il giglio torna intero.',state:st.seal},()=>wheelsMatch(st.seal,'000'),()=>{st.door=false;st.solved=true;G.end(verdictKind(G.has,st.proof),['report','transfers','altered'].filter(k=>!G.has(k)).map(k=>NOTES[k]));});return;
   }
   if(near(G,c,p.desk,1.8)&&!st.solved){
    if(st.stage===0){
@@ -447,13 +472,24 @@ function accuse(G){
 export function verdictKind(has,proof){return proof===true&&['report','transfers','altered'].every(has)?'truth':'open';}
 function verdict(G,st){
  const missing=['report','transfers','altered'].filter(k=>!G.has(k)).map(k=>NOTES[k]);
+ // prima di chiudere il caso va chiusa la porta
+ const close=kind=>{
+  st.door=true;
+  G.say('La porta si apre','Vieri posa la mano sul muro dietro la bilancia. La pietra diventa rossa e si spalanca: zoccoli, voci, e dietro, i demoni che salgono. «La Soglia aspetta i suoi demoni da settecento anni, Rinaldi.» Nella tasca del cappotto di tua madre senti il peso di un disco di bronzo.','Usa il sigillo',()=>{
+   puzzle(G,{type:'rings',art:'sigillo',title:'Il sigillo di Lucia',text:'Gira i tre anelli finché il giglio torna intero. Virgilio: «Da dentro. Adesso».',state:st.seal},
+    ()=>wheelsMatch(st.seal,'000'),()=>{st.door=false;st.solved=true;G.end(kind,missing);});
+  });
+ };
  G.ask('Vanni','«Posizione ricevuta, squadra in arrivo. Il dossier lo trasmette così o vuole altre verifiche prima di fare un nome?»',[
-  ['Trasmetto il dossier completo',()=>{st.solved=true;G.end(verdictKind(G.has,st.proof),missing);}],
-  ['Chiedo altre verifiche prima di accusare',()=>{st.solved=true;G.end('open',missing);}]],'Ci penso');
+  ['Trasmetto il dossier completo',()=>close(verdictKind(G.has,st.proof))],
+  ['Chiedo altre verifiche prima di accusare',()=>close('open')]],'Ci penso');
 }
 export function ending(kind,has,missing){
  let text=kind==='truth'?'La squadra raggiunge la sesta stanza. Neri viene portato su. Vieri viene fermato. Segnalazione, registro e verbale mostrano che nel 2006 trasferì i documenti e falsificò gli atti. Bellini e Santi avevano ritrovato quelle prove: li ha uccisi per non farle uscire, ha sequestrato Neri per avere la sua copia e ha messo in scena i cerchi, con la foto al piazzale, per far ricadere tutto su Lucia. Il nome di Lucia torna dov’era: tra chi aveva denunciato. Che l’incendio lo abbia provocato lui, nessuno può dirlo.':
   'La squadra raggiunge la sesta stanza e Neri viene soccorso. Vieri viene fermato per il sequestro, ma senza prove complete non si può dire perché abbia ucciso Bellini e Santi: il fascicolo è ancora aperto.'+(missing.length?' Manca: '+missing.join(' '):' Le verifiche richieste sono in corso.');
+ const pages=Object.keys(PAGES).filter(n=>has('foglio-'+n)).length;
+ text+=' I demoni restano di sotto. Della porta, a verbale, non c’è una riga: la pietra è di nuovo pietra. Da stasera il Custode del Giglio sei tu.';
+ text+=pages===9?' Con i nove fogli sai anche che Dante non aveva inventato nulla, e che a Firenze di porte ne restano altre.':' Hai '+pages+' fogli di Dante su 9: il resto della sua testimonianza è ancora là sotto.';
  if(has('retraction'))text+=' Agli atti resta anche la tua rettifica su Lucia.';
  return {title:kind==='truth'?'La verità agli atti':'Il fascicolo aperto',text};
 }
@@ -461,6 +497,8 @@ export function ending(kind,has,missing){
 export function chapterInteract(G,st){
  const n=chapterAt(G.pos().x);if(!n)return;
  const c=CHAPTERS[n],item=PROPS[n].items.find(([id,x,z])=>!got(st,id)&&near(G,c,[x,z],1.3));
+const page=PAGE_AT[n];
+ if(page&&!G.has('foglio-'+n)&&near(G,c,page,1.2)){G.note('foglio-'+n);st.pageTaken=true;G.chime();G.say('Un foglio antico',PAGES[n]+' La grafia è di sette secoli fa.','Nel taccuino');return;}
  if(item){st.inv.push(item[0]);G.chime();G.say('Raccolto',item[3]+'. '+(PROPS[n].items.length>1?count(st,n)+' di '+PROPS[n].items.length+'.':'Lo metti in tasca.'),'Prendi');return;}
  USE[n](G,st,c);
 }

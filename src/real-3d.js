@@ -138,7 +138,7 @@ function courtInteract(){
  if(near(COURT.scene,2.6)){
   if(s.phase==='done'){say('Giulia Bellini','Hai già comunicato tutto a Vanni. La porta in fondo è aperta.');return;}
   if(s.phase!=='idle')return;
-  say('Il fascicolo sulla sedia','Sotto il telo c’è Giulia Bellini, archivista. Sulla sedia, un fascicolo: «Deposito 2006, movimentazione non autorizzata». In margine qualcuno ha scritto il nome di Lucia Rinaldi: tua madre. Gli zoccoli si avvicinano. Raggiungi la nicchia illuminata e resta lì. Correre fa rumore.','Muoviti',()=>{s.phase='warning';s.t=0;caseNotes.add('bellini');});
+  say('Il fascicolo sulla sedia','Sotto il telo c’è Giulia Bellini, archivista. Sulla sedia, un fascicolo: «Deposito 2006, movimentazione non autorizzata». In margine qualcuno ha scritto il nome di Lucia Rinaldi: tua madre. Gli zoccoli si avvicinano. Raggiungi la nicchia illuminata e resta lì. Correre fa rumore.','Muoviti',()=>{s.phase='warning';s.t=0;caseNotes.add('bellini');caseNotes.add('foglio-1');});
   return;
  }
  say('La corte','Portici, un pozzo asciutto, casse. A destra una nicchia è illuminata: un buon riparo.');
@@ -158,7 +158,7 @@ function archiveInteract(){
  if(atGap&&under.cart===ARCHIVE.correctStop&&!under.taken){
   if(!caseNotes.has('register-2')){say('Faldone 06','Salito sul carrello vedi un faldone rosso, ma non sai che cosa dovrebbe contenere. Controlla prima i registri.');return;}
   under.taken=true;caseNotes.add('neri-page');
-  say('La pagina di Neri','Dentro il 06 c’è una pagina scritta a mano: «Il sei esiste. Lo hanno tolto dalle mappe, non dagli scaffali. Se mi prendono, cercate dove la Berta guarda: Santa Maria Maggiore. P. Neri».','Metti la pagina nel taccuino',()=>say('Collegamento · Vanni','«Ricevuto, Rinaldi. Neri è passato di lì ed era vivo. Torni su: ci vediamo a Santa Maria Maggiore.»','Vai alla scala'));
+  say('La pagina di Neri','Dentro il 06 c’è una pagina scritta a mano: «Il sei esiste. Lo hanno tolto dalle mappe, non dagli scaffali. Se mi prendono, cercate dove la Berta guarda: Santa Maria Maggiore. P. Neri». Con la pagina c’è un foglio antico: «Cancellano le stanze dalle carte, perché nessuno scenda a richiuderle».','Metti tutto nel taccuino',()=>(caseNotes.add('foglio-2'),()=>say('Collegamento · Vanni','«Ricevuto, Rinaldi. Neri è passato di lì ed era vivo. Torni su: ci vediamo a Santa Maria Maggiore.»','Vai alla scala')));
   return;
  }
  if(atCart){
@@ -291,7 +291,7 @@ function underTick(dt,t){
   say('Fiato corto','Gli zoccoli ti passano addosso e tutto si spegne. Riapri gli occhi ai piedi della scala. Torna al fascicolo e poi resta nella nicchia finché il rumore non si allontana.','Riprova');
  }else if(s.phase==='done'&&!caseNotes.has('chapter1')){
   caseNotes.add('chapter1');visited.add('Palazzo Vecchietti');save();
-  say('Silenzio','Gli zoccoli si allontanano. In fondo alla corte una porta si è aperta. Comunichi a Vanni la posizione di Giulia Bellini: «Non tocchi altro, Rinaldi. La squadra cerca l’accesso dall’alto. Vada avanti solo se è sicuro». Virgilio, sottovoce: «Il telo, il cavallo… qualcuno ha messo in scena l’Ira, come nell’Inferno di Dante. Vuole che leggiamo una storia scritta da lui. Guardiamo quello che ha tolto, non quello che mostra».','Alla porta');
+  say('Silenzio','Gli zoccoli si allontanano. In fondo alla corte una porta si è aperta. Comunichi a Vanni la posizione di Giulia Bellini: «Non tocchi altro, Rinaldi. La squadra cerca l’accesso dall’alto. Vada avanti solo se è sicuro». Virgilio, sottovoce: «Il telo l’ha steso un uomo. Il cavallo no. C’è una vecchia storia che non ho mai preso sul serio: la Confraternita della Soglia, che vuole aprire ai demoni, e i Custodi del Giglio, fondati da Dante per fermarla. Accanto al fascicolo c’era un foglio: lo tenga».','Alla porta');
  }
 }
 function inspectVecchietti(){

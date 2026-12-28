@@ -155,3 +155,10 @@ Stile come il resto del gioco. Niente sangue né corpi. Oggetti su bianco pieno,
 84 Arredi (griglia 4x2, 1536x1024, su bianco): leggio da biblioteca; banco di confronto con lampada; porta di legno chiusa; porta aperta sul buio; schedario a cassetti; torcia accesa appoggiata; fotografia in cornice (donna col cappotto, senza volto definito); cartella rossa.
 85 Chiostro (FACCIATE, griglia 2x2, 1024x1024, riquadri pieni): arcata con affresco sbiadito; arcata con Madonna senza volto; corridoio dipinto in prospettiva; muro liscio con colonne.
 86 Sala del ghiaccio (griglia 2x2, 1024x1024): parete di ghiaccio; blocco di ghiaccio con sagoma vuota; grande bilancia di ottone (su bianco); pavimento di ghiaccio (riquadro pieno).
+
+## Lotto 14: la Confraternita della Soglia
+Stile come il resto del gioco. Niente sangue né corpi.
+87 Porta sull'Inferno (un file 1024x1024, riquadro pieno): arco di pietra nera spalancato su una voragine rossa a gironi, vista di fronte.
+88 Confraternita (griglia 4x2, 1536x1024, su bianco): 8 figure incappucciate con mantello scuro e un simbolo a forma di soglia, pose diverse.
+89 Oggetti (griglia 2x2, 1024x1024, su bianco): foglio di pergamena antico; sigillo di bronzo con giglio; stendardo della Confraternita della Soglia (una porta rossa), accanto il giglio dei Custodi; libro chiuso con catena.
+

@@ -8,6 +8,16 @@ Firenze, novembre 2026. Due omicidi collegati a un archivio privato e la scompar
 
 La commissaria Elena Vanni chiama Andrea Rinaldi, consulente investigativo esterno già autorizzato a collaborare sul caso. Andrea è figlio di Lucia Rinaldi, archivista morta nel 2011. Nel 2006 Lucia aveva segnalato una movimentazione irregolare dei documenti prima dell'incendio. La parentela viene dichiarata a Vanni all'inizio e resta agli atti.
 
+## Due fazioni: Custodi del Giglio e Confraternita della Soglia (tutto inventato)
+
+Dante fondò i **Custodi del Giglio** per tenere chiuse le porte. Lucia Rinaldi era l'ultima Custode; dopo il finale lo è Andrea. La Confraternita vuole far entrare i demoni.
+
+Sotto Firenze esistono porte che danno sull'Inferno. Una confraternita, la Soglia, le cerca e le apre da secoli. Dante la combatté: guardò attraverso una porta socchiusa e la Commedia è ciò che vide, scritto come un viaggio perché nessuno gli credesse come testimone. L'esilio fu voluto dalla Confraternita. Il sigillo che richiude le porte passa di custode in custode: l'ultima è stata Lucia Rinaldi, che lo ha lasciato cucito nel cappotto.
+
+Vieri è il maestro attuale. Le carte del deposito indicavano le porte; nel 2006 ne aprì una e l'incendio salì da sotto; Lucia la richiuse. Nel 2026 uccide Bellini e Santi per le loro carte e mette in scena i cerchi per portare Andrea, con il sigillo, davanti all'ultima porta. Il cavallo nero e le ombre non sono trucchi.
+
+Nove fogli attribuiti a Dante, uno per capitolo, raccontano questa storia. Dal III al IX sono facoltativi.
+
 ## Personaggi
 
 - Andrea Rinaldi, 38 anni. Osservatore, pratico, incline a dubitare delle proprie deduzioni. Il giocatore controlla i suoi movimenti e decide quali ipotesi annotare.

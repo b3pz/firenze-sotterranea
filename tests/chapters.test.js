@@ -87,10 +87,16 @@ test('capitolo IX: pianta, bilancia e sigillo; senza prove il caso resta aperto'
  for(const k of ['report','transfers','altered','neri-page'])P.notes.add(k);
  P.take(9,st);P.go(9,PROPS[9].desk,st);solveJigsaw(st.plan,5);P.done();assert.equal(st.stage,1);
  P.go(9,PROPS[9].desk,st);st.pan.push('report','transfers','altered');P.done();assert.equal(st.stage,2);
- P.go(9,PROPS[9].desk,st);dial(st.date,'1211');P.done();P.pick('Trasmetto');assert.equal(P.ended.kind,'truth');
+ P.go(9,PROPS[9].desk,st);dial(st.date,'1211');P.done();P.pick('Trasmetto');assert.ok(st.door&&!P.ended);P.ok();st.seal.forEach((v,i)=>spin(st.seal,i,-v,8));P.done();assert.equal(P.ended.kind,'truth');
  const Q=player(),s2=newRoomState();
- Q.take(9,s2);Q.go(9,PROPS[9].desk,s2);solveJigsaw(s2.plan,5);Q.done();Q.go(9,PROPS[9].desk,s2);Q.pick('Trasmetto');
+ Q.take(9,s2);Q.go(9,PROPS[9].desk,s2);solveJigsaw(s2.plan,5);Q.done();Q.go(9,PROPS[9].desk,s2);Q.pick('Trasmetto');Q.ok();s2.seal.forEach((v,i)=>spin(s2.seal,i,-v,8));Q.done();
  assert.equal(Q.ended.kind,'open');assert.equal(Q.ended.missing.length,3);
  assert.equal(verdictKind(()=>true,false),'open');
  assert.match(ending('truth',k=>k==='retraction',[]).text,/rettifica/);
+});
+test('i fogli di Dante si raccolgono una volta e contano nel finale',()=>{
+ const P=player(),st=newRoomState();
+ for(const n of [3,4,5,6,7,8,9]){const at={3:[5,-6],4:[-3,9],5:[0,-2.5],6:[4.2,12],7:[0,-6],8:[5.5,-6.5],9:[0,-4]}[n];
+  assert.ok(chapterStand(CHAPTERS[n].x+at[0],at[1],{solved:true}),'foglio '+n);P.go(n,at,st);assert.ok(P.notes.has('foglio-'+n),'foglio '+n);}
+ assert.match(ending('truth',k=>k.startsWith('foglio'),[]).text,/nove fogli/);
 });
