@@ -36,3 +36,4 @@ Nessuna.
 - 67_cielo_e_sfondo: salvato 67_cielo_e_sfondo.png, 1536×1024.
 - 21_diavolino: salvato 21_diavolino.png, 1024×1024.
 - 22_colonna_della_giustizia: salvato 22_colonna_della_giustizia.png, 1024×1024.
+- 23_fontana_del_porcellino: salvato 23_fontana_del_porcellino.png, 1024×1024.
