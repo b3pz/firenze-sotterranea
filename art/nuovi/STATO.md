@@ -38,3 +38,4 @@ Nessuna.
 - 22_colonna_della_giustizia: salvato 22_colonna_della_giustizia.png, 1024×1024.
 - 23_fontana_del_porcellino: salvato 23_fontana_del_porcellino.png, 1024×1024.
 - 24_lapide_savonarola: salvato 24_lapide_savonarola.png, 1024×1024.
+- 52 David: generazione bloccata dal filtro immagini in due tentativi. Asset non salvato, da risolvere con una fonte illustrata autorizzata o disegno manuale. Proseguo con gli altri elementi della coda.
