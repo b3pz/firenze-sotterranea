@@ -68,3 +68,4 @@ Nessuna.
 - 63_piccioni: salvato 63_piccioni.png, 1536×1024, otto pose. Alcune ali sfiorano la mezzeria delle celle.
 - 64_banchi_del_mercato: salvato 64_banchi_del_mercato.png, quattro banchi fronte e fianco, 1536×1024.
 - 66_cose_sullarno: salvato 66_cose_sullarno.png, barca di fianco e di fronte, pontile e boa.
+- 51_auto_epoca_rosso: prima variante rosso bordeaux, 8 viste 1536×1024. Alcune sagome sfiorano le mezzerie; verificare i ritagli.
