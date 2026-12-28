@@ -159,3 +159,4 @@ Nessuna.
 - 126_arredo_nitido.png disponibile, 2048×2048, otto oggetti su bianco riallineati in celle 512×1024.
 - 127_foto_lampione.png disponibile, 1536×1024, fotografia illustrata di Andrea di spalle al palazzo.
 - 128_foto_0614.png disponibile, 1536×1024, ritratto di Lucia davanti a Santa Maria Novella.
+- 129_notte_del_2006.png disponibile, 1536×1024, Lucia con il disco nel deposito in fiamme.
