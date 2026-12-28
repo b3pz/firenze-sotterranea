@@ -1,6 +1,6 @@
 // Capitoli III-IX: stanze, enigmi, dialoghi e finali.
 import {traceBeam,newJigsaw,jigsawSolved,wheelsMatch,crafted,aligned} from './mechanics.js';
-import {shelfPanel,vUV,floorTiles,roomTiles,sprite,thing,cartSprite} from './dungeon.js';
+import {cuv,panels,figure,furniture,shelfPanel,vUV,floorTiles,roomTiles,sprite,thing,cartSprite} from './dungeon.js';
 // La logica parla con il gioco solo attraverso G (say, ask, note, has, chime, finish, end).
 
 export const NOTES={
@@ -60,13 +60,17 @@ export const newRoomState=()=>({solved:false,view:[],escape:'idle',threat:0,stam
 const PAPER=[.86,.82,.68],DARK=[.06,.05,.05],WOOD=[.28,.18,.09],STONE=[.46,.41,.33],LAMP=[1,.78,.36],GREEN=[.35,1,.55],IRON=[.20,.22,.22];
 // Stanze con pietra dipinta: [superficie del pavimento, superficie del soffitto].
 const PAINTED={3:[0,3],4:[1,3],5:[0,3],7:[1,3],8:[0,null]};
+// Pareti dipinte delle singole stanze: riquadri nel secondo atlante.
+const CARTE=[1024,1024],COPIE=[1536,1024],CASSETTE=[1024,1536];
+const CHIOSTRO=[[2048,1024],[2560,1536],[2560,1024],[2560,1536]],GHIACCIO=[3072,1024];
+function walls(b,c,side,front){
+ const {x,hx,hz}=c;
+ panels(b,[x+hx-.03,0,hz],[0,0,-2*hz],4.6,side);panels(b,[x-hx+.03,0,-hz],[0,0,2*hz],4.6,side);
+ if(front){panels(b,[x+hx,0,hz-.03],[-2*hx,0,0],4.6,front);panels(b,[x-hx,0,-hz+.03],[2*hx,0,0],4.6,front);}
+}
 function chTable(b,x,z){b.box(x,.45,z,.14,.9,.14,WOOD,16);b.box(x,.93,z,.9,.08,.7,WOOD,16);}
 function chSheet(b,x,z,col=PAPER){b.box(x,.99,z,.5,.04,.38,col);}
 function chLamp(b,x,z,y=2.8,col=LAMP){b.box(x,y,z,.22,.34,.22,col);b.box(x,y+.24,z,.32,.09,.32,DARK);}
-function chFigure(b,x,z,col){
- b.box(x-.13,.42,z,.18,.84,.2,col);b.box(x+.13,.42,z,.18,.84,.2,col);
- b.box(x,1.16,z,.55,.68,.3,col);b.oval(x,1.68,z,.17,.2,.17,col);
-}
 function chShell(b,c){
  const {x,hx,hz,floor,wall}=c;
  b.box(x,-.12,0,hx*2,.24,hz*2,floor,3);
@@ -121,7 +125,11 @@ const BUILD={
   for(let z=-10;z<=8;z+=1.15)for(const s of [-1,1]){
    n=(n*29+11)%101;const h=.4+(n%9)*.22;
    b.box(x+s*(4.45-(n%3)*.08),h/2,z,.8,h,.8,[.78,.74,.62]);
-   for(let y=.12;y<h;y+=.22)b.box(x+s*(4.05-(n%3)*.08),y,z,.03,.02,.8,[.45,.40,.30]);
+   // facce dipinte: le carte sono il centro del riquadro "muro di carta" (82)
+   const half=h/2>0?.4:0,xf=x+s*(4.45-(n%3)*.08)-s*(half+.006),uv=(w)=>cuv(1650+(n%5)*14,1470-Math.round(h*140),w,Math.round(h*140));
+   const za=z-s*half,zb=z+s*half,back=xf+s*2*half;
+   b.picture([xf,h,za],[xf,h,zb],[xf,0,zb],[xf,0,za],uv(150),92);
+   for(const [zz,d] of [[z-half-.006,1],[z+half+.006,-1]]){const x0=d*s>0?xf:back,x1=d*s>0?back:xf;b.picture([x0,h,zz],[x1,h,zz],[x1,0,zz],[x0,0,zz],uv(150),92);}
   }
  },
  5(b,c){
@@ -129,9 +137,6 @@ const BUILD={
   // ponte di pietra sopra il vuoto
   b.box(x,.015,0,3,.03,18,[.52,.45,.34],3);
   for(const s of [-1,1])for(let z=-7;z<=7;z+=3.5){b.box(x+s*1.6,.5,z,.25,1,.25,STONE,3);b.oval(x+s*1.6,1.1,z,.16,.16,.16,STONE,3);}
-  for(const s of [-1,1])for(let z=-8;z<=8;z+=1.3)for(let y=.4;y<3.6;y+=.62){
-   b.box(x+s*5.82,y,z,.14,.54,1.15,IRON);b.box(x+s*5.73,y,z,.05,.06,.22,[.80,.62,.24]);
-  }
   for(const k of ['a','b','c','desk']){const [px,pz]=p[k];chTable(b,x+px,pz);chSheet(b,x+px,pz);}
   b.box(x+p.santi[0],.3,p.santi[1],.6,.6,.45,WOOD,16);b.box(x+p.santi[0],.66,p.santi[1],.26,.12,.34,[.70,.66,.58]);
  },
@@ -161,23 +166,12 @@ const BUILD={
    b.box(x+s*4.2,1.6,z,.36,3.2,.36,[.68,.64,.55],3);b.box(x+s*4.2,3.3,z,.6,.22,.6,STONE,3);
   }
   // la prospettiva dipinta: un corridoio che non c'è
-  for(let i=0;i<5;i++){
-   const w=2.6-i*.42,h=3.3-i*.48,xx=x+6.86-i*.012,tone=[.36-i*.06,.31-i*.05,.24-i*.04];
-   b.box(xx,h/2+i*.22,p.wall[1],.02,h,w,tone);
-  }
-  chTable(b,x+p.catalog[0],p.catalog[1]);chSheet(b,x+p.catalog[0],p.catalog[1]);
+  const [wx,wz]=p.wall,xx=x+wx-.06;
+  b.picture([xx,3.6,wz+1.5],[xx,3.6,wz-1.5],[xx,0,wz-1.5],[xx,0,wz+1.5],cuv(2048,1536,512,512),92);
   b.oval(x+p.torch[0],.03,p.torch[1],.55,.02,.55,[.85,.82,.70]);
  },
  9(b,c){
   const x=c.x,p=PROPS[9];
-  const [sx,sz]=p.scales;
-  b.box(x+sx,1.7,sz+1,.2,3.4,.2,[.62,.50,.22]);b.box(x+sx,3.35,sz+1,3.6,.12,.12,[.62,.50,.22]);
-  for(const s of [-1,1]){
-   b.box(x+sx+s*1.7,2.75,sz+1,.03,1.2,.03,IRON);b.oval(x+sx+s*1.7,2.1,sz+1,.55,.08,.55,[.62,.50,.22]);
-  }
-  for(const s of [-1,1])for(let z=-8;z<=8;z+=4){
-   b.oval(x+s*4.9,1.4,z,.45,1.5,.45,[.72,.84,.92]);b.oval(x+s*4.4,.6,z+.7,.28,.7,.28,[.80,.90,.96]);
-  }
   chTable(b,x+p.desk[0],p.desk[1]);
   for(let i=0;i<3;i++)chSheet(b,x+p.desk[0]-.28+i*.28,p.desk[1]);
   b.box(x+p.neri[0],.3,p.neri[1]+.45,.8,.6,.5,WOOD,16);
@@ -190,6 +184,10 @@ export function buildChapters(b){for(const [n,c] of Object.entries(CHAPTERS)){
   roomTiles(b,c.x,c.hx,c.hz,4.6,2);floorTiles(b,c.x-c.hx,c.x+c.hx,-c.hz,c.hz,.006,art[0]);
   if(art[1]!==null)floorTiles(b,c.x-c.hx,c.x+c.hx,-c.hz,c.hz,4.59,art[1]);
  }
+ if(n==='4')walls(b,c,[CARTE]);
+ if(n==='5')walls(b,c,[CASSETTE]);
+ if(n==='8')walls(b,c,CHIOSTRO,[[2560,1536]]);
+ if(n==='9'){walls(b,c,[GHIACCIO],[GHIACCIO]);for(let zz=-c.hz;zz<c.hz;zz+=4)for(let xx=-c.hx;xx<c.hx;xx+=4)b.picture([c.x+xx,.008,zz],[c.x+xx+4,.008,zz],[c.x+xx+4,.008,zz+4],[c.x+xx,.008,zz+4],cuv(3584,1536,512,512),92);}
  BUILD[n](b,c);
 }}
 
@@ -220,14 +218,16 @@ export function stepChase(st,px,pz,dt,running){
  return st.escape;
 }
 
-function door(b,c,open){
- if(open){b.box(c.x,1.5,c.hz-.02,1.9,3,.05,DARK);b.box(c.x,3.15,c.hz-.1,2.2,.18,.18,GREEN);}
- else{b.box(c.x,1.5,c.hz-.05,1.9,3,.12,WOOD,16);for(const y of [.7,2.3])b.box(c.x,y,c.hz-.14,1.9,.12,.05,IRON);}
+// La porta di ogni stanza (84); nel caveau è la grata di ferro (82).
+function door(b,c,open,grate){
+ const z=c.hz-.07,uv=grate&&!open?cuv(1536,1536,512,512):furniture(open?3:2),w=1.25;
+ b.picture([c.x+w,3.4,z],[c.x-w,3.4,z],[c.x-w,0,z],[c.x+w,0,z],uv,92);
+ if(open)b.box(c.x,3.55,c.hz-.1,2.2,.14,.14,GREEN);
 }
 export function chapterDynamic(b,eye,st,time){
  const n=chapterAt(eye.x);if(!n)return;
  const c=CHAPTERS[n],x=c.x,p=PROPS[n];
- if(n!==9)door(b,c,st.solved);
+ if(n!==9)door(b,c,st.solved,n===5);
  else if(st.door){
   b.box(x,2.3,c.hz-.06,3.4,4.4,.04,[.05,0,0]);
   for(let i=0;i<14;i++){const h=(time*.7+i*.29)%1;b.box(x+((i*7)%13-6)*.24,h*4.2,c.hz-.12,.12,.3*(1-h)+.05,.03,[1,.35*(1-h),.05]);}
@@ -242,6 +242,11 @@ export function chapterDynamic(b,eye,st,time){
   b.oval(x+ix,.03,iz,.42,.015,.42,[.95,.80,.35]);
   b.box(x+ix,y,iz,.34,.06,.26,tone);b.box(x+ix,y+.09,iz,.2,.08,.16,tone);
  }
+ if(n===9){
+  for(const side of [-1,1])for(let z=-8;z<=8;z+=4)figure(b,eye,x+side*4.9,z+.9,2.4,2.6,cuv(3584,1024,512,512));
+  figure(b,eye,x+p.scales[0],p.scales[1]+1,3.6,3.6,cuv(3072,1536,512,512));
+ }
+ if(n===8)figure(b,eye,x+p.catalog[0],p.catalog[1],1.1,1.45,furniture(4));
  if(n===3){
   for(const m of st.mirrors){
    b.box(x+m.x,.42,m.z,.1,.84,.1,[.62,.48,.24]);b.box(x+m.x,.86,m.z,.34,.08,.34,[.62,.48,.24]);
@@ -261,10 +266,7 @@ export function chapterDynamic(b,eye,st,time){
  }else if(n===4){
   const [cx,cz]=p.cart;
   if(!st.solved){
-   for(let i=0;i<40;i++){
-    const px=-4.2+(i%10)*.93,h=.5+((i*7)%11)*.12;
-    b.box(x+px,h/2,6.3+Math.floor(i/10)*.36,.9,h,.34,[.78-(i%3)*.05,.74-(i%3)*.05,.62]);
-   }
+   panels(b,[x-5,0,6.3],[10,0,0],2.5,[COPIE]);
    for(let i=0;i<7;i++){const s=(time*.4+i*.37)%1;b.box(x-3+i,3*(1-s),6.4,.3,.01,.22,PAPER);}
   }
   cartSprite(b,eye,x+cx+(st.solved?3.6:0),cz);
@@ -277,7 +279,7 @@ export function chapterDynamic(b,eye,st,time){
  }else if(n===6){
   if(st.escape==='idle')for(let i=0;i<9;i++){
    const zz=-13+(i*2.9)%13,xx=((i*37)%7-3)*1.2+Math.sin(time*.6+i)*.25;
-   if(Math.abs(xx)>1.2)chFigure(b,x+xx,zz,[.035,.03,.04]);
+   if(Math.abs(xx)>1.2){const k=(i+Math.floor(time*.7+i))%8;figure(b,eye,x+xx,zz,1.4,1.9,cuv((k%4)*384,2048+Math.floor(k/4)*512,384,512));}
   }
   chLamp(b,x,p.light[1],2.4,st.escape==='idle'?[.20,.35,.25]:GREEN);
   if(st.lantern)chLamp(b,x+p.desk[0],p.desk[1],1.25,GREEN);
@@ -302,7 +304,7 @@ export function chapterDynamic(b,eye,st,time){
    b.box(x+wx-.14,1.25,wz,.02,2.5,1.5,[.20,.14,.09]);
    for(const dz of [-.8,.8])b.box(x+wx-.18,1.3,wz+dz,.1,2.6,.12,WOOD,16);
    b.box(x+wx-.18,2.62,wz,.1,.12,1.72,WOOD,16);chLamp(b,x+wx-.3,wz,2.2);
-   b.box(x+wx-.45,.95,wz,.55,.08,1.2,WOOD,16);chSheet(b,x+wx-.45,wz,[.80,.30,.24]);
+   figure(b,eye,x+wx-.45,wz,.8,1.05,furniture(7),.6);
   }
  }
 }
@@ -438,7 +440,7 @@ const USE={
    G.say('Paolo Neri',st.solved?'«La squadra sta arrivando. Ce la faccio.»':'«Rinaldi? È il maestro della Confraternita della Soglia. Ha ucciso Giulia e Marco: le loro carte dicono dove sono le porte. Io sono vivo perché non ha ancora la mia. La pianta del deposito l’ho strappata in cinque pezzi: la rimetta insieme e troverà il posto che manca.»');return;
   }
   if(near(G,c,p.vieri,2)){
-   G.say('Leone Vieri',st.solved?'Si siede e non dice più nulla. Aspetta.':'«Nel 2006 quelle carte indicavano le porte. Ne aprimmo una, e il fuoco salì da sotto. Sua madre la richiuse: era l’ultima dei Custodi del Giglio, la compagnia di Dante. Lei scriverà che il deposito era di Lucia, e il sigillo me lo porterà: per questo la foto, e le scene dei cerchi.»','Non rispondere');return;
+   G.say('Leone Vieri',st.solved?'Si siede e non dice più nulla. Aspetta.':'«Vent’anni fa ci sono riuscito, Rinaldi. L’ho evocato, ed è salito: il fuoco del deposito era il suo. Sua madre e gli altri Custodi del Giglio, la compagnia di Dante, lo ricacciarono giù. I due che chiamate custodi del deposito morirono lì. Lei ne uscì malata, e nel 2011 si è portata il segreto nella tomba. Lei scriverà che il deposito era di Lucia, e il sigillo me lo porterà: per questo la foto, e le scene dei cerchi.»','Non rispondere');return;
   }
   if(st.door&&!st.solved){
    puzzle(G,{type:'rings',art:'sigillo',title:'Il sigillo di Lucia',text:'Gira i tre anelli finché il giglio torna intero.',state:st.seal},()=>wheelsMatch(st.seal,'000'),()=>{st.door=false;st.solved=true;G.end(verdictKind(G.has,st.proof),['report','transfers','altered'].filter(k=>!G.has(k)).map(k=>NOTES[k]));});return;
@@ -488,7 +490,7 @@ export function ending(kind,has,missing){
  let text=kind==='truth'?'La squadra raggiunge la sesta stanza. Neri viene portato su. Vieri viene fermato. Segnalazione, registro e verbale mostrano che nel 2006 trasferì i documenti e falsificò gli atti. Bellini e Santi avevano ritrovato quelle prove: li ha uccisi per non farle uscire, ha sequestrato Neri per avere la sua copia e ha messo in scena i cerchi, con la foto al piazzale, per far ricadere tutto su Lucia. Il nome di Lucia torna dov’era: tra chi aveva denunciato. Che l’incendio lo abbia provocato lui, nessuno può dirlo.':
   'La squadra raggiunge la sesta stanza e Neri viene soccorso. Vieri viene fermato per il sequestro, ma senza prove complete non si può dire perché abbia ucciso Bellini e Santi: il fascicolo è ancora aperto.'+(missing.length?' Manca: '+missing.join(' '):' Le verifiche richieste sono in corso.');
  const pages=Object.keys(PAGES).filter(n=>has('foglio-'+n)).length;
- text+=' I demoni restano di sotto. Della porta, a verbale, non c’è una riga: la pietra è di nuovo pietra. Da stasera il Custode del Giglio sei tu.';
+ text+=' Vent’anni fa Vieri aveva evocato il demonio, e tua madre lo aveva ricacciato insieme a compagni che non tornarono. Si ammalò, e tacque fino alla morte perché tu non dovessi scendere qui. Ci sei sceso lo stesso, facendo il mestiere che hai scelto per somigliarle. I demoni restano di sotto. Della porta, a verbale, non c’è una riga: la pietra è di nuovo pietra. Da stasera il Custode del Giglio sei tu.';
  text+=pages===9?' Con i nove fogli sai anche che Dante non aveva inventato nulla, e che a Firenze di porte ne restano altre.':' Hai '+pages+' fogli di Dante su 9: il resto della sua testimonianza è ancora là sotto.';
  if(has('retraction'))text+=' Agli atti resta anche la tua rettifica su Lucia.';
  return {title:kind==='truth'?'La verità agli atti':'Il fascicolo aperto',text};

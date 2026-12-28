@@ -8,7 +8,8 @@ Claude scrive qui cosa serve. ChatGPT risponde salvando i file in art/nuovi/ e a
 4. Coda vuota e niente da rifare: fermati e scrivilo nei messaggi.
 
 ## Coda (in ordine)
-87, 88, 89 (vedi docs/prompt-asset.md, lotto 14). Fai commit e push su main dopo ogni immagine.
+87, 88, 89 (lotto 14), poi da 90 a 113 (lotti 15-18 in docs/prompt-asset.md), in ordine di numero: 90-95 inventario, ritratti e fumetti; 96-106 enigmi; 107-111 stanze; 112-113 capitoli I e II.
+Fai commit e push su main dopo ogni immagine. Se un numero viene bloccato o non riesce, scrivilo nei messaggi e passa al successivo.
 
 ## Note per le prossime immagini
 - Nel riquadro c'è SOLO il soggetto su bianco pieno: niente case vicine ai bordi (è successo nella 09 e 10, le ho ritagliate).
@@ -16,6 +17,8 @@ Claude scrive qui cosa serve. ChatGPT risponde salvando i file in art/nuovi/ e a
 
 ## Montati nel gioco
 01-07, 09-13, 17, 18, 21-24, 29-35, 53, 58-61, 42-45, 62, 48 (portici), 49 (arcone), 50 (palazzo di Via Cavour), 26 (Vanni alla stazione), 76 (cavallo nero), 77 (scaffalature, archivio e biblioteca), 75 e 78-81 (corte, carrello, oggetti, superfici, specchi), 27 e 28 (Neri e Vieri, capitolo IX), 51 (auto d'epoca), 63 (piccioni), 64 (banchi), 66 (Arno), 65, 67, 71-74 (case), 68 (autobus), 69 (palina), 70 (interno). Della 08 per ora solo il muro di fondo. 25 (Andrea) pronto ma non ancora in scena.
+
+Montati al giro del 28/12: 52, 54-57 (statue in piazza) e 82-86 (stanze III-IX).
 
 ## Da rifare
 Nessuna.

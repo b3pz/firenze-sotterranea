@@ -1,4 +1,4 @@
-import {buildDungeon} from './dungeon.js';
+import {buildDungeon,cuv} from './dungeon.js';
 import {buildChapters} from './chapters.js';
 import {makeStreetNetwork,Traffic,vehiclePosition,signalPhase,sidewalkWalkers} from './urban-mobility.js';
 // Vertex layout: position, normal, color, surface type.
@@ -1228,17 +1228,11 @@ export function cityLifeMesh(time,eye={x:0,z:0},carViews=new Map(),night=false){
   if(!close(p.x,p.z))continue;
   const dx=eye.x-p.x,dz=eye.z-p.z,len=Math.hypot(dx,dz)||1;
   const k=((Math.round(Math.atan2(dx,dz)/(Math.PI/2))%4)+4)%4;
-  const dims=[[2.5,3.2],[5.3,5.3],[6.8,7.0],[3.6,3.6],[4.4,3.6],[2.5,2.5]][p.type];
-  const rx=dz/len,rz=-dx/len,w=dims[0]*.78,h=dims[1];
-  const pt=(u,y)=>[p.x+rx*u,y+.04,p.z+rz*u];
-  let uv,mat;
   if(p.type===5){monument(b,eye,2,p.x,p.z,3.0);continue;}
-  if(p.type===3){uv=cell(k,4,1);mat=57;}
-  else if(p.type===1||p.type===2){
-   const row=p.type===1?2:1;
-   uv=cell(row*4+k,4,3);mat=56;
-  }else{uv=cell(p.type===0?3:p.type,3,2);mat=39;}
-  b.picture(pt(-w/2,h),pt(w/2,h),pt(w/2,0),pt(-w/2,0),uv,mat);
+  // David, Cosimo I, Nettuno, Perseo, Ratto delle Sabine (52, 55, 54, 56, 57): quattro viste in un riquadro 2x2.
+  const [ox,oy]=[[0,0],[1024,0],[2048,0],[3072,0],[0,1024]][p.type],h=[4.6,5.8,6.4,5,5][p.type],cell4=[0,3,2,1][k];
+  const rx=dz/len,rz=-dx/len,at=(u,y)=>[p.x+rx*u,y+.04,p.z+rz*u];
+  b.picture(at(-h/2,h),at(h/2,h),at(h/2,0),at(-h/2,0),cuv(ox+(cell4%2)*512,oy+Math.floor(cell4/2)*512,512,512),92);
  }
  pigeons(b,time,eye);
  cityMonuments(b,eye,close);

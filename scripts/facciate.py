@@ -253,3 +253,33 @@ for i in range(4):
 out=io.BytesIO();vita.save(out,'WEBP',quality=84)
 open('public/facade-sheets/vita.b64','w').write(base64.b64encode(out.getvalue()).decode())
 vita.save('/tmp/fsqa/vita.png')
+
+# cripta.b64 (4096x4096): statue (52, 54-57) e stanze dei capitoli (82-86)
+cripta=Image.new('RGBA',(4096,4096),(0,0,0,0))
+def bordo(p,soglia,passo=5):
+ w,h=p.size
+ clear(p,[(u,v) for u in range(0,w,passo) for v in (0,h-1)]+[(u,v) for v in range(0,h,passo) for u in (0,w-1)],soglia);return p
+for n,(x,y) in zip(('52_david','55_cosimo_primo','54_fontana_del_nettuno','56_perseo','57_ratto_delle_sabine'),((0,0),(1024,0),(2048,0),(3072,0),(0,1024))):
+ im=arte(n).resize((1024,1024),Image.LANCZOS)
+ viste=[]
+ for i in range(4):
+  p=bordo(im.crop(((i%2)*512,(i//2)*512,(i%2+1)*512,(i//2+1)*512)),247);viste.append(p.crop(p.getbbox()))
+ k=min(508/max(p.width for p in viste),508/max(p.height for p in viste))
+ for i,p in enumerate(viste):
+  p=p.resize((round(p.width*k),round(p.height*k)),Image.LANCZOS)
+  cripta.paste(p,(x+(i%2)*512+(512-p.width)//2,y+(i//2)*512+510-p.height))
+for n,x in (('82_carta_e_custodia',1024),('85_chiostro',2048),('86_sala_del_ghiaccio',3072)):
+ im=arte(n).resize((1024,1024),Image.LANCZOS)
+ for i in range(4):
+  p=im.crop(((i%2)*512+2,(i//2)*512+2,(i%2+1)*512-2,(i//2+1)*512-2)).resize((512,512),Image.LANCZOS)
+  if n.startswith('86') and i==2:bordo(p,238)
+  cripta.paste(p,(x+(i%2)*512,1024+(i//2)*512))
+for n,x in (('83_ombre_senza_volto',0),('84_arredi',1536)):
+ im=arte(n).resize((1536,1024),Image.LANCZOS)
+ for i in range(8):
+  p=bordo(im.crop(((i%4)*384,(i//4)*512,(i%4+1)*384,(i//4+1)*512)),240);p=p.crop(p.getbbox())
+  k=min(380/p.width,508/p.height);p=p.resize((round(p.width*k),round(p.height*k)),Image.LANCZOS)
+  cripta.paste(p,(x+(i%4)*384+(384-p.width)//2,2048+(i//4)*512+510-p.height))
+out=io.BytesIO();cripta.save(out,'WEBP',quality=84)
+open('public/facade-sheets/cripta.b64','w').write(base64.b64encode(out.getvalue()).decode())
+cripta.save('/tmp/fsqa/cripta.png')

@@ -14,6 +14,10 @@ Dante fondò i **Custodi del Giglio** per tenere chiuse le porte. Lucia Rinaldi 
 
 Sotto Firenze esistono porte che danno sull'Inferno. Una confraternita, la Soglia, le cerca e le apre da secoli. Dante la combatté: guardò attraverso una porta socchiusa e la Commedia è ciò che vide, scritto come un viaggio perché nessuno gli credesse come testimone. L'esilio fu voluto dalla Confraternita. Il sigillo che richiude le porte passa di custode in custode: l'ultima è stata Lucia Rinaldi, che lo ha lasciato cucito nel cappotto.
 
+### Vent'anni fa (2006)
+
+Vieri riuscì a evocare il demonio. Lo fermarono Lucia e gli altri Custodi: i due «custodi del deposito» morti nell'incendio erano suoi compagni. Lucia ne uscì malata e morì nel 2011 tenendo il segreto. Andrea non ne ha mai saputo nulla: è cresciuto volendo emulare la passione della madre per la storia e le indagini.
+
 Vieri è il maestro attuale. Le carte del deposito indicavano le porte; nel 2006 ne aprì una e l'incendio salì da sotto; Lucia la richiuse. Nel 2026 uccide Bellini e Santi per le loro carte e mette in scena i cerchi per portare Andrea, con il sigillo, davanti all'ultima porta. Il cavallo nero e le ombre non sono trucchi.
 
 Nove fogli attribuiti a Dante, uno per capitolo, raccontano questa storia. Dal III al IX sono facoltativi.

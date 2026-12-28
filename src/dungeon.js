@@ -83,6 +83,22 @@ function court(b,wallMat){
 }
 
 export const vUV=(x,y,w,h)=>[(x+1)/4096,(y+1)/4096,(x+w-1)/4096,(y+h-1)/4096];
+// Secondo atlante (statue e stanze III-IX), materiale 92.
+export const cuv=(x,y,w,h)=>[(x+1)/4096,(y+1)/4096,(x+w-1)/4096,(y+h-1)/4096];
+// Parete a pannelli dipinti: origine in basso a sinistra, lato lungo u, altezza h; l'ultimo pannello si taglia.
+export function panels(b,o,u,h,list,width=h){
+ const len=Math.hypot(...u),at=(s,y)=>[o[0]+u[0]*s/len,o[1]+y,o[2]+u[2]*s/len];
+ for(let s=0,i=0;s<len-.01;s+=width,i++){
+  const s1=Math.min(len,s+width),[x,y]=list[i%list.length];
+  b.picture(at(s,h),at(s1,h),at(s1,0),at(s,0),cuv(x,y,Math.round(512*(s1-s)/width),512),92);
+ }
+}
+export function figure(b,eye,x,z,w,h,uv,y=0){
+ const l=Math.hypot(eye.x-x,eye.z-z)||1,ux=(eye.z-z)/l*w/2,uz=-(eye.x-x)/l*w/2;
+ b.picture([x-ux,y+h,z-uz],[x+ux,y+h,z+uz],[x+ux,y,z+uz],[x-ux,y,z-uz],uv,92);
+}
+// Arredi (84): 0 leggio, 1 banco con lampada, 2 porta chiusa, 3 porta aperta, 4 schedario, 5 torcia, 6 fotografia, 7 cartella rossa.
+export const furniture=i=>cuv(1536+(i%4)*384,2048+Math.floor(i/4)*512,384,512);
 // Superficie dipinta (80) a riquadri di circa due metri: origine, lato lungo u, lato v.
 export function tiled(b,o,u,v,cell,size=2){
  const lu=Math.hypot(...u),lv=Math.hypot(...v),at=(s,t)=>o.map((c,i)=>c+u[i]*s/lu+v[i]*t/lv);

@@ -162,3 +162,38 @@ Stile come il resto del gioco. Niente sangue né corpi.
 88 Confraternita (griglia 4x2, 1536x1024, su bianco): 8 figure incappucciate con mantello scuro e un simbolo a forma di soglia, pose diverse.
 89 Oggetti (griglia 2x2, 1024x1024, su bianco): foglio di pergamena antico; sigillo di bronzo con giglio; stendardo della Confraternita della Soglia (una porta rossa), accanto il giglio dei Custodi; libro chiuso con catena.
 
+
+## Lotti 15-18: niente più oggetti disegnati dal codice
+Obiettivo: tutto ciò che si vede o si tocca è un disegno 2D dentro il mondo 3D. Stile come il resto del gioco, niente sangue né corpi, NIENTE scritte dentro le immagini (i testi li mette il gioco). "Su bianco" = bianco pieno uniforme, soggetto intero, nessuna ombra a terra, nessun soggetto che tocca i bordi della sua casella. Il nome del file è quello scritto, in art/nuovi/.
+
+### Lotto 15: inventario, ritratti, fumetti
+90_icone_oggetti_a.png (griglia 4x4, 1024x1024, su bianco), nell'ordine: vetro di specchio; frammento di carta strappata; manovella di ottone; lanterna smontata; ampolla d'olio; lente di vetro colorato; foglio di carta velina; matita grassa / bastone di legno; striscia di stoffa; scatola di fiammiferi; pezzo di pianta disegnata; foglio di pergamena antico; disco di bronzo con giglio; lanterna accesa; torcia accesa.
+91_icone_prove.png (griglia 4x2, 1536x1024, su bianco): cartella rossa; registro rilegato; fotografia in cornice di donna col cappotto; lettera piegata con sigillo; verbale timbrato; mazzo di ricevute; taccuino di pelle; borsa a tracolla.
+92_ritratti_a.png (griglia 4x2, 1536x1024, su bianco, mezzo busto frontale, stessa scala): Andrea Rinaldi neutro, pensieroso, allarmato, deciso / Elena Vanni neutra, preoccupata, severa, sollevata. Gli stessi volti di 25 e 26.
+93_ritratti_b.png (stesso formato): Paolo Neri stanco, spaventato, sollevato, che spiega / Leone Vieri calmo, sorriso freddo, furioso, sconfitto. Gli stessi volti di 27 e 28.
+94_ritratti_c.png (stesso formato): Virgilio (Davide Serra, storico anziano con auricolare e occhiali) neutro, ironico, serio, preoccupato / Lucia Rinaldi (col cappotto di Andrea) serena, seria; poi un addetto alle pulizie, un commerciante.
+95_fumetto_e_pannelli.png (griglia 2x2, 1024x1024, su bianco): nuvoletta di dialogo in pergamena, rettangolare, angoli decorati, centro liscio, con codina in basso a sinistra; targhetta vuota per il nome; pannello inventario in cuoio con bordo di ottone, centro liscio; casella vuota dell'inventario.
+
+### Lotto 16: enigmi, parti che ruotano (viste di fronte, centrate esattamente nel riquadro)
+96_sigillo_anelli.png (un file 1024x1024, su bianco): disco di bronzo perfettamente circolare visto di fronte, con un grande giglio e tre fasce concentriche ben distinte; il giglio attraversa tutte le fasce. Il gioco lo taglia in anelli e li ruota.
+97_anelli_corridoio.png (stesso formato): disco circolare con un corridoio dipinto in prospettiva, con lanterne; non simmetrico.
+98_ghiere.png (griglia 5x2, 1500x600, su bianco): rullo di ottone di una combinazione con le cifre da 0 a 9 (qui le cifre servono), una per casella, tutte uguali.
+99_manovella.png (griglia 4x2, 1536x1024, su bianco): manovella di ottone vista di fronte, perno al centro della casella, ruotata di 45 gradi ogni volta.
+100_specchio_girevole.png (griglia 4x2, 1536x1024, su bianco): specchio su piedistallo visto ruotando di 45 gradi alla volta (8 viste complete), stessa scala.
+101_bilancia_pezzi.png (griglia 2x2, 1024x1024, su bianco): colonna con base; braccio orizzontale da solo; un piatto con le catene; un plico di documenti da mettere sul piatto.
+102_documento_verbale.png (un file 1536x1024): pagina ingiallita di verbale, con righe di scrittura illeggibile, timbro rosso e firma, riempie tutta l'immagine. Diventa un puzzle 3x2: dettagli diversi in ogni sesto.
+103_pianta_deposito.png (stesso formato): pianta antica di un deposito, SEI stanze in griglia 3x2 con dettagli diversi.
+104_velina_e_copia.png (griglia 2x1, 1536x768): copia di un verbale con un riquadro vuoto al centro per la data; foglio di velina semitrasparente con un riquadro blu uguale.
+105_banco_e_quadranti.png (griglia 2x2, 1024x1024): banco da lavoro di legno visto dall'alto; cassetta di ferro chiusa con quattro finestrelle vuote; la stessa aperta; pannello di legno con quattro fessure.
+106_parti_lanterna_torcia.png (griglia 4x2, 1536x1024, su bianco): corpo di lanterna vuoto; lanterna con olio; lanterna completa accesa; lente verde / bastone; bastone con stoffa; con olio; torcia accesa.
+
+### Lotto 17: arredi e effetti nelle stanze (su bianco, di fronte)
+107_tavoli.png (griglia 2x2, 1024x1024): tavolino con carte; tavolo con tre fogli; tavolo del giudizio con pianta; sgabello con scatola di documenti.
+108_ponte_e_colonne.png (griglia 4x2, 1536x1024): pilastrino di pietra con sfera; colonna del chiostro; lanterna a muro accesa calda; lanterna a muro accesa verde / nicchia-riparo di pietra con luce verde; lanterna spenta; fascio di luce dorata orizzontale; foglio che cade.
+109_segni_a_terra.png (griglia 2x2, 1024x1024, visti DALL'ALTO): pedana girevole di pietra; segno dorato; cerchio verde di riparo; macchia del sigillo rosso.
+110_presenza.png (griglia 4x2, 1536x1024): nube nera di ombre e demoni con due occhi di brace, 8 fotogrammi animati.
+111_soffitti_e_pareti.png (griglia 2x2, 1024x1024, riquadri pieni ripetibili): volta scura in pietra; parete di bozze per la camera della folla; soffitto a cassettoni consumato; pavimento di pietra del chiostro.
+
+### Lotto 18: capitoli I e II
+112_corte_oggetti.png (griglia 2x2, 1024x1024, su bianco): porta ad arco chiusa; porta aperta sulla luce; figura coperta da un telo su una lastra (nessuna parte del corpo visibile); lanterna a muro.
+113_inventari_oggetti.png (griglia 2x2, stesso formato): sportello d'archivio di metallo; lampada al neon da soffitto; scalini di pietra; faldone sporgente con etichetta vuota.
