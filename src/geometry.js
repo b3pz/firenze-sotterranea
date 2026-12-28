@@ -382,7 +382,7 @@ export const cityStreets=[
  road('Via degli Strozzi',10,vec,rep),
  road('Via de’ Panzani',10,P(43.7732,11.2527),P(43.77315,11.2544)),
  road('Via de’ Cerretani',10,P(43.77315,11.2544),bapt),
- road('Piazza del Duomo',25,bapt,duomo),
+ road('Piazza del Duomo',10,bapt,{x:duomo.x-24,z:bapt.z},{x:duomo.x-24,z:duomo.z}),
  road('Via Roma',10,bapt,roma,rep),
  road('Via Calzaiuoli',8,roma,P(43.77065,11.2552),sign),
  road('Via dei Pecori',8,rep,roma),
@@ -443,7 +443,7 @@ const segDist=(x,z,a,b)=>{
 const lineDist=(x,z,pts)=>Math.min(...pts.slice(1).map((b,i)=>segDist(x,z,pts[i],b)));
 const near=(x,z,p,pad=0)=>Math.abs(x-p.x)<p.w/2+pad&&Math.abs(z-p.z)<p.d/2+pad;
 const bridge=cityPlaces.find(p=>p.kind==='bridge');
-const roadBounds=cityStreets.map(r=>({...r,minX:Math.min(...r.points.map(p=>p.x))-r.width/2-5,maxX:Math.max(...r.points.map(p=>p.x))+r.width/2+5,minZ:Math.min(...r.points.map(p=>p.z))-r.width/2-5,maxZ:Math.max(...r.points.map(p=>p.z))+r.width/2+5}));
+const roadBounds=cityStreets.map(r=>({...r,minX:Math.min(...r.points.map(p=>p.x))-r.width/2-7,maxX:Math.max(...r.points.map(p=>p.x))+r.width/2+7,minZ:Math.min(...r.points.map(p=>p.z))-r.width/2-7,maxZ:Math.max(...r.points.map(p=>p.z))+r.width/2+7}));
 const onRoad=(x,z,r,pad=0)=>lineDist(x,z,r.points)<=r.width/2+pad;
 // Segment against an expanded rectangle, used to keep facades clear of roads.
 function roadHitsBox(x,z,w,d,r){
@@ -550,7 +550,7 @@ function addFront(x,z,ux,uz,w,d,seed,ownRoad=null){
  const vx=uz,vz=-ux;
  const corners=[[-1,-1],[-1,1],[1,-1],[1,1]].map(([a,b])=>
   ({x:x+ux*a*w/2+vx*b*d/2,z:z+uz*a*w/2+vz*b*d/2}));
- if(z<122||z>1040||lineDist(x,z,river.points)<river.width/2+Math.hypot(w,d)/2+3)return;
+ if(z<122||z>1040||corners.concat([{x,z}]).some(q=>lineDist(q.x,q.z,river.points)<river.width/2+1.5))return;
  if([...cityPlaces.filter(q=>q.kind!=='square'),...cityExtras].some(q=>frontageOverlaps(x,z,ux,uz,w,d,q,1)))return;
  if(urbanPlazas.some(pl=>inPlaza(x,z,pl)||corners.some(q=>inPlaza(q.x,q.z,pl))))return;
  if(cityStreets.some(r=>r!==ownRoad&&corners.concat([{x,z}]).some(q=>onRoad(q.x,q.z,r,2.1))))return;
@@ -662,7 +662,7 @@ export function cityStand(x,z){
  }))return false;
  // Keep exploration within the connected streets, squares and their sidewalks.
  return urbanPlazas.some(pl=>inPlaza(x,z,pl))||
-  roadBounds.some(r=>x>=r.minX-4&&x<=r.maxX+4&&z>=r.minZ-4&&z<=r.maxZ+4&&onRoad(x,z,r,3.5))||
+  roadBounds.some(r=>x>=r.minX-4&&x<=r.maxX+4&&z>=r.minZ-4&&z<=r.maxZ+4&&onRoad(x,z,r,6.2))||
   cityPlaces.some(p=>near(x,z,p,p.kind==='square'?5:4))||onBridge;
 }
 // A spawn must have room to move in every direction, including diagonals.
@@ -748,6 +748,15 @@ function roof(b,x,y,z,w,d,rise,col=[.38,.22,.15]){
  b.quad([x,y+rise,f],[x,y+rise,g],[c,y,g],[c,y,f],col,24);
  b.quad([a,y,f],[x,y+rise,f],[c,y,f],[c,y,f],col);
  b.quad([a,y,g],[x,y+rise,g],[c,y,g],[c,y,g],col);
+}
+function houseRoof(b,x,y,z,w,d,rise){
+ const a=x-w/2,c=x+w/2,f=z-d/2,g=z+d/2, inset=Math.min(w,d)*.23;
+ const l=a+inset,r=c-inset,clay=[.43,.25,.16];
+ b.quad([a,y,f],[c,y,f],[r,y+rise,z],[l,y+rise,z],clay,24);
+ b.quad([c,y,g],[a,y,g],[l,y+rise,z],[r,y+rise,z],clay,24);
+ b.quad([a,y,g],[a,y,f],[l,y+rise,z],[l,y+rise,z],clay,24);
+ b.quad([c,y,f],[c,y,g],[r,y+rise,z],[r,y+rise,z],clay,24);
+ b.box(x,y-.07,z,w,.16,d,[.38,.29,.21],16);
 }
 function streetLamp(b,x,z){
  spriteFace(b,x,0,z,1.4,4,cell(0,3,3),21);
@@ -902,7 +911,7 @@ function cityBoundaries(b){
   for(let t=4;t<len-3;t+=7)for(const side of [-1,1]){
    const off=r.width/2+25.8,x=a.x+tx*t+nx*side*off,z=a.z+tz*t+nz*side*off;
    if(z<120||z>1050||x< -150||x>1050)continue;
-   if(lineDist(x,z,river.points)<river.width/2+5)continue;
+   if(lineDist(x,z,river.points)<river.width/2+7)continue;
    if(cityStand(x,z)||cityStand(x+tx*3,z+tz*3)||cityStand(x-tx*3,z-tz*3))continue;
    if(cityBlocks.some(q=>near(x,z,q,4))||cityPlaces.some(q=>near(x,z,q,4)))continue;
    if(placed.some(q=>Math.hypot(x-q.x,z-q.z)<5))continue;
@@ -1219,7 +1228,7 @@ function continuousFronts(b){
  for(const q of streetFronts){
   const m=new Mesh();
   facadeBox(m,0,0,q.w,q.h,q.d,0,0,'house');
-  roof(m,0,q.h+.14,0,q.w+.16,q.d+.35,1.15);
+  houseRoof(m,0,q.h+.14,0,q.w+.34,q.d+.45,.85);
   m.box(q.w*.27,q.h+1.35,0,.53,1.5,.53,stone,3);
   // A shop opening and stone threshold face the street.
   const zz=q.d/2+.035;
@@ -1300,7 +1309,7 @@ function buildCity(b,only=null){
  const roads=[];
  for(const r of cityStreets)for(let i=1;i<r.points.length;i++){
   const a=r.points[i-1],c=r.points[i],poly=rectangle(a,c,r.width/2,.35);
-  roads.push({r,a,c,poly,box:bounds(poly),wide:rectangle(a,c,r.width/2+2,.35)});
+  roads.push({r,a,c,poly,box:bounds(poly),wide:rectangle(a,c,r.width/2+6.2,.35)});
  }
  const plazas=urbanPlazas.map(p=>({poly:ccw(p.points),box:bounds(p.points)}));
  function drawCut(poly,cut,y,col,mat){
@@ -1528,13 +1537,14 @@ function buildCity(b,only=null){
     b.box(tx+u,h+1,tz+side*tw/2,1.1,2,1.1,stone,3);
     b.box(tx+side*tw/2,h+1,tz+u,1.1,2,1.1,stone,3);
    }
-  }else roof(b,x,h+.3,z,w+.5,d+.5,kind==='house'?2:3);
+  }else if(kind==='house')houseRoof(b,x,h+.3,z,w+.5,d+.5,1.15);
+  else roof(b,x,h+.3,z,w+.5,d+.5,3);
   if(kind==='house'){
    // Street-level shopfronts are painted onto the actual wall, on both sides.
    if(!p.infill && z<430 && x<390 && Math.abs(Math.sin(x*3+z))>.35){
     for(const side of [-1,1]){
      const xx=x+side*(w/2+.025),lo=z-d*.42,hi=z+d*.42;
-     const uv=[.01,.01,.99,.99];
+     const col=Math.abs(Math.floor(x+z))%3,uv=[col/3+.008,.01,(col+1)/3-.008,.99];
      b.picture([xx,3.45,lo],[xx,3.45,hi],[xx,.22,hi],[xx,.22,lo],uv,38);
      b.box(xx,3.55,z,.28,.18,d*.88,trim);
      if(Math.sin(x+z)>.25){
