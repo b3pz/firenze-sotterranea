@@ -1044,7 +1044,7 @@ export function facadeBox(b,x,z,w,h,d,index=0,y=0,style=index===3?'church':'pala
 // Facciate dipinte in art/nuovi: quattro lati per edificio nell'atlante 4x4.
 export const hero={'San Lorenzo':0,'Santa Maria Maggiore':1,'Battistero di San Giovanni':2,'Palazzo Strozzi':3,
  'Ospedale degli Innocenti':4,'Palazzo Pucci · finestra murata':5,'Palazzo Vecchietti':6,'Loggia della Signoria':7,
- 'Bottega A':8,'Bottega B':9,'Casa fiorentina':10};
+ 'Bottega A':8,'Bottega B':9,'Casa fiorentina':10,'Casa rossa':13};
 const face=(f,top=0)=>[(f%2)/2+.002,Math.floor(f/2)/2+.002+top*.5,(f%2)/2+.498,Math.floor(f/2)/2+.498];
 // gable: quota (0..1) della gronda misurata dall'alto del disegno; il frontone resta sagomato.
 export function heroBox(b,x,z,w,h,d,slot,gable=0,flip=false){
@@ -1748,14 +1748,42 @@ function continuousFronts(b){
   m.box(q.w*.27,q.h+1.35,0,.53,1.5,.53,stone,3);
   // A shop opening and stone threshold face the street.
   const zz=q.d/2+.035;
-  if(!q.back&&(q.seed%3===0||q.seed%5===0))shopDetails(m,q,zz);
-  else{
+  const shop=!q.back&&(q.seed%3===0||q.seed%5===0);
+  const painted=!shop&&q.seed%3===1;
+  if(shop)shopDetails(m,q,zz);
+  else if(painted){
+   const w=q.w/2,mat=70+hero[q.seed%2?'Casa fiorentina':'Casa rossa'];
+   m.picture([-w,q.h,zz],[w,q.h,zz],[w,0,zz],[-w,0,zz],[.002,.002,.498,.498],mat);
+  }else{
    m.box(0,1.35,zz,1.48,2.7,.12,[.30,.23,.15],16);
    m.box(0,2.76,zz+.03,1.82,.22,.20,stone,3);
    for(const dx of [-.81,.81])m.box(dx,1.35,zz,.14,2.7,.19,stone,3);
    m.box(.45,1.16,zz+.10,.07,.17,.08,gold);
   }
   m.box(0,.12,zz,q.w*.9,.20,.38,stone,3);
+  // Vita alle finestre: lanterne, panni stesi e qualche bandiera.
+  if(q.seed%2===0){
+   const x=-q.w*.42,iron=[.14,.15,.14];
+   m.box(x,3.25,zz+.22,.05,.05,.42,iron);
+   m.box(x,2.98,zz+.40,.20,.36,.20,[.95,.74,.38],5);
+   m.box(x,3.19,zz+.40,.28,.07,.28,iron);
+  }
+  if(q.seed%7===2&&q.h>7){
+   m.box(0,5.25,zz+.30,q.w*.62,.02,.02,[.30,.26,.20]);
+   const cloth=[[.86,.83,.74],[.55,.22,.18],[.30,.42,.55],[.82,.66,.34]];
+   for(let k=0;k<4;k++){
+    const x=-q.w*.24+k*q.w*.16,w=.36+(k%2)*.16,drop=.55+((q.seed+k)%3)*.14;
+    m.quad([x-w/2,5.24,zz+.30],[x+w/2,5.24,zz+.30],[x+w/2,5.24-drop,zz+.34],[x-w/2,5.24-drop,zz+.34],cloth[(q.seed+k)%4]);
+   }
+  }else if(q.seed%11===4){
+   const red=[.66,.12,.10],white=[.90,.88,.80];
+   m.box(q.w*.30,4.9,zz+.45,.05,.05,.95,[.30,.24,.16]);
+   m.quad([q.w*.30,4.86,zz+.12],[q.w*.30,4.86,zz+.86],[q.w*.30,3.66,zz+.86],[q.w*.30,3.66,zz+.12],white);
+   for(const side of [-.012,.012]){
+    const x=q.w*.30+side;
+    m.quad([x,4.62,zz+.49],[x,4.26,zz+.66],[x,3.90,zz+.49],[x,4.26,zz+.32],red);
+   }
+  }
   for(let i=0;i<m.v.length;i+=10){
    const x=m.v[i],z=m.v[i+2],nx=m.v[i+3],nz=m.v[i+5];
    b.v.push(q.x+q.ux*x+q.uz*z,m.v[i+1],q.z+q.uz*x-q.ux*z,
@@ -2102,7 +2130,7 @@ function buildCity(b,only=null){
   }
   const isVecchio=p.name==='Palazzo Vecchio';
   const baseH=isVecchio?h*.42:h;
-  if(kind==='house'&&Math.floor(Math.abs(x*7+z*3))%3===0)heroBox(b,x,z,w,h,d,hero['Casa fiorentina']);
+  if(kind==='house'&&Math.floor(Math.abs(x*7+z*3))%3===0)heroBox(b,x,z,w,h,d,hero[Math.floor(Math.abs(x+z*5))%2?'Casa fiorentina':'Casa rossa']);
   else facadeBox(b,x,z,w,baseH,d,1+districtIndex(x,z)+(Math.floor(Math.abs(x+z))%3)*4,0,isVecchio?'vecchio':kind==='house'?'house':kind==='palace'||kind==='tower'||p.name==='Santa Maria Maggiore'?'palace':'church');
   b.box(x,baseH,z,w+.7,.5,d+.7,stone);
   if(kind==='tower'){

@@ -124,6 +124,12 @@ Sagome 2D viste di fronte, sfondo trasparente, dipinte nello stesso stile.
 69 Palina della fermata con pensilina piccola e panchina (OGGETTO 4 VISTE), disco arancione senza scritte.
 70 Interno dell'autobus visto dal sedile (un file 1536x1024): finestrino grande VUOTO (trasparente o bianco pieno), sedili, maniglie.
 
+## Lotto 12: la città deve sembrare una città (EDIFICIO 4 LATI, stesso formato della casa fiorentina)
+71 Casa fiorentina C: intonaco crema, piano terra con bottega del fornaio (senza scritte), balconcino con vasi.
+72 Casa fiorentina D: palazzetto in pietra grigia a tre piani, portone ad arco, inferriate.
+73 Casa fiorentina E: intonaco verde salvia o rosa antico, stretta, panni stesi a una finestra.
+74 Casa-torre medievale in pietra, alta e stretta, finestre piccole.
+
 ## Come lavorare
 
 **Prima di ogni immagine** rileggi dal repository questo file e `art/nuovi/STATO.md`: possono essere cambiati. STATO.md dice cosa fare adesso e cosa rifare.

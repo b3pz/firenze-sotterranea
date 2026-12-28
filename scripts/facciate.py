@@ -54,6 +54,8 @@ def views(name):
 for slot,name in ((11,'68_autobus.png'),(12,'69_palina.png')):
  for f,p in enumerate(views(name)):
   atlas.paste(p.resize((512,512),Image.LANCZOS),((slot%4)*1024+(f%2)*512,(slot//4)*1024+(f//2)*512))
+for f,p in enumerate(views('12_casa_fiorentina_b.png')):
+ atlas.paste(p.resize((512,512),Image.LANCZOS),(1*1024+(f%2)*512,3*1024+(f//2)*512))
 # interno dell'autobus: il finestrino bianco diventa un buco
 inside=Image.open('art/nuovi/70_finestrino.png').convert('RGBA')
 ImageDraw.floodfill(inside,(inside.width//2,inside.height//4),(0,0,0,0),thresh=40)

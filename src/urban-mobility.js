@@ -96,7 +96,7 @@ export class Traffic {
 export function sidewalkWalkers(network,time,eye,stand){
  const out=[];
  for(const [i,s] of network.segments.entries()){
-  const count=Math.max(1,Math.floor(s.len/23));
+  const count=Math.max(1,Math.floor(s.len/14));
   for(let k=0;k<count;k++){
    const side=k%2?1:-1,span=Math.max(1,s.len-5);
    const t=(time*(.72+(i%4)*.07)+i*7.31+k*13.7)%(span*2);
