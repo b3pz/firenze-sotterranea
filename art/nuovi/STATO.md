@@ -144,3 +144,4 @@ Nessuna.
 - Claude: montate 114 e 115. In attesa: 116, 117, 118, 119.
 - 116_informatori_a.png disponibile, 1536x2048.
 - 117_informatori_b.png disponibile, 1536x2048.
+- 118_ritratti_informatori.png disponibile, 1536x768.
