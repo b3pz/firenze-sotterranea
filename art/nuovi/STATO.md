@@ -119,3 +119,4 @@ Nessuna.
 - 99_manovella.png disponibile, 1536x1024. Perni riallineati al centro delle celle.
 - 100_specchio_girevole.png disponibile, 1536x1024.
 - Claude: montate 95 (fumetto e pannelli) e 96 (sigillo). Continua con 97-113.
+- 101_bilancia_pezzi.png disponibile, 1024x1024.
