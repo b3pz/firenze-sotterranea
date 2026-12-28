@@ -14,11 +14,11 @@ export const NOTES={
  'mirror':'Sotto Santa Maria Maggiore: uno specchio inverte il lato. Non tutto ciò che somiglia è un riflesso.',
  'revisions':'Il verbale ha tre revisioni originali: 2002, 2004, 2006. Le altre sono copie.',
  'receipt':'Ricevuta A e registro del deposito B coincidono sul numero 14. La firma è di Leone Vieri.',
- 'santi':'Marco Santi, archivista: aveva con sé il registro dei trasferimenti.',
+ 'santi':'Marco Santi, archivista, seconda vittima: la regola della sua cassetta l’ha lasciata a una vicina, in Piazzetta del Giglio.',
  'transfers':'Registro originale dei trasferimenti (deposito B, 2006).',
  'sequence':'12 novembre 2006: ingresso 16:10, trasferimento 16:25, allarme 16:40. L’incendio seguì il trasferimento.',
  'altered':'Verbale, copia B: data spostata al 14. L’originale dice 12 novembre 2006.',
- 'report':'Segnalazione di Lucia Rinaldi: denunciava il trasferimento prima dell’incendio.',
+ 'report':'Segnalazione di Lucia Rinaldi: denunciava il trasferimento prima dell’incendio. In fondo: «allego fotografia, catalogo n. 0614».',
  'photo-lucia':'Catalogo 0614: nella foto col cappotto c’è Lucia, nel 2006. Non sei tu.',
  'accused':'Hai messo a verbale un sospetto su Lucia.',
  'retraction':'Rettifica: l’accusa a Lucia è ritirata.',
@@ -35,7 +35,7 @@ export const PAGES={
  6:'«Quando una porta è aperta, ciò che sta sotto ripete i gesti di sopra: ombre, voci, bestie.»',
  7:'«Diranno che inventai. Lasciate che lo dicano: chi crede a un poema non cerca la porta.»',
  8:'«Fondai i Custodi del Giglio. Il sigillo passa di madre in figlio, a chi sa tacere e scendere.»',
- 9:'«L’ultima porta si chiude solo da dentro, con il sigillo girato tre volte.»'
+ 9:'«L’ultima porta si chiude solo da dentro: si girino i tre cerchi del sigillo finché il giglio torni intero.»'
 };
 for(const [n,t] of Object.entries(PAGES))NOTES['foglio-'+n]='Foglio di Dante '+n+': '+t;
 const PAGE_AT={3:[5,-6],4:[-3,9],5:[0,-2.5],6:[4.2,12],7:[0,-6],8:[5.5,-6.5],9:[0,-4]};
@@ -228,7 +228,6 @@ export function stepChase(st,px,pz,dt,running){
 function door(b,c,open,grate){
  const z=c.hz-.07,uv=grate&&!open?cuv(1536,1536,512,512):furniture(open?3:2),w=1.25;
  b.picture([c.x+w,3.4,z],[c.x-w,3.4,z],[c.x-w,0,z],[c.x+w,0,z],uv,92);
- if(open)b.box(c.x,3.55,c.hz-.1,2.2,.14,.14,GREEN);
  // alle spalle, la porta della scala da cui sei sceso
  const e=-c.hz+.07;
  b.picture([c.x-w,3.4,e],[c.x+w,3.4,e],[c.x+w,0,e],[c.x-w,0,e],furniture(3),92);
@@ -372,7 +371,7 @@ const USE={
   if(near(G,c,p.c)){G.say('Fascicolo C','Ingresso n. 14 · anno 2009. Forniture per le pulizie.');return;}
   if(near(G,c,p.santi)){
    G.note('santi');if(!got(st,'manovella'))st.inv.push('manovella');
-   G.say('Marco Santi','Il tesserino di Marco Santi, la seconda vittima. Sul retro: «Cassetta in fondo. La regola l’ho lasciata alla mia vicina, in Piazzetta del Giglio». Accanto c’è una manovella: la prendi.');return;
+   G.say('Marco Santi','Il tesserino di Marco Santi, la seconda vittima. Sul retro: «Cassetta in fondo. La regola l’ho lasciata alla mia vicina, in Piazzetta del Giglio». È sporco di sangue. Accanto c’è una manovella: la prendi.');return;
   }
   if(near(G,c,p.desk,1.8)&&!st.solved){
    if(!st.crank){

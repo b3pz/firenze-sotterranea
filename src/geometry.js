@@ -493,6 +493,8 @@ const smn=P(43.7740,11.2496), scala=P(43.77425,11.2505),
 export const santaBridge={...P(43.76901,11.25033),w:56,d:7};
 const road=(name,width,...points)=>({name,width:width*cityScale,points});
 export const cityStreets=[
+ // senza questo vicolo Badia e Bargello restavano chiusi fra gli isolati
+ road('Via Dante Alighieri',6,{x:319,z:483},{x:319,z:494}),
  road('Piazza della Stazione',15,station,{x:0,z:122},P(43.7750,11.2489),smn),
  {name:'Via di raccordo della Stazione',width:5.2,points:[{x:0,z:114},{x:26,z:114},{x:31,z:128}]},
  road('Piazza Santa Maria Novella',20,smn,P(43.7735,11.2500),scala),
@@ -615,7 +617,7 @@ function routeStreetAroundLandmarks(r){
 for(const road of cityStreets)routeStreetAroundLandmarks(road);
 // Shared street classifications and plaza outlines for rendering, movement and map.
 const trafficNames=new Set(['Via della Scala','Via dei Banchi','Via de’ Panzani','Via de’ Cerretani','Via de’ Tornabuoni','Via della Vigna Nuova',
- 'Lungarno degli Acciaiuoli','Lungarno degli Archibusieri','Via Cavour','Via del Proconsolo','Via dell’Oriuolo','Via Ghibellina','Lungarno Corsini','Lungarno delle Grazie','Via Verdi','Via degli Alfani','Via de’ Guicciardini','Via Maggio']);
+ 'Lungarno degli Acciaiuoli','Lungarno degli Archibusieri','Via Cavour','Via del Proconsolo','Via dell’Oriuolo','Via Ghibellina','Via Dante Alighieri','Lungarno Corsini','Lungarno delle Grazie','Via Verdi','Via degli Alfani','Via de’ Guicciardini','Via Maggio']);
 export const roadMode=r=>trafficNames.has(r.name)?'traffic':'pedestrian';
 function outline(x,z,w,d){
  const a=w/2,b=d/2,k=Math.min(3,a*.20,b*.20);

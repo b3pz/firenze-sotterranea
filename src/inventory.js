@@ -20,7 +20,7 @@ export function inventory(chapter,room,items,notes,has){
  }
  if(room.lantern)list.push({key:'lanterna-accesa',icon:'lanternaAccesa',name:'La lanterna accesa',info:'Corpo, olio e vetro: ora fa luce.',color:[.9,.7,.3]});
  if(room.torch)list.push({key:'torcia',icon:'torcia',name:'La torcia',info:'Di taglio mostra i bordi che l’occhio non vede.',color:[.9,.5,.2]});
- if(room.door)list.push({key:'sigillo',icon:'sigillo',name:'Il sigillo di Lucia',info:'Un disco di bronzo col giglio, cucito nel cappotto. Richiude le porte.',color:[.7,.5,.2]});
+ if(room.door||has('photo-lucia'))list.push({key:'sigillo',icon:'sigillo',name:'Il sigillo di Lucia',info:'Un disco di bronzo col giglio, cucito nel cappotto. Richiude le porte.',color:[.7,.5,.2]});
  for(const [id,icon,name] of EVIDENCE)if(has(id))list.push({key:id,icon,name,info:notes[id],color:[.7,.3,.2]});
  for(let n=1;n<=9;n++)if(has('foglio-'+n))list.push({key:'foglio-'+n,icon:'pergamena',name:'Foglio di Dante '+n,info:notes['foglio-'+n],color:[.90,.80,.55]});
  return list;

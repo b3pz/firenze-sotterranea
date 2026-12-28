@@ -67,6 +67,7 @@ function illustrate(id){
 function dialog(t,b,label,fn){
  paused=true;keys.clear();document.querySelector('#caseChoices')?.remove();
  $('#modal small').textContent=underground(p.x)?'CAPITOLO '+romanHere():stage<3?'CAPITOLO ZERO':caseNotes.has('chapter9')?'EPILOGO':'CAPITOLO '+roman(nextChapter());
+ const over=/^Fine del capitolo (\S+)$/.exec(t);if(over)$('#modal small').textContent='CAPITOLO '+over[1];
  $('#title').textContent=t;$('#body').textContent=b;
  portrait(speaker(t,b));
  illustrate(nextScene);nextScene=null;
@@ -194,7 +195,7 @@ function archiveInteract(){
  if(atGap&&under.cart===ARCHIVE.correctStop&&!under.taken){
   if(!caseNotes.has('register-2')){say('Faldone 06','Salito sul carrello vedi un faldone rosso, ma non sai che cosa dovrebbe contenere. Controlla prima i registri.');return;}
   under.taken=true;caseNotes.add('neri-page');
-  say('La pagina di Neri','Dentro il 06 c’è una pagina scritta a mano: «Il sei esiste. Lo hanno tolto dalle mappe, non dagli scaffali. Se mi prendono, cercate dove la Berta guarda: Santa Maria Maggiore. P. Neri». Con la pagina c’è un foglio antico: «Cancellano le stanze dalle carte, perché nessuno scenda a richiuderle».','Metti tutto nel taccuino',()=>(caseNotes.add('foglio-2'),()=>say('Collegamento · Vanni','«Ricevuto, Rinaldi. Neri è passato di lì ed era vivo. Torni su: ci vediamo a Santa Maria Maggiore.»','Vai alla scala')));
+  say('La pagina di Neri','Dentro il 06 c’è una pagina scritta a mano: «Il sei esiste. Lo hanno tolto dalle mappe, non dagli scaffali. Se mi prendono, cercate dove la Berta guarda: Santa Maria Maggiore. P. Neri». Con la pagina c’è un foglio antico: «Cancellano le stanze dalle carte, perché nessuno scenda a richiuderle».','Metti tutto nel taccuino',()=>(caseNotes.add('foglio-2'),()=>say('Collegamento · Vanni','«Ricevuto, Rinaldi. Neri è passato di lì ed era vivo. Torni su: la aspetto in Piazza della Repubblica, a due passi da Santa Maria Maggiore.»','Vai alla scala')));
   return;
  }
  if(atCart){
@@ -208,7 +209,7 @@ function archiveInteract(){
  if(near(ARCHIVE.exit,1.8)){
   if(!under.taken){say('La scala','Risalire adesso significa lasciare qui quello che Neri voleva far trovare.');return;}
   caseNotes.add('chapter2');surface();under=newUnder();save();
-  say('Fine del capitolo II','Sei di nuovo in strada. La pagina di Neri porta a Santa Maria Maggiore.');return;
+  say('Fine del capitolo II','Sei di nuovo in strada. La pagina di Neri porta a Santa Maria Maggiore: prima passa da Vanni, lì vicino in Piazza della Repubblica.');return;
  }
  if(atGap){say('Uno spazio vuoto','Tra il faldone 05 e il 07 c’è un vuoto, troppo in alto per vedere che cosa c’è in fondo.');return;}
  say('Faldoni','Ricevute, bollette, contratti di affitto di un altro secolo. Li rimetti a posto.');
@@ -376,7 +377,7 @@ function inspectVecchietti(){
   const button=document.createElement('button');button.textContent=label;button.style.margin='4px';
   button.onclick=()=>{
    if(correct){
-    caseNotes.add('devil-match');
+    caseNotes.add('devil-match');save();
     dialog('Riscontro confermato','Il Diavolino coincide con la stampa. Vanni riceve il riscontro. Nella vetrina accanto, per un istante, vedi il riflesso di una scala che alle tue spalle non c’è. Sul marciapiede ci sono due segni di gesso.','Cerca i segni');
    }else $('#body').textContent='Il dettaglio non coincide. Osserva le corna e la postura della figura e riprova.';
   };box.append(button);
@@ -394,7 +395,7 @@ function cityTarget(){
  const open=openStep();
  if(open)return stepTarget(open);
  const story=caseNotes.has('chapter2')?entryName(nextChapter()):'Palazzo Vecchietti';
- const next=cityPlaces.find(q=>q.name===story&&(caseNotes.has('chapter2')||!visited.has(q.name)));
+ const next=cityPlaces.find(q=>q.name===story&&(caseNotes.has('chapter2')||story==='Palazzo Vecchietti'||!visited.has(q.name)));
  if(next)return next;
  return cityPlaces.find(q=>!q.closed&&!visited.has(q.name))||cityPlaces[0];
 }
@@ -459,18 +460,38 @@ function interact(){
   if(nearby.name==='Rogo di Savonarola'){inspectSavonarola();return;}
   if(nearby.name==='Palazzo Vecchietti'){inspectVecchietti();return;}
   visited.add(nearby.name);
-  dialog(nearby.name,nearby.chapter+' · Punto di interesse del prototipo urbano. '+(nearby.name==='Palazzo Vecchietti'?'Il Diavolino attende un confronto con la foto del fascicolo. La scena investigativa è ancora da costruire.':'La scena investigativa associata è in progettazione.'),'Continua');
+  dialog(nearby.name,SIGHTS[nearby.name]||'Nulla che riguardi il caso, per ora.','Continua');
   return;
  }
  if(distance()>2.5){dialog('Troppo lontano','Avvicinati al punto indicato dalla freccia.','Continua');return;}
  if(stage===0){
- stage=1;dialog('Il giornale','Due archivisti, Giulia Bellini e Marco Santi, sono stati uccisi nelle ultime settimane; ora è scomparso anche lo storico Paolo Neri. Tutti studiavano l’incendio di un deposito di documenti, nel 2006: ci lavorava tua madre, Lucia. Vent’anni fa: poi si ammalò, e morì nel 2011 senza averne mai parlato. Sei cresciuto tra i suoi libri di storia, e a fare indagini hai cominciato per somigliarle. Vanni lo sa ed è agli atti. Un appunto rimanda al fascicolo della Questura. Vanni conferma l’incarico. Sul margine leggi «Non sto più seguendo la mappa. Seguo solo quello che manca.»','Esci sul piazzale');
+ stage=1;dialog('Il giornale','Tre persone sono scomparse in nove giorni: gli archivisti Giulia Bellini e Marco Santi, poi lo storico Paolo Neri. Tutti studiavano l’incendio di un deposito di documenti, nel 2006: ci lavorava tua madre, Lucia. Sono passati vent’anni: lei poi si ammalò, e morì nel 2011 senza averne mai parlato. Sei cresciuto tra i suoi libri di storia, e a fare indagini hai cominciato per somigliarle. Vanni lo sa ed è agli atti. Un appunto rimanda al fascicolo della Questura. Vanni conferma l’incarico. Sul margine leggi «Non sto più seguendo la mappa. Seguo solo quello che manca.»','Esci sul piazzale');
  }else if(stage===1){
- stage=2;scene('foto');dialog('Una foto sul lampione','Una stampa è fissata al palo. In lontananza, davanti alla stazione, c’è qualcuno con il tuo cappotto. Sembri tu, appena arrivato. In alto, sull’angolo di un palazzo, una figura cornuta. Giri la foto: «Palazzo Vecchietti, 2006».','Comunica a Vanni',()=>{stage=3;dialog('Fine del prologo','Vanni ha ricevuto l’indirizzo. Segui la strada oltre il piazzale per esplorare Firenze.','Torna alla scena');});
+ stage=2;scene('foto');dialog('Una foto sul lampione','Una stampa è fissata al palo. In lontananza, davanti alla stazione, c’è qualcuno con il tuo cappotto. Sembri tu, appena arrivato. In alto, sull’angolo di un palazzo, una figura cornuta. Giri la foto: «Palazzo Vecchietti, 2006».','Comunica a Vanni',()=>{stage=3;save();dialog('Fine del prologo','Vanni ha ricevuto l’indirizzo. Segui la freccia fino a Palazzo Vecchietti.','Torna alla scena');});
  }else dialog('Prologo concluso','Hai comunicato l’indirizzo a Vanni. Puoi ancora esplorare la scena.','Esplora');
 }
 let mapOpen=false, lastMapDraw=0;
 const VANNI={x:2.4,z:42.6};
+// Due righe su quello che si guarda, quando non c'entra con l'indagine.
+const SIGHTS={
+ 'Palazzo Pucci · finestra murata':'Palazzo dei Pucci. La finestra murata ricorda la congiura contro Cosimo I: di lì doveva partire il colpo.',
+ 'Santa Maria Maggiore':'Una delle chiese più antiche di Firenze. Dal campanile sporge una testa di pietra: la chiamano la Berta.',
+ 'Ospedale degli Innocenti':'Il portico di Brunelleschi. Qui per secoli si lasciarono i bambini che nessuno poteva crescere.',
+ 'Ponte Vecchio':'Le botteghe degli orafi stanno qui dalla fine del Cinquecento, al posto dei macellai.',
+ 'Piazza della Signoria':'La piazza del potere: le statue fanno la guardia davanti a Palazzo Vecchio.',
+ 'Colonna della Giustizia':'Una colonna antica venuta da Roma, con in cima la Giustizia voluta da Cosimo I.',
+ 'Duomo':'Santa Maria del Fiore. La cupola di Brunelleschi si vede da mezza città.',
+ 'Palazzo Vecchio':'Il palazzo dei Priori, con la torre di Arnolfo.',
+ 'Piazzetta del Giglio':'Un angolo appartato, che porta il nome del fiore della città.',
+ 'Piazza della Repubblica':'Qui c’era il foro romano, poi il Mercato Vecchio.',
+ 'Santissima Annunziata':'La piazza dei Serviti, con Ferdinando I a cavallo.',
+ 'Santa Croce':'La chiesa delle tombe illustri. Quella di Dante è vuota: lui riposa a Ravenna.',
+ 'San Lorenzo':'La basilica dei Medici. La facciata non è mai stata finita.',
+ 'Galleria degli Uffizi':'Le costruì il Vasari per gli uffici delle magistrature.',
+ 'Chiostrino dei Voti':'L’ingresso della Santissima Annunziata, tra affreschi ed ex voto.',
+ 'Battistero di San Giovanni':'Il «bel San Giovanni» di Dante, che qui fu battezzato.',
+ 'Palazzo Strozzi':'La grande mole di bugnato degli Strozzi.'
+};
 // Autobus: una fermata si attiva quando la raggiungi a piedi la prima volta.
 const busKnown=new Set(['stazione']);let busRides=0;
 const nearStop=(reach=2.8)=>stage===3&&!insideShop&&!underground(p.x)?busStops().find(q=>Math.hypot(q.x-p.x,q.z-p.z)<reach):null;

@@ -13,7 +13,11 @@ def soggetto(im):
 ritratti={}
 def volto(foglio,i):
  p=soggetto(foglio.crop(((i%4)*384,(i//4)*512,(i%4+1)*384,(i//4+1)*512)))
- return uri(p.crop((0,0,p.width,p.width)).resize((192,192),Image.LANCZOS))
+ q=p.crop((0,0,p.width,p.width)).resize((192,192),Image.LANCZOS)
+ # il bianco attorno al busto prende il colore della pergamena del tondo
+ for xy in [(x,y) for x in range(0,192,6) for y in (0,191)]+[(x,y) for y in range(0,192,6) for x in (0,191)]:
+  if min(q.getpixel(xy))>236:ImageDraw.floodfill(q,xy,(239,228,198),thresh=26)
+ return uri(q)
 a,b,c=apri('92_ritratti_a'),apri('93_ritratti_b'),apri('94_ritratti_c')
 for k,f,i in (('andrea',a,0),('vanni',a,4),('neri',b,0),('vieri',b,4),('virgilio',c,0),('lucia',c,4)):ritratti[k]=volto(f,i)
 def icona(im):

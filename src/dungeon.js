@@ -169,7 +169,7 @@ export function shelfPanel(b,x,side,z0,z1,y0,y1,k){
 function archive(b){
  const x=ARCHIVE.x;
  b.box(x,-.12,0,6,.24,27,[.30,.25,.20],16);
- b.box(x,4.55,0,6.4,.3,27.4,[.14,.13,.13]);
+ b.box(x,4.55,0,6.4,.3,27.4,[.34,.27,.21],3);
  for(const z of [-13.4,13.4])b.box(x,2.2,z,6.4,4.5,.3,WALL,3);
  floorTiles(b,x-3,x+3,-13.3,13.3,.006,1);
  tiled(b,[x-2.6,0,13.24],[5.2,0,0],[0,4.4,0],2);tiled(b,[x+2.6,0,-13.24],[-5.2,0,0],[0,4.4,0],2);
@@ -184,12 +184,8 @@ function archive(b){
   // il posto vuoto del faldone 06
   if(side>0){const gz=ARCHIVE.gap.z;b.picture([x+2.54,2.55,gz+.5],[x+2.54,2.55,gz-.5],[x+2.54,1.45,gz-.5],[x+2.54,1.45,gz+.5],ART.inventari(0),93);}
  }
- plate(b,x+2.24,2.0,ARCHIVE.gap.z+.75,1,'05');
- plate(b,x+2.24,2.0,ARCHIVE.gap.z-.75,1,'07');
- // Tre leggii con i registri.
- for(const [i,r] of ARCHIVE.registers.entries()){
-  plate(b,r.x+.45,.55,r.z,-1,String(i+1));
- }
+ plate(b,x+2.51,2.0,ARCHIVE.gap.z+.75,1,'05');
+ plate(b,x+2.51,2.0,ARCHIVE.gap.z-.75,1,'07');
  // Scala di uscita in fondo.
  b.picture([x+1.7,3.3,13.15],[x-1.7,3.3,13.15],[x-1.7,0,13.15],[x+1.7,0,13.15],ART.inventari(2),93);
 }
@@ -225,7 +221,7 @@ export function dungeonDynamic(b,eye,state,time){
  for(const r of ARCHIVE.registers)turned(b,eye,r.x,r.z,1.35,0,Math.atan2(ARCHIVE.x-r.x,-.001));
  cartSprite(b,eye,cx,cz);
  if(state.cart===ARCHIVE.correctStop&&!state.taken){
-  {const fx=ARCHIVE.x+2.24,fz=ARCHIVE.gap.z;b.picture([fx,2.75,fz+.36],[fx,2.75,fz-.36],[fx,1.95,fz-.36],[fx,1.95,fz+.36],ART.inventari(3),93);}
-  plate(b,ARCHIVE.x+2.21,2.4,ARCHIVE.gap.z,1,'06');
+  {const fx=ARCHIVE.x+2.5,fz=ARCHIVE.gap.z;b.picture([fx,2.75,fz+.36],[fx,2.75,fz-.36],[fx,1.95,fz-.36],[fx,1.95,fz+.36],ART.inventari(3),93);}
+  plate(b,ARCHIVE.x+2.47,2.4,ARCHIVE.gap.z,1,'06');
  }
 }

@@ -66,7 +66,8 @@ function assemble(box,cfg,changed){
   bench.textContent=cfg.state.length?cfg.state.map(k=>names[k]).join('  +  '):wrong?'Non regge: si smonta tutto. Riprova.':'Banco vuoto';
   // il disegno di quello che si sta montando (106): lanterna 0-2, torcia 4-7
   const lantern=cfg.parts.some(([k])=>k==='lanterna'),n=cfg.state.length;
-  made.hidden=!n;if(n)made.src=PUZZLE_ART.banco[(lantern?0:4)+n-1];
+  const torch=cfg.parts.some(([k])=>k==='legno');
+  made.hidden=!n||!(lantern||torch);if(!made.hidden)made.src=PUZZLE_ART.banco[(lantern?0:4)+n-1];
   shelf.textContent='';
   for(const [k,label] of cfg.parts)if(!cfg.state.includes(k)){
    const b=node('button',{textContent:label},shelf);b.dataset.part=k;

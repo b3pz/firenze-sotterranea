@@ -184,3 +184,6 @@ Nessuna.
 - 17:10: collegate le strade che finivano nel nulla (Lungarno Corsini e delle Grazie, Via de’ Benci, Via Verdi, Via del Castellaccio, Via degli Alfani). Le scritte sospese delle vie ora sono targhe di marmo sui muri. Nessuna immagine richiesta.
 
 - 17:30: insegne dei negozi dipinte (PELLETTERIA corretta), ogni bottega con la sua vetrina, portoni disegnati; gli Uffizi non entrano più nell’Arno. Nessuna immagine richiesta.
+
+## 28/12 sera: partita intera giocata in automatico (prologo → epilogo)
+Corretto: Bargello e Badia erano irraggiungibili a piedi (aggiunta Via Dante Alighieri); incongruenze di storia e indizi; testi di lavorazione sui monumenti; ritratti con fondo pergamena; dialoghi sul telefono; soffitto e cartellini del corridoio. Nessuna immagine nuova richiesta.
