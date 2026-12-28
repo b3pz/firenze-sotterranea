@@ -79,3 +79,4 @@ Nessuna.
 - 76_cavallo_nero: salvato 76_cavallo_nero.png, 1536×1024, otto viste al passo su bianco, griglia 4×2 riallineata.
 - 77_scaffalatura_archivio: salvato 77_scaffalatura_archivio.png, 1024×1024, quattro varianti frontali con quattro ripiani.
 - 75_pareti_corte_sotterranea: salvato 75_pareti_corte_sotterranea.png, 1024×1024, quattro pareti frontali.
+- 78_carrello_archivio: salvato 78_carrello_archivio.png, 1536×1024, otto viste su bianco con gradino, griglia 4×2 riallineata.
