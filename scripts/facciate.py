@@ -177,6 +177,20 @@ for r,(ys,xs) in enumerate((((20,500),((36,362),(362,790),(782,1162),(1196,1502)
  for i,(a,b) in enumerate(xs):
   p=pic.crop((a,ys[0],b,ys[1]));p=p.resize((round(p.width*k),round(p.height*k)),Image.LANCZOS)
   signs.paste(p,(2560+i*384+(384-p.width)//2,3584+r*256+254-p.height))
+# Il bianco rimasto CHIUSO dentro i disegni (fra sedie, raggi, pioli, banchi): il riempimento dal bordo non ci arriva.
+def buca(foglio,box,soglia=238,scarto=14):
+ import numpy as np,cv2
+ a=np.array(foglio.crop(box).convert('RGBA'));v=a[...,:3].astype(int)
+ vuoto=((v.min(2)>=soglia)&(v.max(2)-v.min(2)<=scarto)&(a[...,3]>0)).astype(np.uint8)
+ n,l,s,_=cv2.connectedComponentsWithStats(vuoto,4)
+ togli=np.isin(l,[i for i in range(1,n) if s[i,4]>=5])
+ # la frangia chiara attorno ai buchi e al contorno
+ for _ in range(2):
+  fuori=(togli|(a[...,3]<40)).astype(np.uint8)
+  togli|=(cv2.dilate(fuori,np.ones((3,3),np.uint8))>0)&(v.min(2)>=212)&(v.max(2)-v.min(2)<=20)&(a[...,3]>0)
+ a[togli,3]=0
+ foglio.paste(Image.fromarray(a),box[:2])
+buca(signs,(3072,0,4096,1024));buca(signs,(512,3584,2560,4096))
 b2=io.BytesIO();signs.save(b2,'WEBP',quality=88)
 open('public/facade-sheets/segni.b64','w').write(base64.b64encode(b2.getvalue()).decode())
 signs.save('/tmp/fsqa/segni.png')
@@ -265,6 +279,7 @@ for i in range(4):
  if i==1:p=senza_bianco(p)
  p=p.crop(p.getbbox());k=min(508/p.width,508/p.height);p=p.resize((round(p.width*k),round(p.height*k)),Image.LANCZOS)
  vita.paste(p,(2048+i*512+(512-p.width)//2,3072+510-p.height))
+buca(vita,(0,0,1536,1600))
 out=io.BytesIO();vita.save(out,'WEBP',quality=84)
 open('public/facade-sheets/vita.b64','w').write(base64.b64encode(out.getvalue()).decode())
 vita.save('/tmp/fsqa/vita.png')
@@ -410,6 +425,11 @@ for n,box in enumerate(((0,0,512,1024),(512,0,1024,1024),(1024,0,1536,1024),(153
  p=p.crop(p.getchannel('A').point(lambda v:255 if v>40 else 0).getbbox())
  print('nitido',n,round(p.width/p.height,3))
  arredi.paste(p.resize((256,512),Image.LANCZOS),(n*256,3584))
+# staffa della lanterna, neon a soffitto, gabbia della lanterna, lampione/orologio/ombrellone nuovi
+for box in ((1800,0,2048,256),(1346,1685,1442,1834),(1479,1458,1526,1526),(0,3584,256,4096),(256,3584,512,4096),(768,3584,1024,4096)):
+ buca(arredi,box,240,12)
+buca(arredi,(0,1150,1024,1820));buca(arredi,(1820,1535,1890,1575))  # demoni di fumo e manico della lanterna
+for box in ((512,3584,768,4096),(1536,3584,1792,4096)): buca(arredi,box,256,12)  # solo la frangia chiara di edicola e fontana
 out=io.BytesIO();arredi.save(out,'WEBP',quality=86)
 open('public/facade-sheets/arredi.b64','w').write(base64.b64encode(out.getvalue()).decode())
 arredi.save('/tmp/fsqa/arredi.png')

@@ -178,3 +178,5 @@ Nessuna.
 - Montata la 132 (ottima). Manca solo la 133 (rastrelliera).
 
 - Montata la 133 (bici). Bancarelle di San Lorenzo ora disegnate. Ora pulisco bianchi interni e appoggio a terra gli oggetti.
+
+- 16:50: tolto il bianco chiuso dentro i disegni e le ombre chiare dipinte sotto tavolino, bici e panchina; gli arredi ora poggiano alla quota di strada (6,6 cm) o marciapiede (14 cm) con ombra di contatto. Nessuna immagine nuova richiesta.

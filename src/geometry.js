@@ -1484,9 +1484,24 @@ function cityMonuments(b,eye,close){
 // Oggetto disegnato: un piano lungo (dx,dz), oppure due incrociati.
 // Arredo disegnato ad alta risoluzione (126): indice del vecchio disegno -> [casella, larghezza/altezza].
 const NITIDI={0:[0,.18],115:[1,.395],11:[2,.594],111:[3,.709],200:[4,.543],201:[5,.788],6:[6,.363]};
+// Ombra di contatto sotto gli oggetti che poggiano a terra.
+// Quota del selciato: piazze e vie pedonali 6,6 cm, marciapiedi ai lati delle carreggiate 14 cm.
+function quota(x,z){
+ if(Math.abs(z)<30)return .1; // arredi di facciata, in coordinate della casa
+ if(urbanPlazas.some(pl=>inPlaza(x,z,pl)))return .066;
+ let marciapiede=false;
+ for(const r of cityStreets){
+  const d=lineDist(x,z,r.points)-r.width/2;
+  if(d<0)return .066;
+  if(d<6.2&&roadMode(r)==='traffic')marciapiede=true;
+ }
+ return marciapiede?.14:.066;
+}
+const posa=(b,x,y,z,dx,dz,w)=>b.oval(x,y+.006,z,Math.abs(dx)*w*.4+Math.abs(dz)*.16,.004,Math.abs(dz)*w*.4+Math.abs(dx)*.16,[0,0,0],97);
 function deco(b,i,x,z,dx,dz,w,h,y=0,cross=false){
  const nitido=NITIDI[i];if(nitido)w=h*nitido[1];
  const bici=i===7;if(bici)w=h*1.49;
+ if(y===0){y=quota(x,z);posa(b,x,y,z,dx,dz,i===0||i===115||i===111?.9:w);}
  for(const [ux,uz] of cross?[[dx,dz],[-dz,dx]]:[[dx,dz]]){
   const at=(u,v)=>[x+ux*u,v,z+uz*u];
   if(bici)b.picture(at(-w/2,y+h),at(w/2,y+h),at(w/2,y),at(-w/2,y),[2049/4096,1025/2048,3071/4096,1711/2048],95);
@@ -1594,10 +1609,8 @@ function marketLoggia(b,p){
  roof(b,x,top+.3,z,w+.7,d+.7,2.2);
  // Stalls leave a central passage open.
  for(const side of [-1,1])for(const dx of [-w*.28,w*.28]){
-  const xx=x+dx,zz=z+side*d*.24;
-  b.box(xx,.81,zz,1.65,.18,.85,[.36,.24,.14]);
-  for(const s of [-1,1])b.box(xx+s*.64,.52,zz,.09,.48,.65,metal);
-  for(let i=0;i<4;i++)b.box(xx-.57+i*.38,1.04,zz,.29,.26,.56,[.38+i*.055,.23,.13]);
+  const xx=x+dx,zz=z+side*d*.24,n=(side>0?2:0)+(dx>0?1:0);
+  for(const v of [-.02,.02])b.picture([xx-1,2.1,zz+v],[xx+1,2.1,zz+v],[xx+1,.02,zz+v],[xx-1,.02,zz+v],vitaUV(n*384,0,384,400),91);
  }
 }
 // The unfinished stone front and the open-air leather market face the square.
@@ -1685,6 +1698,8 @@ function squareDetails(b){
 }
 // Cutout artwork is attached to the street-facing elevation, in world space.
 function urbanCutout(b,x,y,z,w,h,index,axis,sign=1){
+ // 1-8 sono oggetti da terra: niente margine sotto il disegno, niente rialzo.
+ if(index>=1&&index<=8&&y<.3){y=quota(x,z);posa(b,x,y,z,axis==='x'?0:1,axis==='x'?1:0,index===4?.9:w*.8);}
  const uv=cell(index,4,3);
  const pt=(u,v)=>axis==='x'?[x,y+v,z+u*sign]:[x+u*sign,y+v,z];
  b.picture(pt(-w/2,h),pt(w/2,h),pt(w/2,0),pt(-w/2,0),uv,45);
