@@ -145,3 +145,4 @@ Nessuna.
 - 116_informatori_a.png disponibile, 1536x2048.
 - 117_informatori_b.png disponibile, 1536x2048.
 - 118_ritratti_informatori.png disponibile, 1536x768.
+- 119_arredi_4_lati.png disponibile, 1536x2048. Lotto 20 completato.
