@@ -49,3 +49,4 @@ Nessuna.
 - 60_colonna_dell_abbondanza: salvato 60_colonna_dell_abbondanza.png, 1024×1024.
 - 61_giovanni_dalle_bande_nere: salvato 61_giovanni_dalle_bande_nere.png, 1024×1024.
 - 25_andrea_rinaldi: salvato 25_andrea_rinaldi.png, 1024×1536.
+- 26_elena_vanni: salvato 26_elena_vanni.png, 1024×1536.
