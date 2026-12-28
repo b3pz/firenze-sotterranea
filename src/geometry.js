@@ -844,8 +844,18 @@ function cathedral(b,p){
  roof(b,cx,89,cz,8,8,3,marble);
  // Giotto's campanile stands separately on the south side.
  const tx=x+31,tz=z-58;
- facadeBox(b,tx,tz,15,84,15,3);
- for(let y=4;y<84;y+=8)b.box(tx,y,tz,15.18,.16,15.18,marble);
+ // Divide the tower into individual storeys instead of stretching one
+ // church elevation over its entire height.
+ for(const [lo,hi] of [[0,13],[13,26],[26,39],[39,54],[54,69],[69,84]]){
+  const a=tx-7.5,c=tx+7.5,f=tz-7.5,g=tz+7.5;
+  for(const [v0,v1] of [
+   [[a,f],[c,f]],[[c,f],[c,g]],[[c,g],[a,g]],[[a,g],[a,f]]
+  ]){
+   b.picture([v0[0],hi,v0[1]],[v1[0],hi,v1[1]],
+    [v1[0],lo,v1[1]],[v0[0],lo,v0[1]],tile(1,2),34);
+  }
+  b.box(tx,hi,tz,15.25,.25,15.25,marble,3);
+ }
  b.box(tx,84,tz,17,1.4,17,marble,3);
 }
 // Keep a view until the observer crosses the next sector by a small margin.
@@ -1756,6 +1766,18 @@ export function sceneWalkers(time,eye){
   const phase=time*.23+i*1.7,z=base+Math.sin(phase)*range;
   if(stationStand(x,z)&&Math.hypot(eye.x-x,eye.z-z)<45)
    out.push({x,z,heading:Math.cos(phase)>0?0:Math.PI,type:i%4,step:time*5+i,walking:true});
+ }
+ // People also cross the squares, following short paths clear of stalls
+ // and monuments rather than appearing only along the connecting streets.
+ for(const [i,pl] of urbanPlazas.entries()){
+  const xs=pl.points.map(p=>p[0]),zs=pl.points.map(p=>p[1]);
+  const x0=Math.min(...xs),x1=Math.max(...xs),z0=Math.min(...zs),z1=Math.max(...zs);
+  for(let j=0;j<4;j++){
+   const t=time*.045+i*.19+j*.25,phase=t%2,u=phase<1?phase:2-phase;
+   const x=x0+(x1-x0)*(.23+.54*u),z=z0+(z1-z0)*(.36+j*.13);
+   if(Math.hypot(eye.x-x,eye.z-z)<55&&inPlaza(x,z,pl)&&cityStand(x,z))
+    out.push({x,z,heading:phase<1?Math.PI/2:-Math.PI/2,type:(i+j)%4,step:time*5+i+j,walking:true});
+  }
  }
  for(const p of marketStalls){
   if(Math.hypot(eye.x-p.merchant.x,eye.z-p.merchant.z)<55)
