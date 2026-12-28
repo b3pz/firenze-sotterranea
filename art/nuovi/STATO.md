@@ -28,3 +28,4 @@ Nessuna.
 - 13_casa_fiorentina_c: salvata casa in pietra grigia, 1024², quattro prospetti senza bordi disegnati.
 - 42_targhe_delle_vie: salvate quattro targhe vuote su bianco, 1536×1024.
 - 43_alfabeto: salvato alfabeto A–Z e 0–9 in ordine, 1024²; allineamento delle righe leggermente irregolare rispetto alla griglia ideale.
+- 44_segnali_stradali: salvato 44_segnali_stradali.png, 1536×1024.
