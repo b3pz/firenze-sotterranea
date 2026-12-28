@@ -476,6 +476,8 @@ export const cityExtras=[
  place('Cappelle Medicee','Riferimento urbano',43.7752028,11.2531167,25,30,30,'chapel')
 ];
 const P=point;
+// Badia e Bargello, a due passi l'una dall'altro, si compenetravano: li scostiamo lungo Via del Proconsolo.
+for(const [name,dz,depth] of [['Badia Fiorentina',-2.6,28],['Museo del Bargello',2.6,32]]){const q=[...cityPlaces,...cityExtras].find(p=>p.name===name);q.z+=dz;q.d=depth*cityScale;}
 const station={x:0,z:104};
 const smn=P(43.7740,11.2496), scala=P(43.77425,11.2505),
  banchi=P(43.77225,11.2519), vec=P(43.77162,11.25296),
@@ -2152,6 +2154,19 @@ function buildCity(b,only=null){
   }
   if(kind==='market'){
    marketLoggia(b,p);
+   continue;
+  }
+  if(kind==='abbey'||kind==='bargello'){
+   // I disegni 121 e 122 comprendono torre e campanile: un coperchio chiude il corpo alla gronda.
+   const bargello=kind==='bargello',i=bargello?1:2,top=h*(bargello?1.1:1.3),a=x-w/2,c=x+w/2,f=z-d/2,g=z+d/2;
+   if(bargello){ // fronte verso il vicolo a est; una sola torre, nell'angolo nord-est
+    painted(b,i,0,[c,f],[c,g],top);painted(b,i,3,[a,f],[c,f],top);
+    painted(b,i,2,[c,g],[a,g],top);painted(b,i,2,[a,g],[a,f],top);
+   }else{
+    painted(b,i,0,[a,f],[c,f],top);painted(b,i,1,[c,f],[c,g],top);
+    painted(b,i,2,[c,g],[a,g],top);painted(b,i,3,[a,g],[a,f],top);
+   }
+   b.box(x,top*(bargello?.6:.47),z,w-.3,.16,d-.3,bargello?[.33,.27,.2]:[.45,.25,.16],bargello?0:24);
    continue;
   }
   if(kind==='abbey'||kind==='bargello'||kind==='chapel'){

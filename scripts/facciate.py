@@ -411,6 +411,9 @@ for i in range(6):
    if c[3] and min(c[:3])>236: ImageDraw.floodfill(p,s,(0,0,0,0),thresh=30)
   p=p.crop(p.getchannel('A').point(lambda v:255 if v>40 else 0).getbbox()).resize((512,512),Image.LANCZOS)
   monu.paste(p,((i%4)*1024+(f%2)*512,(i//4)*1024+(f//2)*512))
+# Bargello: il quadrante "retro" mostra il cortile interno; al suo posto il fianco senza torre.
+if glob.glob('art/nuovi/121_*.png'):
+ p=monu.crop((1536,0,2048,512));p.paste((0,0,0,0),(0,0,512,189));monu.paste(p,(1024,512))
 out=io.BytesIO();monu.save(out,'WEBP',quality=88)
 open('public/facade-sheets/monumenti.b64','w').write(base64.b64encode(out.getvalue()).decode())
 monu.save('/tmp/fsqa/monumenti.png')
