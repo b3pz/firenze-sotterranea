@@ -311,7 +311,7 @@ def celle(n,cols,rows,cw,ch,dove,soglia=244,ritaglia=True):
   else:arredi.paste(p.resize((cw,ch),Image.LANCZOS),(x,y))
 celle('105_banco_e_quadranti',2,2,256,256,[(i*256,0) for i in range(4)])
 celle('112_corte_oggetti',2,2,256,256,[(1024+i*256,0) for i in range(4)])
-celle('107_tavoli',2,2,384,384,[(i*384,256) for i in range(4)])
+celle('114_tavoli_sotterranei',2,2,384,384,[(i*384,256) for i in range(4)])
 # il bianco racchiuso sotto i tavoli
 t=arredi.crop((0,256,1536,640));t.putdata([(r,g,b,0 if min(r,g,b)>244 else a) for r,g,b,a in t.getdata()]);arredi.paste(t,(0,256))
 celle('108_ponte_e_colonne',4,2,192,256,[((i%4)*192,640+(i//4)*256) for i in range(8)])
@@ -320,6 +320,8 @@ celle('110_presenza',4,2,256,341,[((i%4)*256,1152+(i//4)*341) for i in range(8)]
 m=arte('111_soffitti_e_pareti')
 for i in range(4):
  w=m.width//2;arredi.paste(m.crop(((i%2)*w+6,(i//2)*w+6,(i%2+1)*w-6,(i//2+1)*w-6)).resize((384,384),Image.LANCZOS),(1280+(i%2)*384,640+(i//2)*384))
+# la volta di ghiaccio (115) della sala del giudizio
+arredi.paste(arte('115_volta_di_ghiaccio').resize((384,384),Image.LANCZOS),(1536,256))
 out=io.BytesIO();arredi.save(out,'WEBP',quality=85)
 open('public/facade-sheets/arredi.b64','w').write(base64.b64encode(out.getvalue()).decode())
 arredi.save('/tmp/fsqa/arredi.png')

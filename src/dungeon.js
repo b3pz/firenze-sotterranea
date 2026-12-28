@@ -110,7 +110,7 @@ export const ART={
  ombra:i=>auv((i%4)*256,1152+Math.floor(i/4)*341,256,341),
   oggetto:name=>{const i=['vetro','frammento','manovella','lanterna','olio','lente','velina','matita','legno','stoffa','fiammiferi','pianta'].indexOf(name);return auv(1024+(i%8)*128,1408+Math.floor(i/8)*128,128,128);},
  inventari:i=>auv(1024+i*256,1664,256,256),
- liscio:i=>[1280+(i%2)*384,640+Math.floor(i/2)*384]
+ liscio:i=>i===4?[1536,256]:[1280+(i%2)*384,640+Math.floor(i/2)*384]
 };
 export function billboard(b,eye,x,z,w,h,uv,y=0){
  const l=Math.hypot(eye.x-x,eye.z-z)||1,ux=(eye.z-z)/l*w/2,uz=-(eye.x-x)/l*w/2;

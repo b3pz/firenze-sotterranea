@@ -189,7 +189,7 @@ export function buildChapters(b){for(const [n,c] of Object.entries(CHAPTERS)){
  const {x,hx,hz}=c;
  if(n==='6'){smooth(b,[x-hx,0,hz-.04],[2*hx,0,0],[0,4.6,0],1);smooth(b,[x+hx,0,-hz+.04],[-2*hx,0,0],[0,4.6,0],1);smooth(b,[x+hx-.04,0,hz],[0,0,-2*hz],[0,4.6,0],1);smooth(b,[x-hx+.04,0,-hz],[0,0,2*hz],[0,4.6,0],1);}
  if(n==='8')smooth(b,[x-hx,.008,-hz],[2*hx,0,0],[0,0,2*hz],3);
- if(n==='6'||n==='8'||n==='9')smooth(b,[x-hx,4.58,-hz],[2*hx,0,0],[0,0,2*hz],n==='8'?2:0);
+ if(n==='6'||n==='8'||n==='9')smooth(b,[x-hx,4.58,-hz],[2*hx,0,0],[0,0,2*hz],n==='8'?2:n==='9'?4:0,n==='9'?7:2.5);
  if(n==='4')walls(b,c,[CARTE]);
  if(n==='5')walls(b,c,[CASSETTE]);
  if(n==='8')walls(b,c,CHIOSTRO,[[2560,1536]]);
