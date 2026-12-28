@@ -1225,6 +1225,7 @@ export function cityLifeMesh(time,eye={x:0,z:0},carViews=new Map(),night=false){
   const rx=dz/len,rz=-dx/len,w=dims[0]*.78,h=dims[1];
   const pt=(u,y)=>[p.x+rx*u,y+.04,p.z+rz*u];
   let uv,mat;
+  if(p.type===5){monument(b,eye,2,p.x,p.z,3.0);continue;}
   if(p.type===3){uv=cell(k,4,1);mat=57;}
   else if(p.type===1||p.type===2){
    const row=p.type===1?2:1;
@@ -1232,6 +1233,7 @@ export function cityLifeMesh(time,eye={x:0,z:0},carViews=new Map(),night=false){
   }else{uv=cell(p.type===0?3:p.type,3,2);mat=39;}
   b.picture(pt(-w/2,h),pt(w/2,h),pt(w/2,0),pt(-w/2,0),uv,mat);
  }
+ cityMonuments(b,eye,close);
  // Palina e pensilina disegnate: stanno sul bordo esterno, parallele alla strada.
  for(const s of busStops()){
   if(!close(s.x,s.z))continue;
@@ -1388,8 +1390,27 @@ const signGlyphs={
  Y:'11110a04040404',Z:'1f01020408101f'
 };
 // Secondo atlante 2048: alfabeto, targa, segnali (44) e semafori (45).
-const signUV=(x,y,w,h)=>[(x+1)/4096,(y+1)/2048,(x+w-1)/4096,(y+h-1)/2048];
+const signUV=(x,y,w,h)=>[(x+1)/4096,(y+1)/4096,(x+w-1)/4096,(y+h-1)/4096];
 const decoUV=i=>signUV(3072+(i%4)*256+3,Math.floor(i/4)*256+3,250,250);
+// Monumento disegnato: mostra la vista del lato da cui lo si guarda.
+function monument(b,eye,slot,x,z,size,y=0,face=Math.PI){
+ const dx=eye.x-x,dz=eye.z-z,len=Math.hypot(dx,dz)||1;
+ const view=((Math.round((Math.atan2(dx,dz)-face)/(Math.PI/2))%4)+4)%4;
+ const rx=dz/len,rz=-dx/len,at=(u,v)=>[x+rx*u,v,z+rz*u];
+ b.picture(at(-size/2,y+size),at(size/2,y+size),at(size/2,y),at(-size/2,y),
+  signUV((slot%2)*2048+view*512,2048+Math.floor(slot/2)*512,512,512),86);
+}
+function cityMonuments(b,eye,close){
+ const place=n=>cityPlaces.concat(cityExtras).find(q=>q.name===n);
+ const list=[['Colonna della Giustizia',0,q=>[q.x,q.z,7.5]],['Loggia del Mercato Nuovo',1,q=>[q.x-q.w/2-1.2,q.z,2.2]],
+  ['Santissima Annunziata',3,q=>[q.x,q.z,6.4]],['Santa Croce',4,q=>[q.x-q.w/2-2,q.z,5.6]],['Piazza della Repubblica',5,q=>[q.x,q.z,7.2]]];
+ for(const [name,slot,where] of list){
+  const q=place(name);if(!q)continue;
+  const [x,z,size,y=0]=where(q);
+  if(close(x,z))monument(b,eye,slot,x,z,size,y);
+ }
+}
+
 // Oggetto disegnato: un piano lungo (dx,dz), oppure due incrociati.
 function deco(b,i,x,z,dx,dz,w,h,y=0,cross=false){
  for(const [ux,uz] of cross?[[dx,dz],[-dz,dx]]:[[dx,dz]]){
@@ -1531,16 +1552,6 @@ function marketLoggia(b,p){
   for(const s of [-1,1])b.box(xx+s*.64,.52,zz,.09,.48,.65,metal);
   for(let i=0;i<4;i++)b.box(xx-.57+i*.38,1.04,zz,.29,.26,.56,[.38+i*.055,.23,.13]);
  }
- const fx=x-w/2-1.2,fz=z;
- b.box(fx,.18,fz,1.7,.35,2.1,stone,3);
- b.box(fx,.43,fz,1.45,.18,1.85,trim);
- // Four painted elevations share the same fixed fountain position.
- const uv=i=>cell(i,2,2);
- const y=.50,h=1.65,r=.82;
- b.picture([fx-r,y+h,fz-r],[fx+r,y+h,fz-r],[fx+r,y,fz-r],[fx-r,y,fz-r],uv(0),46);
- b.picture([fx+r,y+h,fz+r],[fx-r,y+h,fz+r],[fx-r,y,fz+r],[fx+r,y,fz+r],uv(2),46);
- b.picture([fx-r,y+h,fz+r],[fx-r,y+h,fz-r],[fx-r,y,fz-r],[fx-r,y,fz+r],uv(1),46);
- b.picture([fx+r,y+h,fz-r],[fx+r,y+h,fz+r],[fx+r,y,fz+r],[fx+r,y,fz-r],uv(3),46);
 }
 // The unfinished stone front and the open-air leather market face the square.
 function sanLorenzo(b,p){
@@ -1609,7 +1620,6 @@ function squareDetails(b){
  signoriaScene(b);
  for(const p of cityPlaces){
   if(p.name==='Santissima Annunziata'){
-   paintedStatue(b,p.x,p.z,1,6,6);
    for(const dx of [-8,8]){
     b.oval(p.x+dx,.18,p.z,1.8,.18,1.8,stone,3);
     b.oval(p.x+dx,.39,p.z,1.5,.06,1.5,[.24,.39,.42],5);
@@ -1633,11 +1643,9 @@ function squareDetails(b){
     b.quad([xx(a),yy(a),z-depth/2],[xx(c),yy(c),z-depth/2],
      [xx(c),yy(c),z+depth/2],[xx(a),yy(a),z+depth/2],stone,3);
    }
-   paintedStatue(b,p.x,p.z,0,4.7,4.2);
   }else if(p.name==='San Lorenzo'){
    sanLorenzoMarket(b,p);
   }else if(p.name==='Santa Croce'){
-   paintedStatue(b,p.x-p.w/2-2,p.z,0,4.2,3.2);
   }
  }
 }
@@ -2026,9 +2034,12 @@ function buildCity(b,only=null){
   const {x,z,w,d,h,kind}=p;
   if(kind==='bridge'||kind==='square')continue;
   if(kind==='marker'){
+   if(p.name==='Rogo di Savonarola'){
+    const r=1.5,y=.10;
+    b.picture([x-r,y,z+r],[x+r,y,z+r],[x+r,y,z-r],[x-r,y,z-r],signUV(4,3588,504,504),86);
+    continue;
+   }
    if(p.name==='Colonna della Giustizia'){
-    b.box(x,.25,z,2,.5,2,stone,3);b.box(x,3,z,.85,5.5,.85,stone,3);
-    b.box(x,5.8,z,1.4,.4,1.4,stone,3);b.oval(x,6.6,z,.4,.7,.35,gold);
    }else{
     // Bronze plaque flush with the paving at the execution site.
     b.oval(x,.085,z,1.15,.018,1.15,[.40,.35,.29],3);

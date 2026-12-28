@@ -113,7 +113,17 @@ dv=sheet('21_diavolino.png')
 for i in range(4):
  w=dv.width//2;p=cut(dv.crop(((i%2)*w,(i//2)*w,(i%2+1)*w,(i//2+1)*w)))
  wide.paste(p.resize((506,506),Image.LANCZOS),(3072+(i%2)*512+3,1024+(i//2)*512+3))
-signs=wide
+# monumenti (22,23,53,58,59,60) e lapide (24): seconda metà dell'atlante, 4 viste da 512 in fila
+tall=Image.new('RGBA',(4096,4096),(0,0,0,0));tall.paste(wide,(0,0))
+for n,name in enumerate(('22_colonna_della_giustizia','23_fontana_del_porcellino','53_marzocco','58_ferdinando_primo','59_dante','60_colonna_dell_abbondanza')):
+ im=sheet(name+'.png');w=im.width//2
+ vs=[cut(im.crop(((i%2)*w,(i//2)*w,(i%2+1)*w,(i//2+1)*w))) for i in range(4)]
+ k=504/max(max(v.size) for v in vs)
+ for i,v in enumerate(vs):
+  v=v.resize((max(1,round(v.width*k)),max(1,round(v.height*k))),Image.LANCZOS)
+  tall.paste(v,((n%2)*2048+i*512+(512-v.width)//2,2048+(n//2)*512+508-v.height))
+tall.paste(cut(sheet('24_lapide_savonarola.png')).resize((504,504),Image.LANCZOS),(4,3588))
+signs=tall
 # colline (67): in alto il nero sfuma in trasparenza
 sk=sheet('67_cielo_e_sfondo.png').resize((1536,1024)).crop((0,590,1536,880))
 al=Image.new('L',sk.size,255)
