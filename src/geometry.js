@@ -1014,6 +1014,24 @@ export function facadeBox(b,x,z,w,h,d,index=0,y=0,style=index===3?'church':'pala
  b.box(x,top,z,w,.16,d,stone);
 }
 
+// Facciate dipinte in art/nuovi: quattro lati per edificio nell'atlante 4x4.
+export const hero={'San Lorenzo':0,'Santa Maria Maggiore':1,'Battistero di San Giovanni':2,'Palazzo Strozzi':3,
+ 'Ospedale degli Innocenti':4,'Palazzo Pucci · finestra murata':5,'Palazzo Vecchietti':6,'Loggia della Signoria':7};
+const face=(f,top=0)=>[(f%2)/2+.002,Math.floor(f/2)/2+.002+top*.5,(f%2)/2+.498,Math.floor(f/2)/2+.498];
+// gable: quota (0..1) della gronda misurata dall'alto del disegno; il frontone resta sagomato.
+export function heroBox(b,x,z,w,h,d,slot,gable=0){
+ const a=x-w/2,c=x+w/2,f=z-d/2,g=z+d/2,mat=70+slot,eave=h*(1-gable);
+ b.picture([a,h,f],[c,h,f],[c,0,f],[a,0,f],face(0),mat);
+ b.picture([c,h,g],[a,h,g],[a,0,g],[c,0,g],face(2),mat);
+ b.picture([a,eave,g],[a,eave,f],[a,0,f],[a,0,g],face(3,gable),mat);
+ b.picture([c,eave,f],[c,eave,g],[c,0,g],[c,0,f],face(1,gable),mat);
+ if(gable){
+  const clay=[.45,.25,.16],i=.08;
+  b.quad([a,eave,f+i],[a,eave,g-i],[x,h-.06,g-i],[x,h-.06,f+i],clay,24);
+  b.quad([x,h-.06,f+i],[x,h-.06,g-i],[c,eave,g-i],[c,eave,f+i],clay,24);
+ }else b.box(x,h,z,w,.16,d,stone);
+}
+
 function roof(b,x,y,z,w,d,rise,col=[.38,.22,.15]){
  const a=x-w/2,c=x+w/2,f=z-d/2,g=z+d/2;
  b.quad([a,y,f],[a,y,g],[x,y+rise,g],[x,y+rise,f],col,24);
@@ -1423,6 +1441,7 @@ function signoriaScene(b){
    b.quad([front,y0,z0],[back,y0,z0],[back,y1,z1],[front,y1,z1],stone,3);
   }
  }
+ b.picture([back+.5,5.7,z+7.2],[back+.5,5.7,z-7.2],[back+.5,0,z-7.2],[back+.5,0,z+7.2],face(2),70+hero['Loggia della Signoria']);
  b.box(x,5.78,z,7.3,.35,15.2,stone,3);
  b.box(x,6.04,z,7.5,.18,15.4,trim);
  // Ground contact shadows remain fixed while the painted views turn with the observer.
@@ -1943,7 +1962,14 @@ function buildCity(b,only=null){
    continue;
   }
   if(p.name==='San Lorenzo'){
-   sanLorenzo(b,p);
+   heroBox(b,x,z,w,18,d,hero[p.name],.36);
+   for(let i=0;i<4;i++)b.box(x,.045+i*.055,z-d/2-1.6+i*.3,w*.83,.09,3.2-i*.6,stone,3);
+   continue;
+  }
+  if(p.name==='Santa Maria Maggiore'){heroBox(b,x,z,w,h*.7,d,hero[p.name],.3);continue;}
+  if(p.name==='Palazzo Strozzi'||p.name==='Palazzo Pucci · finestra murata'||p.name==='Palazzo Vecchietti'||p.name==='Ospedale degli Innocenti'){
+   heroBox(b,x,z,w,h,d,hero[p.name]);
+   roof(b,x,h+.1,z,w+.5,d+.5,1.8);
    continue;
   }
   if(kind==='market'){
@@ -2026,7 +2052,7 @@ function buildCity(b,only=null){
    const pt=(i,y,r)=>[x+Math.cos((i+.5)*Math.PI/4)*r*cityScale,y*cityScale,z+Math.sin((i+.5)*Math.PI/4)*r*cityScale];
    for(let i=0;i<8;i++){
     for(const [lo,hi,col] of [[0,2,stone],[2,3,[.27,.39,.33]],[3,11,[.70,.69,.60]],[11,12,[.27,.39,.33]],[12,21,[.70,.69,.60]],[21,22,[.27,.39,.33]]])
-     b.picture(pt(i,hi,14),pt(i+1,hi,14),pt(i+1,lo,14),pt(i,lo,14),tile(i%2?1:3,2),34);
+     b.picture(pt(i,hi,14),pt(i+1,hi,14),pt(i+1,lo,14),pt(i,lo,14),((f,v)=>[f[0],f[1]+(1-hi/22)*.496,f[2],f[1]+(1-lo/22)*.496])(face(i%2?[0,2][(i>>1)%2]:1),0),70+hero[p.name]);
     b.quad(pt(i,22,14.4),pt(i+1,22,14.4),pt(i+1,26,2),pt(i,26,2),[.48,.29,.19],24);
    }
    continue;
