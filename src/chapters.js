@@ -1,6 +1,7 @@
 // Capitoli III-IX: stanze, enigmi, dialoghi e finali.
+import {iconFor} from './inventory.js';
 import {traceBeam,newJigsaw,jigsawSolved,wheelsMatch,crafted,aligned} from './mechanics.js';
-import {cuv,panels,figure,furniture,shelfPanel,vUV,floorTiles,roomTiles,sprite,thing,cartSprite} from './dungeon.js';
+import {cuv,auv,ART,billboard,decal,smooth,panels,figure,furniture,shelfPanel,vUV,floorTiles,roomTiles,sprite,thing,cartSprite} from './dungeon.js';
 // La logica parla con il gioco solo attraverso G (say, ask, note, has, chime, finish, end).
 
 export const NOTES={
@@ -68,9 +69,10 @@ function walls(b,c,side,front){
  panels(b,[x+hx-.03,0,hz],[0,0,-2*hz],4.6,side);panels(b,[x-hx+.03,0,-hz],[0,0,2*hz],4.6,side);
  if(front){panels(b,[x+hx,0,hz-.03],[-2*hx,0,0],4.6,front);panels(b,[x-hx,0,-hz+.03],[2*hx,0,0],4.6,front);}
 }
-function chTable(b,x,z){b.box(x,.45,z,.14,.9,.14,WOOD,16);b.box(x,.93,z,.9,.08,.7,WOOD,16);}
-function chSheet(b,x,z,col=PAPER){b.box(x,.99,z,.5,.04,.38,col);}
-function chLamp(b,x,z,y=2.8,col=LAMP){b.box(x,y,z,.22,.34,.22,col);b.box(x,y+.24,z,.32,.09,.32,DARK);}
+const STAND={};let building=0;
+const stand=(x,z,w,h,uv,y=0)=>(STAND[building]??=[]).push([x,z,w,h,uv,y]);
+const table=(x,z,kind=0,w=1.25)=>stand(x,z,w,w,ART.tavolo(kind));
+function chLamp(b,x,z,y=2.8,col=LAMP){stand(x,z,.6,.8,ART.colonne(col===GREEN?3:2),y-.4);}
 function chShell(b,c){
  const {x,hx,hz,floor,wall}=c;
  b.box(x,-.12,0,hx*2,.24,hz*2,floor,3);
@@ -78,7 +80,7 @@ function chShell(b,c){
  for(const s of [-1,1]){
   b.box(x+s*(hx+.1),2.3,0,.2,4.7,hz*2,wall,3);
   b.box(x,2.3,s*(hz+.1),hx*2,4.7,.2,wall,3);
-  for(let z=-hz+3;z<hz-1;z+=6)chLamp(b,x+s*(hx-.2),z);
+  for(let z=-hz+3;z<hz-1;z+=6)chLamp(b,x+s*(hx-.3),z);
  }
  // zoccolatura e cornice
  for(const s of [-1,1])for(const [y,h] of [[.2,.4],[4.35,.22]]){
@@ -113,13 +115,13 @@ const BUILD={
    b.picture([xx,3.6,a],[xx,3.6,d],[xx,.7,d],[xx,.7,a],vUV(2048,3072,512,512),91);
   }
   // la lanterna da cui parte il raggio e le pedane degli specchi
-  b.box(x+p.source[0]-.35,.6,p.source[1],.3,1.2,.3,IRON);chLamp(b,x+p.source[0]-.25,p.source[1],1.2);
-  for(const m of newRoomState().mirrors)b.oval(x+m.x,.03,m.z,.55,.03,.55,STONE,3);
-  b.oval(x+p.target[0],.02,p.target[1],.7,.02,.7,[.55,.45,.25]);b.oval(x+p.decoy[0],.02,p.decoy[1],.7,.02,.7,[.55,.45,.25]);
+  stand(x+p.source[0]-.3,p.source[1],.8,1.5,ART.colonne(0));chLamp(b,x+p.source[0]-.3,p.source[1],1.8);
+  for(const m of newRoomState().mirrors)decal(b,x+m.x,m.z,.7,ART.segno(0),.03);
+  decal(b,x+p.target[0],p.target[1],.8,ART.segno(1));decal(b,x+p.decoy[0],p.decoy[1],.8,ART.segno(1));
  },
  4(b,c){
   const x=c.x;
-  for(const [i,[px,pz]] of PROPS[4].folders.entries()){chTable(b,x+px,pz);chSheet(b,x+px,pz,i%2?PAPER:[.80,.72,.52]);}
+  for(const [i,[px,pz]] of PROPS[4].folders.entries()){table(x+px,pz,i%2?3:0);}
   // cataste di copie lungo i muri
   let n=7;
   for(let z=-10;z<=8;z+=1.15)for(const s of [-1,1]){
@@ -136,19 +138,19 @@ const BUILD={
   const x=c.x,p=PROPS[5];
   // ponte di pietra sopra il vuoto
   b.box(x,.015,0,3,.03,18,[.52,.45,.34],3);
-  for(const s of [-1,1])for(let z=-7;z<=7;z+=3.5){b.box(x+s*1.6,.5,z,.25,1,.25,STONE,3);b.oval(x+s*1.6,1.1,z,.16,.16,.16,STONE,3);}
-  for(const k of ['a','b','c','desk']){const [px,pz]=p[k];chTable(b,x+px,pz);chSheet(b,x+px,pz);}
-  b.box(x+p.santi[0],.3,p.santi[1],.6,.6,.45,WOOD,16);b.box(x+p.santi[0],.66,p.santi[1],.26,.12,.34,[.70,.66,.58]);
+  for(const s of [-1,1])for(let z=-7;z<=7;z+=3.5){stand(x+s*1.6,z,.9,1.25,ART.colonne(0));}
+  for(const k of ['a','b','c']){const [px,pz]=p[k];table(x+px,pz,0);}
+  table(x+p.desk[0],p.desk[1],1);
+  table(x+p.santi[0],p.santi[1],3,1.1);
  },
  6(b,c){
   const x=c.x,p=PROPS[6];
-  for(const [px,pz] of p.views){b.oval(x+px,.03,pz,.8,.02,.8,[.60,.52,.34]);}
-  chTable(b,x+p.register[0],p.register[1]);chSheet(b,x+p.register[0],p.register[1]);
-  chTable(b,x+p.desk[0],p.desk[1]);
-  for(let i=0;i<3;i++)chSheet(b,x+p.desk[0]-.28+i*.28,p.desk[1],i===1?[.80,.72,.52]:PAPER);
+  for(const [px,pz] of p.views){decal(b,x+px,pz,.85,ART.segno(1),.03);}
+  table(x+p.register[0],p.register[1],0);
+  table(x+p.desk[0],p.desk[1],1,1.5);
   for(const [px,pz] of p.shelters){
-   b.oval(x+px,.03,pz,.95,.02,.95,[.30,.70,.42]);chLamp(b,x+px+Math.sign(px)*.55,pz,2.2,GREEN);
-   b.box(x+px-Math.sign(px)*.2,1.3,pz-1.05,1.3,2.6,.25,STONE,3);
+   decal(b,x+px,pz,1,ART.segno(2),.03);
+   stand(x+px+Math.sign(px)*.5,pz-.7,1.7,2.3,ART.colonne(4));
   }
  },
  7(b,c){
@@ -158,32 +160,36 @@ const BUILD={
    b.box(x+s*5.75,2.1,-8+i*2,.34,4,.1,WOOD,16);
   }
   for(const [i,[px,pz]] of p.lecterns.entries()){}
-  chTable(b,x+p.desk[0],p.desk[1]);
+  table(x+p.desk[0],p.desk[1],1,1.5);
  },
  8(b,c){
   const x=c.x,p=PROPS[8];
   for(const s of [-1,1])for(let z=-6;z<=6;z+=3){
-   b.box(x+s*4.2,1.6,z,.36,3.2,.36,[.68,.64,.55],3);b.box(x+s*4.2,3.3,z,.6,.22,.6,STONE,3);
+   stand(x+s*4.2,z,1.6,4.2,ART.colonne(1));
   }
   // la prospettiva dipinta: un corridoio che non c'è
   const [wx,wz]=p.wall,xx=x+wx-.06;
   b.picture([xx,3.6,wz+1.5],[xx,3.6,wz-1.5],[xx,0,wz-1.5],[xx,0,wz+1.5],cuv(2048,1536,512,512),92);
-  b.oval(x+p.torch[0],.03,p.torch[1],.55,.02,.55,[.85,.82,.70]);
+  decal(b,x+p.torch[0],p.torch[1],.65,ART.segno(1),.03);
  },
  9(b,c){
   const x=c.x,p=PROPS[9];
-  chTable(b,x+p.desk[0],p.desk[1]);
-  for(let i=0;i<3;i++)chSheet(b,x+p.desk[0]-.28+i*.28,p.desk[1]);
-  b.box(x+p.neri[0],.3,p.neri[1]+.45,.8,.6,.5,WOOD,16);
+  table(x+p.desk[0],p.desk[1],2,1.7);
+  table(x+p.neri[0],p.neri[1]+.5,3,1);
  }
 };
 export function buildChapters(b){for(const [n,c] of Object.entries(CHAPTERS)){
+ building=+n;STAND[n]=[];
  chShell(b,c);
  const art=PAINTED[n];
  if(art){
   roomTiles(b,c.x,c.hx,c.hz,4.6,2);floorTiles(b,c.x-c.hx,c.x+c.hx,-c.hz,c.hz,.006,art[0]);
   if(art[1]!==null)floorTiles(b,c.x-c.hx,c.x+c.hx,-c.hz,c.hz,4.59,art[1]);
  }
+ const {x,hx,hz}=c;
+ if(n==='6'){smooth(b,[x-hx,0,hz-.04],[2*hx,0,0],[0,4.6,0],1);smooth(b,[x+hx,0,-hz+.04],[-2*hx,0,0],[0,4.6,0],1);smooth(b,[x+hx-.04,0,hz],[0,0,-2*hz],[0,4.6,0],1);smooth(b,[x-hx+.04,0,-hz],[0,0,2*hz],[0,4.6,0],1);}
+ if(n==='8')smooth(b,[x-hx,.008,-hz],[2*hx,0,0],[0,0,2*hz],3);
+ if(n==='6'||n==='8'||n==='9')smooth(b,[x-hx,4.58,-hz],[2*hx,0,0],[0,0,2*hz],n==='8'?2:0);
  if(n==='4')walls(b,c,[CARTE]);
  if(n==='5')walls(b,c,[CASSETTE]);
  if(n==='8')walls(b,c,CHIOSTRO,[[2560,1536]]);
@@ -240,14 +246,15 @@ export function chapterDynamic(b,eye,st,time){
   for(const s of [-1,1])figure(b,eye,x+s*3.4,c.hz-.5,2.2,2.2,cuv(1536,3584,512,512),1);
   figure(b,eye,x+p.desk[0]+.3,p.desk[1]-.05,.38,.38,cuv(2048,3584,512,512),.97);
  }
+ for(const [sx,sz,w,h,uv,y] of STAND[n]||[])billboard(b,eye,sx,sz,w,h,uv,y);
  // il foglio di Dante, se non è già nel taccuino
- if(PAGE_AT[n]&&!st.pageTaken){const [fx,fz]=PAGE_AT[n],y=.3+Math.sin(time*2)*.06;b.oval(x+fx,.03,fz,.36,.015,.36,[.75,.20,.12]);figure(b,eye,x+fx,fz,.55,.55,cuv(1536,3072,512,512),y-.1);}
+ if(PAGE_AT[n]&&!st.pageTaken){const [fx,fz]=PAGE_AT[n],y=.3+Math.sin(time*2)*.06;decal(b,x+fx,fz,.45,ART.segno(3),.035);figure(b,eye,x+fx,fz,.55,.55,cuv(1536,3072,512,512),y-.1);}
  // oggetti ancora da raccogliere
  for(const [id,ix,iz,,tone] of p.items){
   if(got(st,id))continue;
   const y=.55+Math.sin(time*3+ix)*.1;
-  b.oval(x+ix,.03,iz,.42,.015,.42,[.95,.80,.35]);
-  b.box(x+ix,y,iz,.34,.06,.26,tone);b.box(x+ix,y+.09,iz,.2,.08,.16,tone);
+  decal(b,x+ix,iz,.42,ART.segno(1),.03);
+  billboard(b,eye,x+ix,iz,.6,.6,ART.oggetto(iconFor(n,id)),y-.2);
  }
  if(n===9){
   for(const side of [-1,1])for(let z=-8;z<=8;z+=4)figure(b,eye,x+side*4.9,z+.9,2.4,2.6,cuv(3584,1024,512,512));
@@ -266,7 +273,9 @@ export function chapterDynamic(b,eye,st,time){
   const beam=traceBeam(p.source,[1,0],st.mirrors,p.target);
   for(let i=1;i<beam.path.length;i++){
    const [ax,az]=beam.path[i-1],[bx,bz]=beam.path[i];
-   b.box(x+(ax+bx)/2,1.32,(az+bz)/2,Math.abs(bx-ax)+.07,.07,Math.abs(bz-az)+.07,[1,.95,.55]);
+   const uv=auv(2*192+60,896+100,70,40),len=Math.hypot(bx-ax,bz-az)||1,sx=-(bz-az)/len*.09,sz=(bx-ax)/len*.09;
+   b.picture([x+ax,1.42,az],[x+bx,1.42,bz],[x+bx,1.22,bz],[x+ax,1.22,az],uv,93);
+   b.picture([x+ax+sx,1.32,az+sz],[x+bx+sx,1.32,bz+sz],[x+bx-sx,1.32,bz-sz],[x+ax-sx,1.32,az-sz],uv,93);
   }
   sprite(b,eye,x+p.target[0],0,p.target[1],1.9,1.9,vUV(3072,3072,512,512));
   if(!st.solved)sprite(b,eye,x+p.decoy[0],0,p.decoy[1],1.9,1.9,vUV(3584,3072,512,512));
@@ -275,43 +284,38 @@ export function chapterDynamic(b,eye,st,time){
   const [cx,cz]=p.cart;
   if(!st.solved){
    panels(b,[x-5,0,6.3],[10,0,0],2.5,[COPIE]);
-   for(let i=0;i<7;i++){const s=(time*.4+i*.37)%1;b.box(x-3+i,3*(1-s),6.4,.3,.01,.22,PAPER);}
+   for(let i=0;i<7;i++){const s=(time*.4+i*.37)%1;billboard(b,eye,x-3+i,6.25,.4,.5,ART.colonne(7),3*(1-s));}
   }
   cartSprite(b,eye,x+cx+(st.solved?3.6:0),cz);
  }else if(n===5){
   // la cassetta con la manovella e le quattro ghiere
   const [dx,dz]=p.desk;
-  b.box(x+dx,1.32,dz,.9,.7,.5,IRON);
-  for(let i=0;i<4;i++)b.box(x+dx+.27-i*.18,1.36,dz-.27,.13,.2,.04,st.solved?GREEN:[.82,.66,.26]);
+  billboard(b,eye,x+dx,dz-.12,1,1,st.solved?ART.cassettaAperta:ART.cassettaChiusa,.8);
   if(st.crank){const k=st.solved?2:Math.floor(time*3)%8;figure(b,eye,x+dx-.6,dz-.25,.55,.55,cuv(3584+(k%4)*128,3072+Math.floor(k/4)*128,128,128),1.05);}
  }else if(n===6){
   if(st.escape==='idle')for(let i=0;i<9;i++){
    const zz=-13+(i*2.9)%13,xx=((i*37)%7-3)*1.2+Math.sin(time*.6+i)*.25;
    if(Math.abs(xx)>1.2){const k=(i+Math.floor(time*.7+i))%8;figure(b,eye,x+xx,zz,1.4,1.9,cuv((k%4)*384,2048+Math.floor(k/4)*512,384,512));}
   }
-  chLamp(b,x,p.light[1],2.4,st.escape==='idle'?[.20,.35,.25]:GREEN);
-  if(st.lantern)chLamp(b,x+p.desk[0],p.desk[1],1.25,GREEN);
+  billboard(b,eye,x,p.light[1],.8,1.1,ART.colonne(st.escape==='idle'?5:3),1.9);
+  if(st.lantern)billboard(b,eye,x+p.desk[0],p.desk[1]-.1,.5,.7,ART.colonne(3),1.1);
   if(st.escape==='run'||st.escape==='safe'){
    const tz=Math.max(-15,Math.min(15,st.threat));
-   for(let i=0;i<9;i++){
-    const w=Math.sin(time*6+i);
-    b.oval(x+(i%5-2)*.8+w*.2,.9+(i%3)*.5,tz-(i%3)*.5,.5,.8+w*.15,.4,[.02,.012,.02]);
-   }
-   b.box(x-.25,1.9,tz+.4,.08,.05,.04,[1,.3,.1]);b.box(x+.25,1.9,tz+.4,.08,.05,.04,[1,.3,.1]);
+   billboard(b,eye,x,tz,4.4,4.2,ART.ombra(Math.floor(time*8)%8));
   }
  }else if(n===7){
   for(const [px,pz] of p.lecterns)sprite(b,eye,x+px,0,pz,.95,1.3,thing(0));
  }else if(n===8){
   const [wx,wz]=p.wall;
   if(st.torch){
-   chLamp(b,x+p.torch[0],p.torch[1],1.1);
+   billboard(b,eye,x+p.torch[0],p.torch[1],.4,1.3,furniture(5),.4);
    for(const dz of [-1.35,1.35])b.box(x+wx-.12,1.7,wz+dz,.03,3.4,.06,[1,.92,.60]);
    b.box(x+wx-.12,3.42,wz,.03,.06,2.76,[1,.92,.60]);
   }
   if(st.panel){
    b.box(x+wx-.14,1.25,wz,.02,2.5,1.5,[.20,.14,.09]);
    for(const dz of [-.8,.8])b.box(x+wx-.18,1.3,wz+dz,.1,2.6,.12,WOOD,16);
-   b.box(x+wx-.18,2.62,wz,.1,.12,1.72,WOOD,16);chLamp(b,x+wx-.3,wz,2.2);
+   b.box(x+wx-.18,2.62,wz,.1,.12,1.72,WOOD,16);billboard(b,eye,x+wx-.3,wz,.6,.8,ART.colonne(2),1.8);
    figure(b,eye,x+wx-.45,wz,.8,1.05,furniture(7),.6);
   }
  }

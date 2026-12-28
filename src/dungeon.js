@@ -77,9 +77,8 @@ function court(b,wallMat){
  b.oval(x+5.6,.02,sz,1.5,.012,1.3,[.66,.50,.24]);
  // Il telo, la sedia e il fascicolo.
  const s=COURT.scene;
- b.oval(s.x,.16,s.z,1.05,.22,.42,[.74,.73,.68]);b.oval(s.x-.8,.2,s.z,.26,.22,.26,[.74,.73,.68]);
- // Lanterne a muro.
- for(const [dx,dz] of [[-6.95,-6],[-6.95,4]])b.picture([x+dx,3.5,dz-.45],[x+dx,3.5,dz+.45],[x+dx,2.3,dz+.45],[x+dx,2.3,dz-.45],thing(3),91);
+ // Lanterne a muro (112).
+ for(const [dx,dz] of [[-6.95,-6],[-6.95,4]])b.picture([x+dx,3.7,dz-.6],[x+dx,3.7,dz+.6],[x+dx,2.3,dz+.6],[x+dx,2.3,dz-.6],ART.lanternaCorte,93);
 }
 
 export const vUV=(x,y,w,h)=>[(x+1)/4096,(y+1)/4096,(x+w-1)/4096,(y+h-1)/4096];
@@ -99,6 +98,32 @@ export function figure(b,eye,x,z,w,h,uv,y=0){
 }
 // Arredi (84): 0 leggio, 1 banco con lampada, 2 porta chiusa, 3 porta aperta, 4 schedario, 5 torcia, 6 fotografia, 7 cartella rossa.
 export const furniture=i=>cuv(1536+(i%4)*384,2048+Math.floor(i/4)*512,384,512);
+// Terzo atlante (arredi 105-112), materiale 93.
+export const auv=(x,y,w,h)=>[(x+1)/2048,(y+1)/2048,(x+w-1)/2048,(y+h-1)/2048];
+export const ART={
+ banco:auv(0,0,256,256),cassettaChiusa:auv(256,0,256,256),cassettaAperta:auv(512,0,256,256),
+ porta:auv(1024,0,256,256),portaAperta:auv(1280,0,256,256),telo:auv(1536,0,256,256),lanternaCorte:auv(1792,0,256,256),
+ tavolo:i=>auv(i*384,256,384,384),
+ colonne:i=>auv((i%4)*192,640+Math.floor(i/4)*256,192,256),
+ segno:i=>auv(768+(i%2)*256,640+Math.floor(i/2)*256,256,256),
+ ombra:i=>auv((i%4)*256,1152+Math.floor(i/4)*341,256,341),
+  oggetto:name=>{const i=['vetro','frammento','manovella','lanterna','olio','lente','velina','matita','legno','stoffa','fiammiferi','pianta'].indexOf(name);return auv(1024+(i%8)*128,1408+Math.floor(i/8)*128,128,128);},
+ liscio:i=>[1280+(i%2)*384,640+Math.floor(i/2)*384]
+};
+export function billboard(b,eye,x,z,w,h,uv,y=0){
+ const l=Math.hypot(eye.x-x,eye.z-z)||1,ux=(eye.z-z)/l*w/2,uz=-(eye.x-x)/l*w/2;
+ b.picture([x-ux,y+h,z-uz],[x+ux,y+h,z+uz],[x+ux,y,z+uz],[x-ux,y,z-uz],uv,93);
+}
+// Segno visto dall'alto, appoggiato sul pavimento.
+export function decal(b,x,z,r,uv,y=.02){b.picture([x-r,y,z+r],[x+r,y,z+r],[x+r,y,z-r],[x-r,y,z-r],uv,93);}
+// Superficie ripetuta (111): origine, lato u, lato v, riquadri di due metri e mezzo.
+export function smooth(b,o,u,v,cell,size=2.5){
+ const lu=Math.hypot(...u),lv=Math.hypot(...v),at=(s,t)=>o.map((c,i)=>c+u[i]*s/lu+v[i]*t/lv),[x,y]=ART.liscio(cell);
+ for(let s=0;s<lu-.01;s+=size)for(let t=0;t<lv-.01;t+=size){
+  const s1=Math.min(lu,s+size),t1=Math.min(lv,t+size);
+  b.picture(at(s,t1),at(s1,t1),at(s1,t),at(s,t),auv(x,y,Math.round(384*(s1-s)/size),Math.round(384*(t1-t)/size)),93);
+ }
+}
 // Superficie dipinta (80) a riquadri di circa due metri: origine, lato lungo u, lato v.
 export function tiled(b,o,u,v,cell,size=2){
  const lu=Math.hypot(...u),lv=Math.hypot(...v),at=(s,t)=>o.map((c,i)=>c+u[i]*s/lu+v[i]*t/lv);
@@ -170,7 +195,10 @@ export function dungeonDynamic(b,eye,state,time){
   sprite(b,eye,x-5.1,0,6.8,1.1,1,thing(6));sprite(b,eye,x+5.8,0,-6.6,1.1,1,thing(6));
   sprite(b,eye,sc.x+1.7,0,sc.z+.3,.8,1.45,thing(1));
   const d=COURT.door;
-  if(state.presence.phase==='done'){b.box(d.x,2,8.96,2.9,4,.04,DARK);b.box(d.x,4.15,8.9,3.2,.16,.14,LAMP);}
+  // il telo sulla lastra e la porta in fondo (112)
+  billboard(b,eye,sc.x,sc.z,2.5,2.1,ART.telo,-.25);
+  const open=state.presence.phase==='done';
+  b.picture([d.x+2.1,4.4,8.94],[d.x-2.1,4.4,8.94],[d.x-2.1,0,8.94],[d.x+2.1,0,8.94],open?ART.portaAperta:ART.porta,93);
   const s=state.presence;
   if((s.phase==='hunt'&&s.distance<22)||s.phase==='passing'){
    // Il cavallo nero (76): attraversa la corte davanti alla nicchia, visto da otto lati.

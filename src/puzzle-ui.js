@@ -57,10 +57,13 @@ function dials(box,cfg,changed){
 }
 
 function assemble(box,cfg,changed){
- const bench=node('div',{className:'pz-bench'},box),shelf=node('div',{className:'pz-row'},box),names=Object.fromEntries(cfg.parts);
+ const bench=node('div',{className:'pz-bench'},box),made=node('img',{className:'pz-made',alt:''},box),shelf=node('div',{className:'pz-row'},box),names=Object.fromEntries(cfg.parts);
  let wrong=false;
  const draw=()=>{
   bench.textContent=cfg.state.length?cfg.state.map(k=>names[k]).join('  +  '):wrong?'Non regge: si smonta tutto. Riprova.':'Banco vuoto';
+  // il disegno di quello che si sta montando (106): lanterna 0-2, torcia 4-7
+  const lantern=cfg.parts.some(([k])=>k==='lanterna'),n=cfg.state.length;
+  made.hidden=!n;if(n)made.src=PUZZLE_ART.banco[(lantern?0:4)+n-1];
   shelf.textContent='';
   for(const [k,label] of cfg.parts)if(!cfg.state.includes(k)){
    const b=node('button',{textContent:label},shelf);b.dataset.part=k;
@@ -98,12 +101,13 @@ function scale(box,cfg,changed){
 function trace(box,cfg,changed){
  const s=cfg.state,[c,g]=sheet(300,170);c.className='pz-paper';box.appendChild(c);
  const [mask,m]=sheet(300,170),cells=new Set(),row=node('div',{className:'pz-row'},box),info=node('p',{},box);
+ const paper=picture(PUZZLE_ART.copia,()=>draw()),sheer=picture(PUZZLE_ART.velina,()=>draw());
  const draw=()=>{
-  g.clearRect(0,0,300,170);g.fillStyle='#e9dfc2';g.fillRect(0,0,300,170);g.fillStyle='#2a2018';g.font='bold 14px serif';g.fillText('VERBALE · COPIA B',86,28);
-  g.font='22px serif';g.fillText('14 novembre 2006',68,92);g.strokeRect(62,66,180,38);
+  g.clearRect(0,0,300,170);g.fillStyle='#e9dfc2';g.fillRect(0,0,300,170);if(paper.complete&&paper.width)g.drawImage(paper,0,0,300,170);g.fillStyle='#2a2018';g.font='bold 14px serif';g.fillText('VERBALE · COPIA B',86,28);
+  g.font='22px serif';g.fillText('14 novembre 2006',68,92);
   if(!aligned(s)){
-   g.save();g.translate(150+s.x*9,85+s.y*9);g.rotate(s.r*.1);g.fillStyle='rgba(235,240,250,.45)';g.fillRect(-105,-42,210,84);
-   g.strokeStyle='#33558c';g.strokeRect(-90,-19,180,38);g.restore();
+   g.save();g.translate(150+s.x*9,85+s.y*9);g.rotate(s.r*.1);g.globalAlpha=.55;
+   if(sheer.complete&&sheer.width)g.drawImage(sheer,-150,-85,300,170);g.restore();
    info.textContent='La cornice blu della velina deve coprire quella nera.';
   }else{
    g.drawImage(mask,0,0);

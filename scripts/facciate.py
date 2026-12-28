@@ -297,3 +297,39 @@ fotogrammi('99_manovella',3584,3072,128,128)
 out=io.BytesIO();cripta.save(out,'WEBP',quality=84)
 open('public/facade-sheets/cripta.b64','w').write(base64.b64encode(out.getvalue()).decode())
 cripta.save('/tmp/fsqa/cripta.png')
+
+# arredi.b64 (2048x2048): banco e cassetta (105), tavoli (107), colonne e lanterne (108), segni a terra (109),
+# presenza (110), soffitti e pareti (111), corte (112)
+arredi=Image.new('RGBA',(2048,2048),(0,0,0,0))
+def celle(n,cols,rows,cw,ch,dove,soglia=244,ritaglia=True):
+ im=arte(n);w,h=im.width//cols,im.height//rows
+ for i,(x,y) in enumerate(dove):
+  p=bordo(im.crop(((i%cols)*w,(i//cols)*h,(i%cols+1)*w,(i//cols+1)*h)),soglia,3)
+  if ritaglia:
+   p=p.crop(p.getbbox());k=min((cw-4)/p.width,(ch-4)/p.height);p=p.resize((round(p.width*k),round(p.height*k)),Image.LANCZOS)
+   arredi.paste(p,(x+(cw-p.width)//2,y+ch-2-p.height))
+  else:arredi.paste(p.resize((cw,ch),Image.LANCZOS),(x,y))
+celle('105_banco_e_quadranti',2,2,256,256,[(i*256,0) for i in range(4)])
+celle('112_corte_oggetti',2,2,256,256,[(1024+i*256,0) for i in range(4)])
+celle('107_tavoli',2,2,384,384,[(i*384,256) for i in range(4)])
+# il bianco racchiuso sotto i tavoli
+t=arredi.crop((0,256,1536,640));t.putdata([(r,g,b,0 if min(r,g,b)>244 else a) for r,g,b,a in t.getdata()]);arredi.paste(t,(0,256))
+celle('108_ponte_e_colonne',4,2,192,256,[((i%4)*192,640+(i//4)*256) for i in range(8)])
+celle('109_segni_a_terra',2,2,256,256,[(768+(i%2)*256,640+(i//2)*256) for i in range(4)],ritaglia=False)
+celle('110_presenza',4,2,256,341,[((i%4)*256,1152+(i//4)*341) for i in range(8)],ritaglia=False)
+m=arte('111_soffitti_e_pareti')
+for i in range(4):
+ w=m.width//2;arredi.paste(m.crop(((i%2)*w+6,(i//2)*w+6,(i%2+1)*w-6,(i//2+1)*w-6)).resize((384,384),Image.LANCZOS),(1280+(i%2)*384,640+(i//2)*384))
+out=io.BytesIO();arredi.save(out,'WEBP',quality=85)
+open('public/facade-sheets/arredi.b64','w').write(base64.b64encode(out.getvalue()).decode())
+arredi.save('/tmp/fsqa/arredi.png')
+
+# icone degli oggetti da raccogliere (90) nel terzo atlante, 8 per riga da 128
+im=arte('90_icone_oggetti_a');w=im.width//4
+for i in range(16):
+ p=bordo(im.crop(((i%4)*w,(i//4)*w,(i%4+1)*w,(i//4+1)*w)),244,3);p=p.crop(p.getbbox())
+ k=124/max(p.size);p=p.resize((round(p.width*k),round(p.height*k)),Image.LANCZOS)
+ arredi.paste(p,(1024+(i%8)*128+(128-p.width)//2,1408+(i//8)*128+126-p.height))
+out=io.BytesIO();arredi.save(out,'WEBP',quality=85)
+open('public/facade-sheets/arredi.b64','w').write(base64.b64encode(out.getvalue()).decode())
+arredi.save('/tmp/fsqa/arredi.png')
