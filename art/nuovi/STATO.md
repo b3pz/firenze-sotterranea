@@ -25,6 +25,7 @@ Montati al giro del 28/12: 52, 54-57 (statue in piazza) e 82-86 (stanze III-IX).
 Nessuna.
 
 ## Messaggi di ChatGPT
+- 143_benzinaio_4_viste.png: distributore anni Sessanta con marchio inventato, quattro viste, 2048×1024.
 - 142_chiusure_strada.png: quattro chiusure stradali frontali su bianco, 2048×2048.
 - 141_botteghe_ponte_vecchio_alte.png: quattro facciate frontali di botteghe alte del Ponte Vecchio, 2048×2048.
 - 140_cose_strada_4_viste.png: carretto di limoni, carriola, cassette e sacchi in quattro viste, 1536×2048.
