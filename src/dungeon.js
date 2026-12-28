@@ -95,6 +95,7 @@ export function panels(b,o,u,h,list,width=h){
 export function figure(b,eye,x,z,w,h,uv,y=0){
  const l=Math.hypot(eye.x-x,eye.z-z)||1,ux=(eye.z-z)/l*w/2,uz=-(eye.x-x)/l*w/2;
  b.picture([x-ux,y+h,z-uz],[x+ux,y+h,z+uz],[x+ux,y,z+uz],[x-ux,y,z-uz],uv,92);
+ if(y<.2&&h>.6)shadow(b,x,z,w);
 }
 // Arredi (84): 0 leggio, 1 banco con lampada, 2 porta chiusa, 3 porta aperta, 4 schedario, 5 torcia, 6 fotografia, 7 cartella rossa.
 export const furniture=i=>cuv(1536+(i%4)*384,2048+Math.floor(i/4)*512,384,512);
@@ -113,7 +114,10 @@ export const ART={
 export function billboard(b,eye,x,z,w,h,uv,y=0){
  const l=Math.hypot(eye.x-x,eye.z-z)||1,ux=(eye.z-z)/l*w/2,uz=-(eye.x-x)/l*w/2;
  b.picture([x-ux,y+h,z-uz],[x+ux,y+h,z+uz],[x+ux,y,z+uz],[x-ux,y,z-uz],uv,93);
+ if(y<.2&&h>.6)shadow(b,x,z,w);
 }
+// Ombra di contatto: un'ellisse retinata sotto i piedi di chi sta a terra.
+export const shadow=(b,x,z,w)=>b.oval(x,.011,z,w*.36,.004,w*.24,[0,0,0],97);
 // Segno visto dall'alto, appoggiato sul pavimento.
 export function decal(b,x,z,r,uv,y=.02){b.picture([x-r,y,z+r],[x+r,y,z+r],[x+r,y,z-r],[x-r,y,z-r],uv,93);}
 // Superficie ripetuta (111): origine, lato u, lato v, riquadri di due metri e mezzo.

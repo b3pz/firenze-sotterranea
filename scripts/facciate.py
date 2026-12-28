@@ -333,3 +333,17 @@ for i in range(16):
 out=io.BytesIO();arredi.save(out,'WEBP',quality=85)
 open('public/facade-sheets/arredi.b64','w').write(base64.b64encode(out.getvalue()).decode())
 arredi.save('/tmp/fsqa/arredi.png')
+
+# Rifinitura: via il bordino bianco dalle sagome e arredi un po' più in ombra, come le stanze.
+from PIL import ImageFilter
+def ombra(img,riquadri):
+ for box in riquadri:
+  p=img.crop(box);r,g,b,a=p.split()
+  img.paste(Image.merge('RGBA',(r.point(lambda v:int(v*.74)),g.point(lambda v:int(v*.68)),b.point(lambda v:int(v*.62)),a)),box[:2])
+for img,nome,buie in ((cripta,'cripta',[(1536,2048,3072,3072),(0,3072,2560,4096)]),
+  (arredi,'arredi',[(0,0,1536,256),(0,256,1536,640),(0,640,384,896),(768,640,1024,896)])):
+ img.putalpha(img.getchannel('A').filter(ImageFilter.MinFilter(3)))
+ ombra(img,buie)
+ out=io.BytesIO();img.save(out,'WEBP',quality=85)
+ open(f'public/facade-sheets/{nome}.b64','w').write(base64.b64encode(out.getvalue()).decode())
+ img.save(f'/tmp/fsqa/{nome}.png')
