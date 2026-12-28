@@ -144,6 +144,16 @@ export function buildStation(){
    b.box(-22.39,2.45,z,.08,2.43,2.91,[.30,.38,.40],5);
    b.box(-22.32,2.45,z,.07,2.43,.06,wingFrame);
   }
+  // Close the rear of the transverse platform where it meets the hall.
+  // The opening at x=-8..3 remains the unobstructed passenger connection.
+  b.box(-15.35,2.2,15.10,14.4,4.4,.28,facade,16);
+  b.box(-15.35,.35,14.92,14.4,.70,.18,[.45,.42,.35],16);
+  b.box(-15.35,4.30,14.94,14.4,.18,.20,wingFrame);
+  for(let x=-21.8;x< -8.7;x+=2.65){
+   b.box(x,2.48,14.92,2.34,2.80,.15,wingFrame);
+   b.box(x,2.48,14.82,2.16,2.62,.08,[.32,.39,.39],5);
+   b.box(x,2.48,14.76,.06,2.62,.06,wingFrame);
+  }
   // Main hall, alternating stone floor bands
   b.box(0,-.15,25,16,.3,26,[.68,.59,.48],6);
   b.box(-8.1,2.8,26.5,.3,5.6,23,facade,16);
