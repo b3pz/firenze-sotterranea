@@ -73,4 +73,5 @@ ui['copia']=png(v.crop((0,167,768,602)).resize((600,340),Image.LANCZOS))
 ui['velina']=png(v.crop((768,167,1536,602)).resize((600,340),Image.LANCZOS))
 m=apri('106_parti_lanterna_torcia')
 ui['banco']=[pezzo(m,((i%4)*384,(i//4)*512,(i%4+1)*384,(i//4+1)*512),220) for i in range(8)]
+ui['pianta']=png(apri('103_pianta_deposito').resize((600,400),Image.LANCZOS),86)
 open('src/ui-art.js','a').write('export const PUZZLE_ART='+json.dumps(ui)+';\n')

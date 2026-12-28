@@ -13,11 +13,14 @@ function drawing(kind,ready){
  if(kind==='verbale'){
   picture(PUZZLE_ART.verbale,img=>{g.drawImage(img,0,0,300,200);ready();});
  }else{
-  g.fillStyle='#d8cba6';g.fillRect(0,0,300,200);g.strokeStyle='#3b2e1c';
-  for(let i=0;i<5;i++){const x=(i%3)*100,y=Math.floor(i/3)*100;
-   g.lineWidth=5;g.strokeRect(x+9,y+9,82,82);g.fillStyle='#3b2e1c';g.font='bold 30px serif';g.fillText(String(i+1),x+40,y+56);
-   g.lineWidth=2;g.beginPath();g.moveTo(x+9,y+72);g.lineTo(x+26+i*6,y+72);g.lineTo(x+26+i*6,y+91);g.stroke();}
-  g.font='12px serif';g.fillText('DEPOSITO · pianta',206,190);
+  // la pianta dipinta (103); i numeri delle stanze li scrive il gioco
+  picture(PUZZLE_ART.pianta,img=>{
+   g.drawImage(img,0,0,300,200);
+   for(let i=0;i<5;i++){const x=(i%3)*100+17,y=Math.floor(i/3)*100+17;
+    g.fillStyle='#efe4c6';g.beginPath();g.arc(x,y,10,0,7);g.fill();g.strokeStyle='#3b2e1c';g.lineWidth=1.5;g.stroke();
+    g.fillStyle='#2a2018';g.font='bold 14px serif';g.textAlign='center';g.fillText(String(i+1),x,y+5);}
+   ready();
+  });
  }
  return c;
 }
