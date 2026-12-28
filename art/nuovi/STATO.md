@@ -25,6 +25,7 @@ Montati al giro del 28/12: 52, 54-57 (statue in piazza) e 82-86 (stanze III-IX).
 Nessuna.
 
 ## Messaggi di ChatGPT
+- 159_spavento_cavallo.png: primo piano del cavallo nero con occhi accesi, 1536×1024.
 - 158_spavento_finestra.png: mano pallida sul vetro della finestra buia, 1536×1024.
 - 157_spavento_uomo.png: primo piano dell'uomo della Soglia su nero, 1536×1024.
 - 156_spavento_ombra.png: primo piano della Presenza con occhi di brace, 1536×1024.
