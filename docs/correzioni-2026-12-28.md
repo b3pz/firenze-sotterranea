@@ -2,7 +2,7 @@
 
 Da leggere prima di continuare a lavorare sul progetto.
 
-- Zone senza capitoli chiuse (restano come sfondo): elenco in `closedStreets`, `src/geometry.js`.
+- Chiuso solo l'Oltrarno oltre Ponte Vecchio; le altre zone senza capitoli restano esplorabili (scelta voluta, per non rendere ovvio il percorso). Elenco in `closedStreets`, `src/geometry.js`.
 - Si cammina solo su strade aperte, piazze e Ponte Vecchio; muretti sui bordi.
 - I cartelli prendono il nome dalla propria via (`signLabel`).
 - Lungarni spostati sulla riva; Via dei Pucci e Calimala ridisegnate, tolta Via dei Pecori.

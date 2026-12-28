@@ -521,11 +521,11 @@ export const cityStreets=[
  road('Via dei Ginori',9,P(43.77507,11.25406),P(43.77315,11.2544)),
  road('Via Maggio',10,{x:santaBridge.x+30,z:santaBridge.z},P(43.7678,11.2503),P(43.76715,11.2502))
 ];
-// Zone senza capitoli: restano come sfondo, ma non si percorrono.
-const closedStreets=new Set(['Via de’ Guicciardini','Via Maggio','Ponte Santa Trinita','Accesso Santa Trinita','Via Ghibellina','Piazza Santa Croce','Via dell’Oriuolo','Borgo degli Albizi','Via della Vigna Nuova','Via Cavour','Piazza San Lorenzo','Via dei Ginori']);
+// Oltrarno oltre Ponte Vecchio: per ora resta come sfondo.
+const closedStreets=new Set(['Via de’ Guicciardini','Via Maggio','Ponte Santa Trinita','Accesso Santa Trinita']);
 for(const r of cityStreets)r.closed=closedStreets.has(r.name);
 for(const p of [...cityPlaces,...cityExtras])
- p.closed=['Palazzo Pitti','Santo Spirito','Santa Croce','San Lorenzo','Cappelle Medicee'].includes(p.name);
+ p.closed=['Palazzo Pitti','Santo Spirito'].includes(p.name);
 export const openStreets=cityStreets.filter(r=>!r.closed);
 // I lungarni restano sulla riva nord, fuori dall'acqua.
 for(const r of cityStreets.filter(r=>r.name.startsWith('Lungarno'))){
@@ -613,7 +613,7 @@ export const urbanPlazas=[
  ...cityPlaces.filter(p=>['Santa Croce','San Lorenzo'].includes(p.name))
   .map(p=>p.name==='Santa Croce'?plaza('Piazza Santa Croce',p.x,p.z-p.d/2-15,p.w+25,32):plaza('Sagrato · '+p.name,p.x,p.z-p.d/2-9,p.w+12,20))
 ];
-const closedPlazas=['Piazza Santa Croce','Sagrato · San Lorenzo','Sagrato · Cappelle Medicee'];
+const closedPlazas=[];
 const openPlazas=urbanPlazas.filter(p=>!closedPlazas.includes(p.name));
 export function inPlaza(x,z,pl){
  let inside=false;
