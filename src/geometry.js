@@ -1404,6 +1404,15 @@ function cityMonuments(b,eye,close){
  const place=n=>cityPlaces.concat(cityExtras).find(q=>q.name===n);
  const list=[['Colonna della Giustizia',0,q=>[q.x,q.z,7.5]],['Loggia del Mercato Nuovo',1,q=>[q.x-q.w/2-1.2,q.z,2.2]],
   ['Santissima Annunziata',3,q=>[q.x,q.z,6.4]],['Santa Croce',4,q=>[q.x-q.w/2-2,q.z,5.6]],['Piazza della Repubblica',5,q=>[q.x,q.z,7.2]]];
+ // Giovanni dalle Bande Nere (61): una sola sagoma, con la vista del lato da cui la guardi.
+ const sl=place('San Lorenzo');
+ if(sl){const x=sl.x+sl.w*.42,z=sl.z-sl.d/2-4.1;
+  if(close(x,z)){
+   const dx=eye.x-x,dz=eye.z-z,len=Math.hypot(dx,dz)||1,rx=dz/len,rz=-dx/len;
+   const view=((Math.round((Math.atan2(dx,dz)-Math.PI)/(Math.PI/2))%4)+4)%4,at=(u,v)=>[x+rx*u,v,z+rz*u];
+   b.picture(at(-1.7,3.8),at(1.7,3.8),at(1.7,.03),at(-1.7,.03),cell(view,2,2),47);
+  }
+ }
  for(const [name,slot,where] of list){
   const q=place(name);if(!q)continue;
   const [x,z,size,y=0]=where(q);
@@ -1587,12 +1596,6 @@ function sanLorenzo(b,p){
 function sanLorenzoMarket(b,p){
  const f=p.z-p.d/2;
  // Monument set to the right of the entrance.
- const x=p.x+p.w*.42,z=f-4.1,r=.90,h=3.7;
- const uv=i=>cell(i,2,2);
- b.picture([x-r,h,z-r],[x+r,h,z-r],[x+r,.03,z-r],[x-r,.03,z-r],uv(0),47);
- b.picture([x+r,h,z+r],[x-r,h,z+r],[x-r,.03,z+r],[x+r,.03,z+r],uv(2),47);
- b.picture([x-r,h,z+r],[x-r,h,z-r],[x-r,.03,z-r],[x-r,.03,z+r],uv(1),47);
- b.picture([x+r,h,z-r],[x+r,h,z+r],[x+r,.03,z+r],[x+r,.03,z-r],uv(3),47);
  for(let i=0;i<5;i++){
   const xx=p.x-p.w*.40+i*2.7,zz=f-8.5;
   if(!cityStand(xx,zz))continue;
@@ -2264,6 +2267,17 @@ export function sceneWalkers(time,eye){
    if(Math.hypot(eye.x-x,eye.z-z)<55&&inPlaza(x,z,pl)&&cityStand(x,z))
     out.push({x,z,heading:phase<1?Math.PI/2:-Math.PI/2,type:(i+j)%4,step:time*5+i+j,walking:true});
   }
+ }
+ // Gli addetti alle pulizie spazzano piano l'atrio e le prime piazze.
+ const sweepers=[[-3,24,0,3]];
+ for(const pl of urbanPlazas.slice(0,4)){
+  const xs=pl.points.map(p=>p[0]),zs=pl.points.map(p=>p[1]);
+  sweepers.push([(Math.min(...xs)+Math.max(...xs))/2,(Math.min(...zs)+Math.max(...zs))/2+3,1,3,pl]);
+ }
+ for(const [i,[cx,cz,along,range,pl]] of sweepers.entries()){
+  const a=time*.12+i*2,x=cx+(along?Math.sin(a)*range:0),z=cz+(along?0:Math.sin(a)*range);
+  if(Math.hypot(eye.x-x,eye.z-z)<55&&(pl?inPlaza(x,z,pl)&&cityStand(x,z):stationStand(x,z)))
+   out.push({x,z,heading:(along?Math.PI/2:0)+(Math.cos(a)>0?0:Math.PI),type:4,step:time*2.4+i,walking:true});
  }
  for(const p of marketStalls){
   if(Math.hypot(eye.x-p.merchant.x,eye.z-p.merchant.z)<55)

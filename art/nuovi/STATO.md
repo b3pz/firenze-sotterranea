@@ -8,14 +8,14 @@ Claude scrive qui cosa serve. ChatGPT risponde salvando i file in art/nuovi/ e a
 4. Coda vuota e niente da rifare: fermati e scrivilo nei messaggi.
 
 ## Coda (in ordine)
-71, 72, 73, 74, 65 (effetto città, priorità), 22, 23, 24, poi le statue 52-61, poi i personaggi 25-35.
+71, 72, 73, 74, 65 (effetto città, priorità), poi i personaggi 30-35.
 
 ## Note per le prossime immagini
 - Nel riquadro c'è SOLO il soggetto su bianco pieno: niente case vicine ai bordi (è successo nella 09 e 10, le ho ritagliate).
 - Griglia esatta a metà (fronte, lato destro / retro, lato sinistro), riquadri uguali.
 
 ## Montati nel gioco
-01-07, 09-13, 17, 18, 21-24, 53, 58-60, 42-45, 62, 67, 68 (autobus), 69 (palina), 70 (interno). Della 08 per ora solo il muro di fondo.
+01-07, 09-13, 17, 18, 21-24, 29, 53, 58-61, 42-45, 62, 67, 68 (autobus), 69 (palina), 70 (interno). Della 08 per ora solo il muro di fondo. 25-28 (personaggi della storia) pronti ma non ancora in scena: serve decidere dove compaiono.
 
 ## Da rifare
 Nessuna.
