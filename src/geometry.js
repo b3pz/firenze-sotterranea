@@ -1044,7 +1044,7 @@ export function facadeBox(b,x,z,w,h,d,index=0,y=0,style=index===3?'church':'pala
 // Facciate dipinte in art/nuovi: quattro lati per edificio nell'atlante 4x4.
 export const hero={'San Lorenzo':0,'Santa Maria Maggiore':1,'Battistero di San Giovanni':2,'Palazzo Strozzi':3,
  'Ospedale degli Innocenti':4,'Palazzo Pucci · finestra murata':5,'Palazzo Vecchietti':6,'Loggia della Signoria':7,
- 'Bottega A':8,'Bottega B':9,'Casa fiorentina':10,'Casa rossa':13,'Casa di pietra':14,'Casa gialla':16,'Casa grigia':17,'Casa verde':18};
+ 'Bottega A':8,'Bottega B':9,'Casa fiorentina':10,'Casa rossa':13,'Casa di pietra':14,'Casa gialla':16,'Casa grigia':17,'Casa verde':18,'Casa torre':19};
 // Le caselle da 16 in su stanno nel secondo atlante (materiali 87-90).
 const heroMat=slot=>slot<16?70+slot:87+slot-16;
 const houses=['Casa fiorentina','Casa rossa','Casa di pietra','Casa gialla','Casa grigia','Casa verde'];
@@ -1395,6 +1395,9 @@ const signGlyphs={
 // Secondo atlante 2048: alfabeto, targa, segnali (44) e semafori (45).
 const signUV=(x,y,w,h)=>[(x+1)/4096,(y+1)/4096,(x+w-1)/4096,(y+h-1)/4096];
 const decoUV=i=>signUV(3072+(i%4)*256+3,Math.floor(i/4)*256+3,250,250);
+// Cose da strada (65): 0 carretto, 1 carriola, 2 cassette, 3 botte, 4 sacchi, 5 scala, 6 transenna,
+// 7 cono, 8 cestone, 9 vaso, 10 ombrellone chiuso, 11 aperto, 12 cabina, 13 buca, 14 idrante, 15 orologio.
+const propUV=i=>signUV(512+(i%8)*256+2,3584+Math.floor(i/8)*256+2,252,252);
 // Monumento disegnato: mostra la vista del lato da cui lo si guarda.
 function monument(b,eye,slot,x,z,size,y=0,face=Math.PI){
  const dx=eye.x-x,dz=eye.z-z,len=Math.hypot(dx,dz)||1;
@@ -1427,7 +1430,7 @@ function cityMonuments(b,eye,close){
 function deco(b,i,x,z,dx,dz,w,h,y=0,cross=false){
  for(const [ux,uz] of cross?[[dx,dz],[-dz,dx]]:[[dx,dz]]){
   const at=(u,v)=>[x+ux*u,v,z+uz*u];
-  b.picture(at(-w/2,y+h),at(w/2,y+h),at(w/2,y),at(-w/2,y),decoUV(i),86);
+  b.picture(at(-w/2,y+h),at(w/2,y+h),at(w/2,y),at(-w/2,y),i>=100?propUV(i-100):decoUV(i),86);
  }
 }
 const letterUV=ch=>{const i='ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789'.indexOf(ch);return i<0?null:signUV((i%6)*170+4,Math.floor(i/6)*170,162,170);};
@@ -1662,7 +1665,9 @@ function urbanCutout(b,x,y,z,w,h,index,axis,sign=1){
  b.picture(pt(-w/2,h),pt(w/2,h),pt(w/2,0),pt(-w/2,0),uv,45);
 }
 function streetFurnishings(b){
- const kinds=[[10,1.7,1.5],[11,2.4,2.8],[6,.95,1.9],[10,1.7,1.5],[15,1.8,.75],[7,1.7,1.15]];
+ const kinds=[[10,1.7,1.5],[11,2.4,2.8],[6,.95,1.9],[10,1.7,1.5],[15,1.8,.75],[7,1.7,1.15],
+  [100,2,2],[111,2.8,2.8],[109,1.3,1.3],[115,3.8,3.8],[10,1.7,1.5],[112,2.6,2.6],[102,1.4,1.4],[6,.95,1.9],
+  [108,1.3,1.3],[110,2.5,2.5],[114,.9,.9],[106,1.5,1.5],[107,.75,.75]];
  let n=0;
  for(const pl of openPlazas){
   const cx=pl.points.reduce((v,q)=>v+q[0],0)/pl.points.length,cz=pl.points.reduce((v,q)=>v+q[1],0)/pl.points.length;
@@ -1673,7 +1678,7 @@ function streetFurnishings(b){
     const px=x+(cx-x)/dl*2.2,pz=z+(cz-z)/dl*2.2;
     if(!cityStand(px,pz)||busStops().some(q=>Math.hypot(q.x-px,q.z-pz)<4))continue;
     const [i,w,h]=kinds[n++%kinds.length];
-    deco(b,i,px,pz,(bx-ax)/len,(bz-az)/len,w,h,0,i===11||i===6);
+    deco(b,i,px,pz,(bx-ax)/len,(bz-az)/len,w,h,0,[11,6,111,115,112,110,109,114,107].includes(i));
    }
   }
  }
@@ -1786,6 +1791,12 @@ function continuousFronts(b){
   if(!shop&&q.seed%9===5)deco(m,7,q.w*.22,zz+.28,1,0,1.7,1.15);
   if(!shop&&q.seed%13===6)deco(m,8,-q.w*.2,zz+.34,1,0,1.55,1.15);
   if(q.seed%8===3)deco(m,9,q.w*.44,zz+.30,1,0,.55,.95);
+  // Botteghe e cortili lasciano roba in strada: cassette, botti, sacchi, scale, vasi.
+  if(!shop&&q.seed%5===1){
+   const [i,s]=[[102,1.4],[103,1.1],[104,1.2],[105,2.1],[109,1.3],[101,1.5]][Math.floor(q.seed/5)%6];
+   deco(m,i,-q.w*.34,zz+.55,1,0,s,s);
+  }
+  if(q.seed%11===4)deco(m,113,q.w*.30,zz+.10,1,0,.75,.75,.95);
   // Vita alle finestre: lanterne, panni stesi e qualche bandiera.
   if(q.seed%2===0){
    const x=-q.w*.42;
@@ -2156,7 +2167,11 @@ function buildCity(b,only=null){
   }
   const isVecchio=p.name==='Palazzo Vecchio';
   const baseH=isVecchio?h*.42:h;
-  if(kind==='house'&&Math.floor(Math.abs(x*7+z*3))%3===0)heroBox(b,x,z,w,h,d,hero[houses[Math.floor(Math.abs(x+z*5))%houses.length]]);
+  if(kind==='house'&&Math.floor(Math.abs(x*7+z*3))%3===0){
+   // Ogni tanto, al posto di una casa, una casa torre più alta.
+   const k=Math.floor(Math.abs(x+z*5))%(houses.length+1);
+   if(k===houses.length)heroBox(b,x,z,w,h*1.6,d,hero['Casa torre']);else heroBox(b,x,z,w,h,d,hero[houses[k]]);
+  }
   else facadeBox(b,x,z,w,baseH,d,1+districtIndex(x,z)+(Math.floor(Math.abs(x+z))%3)*4,0,isVecchio?'vecchio':kind==='house'?'house':kind==='palace'||kind==='tower'||p.name==='Santa Maria Maggiore'?'palace':'church');
   b.box(x,baseH,z,w+.7,.5,d+.7,stone);
   if(kind==='tower'){

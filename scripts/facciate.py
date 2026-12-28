@@ -130,6 +130,15 @@ al=Image.new('L',sk.size,255)
 for y in range(70):ImageDraw.Draw(al).line([(0,y),(sk.width,y)],fill=int(255*y/70))
 sk.putalpha(al);b3=io.BytesIO();sk.resize((2048,512),Image.LANCZOS).save(b3,'WEBP',quality=86)
 open('public/facade-sheets/colline.b64','w').write(base64.b64encode(b3.getvalue()).decode())
+# cose da strada (65): 16 oggetti, in due file da 8 sotto i monumenti
+varie=Image.open('art/nuovi/65_cose_varie_da_strada.png').convert('RGBA')
+for i in range(16):
+ w,h=varie.size
+ p=varie.crop((i%4*w//4,i//4*h//4,(i%4+1)*w//4,(i//4+1)*h//4));a,b=p.size
+ clear(p,[(u,v) for u in range(0,a,5) for v in (0,b-1)]+[(u,v) for v in range(0,b,5) for u in (0,a-1)])
+ p=p.crop(p.getbbox());k=250/max(p.size);p=p.resize((round(p.width*k),round(p.height*k)),Image.LANCZOS)
+ cell=Image.new('RGBA',(256,256),(0,0,0,0));cell.paste(p,((256-p.width)//2,253-p.height))
+ signs.paste(cell,(512+(i%8)*256,3584+(i//8)*256))
 b2=io.BytesIO();signs.save(b2,'WEBP',quality=88)
 open('public/facade-sheets/segni.b64','w').write(base64.b64encode(b2.getvalue()).decode())
 signs.save('/tmp/fsqa/segni.png')
@@ -143,7 +152,7 @@ open('public/facade-sheets/nuove.b64','w').write(base64.b64encode(out.getvalue()
 atlas.save('/tmp/fsqa/atlas.png')
 # secondo atlante delle case (71-74): 2x2 caselle da 1024
 case=Image.new('RGBA',(2048,2048),(0,0,0,0))
-for i,name in enumerate(('71_casa_fiorentina_c.png','72_palazzetto_pietra_grigia.png','73_casa_fiorentina_e.png')):
+for i,name in enumerate(('71_casa_fiorentina_c.png','72_palazzetto_pietra_grigia.png','73_casa_fiorentina_e.png','74_casa_torre.png')):
  for f,p in enumerate(views(name)):
   case.paste(p.resize((512,512),Image.LANCZOS),((i%2)*1024+(f%2)*512,(i//2)*1024+(f//2)*512))
 out=io.BytesIO();case.save(out,'WEBP',quality=82)
