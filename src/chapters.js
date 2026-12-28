@@ -1,5 +1,5 @@
 // Capitoli III-IX: stanze, enigmi, dialoghi e finali.
-import {shelfPanel} from './dungeon.js';
+import {shelfPanel,vUV,floorTiles,roomTiles,sprite,thing,cartSprite} from './dungeon.js';
 // La logica parla con il gioco solo attraverso G (say, ask, note, has, chime, finish, end).
 
 export const NOTES={
@@ -36,6 +36,8 @@ export const CHAPTERS={
 export const newRoomState=()=>({frame:0,aligned:false,solved:false,view:[],escape:'idle',threat:0,stamina:1,torch:false,panel:false,stage:0,proof:null,t:0});
 
 const PAPER=[.86,.82,.68],DARK=[.06,.05,.05],WOOD=[.28,.18,.09],STONE=[.46,.41,.33],LAMP=[1,.78,.36],GREEN=[.35,1,.55],IRON=[.20,.22,.22];
+// Stanze con pietra dipinta: [superficie del pavimento, superficie del soffitto].
+const PAINTED={3:[0,3],4:[1,3],5:[0,3],7:[1,3],8:[0,null]};
 function chTable(b,x,z){b.box(x,.45,z,.14,.9,.14,WOOD,16);b.box(x,.93,z,.9,.08,.7,WOOD,16);}
 function chSheet(b,x,z,col=PAPER){b.box(x,.99,z,.5,.04,.38,col);}
 function chLamp(b,x,z,y=2.8,col=LAMP){b.box(x,y,z,.22,.34,.22,col);b.box(x,y+.24,z,.32,.09,.32,DARK);}
@@ -72,9 +74,9 @@ const BUILD={
  3(b,c){
   const x=c.x,[fx,fz]=PROPS[3].frame;
   for(const s of [-1,1])for(let z=-5;z<=5;z+=2.5){
-   b.box(x+s*5.85,1.9,z,.08,2.8,1.5,[.62,.48,.24]);b.box(x+s*5.79,1.9,z,.05,2.5,1.25,[.30,.40,.46]);
+   const xx=x+s*5.93,a=s>0?z+.85:z-.85,d=s>0?z-.85:z+.85;
+   b.picture([xx,3.6,a],[xx,3.6,d],[xx,.7,d],[xx,.7,a],vUV(2048,3072,512,512),91);
   }
-  b.box(x+fx,.15,fz,2.4,.3,1,STONE,3);
   chTable(b,x-4.6,-4);chSheet(b,x-4.6,-4);
  },
  4(b,c){
@@ -116,7 +118,7 @@ const BUILD={
    for(let row=0;row<2;row++)shelfPanel(b,x+s*5.6,s,-8+i*2,-6+i*2,.1+row*2,2.1+row*2,i+row*2+(s>0?1:0));
    b.box(x+s*5.75,2.1,-8+i*2,.34,4,.1,WOOD,16);
   }
-  for(const [i,[px,pz]] of p.lecterns.entries()){chTable(b,x+px,pz);chSheet(b,x+px,pz,i<2?[.80,.72,.52]:PAPER);}
+  for(const [i,[px,pz]] of p.lecterns.entries()){}
   chTable(b,x+p.desk[0],p.desk[1]);
  },
  8(b,c){
@@ -147,7 +149,15 @@ const BUILD={
   b.box(x+p.neri[0],.3,p.neri[1]+.45,.8,.6,.5,WOOD,16);
  }
 };
-export function buildChapters(b){for(const [n,c] of Object.entries(CHAPTERS)){chShell(b,c);BUILD[n](b,c);}}
+export function buildChapters(b){for(const [n,c] of Object.entries(CHAPTERS)){
+ chShell(b,c);
+ const art=PAINTED[n];
+ if(art){
+  roomTiles(b,c.x,c.hx,c.hz,4.6,2);floorTiles(b,c.x-c.hx,c.x+c.hx,-c.hz,c.hz,.006,art[0]);
+  if(art[1]!==null)floorTiles(b,c.x-c.hx,c.x+c.hx,-c.hz,c.hz,4.59,art[1]);
+ }
+ BUILD[n](b,c);
+}}
 
 export const chapterAt=x=>+Object.keys(CHAPTERS).find(n=>Math.abs(x-CHAPTERS[n].x)<20)||0;
 export const chapterSpawn=n=>({x:CHAPTERS[n].x,z:-CHAPTERS[n].hz+1.2,yaw:0});
@@ -186,10 +196,15 @@ export function chapterDynamic(b,eye,st,time){
  if(n!==9)door(b,c,st.solved);
  if(n===3){
   const [fx,fz]=p.frame,turn=(st.frame-2)*.55,ca=Math.cos(turn),sa=Math.sin(turn);
-  for(const u of [-1,-.5,0,.5,1])for(const y of Math.abs(u)===1?[.6,1.1,1.6,2.1,2.6]:[2.9])
-   b.box(x+fx+u*ca,y,fz+u*sa,.24,.5,.14,st.aligned?[1,.86,.45]:[.62,.48,.24]);
-  chFigure(b,x+p.figure[0],p.figure[1],[.20,.12,.16]);
-  b.box(x+p.figure[0]-.31,.95,p.figure[1],.1,.09,.22,[.85,.12,.10]);
+  const u=1.5*ca,w=1.5*sa;
+  b.picture([x+fx-u,3.2,fz-w],[x+fx+u,3.2,fz+w],[x+fx+u,0,fz+w],[x+fx-u,0,fz-w],vUV(2560,3072,512,512),91);
+  if(st.aligned)for(const [side,k] of [[-1,3],[1,2]]){
+   // nel vetro: viste di fronte alla cornice, la sinistra ha il nastro a sinistra
+   const c=x+fx-side*.3;
+   b.picture([c+.27,2.75,fz-.02],[c-.27,2.75,fz-.02],[c-.27,1.15,fz-.02],[c+.27,1.15,fz-.02],vUV(2048+k*512,3072,512,512),91);
+  }
+  sprite(b,eye,x+p.figure[0],0,p.figure[1],1.9,1.9,vUV(3072,3072,512,512));
+  if(st.aligned)b.box(x+fx,3.25,fz,.5,.08,.08,[1,.86,.45]);
   // due segni a terra: combaciano quando la cornice è al posto giusto
   b.box(x,.02,p.marks[1],1.6,.02,.08,PAPER);
   const off=(2-st.frame)*.5;
@@ -203,9 +218,9 @@ export function chapterDynamic(b,eye,st,time){
    }
    for(let i=0;i<7;i++){const s=(time*.4+i*.37)%1;b.box(x-3+i,3*(1-s),6.4,.3,.01,.22,PAPER);}
   }
-  const ox=st.solved?3.6:0;
-  b.box(x+cx+ox,.55,cz,1.2,.08,.7,WOOD,16);for(let k=0;k<4;k++)b.box(x+cx+ox,.66+k*.09,cz,.9,.08,.55,PAPER);
-  for(const dx of [-.5,.5])b.oval(x+cx+ox+dx,.14,cz,.07,.14,.14,DARK);
+  cartSprite(b,eye,x+cx+(st.solved?3.6:0),cz);
+ }else if(n===7){
+  for(const [px,pz] of p.lecterns)sprite(b,eye,x+px,0,pz,.95,1.3,thing(0));
  }else if(n===6){
   // ombre e voci: figure senza volto che ripetono la scena
   if(st.escape==='idle')for(let i=0;i<9;i++){

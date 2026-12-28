@@ -55,13 +55,17 @@ function court(b,wallMat){
  const x=COURT.x;
  b.box(x,-.12,0,14,.24,18,[.34,.30,.26],3);
  b.box(x,6.6,0,14.4,.3,18.4,DARK);
- // Portici dipinti su tre lati, su due campate.
- const uv=[.002,.002,.498,.498];
- for(const c of [-3.5,3.5]){
-  b.picture([x+c-3.5,6.5,9],[x+c+3.5,6.5,9],[x+c+3.5,0,9],[x+c-3.5,0,9],uv,wallMat);
-  b.picture([x+c+3.5,6.5,-9],[x+c-3.5,6.5,-9],[x+c-3.5,0,-9],[x+c+3.5,0,-9],uv,wallMat);
- }
- for(const c of [-4.5,4.5])b.picture([x-7,6.5,c-4.5],[x-7,6.5,c+4.5],[x-7,0,c+4.5],[x-7,0,c-4.5],uv,wallMat);
+ // Portici dipinti (75): 0 lanterne, 1 nicchia, 2 portone, 3 muro cieco.
+ const panel=(k,part=1)=>vUV(2048+k*512,0,Math.round(512*part),512);
+ const front=(x0,x1,k,part)=>b.picture([x+x0,6.5,9],[x+x1,6.5,9],[x+x1,0,9],[x+x0,0,9],panel(k,part),91);
+ front(7,3.25,3,3.75/6.5);front(3.25,-3.25,2);front(-3.25,-7,3,3.75/6.5);
+ for(const c of [-3.5,3.5])b.picture([x+c+3.5,6.5,-9],[x+c-3.5,6.5,-9],[x+c-3.5,0,-9],[x+c+3.5,0,-9],panel(c<0?0:1),91);
+ for(const c of [-4.5,4.5])b.picture([x-7,6.5,c-4.5],[x-7,6.5,c+4.5],[x-7,0,c+4.5],[x-7,0,c-4.5],panel(c<0?3:0),91);
+ floorTiles(b,x-7,x+7,-9,9,.006,0);
+ const shelterZ=COURT.shelter.z;
+ tiled(b,[x+6.99,0,shelterZ-1.5],[0,0,-9-(shelterZ-1.5)],[0,6.5,0],2);
+ tiled(b,[x+6.99,0,9],[0,0,shelterZ+1.5-9],[0,6.5,0],2);
+ tiled(b,[x+6.99,3,shelterZ+1.5],[0,0,-3],[0,3.5,0],2);
  // Muro di destra con la nicchia illuminata.
  const sz=COURT.shelter.z;
  b.box(x+7.1,3.25,(-9+sz-1.5)/2,.2,6.5,sz-1.5+9,WALL,3);
@@ -71,24 +75,44 @@ function court(b,wallMat){
  for(const d of [-1.55,1.55])b.box(x+7,1.5,sz+d,.35,3,.2,[.55,.46,.32],3);
  b.box(x+7.2,2.55,sz,.22,.34,.34,LAMP);
  b.oval(x+5.6,.02,sz,1.5,.012,1.3,[.66,.50,.24]);
- // Pozzo, botti e casse lungo i muri.
- b.oval(x-4.6,.45,-3,1,.5,1,[.40,.36,.30],3);b.oval(x-4.6,.93,-3,.75,.03,.75,DARK);
- for(const [dx,dz] of [[-6,6],[-5.2,6.8],[5.8,-6.6]])b.box(x+dx,.4,dz,.8,.8,.8,WOOD,16);
  // Il telo, la sedia e il fascicolo.
  const s=COURT.scene;
  b.oval(s.x,.16,s.z,1.05,.22,.42,[.74,.73,.68]);b.oval(s.x-.8,.2,s.z,.26,.22,.26,[.74,.73,.68]);
- b.box(s.x+1.7,.45,s.z+.3,.5,.08,.5,WOOD,16);b.box(s.x+1.7,.85,s.z+.54,.5,.75,.07,WOOD,16);
- for(const [dx,dz] of [[-.2,-.2],[.2,-.2],[-.2,.2],[.2,.2]])b.box(s.x+1.7+dx,.21,s.z+.3+dz,.06,.42,.06,WOOD,16);
- b.box(s.x+1.7,.52,s.z+.25,.36,.05,.28,PAPER);
- // Lanterne.
- for(const [dx,dz] of [[-6.8,-6],[-6.8,4],[6.8,-4],[-2.6,8.8],[2.6,8.8]]){
-  b.box(x+dx,2.9,dz,.2,.34,.2,LAMP);b.box(x+dx,3.14,dz,.3,.1,.3,DARK);
- }
+ // Lanterne a muro.
+ for(const [dx,dz] of [[-6.95,-6],[-6.95,4]])b.picture([x+dx,3.5,dz-.45],[x+dx,3.5,dz+.45],[x+dx,2.3,dz+.45],[x+dx,2.3,dz-.45],thing(3),91);
 }
 
+export const vUV=(x,y,w,h)=>[(x+1)/4096,(y+1)/4096,(x+w-1)/4096,(y+h-1)/4096];
+// Superficie dipinta (80) a riquadri di circa due metri: origine, lato lungo u, lato v.
+export function tiled(b,o,u,v,cell,size=2){
+ const lu=Math.hypot(...u),lv=Math.hypot(...v),at=(s,t)=>o.map((c,i)=>c+u[i]*s/lu+v[i]*t/lv);
+ for(let s=0;s<lu-.01;s+=size)for(let t=0;t<lv-.01;t+=size){
+  const s1=Math.min(lu,s+size),t1=Math.min(lv,t+size),w=Math.round(508*(s1-s)/size),h=Math.round(508*(t1-t)/size);
+  b.picture(at(s,t1),at(s1,t1),at(s1,t),at(s,t),vUV(2050+cell*512,514,w,h),91);
+ }
+}
+export const floorTiles=(b,x0,x1,z0,z1,y,cell)=>tiled(b,[x0,y,z0],[x1-x0,0,0],[0,0,z1-z0],cell);
+// Le quattro pareti interne di una stanza rettangolare.
+export function roomTiles(b,x,hx,hz,height,cell){
+ const h=[0,height,0];
+ tiled(b,[x-hx,0,hz-.01],[2*hx,0,0],h,cell);tiled(b,[x+hx,0,-hz+.01],[-2*hx,0,0],h,cell);
+ tiled(b,[x+hx-.01,0,hz],[0,0,-2*hz],h,cell);tiled(b,[x-hx+.01,0,-hz],[0,0,2*hz],h,cell);
+}
+// Oggetto piatto che guarda sempre chi gioca.
+export function sprite(b,eye,x,y,z,w,h,uv){
+ const l=Math.hypot(eye.x-x,eye.z-z)||1,ux=(eye.z-z)/l*w/2,uz=-(eye.x-x)/l*w/2;
+ b.picture([x-ux,y+h,z-uz],[x+ux,y+h,z+uz],[x+ux,y,z+uz],[x-ux,y,z-uz],uv,91);
+}
+// Oggetti (79): 0 leggio, 1 sedia, 2 tavolo col telo, 3 lanterna, 4 pozzo, 5 botte, 6 cassa, 7 faldone rosso.
+export const thing=i=>vUV(2048+(i%4)*384,1024+Math.floor(i/4)*512,384,512);
+// Carrello (78) visto da otto lati.
+export function cartSprite(b,eye,x,z){
+ const n=(8-((Math.round(Math.atan2(eye.x-x,eye.z-z)/(Math.PI/4))%8)+8)%8)%8;
+ sprite(b,eye,x,0,z,1.2,1.6,vUV(2048+(n%4)*384,2048+Math.floor(n/4)*512,384,512));
+}
 // Un pannello di scaffale dipinto (77) lungo un muro: side +1 guarda verso -x, -1 verso +x.
 export function shelfPanel(b,x,side,z0,z1,y0,y1,k){
- const v=(k%4)*512,uv=[1537/2048,(v+1)/4096,2047/2048,(v+511)/4096],a=side>0?z1:z0,c=side>0?z0:z1;
+ const uv=vUV(1536,(k%4)*512,512,512),a=side>0?z1:z0,c=side>0?z0:z1;
  b.picture([x,y1,a],[x,y1,c],[x,y0,c],[x,y0,a],uv,91);
 }
 function archive(b){
@@ -96,6 +120,8 @@ function archive(b){
  b.box(x,-.12,0,6,.24,27,[.30,.25,.20],16);
  b.box(x,4.55,0,6.4,.3,27.4,[.14,.13,.13]);
  for(const z of [-13.4,13.4])b.box(x,2.2,z,6.4,4.5,.3,WALL,3);
+ floorTiles(b,x-3,x+3,-13.3,13.3,.006,1);
+ tiled(b,[x-2.6,0,13.24],[5.2,0,0],[0,4.4,0],2);tiled(b,[x+2.6,0,-13.24],[-5.2,0,0],[0,4.4,0],2);
  for(let z=-10;z<=10;z+=5)b.box(x,4.36,z,1.6,.08,.35,[.95,.97,1]);
  for(const side of [-1,1]){
   const face=x+side*2.3;
@@ -111,9 +137,7 @@ function archive(b){
  plate(b,x+2.24,2.0,ARCHIVE.gap.z-.75,1,'07');
  // Tre leggii con i registri.
  for(const [i,r] of ARCHIVE.registers.entries()){
-  b.box(r.x,.5,r.z,.12,1,.12,WOOD,16);b.box(r.x,.04,r.z,.6,.08,.6,WOOD,16);
-  b.box(r.x,1.04,r.z,.6,.08,.8,WOOD,16);b.box(r.x,1.11,r.z,.46,.05,.66,PAPER);
-  plate(b,r.x+.33,.82,r.z,-1,String(i+1));
+  plate(b,r.x+.45,.55,r.z,-1,String(i+1));
  }
  // Scala di uscita in fondo.
  for(let i=0;i<4;i++)b.box(x,.1+i*.2,12.2+i*.28,2,.2,.3,[.45,.40,.33],3);
@@ -125,9 +149,12 @@ export function buildDungeon(b,wallMat){court(b,wallMat);archive(b);}
 // Parti che si muovono: carrello, faldone 06, porta della corte, sagoma della presenza.
 export function dungeonDynamic(b,eye,state,time){
  if(eye.x<1650){
+  const x=COURT.x,sc=COURT.scene;
+  sprite(b,eye,x-4.6,0,-3,2,1.5,thing(4));sprite(b,eye,x-6,0,6,.9,1.25,thing(5));
+  sprite(b,eye,x-5.1,0,6.8,1.1,1,thing(6));sprite(b,eye,x+5.8,0,-6.6,1.1,1,thing(6));
+  sprite(b,eye,sc.x+1.7,0,sc.z+.3,.8,1.45,thing(1));
   const d=COURT.door;
-  if(state.presence.phase!=='done')b.box(d.x,1.5,8.92,2.2,3,.14,WOOD,16);
-  else{b.box(d.x,1.5,8.94,2.2,3,.06,DARK);b.box(d.x,3.15,8.85,2.5,.2,.2,LAMP);}
+  if(state.presence.phase==='done'){b.box(d.x,2,8.96,2.9,4,.04,DARK);b.box(d.x,4.15,8.9,3.2,.16,.14,LAMP);}
   const s=state.presence;
   if((s.phase==='hunt'&&s.distance<22)||s.phase==='passing'){
    // Il cavallo nero (76): attraversa la corte davanti alla nicchia, visto da otto lati.
@@ -136,17 +163,14 @@ export function dungeonDynamic(b,eye,state,time){
     const view=((Math.round(Math.atan2(eye.x-hx,eye.z-hz)/(Math.PI/4))%8)+8)%8,n=(8-view)%8;
     const l=Math.hypot(eye.x-hx,eye.z-hz)||1,ux=(eye.z-hz)/l*1.45,uz=-(eye.x-hx)/l*1.45,x0=1024+(n%4)*256,y0=3656+Math.floor(n/4)*220;
     const q=(u,y)=>[hx+ux*u,y+bob,hz+uz*u];
-    b.picture(q(-1,2.5),q(1,2.5),q(1,0),q(-1,0),[(x0+1)/2048,(y0+1)/4096,(x0+255)/2048,(y0+219)/4096],91);
+    b.picture(q(-1,2.5),q(1,2.5),q(1,0),q(-1,0),vUV(x0,y0,256,220),91);
    }
   }
   return;
  }
- const cz=ARCHIVE.cartStops[state.cart],cx=ARCHIVE.x+1.38,metal=[.22,.25,.24];
- for(const y of [.3,.85])b.box(cx,y,cz,.9,.07,1.5,WOOD,16);
- for(const dx of [-.4,.4])for(const dz of [-.68,.68]){
-  b.box(cx+dx,.55,cz+dz,.06,.9,.06,metal);b.oval(cx+dx,.09,cz+dz,.05,.09,.09,DARK);
- }
- b.box(cx-.48,1.08,cz,.05,.05,1.4,metal);
+ const cz=ARCHIVE.cartStops[state.cart],cx=ARCHIVE.x+1.38;
+ for(const r of ARCHIVE.registers)sprite(b,eye,r.x,0,r.z,.95,1.3,thing(0));
+ cartSprite(b,eye,cx,cz);
  if(state.cart===ARCHIVE.correctStop&&!state.taken){
   b.box(ARCHIVE.x+2.45,2.34,ARCHIVE.gap.z,.42,.62,.16,[.62,.16,.12]);
   plate(b,ARCHIVE.x+2.21,2.4,ARCHIVE.gap.z,1,'06');

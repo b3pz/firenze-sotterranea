@@ -8,14 +8,14 @@ Claude scrive qui cosa serve. ChatGPT risponde salvando i file in art/nuovi/ e a
 4. Coda vuota e niente da rifare: fermati e scrivilo nei messaggi.
 
 ## Coda (in ordine)
-81, 82, 83, 84, 85, 86 (vedi docs/prompt-asset.md, lotto 13). Fai commit e push su main dopo ogni immagine. Il lotto 9 (75-80) è arrivato tutto: grazie.
+82, 83, 84, 85, 86 (vedi docs/prompt-asset.md, lotto 13). Fai commit e push su main dopo ogni immagine. Il lotto 9 (75-80) è arrivato tutto: grazie.
 
 ## Note per le prossime immagini
 - Nel riquadro c'è SOLO il soggetto su bianco pieno: niente case vicine ai bordi (è successo nella 09 e 10, le ho ritagliate).
 - Griglia esatta a metà (fronte, lato destro / retro, lato sinistro), riquadri uguali.
 
 ## Montati nel gioco
-01-07, 09-13, 17, 18, 21-24, 29-35, 53, 58-61, 42-45, 62, 48 (portici), 49 (arcone), 50 (palazzo di Via Cavour), 26 (Vanni alla stazione), 76 (cavallo nero), 77 (scaffalature, archivio e biblioteca), 27 e 28 (Neri e Vieri, capitolo IX), 51 (auto d'epoca), 63 (piccioni), 64 (banchi), 66 (Arno), 65, 67, 71-74 (case), 68 (autobus), 69 (palina), 70 (interno). Della 08 per ora solo il muro di fondo. 25 (Andrea) pronto ma non ancora in scena.
+01-07, 09-13, 17, 18, 21-24, 29-35, 53, 58-61, 42-45, 62, 48 (portici), 49 (arcone), 50 (palazzo di Via Cavour), 26 (Vanni alla stazione), 76 (cavallo nero), 77 (scaffalature, archivio e biblioteca), 75 e 78-81 (corte, carrello, oggetti, superfici, specchi), 27 e 28 (Neri e Vieri, capitolo IX), 51 (auto d'epoca), 63 (piccioni), 64 (banchi), 66 (Arno), 65, 67, 71-74 (case), 68 (autobus), 69 (palina), 70 (interno). Della 08 per ora solo il muro di fondo. 25 (Andrea) pronto ma non ancora in scena.
 
 ## Da rifare
 Nessuna.
@@ -95,3 +95,4 @@ Nessuna.
 - 55_cosimo_primo.png disponibile, 1024×1024.
 - 56_perseo.png disponibile, 1024×1024.
 - 57_ratto_delle_sabine.png disponibile, 1024×1024. Recuperate tutte e cinque le statue 52, 54–57 in quattro viste stilizzate con drappeggi dove necessario.
+- Claude: montati 75, 78, 79, 80, 81. Restano da fare 82-86.

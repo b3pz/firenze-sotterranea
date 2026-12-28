@@ -2315,7 +2315,7 @@ for(const name of ['Piazza della Repubblica','Santissima Annunziata','Piazzetta 
 }
 export {marketStalls};
 // Casella dell'atlante vita (64 e 66), materiale 91.
-const vitaUV=(x,y,w,h)=>[(x+1)/2048,(y+1)/4096,(x+w-1)/2048,(y+h-1)/4096];
+const vitaUV=(x,y,w,h)=>[(x+1)/4096,(y+1)/4096,(x+w-1)/4096,(y+h-1)/4096];
 function marketScene(b){
  for(const [i,p] of marketStalls.entries()){
   const {x,z,w,d}=p,t=i%4,half=w/2+.15,front=z+d/2+.1,back=z-d/2-.2,h=2.45;

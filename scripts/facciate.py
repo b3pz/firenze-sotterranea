@@ -227,6 +227,29 @@ for i in range(8):
 # scaffalature d'archivio (77): 4 varianti 512x512 in colonna da x=1536
 sc=Image.open('art/nuovi/77_scaffalatura_archivio.png').convert('RGBA').resize((1024,1024),Image.LANCZOS)
 for i in range(4): vita.paste(sc.crop(((i%2)*512,(i//2)*512,(i%2+1)*512,(i//2+1)*512)),(1536,i*512))
+# sotterranei (75, 80, 79, 78, 81): metà destra dell'atlante, portato a 4096 di larghezza
+grande=Image.new('RGBA',(4096,4096),(0,0,0,0));grande.paste(vita,(0,0));vita=grande
+def arte(n):return Image.open('art/nuovi/'+n+'.png').convert('RGBA')
+for n,y in (('75_pareti_corte_sotterranea',0),('80_superfici_sotterranei',512)):
+ im=arte(n).resize((1024,1024),Image.LANCZOS)
+ for i in range(4):vita.paste(im.crop(((i%2)*512+2,(i//2)*512+2,(i%2+1)*512-2,(i//2+1)*512-2)).resize((512,512),Image.LANCZOS),(2048+i*512,y))
+def senza_bianco(p):
+ p.putalpha(Image.composite(Image.new('L',p.size,0),p.getchannel('A'),Image.merge('RGB',p.split()[:3]).point(lambda v:255 if v>242 else 0).convert('L').point(lambda v:255 if v>=255 else 0)))
+ return p
+for n,y in (('79_oggetti_sotterranei',1024),('78_carrello_archivio',2048)):
+ im=arte(n).resize((1536,1024),Image.LANCZOS)
+ for i in range(8):
+  p=senza_bianco(im.crop(((i%4)*384,(i//4)*512,(i%4+1)*384,(i//4+1)*512)));p=p.crop(p.getbbox())
+  # ogni oggetto riempie la sua casella, appoggiato in basso
+  k=min(380/p.width,508/p.height);p=p.resize((round(p.width*k),round(p.height*k)),Image.LANCZOS)
+  vita.paste(p,(2048+(i%4)*384+(384-p.width)//2,y+(i//4)*512+510-p.height))
+im=arte('81_specchi').resize((1024,1024),Image.LANCZOS)
+for i in range(4):
+ p=im.crop(((i%2)*512,(i//2)*512,(i%2+1)*512,(i//2+1)*512))
+ clear(p,[(u,v) for u in range(0,512,5) for v in (0,511)]+[(u,v) for v in range(0,512,5) for u in (0,511)]+([(256,170),(256,90),(256,260),(150,385),(362,385),(160,420),(352,420),(140,350),(372,350)] if i==1 else []),238)
+ if i==1:p=senza_bianco(p)
+ p=p.crop(p.getbbox());k=min(508/p.width,508/p.height);p=p.resize((round(p.width*k),round(p.height*k)),Image.LANCZOS)
+ vita.paste(p,(2048+i*512+(512-p.width)//2,3072+510-p.height))
 out=io.BytesIO();vita.save(out,'WEBP',quality=84)
 open('public/facade-sheets/vita.b64','w').write(base64.b64encode(out.getvalue()).decode())
 vita.save('/tmp/fsqa/vita.png')
