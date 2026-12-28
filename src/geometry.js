@@ -1044,11 +1044,14 @@ export function facadeBox(b,x,z,w,h,d,index=0,y=0,style=index===3?'church':'pala
 // Facciate dipinte in art/nuovi: quattro lati per edificio nell'atlante 4x4.
 export const hero={'San Lorenzo':0,'Santa Maria Maggiore':1,'Battistero di San Giovanni':2,'Palazzo Strozzi':3,
  'Ospedale degli Innocenti':4,'Palazzo Pucci · finestra murata':5,'Palazzo Vecchietti':6,'Loggia della Signoria':7,
- 'Bottega A':8,'Bottega B':9,'Casa fiorentina':10,'Casa rossa':13,'Casa di pietra':14};
+ 'Bottega A':8,'Bottega B':9,'Casa fiorentina':10,'Casa rossa':13,'Casa di pietra':14,'Casa gialla':16,'Casa grigia':17,'Casa verde':18};
+// Le caselle da 16 in su stanno nel secondo atlante (materiali 87-90).
+const heroMat=slot=>slot<16?70+slot:87+slot-16;
+const houses=['Casa fiorentina','Casa rossa','Casa di pietra','Casa gialla','Casa grigia','Casa verde'];
 const face=(f,top=0)=>[(f%2)/2+.002,Math.floor(f/2)/2+.002+top*.5,(f%2)/2+.498,Math.floor(f/2)/2+.498];
 // gable: quota (0..1) della gronda misurata dall'alto del disegno; il frontone resta sagomato.
 export function heroBox(b,x,z,w,h,d,slot,gable=0,flip=false){
- const a=x-w/2,c=x+w/2,f=z-d/2,g=z+d/2,mat=70+slot,eave=h*(1-gable);
+ const a=x-w/2,c=x+w/2,f=z-d/2,g=z+d/2,mat=heroMat(slot),eave=h*(1-gable);
  b.picture([a,h,f],[c,h,f],[c,0,f],[a,0,f],face(flip?2:0),mat);
  b.picture([c,h,g],[a,h,g],[a,0,g],[c,0,g],face(flip?0:2),mat);
  b.picture([a,eave,g],[a,eave,f],[a,0,f],[a,0,g],face(3,gable),mat);
@@ -1770,7 +1773,7 @@ function continuousFronts(b){
   const painted=!shop&&q.seed%3===1;
   if(shop)shopDetails(m,q,zz);
   else if(painted){
-   const w=q.w/2,mat=70+hero[['Casa fiorentina','Casa rossa','Casa di pietra'][q.seed%9%3===0?0:q.seed%2+1]];
+   const w=q.w/2,mat=heroMat(hero[houses[Math.floor(q.seed/3)%houses.length]]);
    m.picture([-w,q.h,zz],[w,q.h,zz],[w,0,zz],[-w,0,zz],[.002,.002,.498,.498],mat);
   }else{
    m.box(0,1.35,zz,1.48,2.7,.12,[.30,.23,.15],16);
@@ -2153,7 +2156,7 @@ function buildCity(b,only=null){
   }
   const isVecchio=p.name==='Palazzo Vecchio';
   const baseH=isVecchio?h*.42:h;
-  if(kind==='house'&&Math.floor(Math.abs(x*7+z*3))%3===0)heroBox(b,x,z,w,h,d,hero[['Casa fiorentina','Casa rossa','Casa di pietra'][Math.floor(Math.abs(x+z*5))%3]]);
+  if(kind==='house'&&Math.floor(Math.abs(x*7+z*3))%3===0)heroBox(b,x,z,w,h,d,hero[houses[Math.floor(Math.abs(x+z*5))%houses.length]]);
   else facadeBox(b,x,z,w,baseH,d,1+districtIndex(x,z)+(Math.floor(Math.abs(x+z))%3)*4,0,isVecchio?'vecchio':kind==='house'?'house':kind==='palace'||kind==='tower'||p.name==='Santa Maria Maggiore'?'palace':'church');
   b.box(x,baseH,z,w+.7,.5,d+.7,stone);
   if(kind==='tower'){
@@ -2254,7 +2257,7 @@ export function sceneWalkers(time,eye){
  for(const [i,[x,base,range]] of [[2.3,-4,5],[-.7,3,5],[-6.7,-23,14],[-11.5,-25,15],[-16.3,-24,14],[-2,18,8],[-3,28,8],[-5,43,3],[2,62,7]].entries()){
   const phase=time*.23+i*1.7,z=base+Math.sin(phase)*range;
   if(stationStand(x,z)&&Math.hypot(eye.x-x,eye.z-z)<45)
-   out.push({x,z,heading:Math.cos(phase)>0?0:Math.PI,type:[0,5,1,6,2,7,3,8][i%8],step:time*5+i,walking:true});
+   out.push({x,z,heading:Math.cos(phase)>0?0:Math.PI,type:[0,5,1,6,2,7,3,8,9][i%9],step:time*5+i,walking:true});
  }
  // People also cross the squares, following short paths clear of stalls
  // and monuments rather than appearing only along the connecting streets.
@@ -2265,7 +2268,7 @@ export function sceneWalkers(time,eye){
    const t=time*.045+i*.19+j*.25,phase=t%2,u=phase<1?phase:2-phase;
    const x=x0+(x1-x0)*(.23+.54*u),z=z0+(z1-z0)*(.36+j*.13);
    if(Math.hypot(eye.x-x,eye.z-z)<55&&inPlaza(x,z,pl)&&cityStand(x,z))
-    out.push({x,z,heading:phase<1?Math.PI/2:-Math.PI/2,type:[0,1,2,3,5,6,7,8][(i*4+j)%8],step:time*5+i+j,walking:true});
+    out.push({x,z,heading:phase<1?Math.PI/2:-Math.PI/2,type:[0,1,2,3,5,6,7,8,9][(i*4+j)%9],step:time*5+i+j,walking:true});
   }
  }
  // Gli addetti alle pulizie spazzano piano l'atrio e le prime piazze.
@@ -2279,9 +2282,15 @@ export function sceneWalkers(time,eye){
   if(Math.hypot(eye.x-x,eye.z-z)<55&&(pl?inPlaza(x,z,pl)&&cityStand(x,z):stationStand(x,z)))
    out.push({x,z,heading:(along?Math.PI/2:0)+(Math.cos(a)>0?0:Math.PI),type:4,step:time*2.4+i,walking:true});
  }
+ // Un vigile fermo sul bordo di un incrocio semaforizzato ogni quattro.
+ for(const [i,c] of urbanLayout.signals.entries()){
+  if(i%4)continue;
+  const x=c.x+c.tz*(c.width/2+1.2)-c.tx*1.4,z=c.z-c.tx*(c.width/2+1.2)-c.tz*1.4;
+  if(Math.hypot(eye.x-x,eye.z-z)<55&&cityStand(x,z))out.push({x,z,heading:Math.atan2(c.x-x,c.z-z),type:10,step:0,walking:false});
+ }
  for(const p of marketStalls){
   if(Math.hypot(eye.x-p.merchant.x,eye.z-p.merchant.z)<55)
-   out.push({...p.merchant,heading:0,type:p.type,step:0,walking:false});
+   out.push({...p.merchant,heading:0,type:p.type%2?9:p.type,step:0,walking:false});
  }
  return out;
 }

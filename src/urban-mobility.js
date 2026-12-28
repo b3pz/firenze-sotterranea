@@ -104,7 +104,7 @@ export function sidewalkWalkers(network,time,eye,stand){
    const off=s.mode==='pedestrian'?side*s.width*.22:side*(s.width/2+.92);
    const x=s.a.x+s.dx/s.len*d+s.dz/s.len*off,z=s.a.z+s.dz/s.len*d-s.dx/s.len*off;
    if(Math.hypot(x-eye.x,z-eye.z)>70||!stand(x,z))continue;
-   out.push({x,z,heading:Math.atan2(s.dx*(forward?1:-1),s.dz*(forward?1:-1)),type:[0,1,2,3,5,6,7,8][(i*3+k)%8],step:time*5+i});
+   out.push({x,z,heading:Math.atan2(s.dx*(forward?1:-1),s.dz*(forward?1:-1)),type:[0,1,2,3,5,6,7,8,9][(i*3+k)%9],step:time*5+i});
   }
  }
  return out;

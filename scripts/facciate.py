@@ -141,3 +141,11 @@ open('public/facade-sheets/finestrino.b64','w').write(base64.b64encode(buf.getva
 out=io.BytesIO();atlas.save(out,'WEBP',quality=80)
 open('public/facade-sheets/nuove.b64','w').write(base64.b64encode(out.getvalue()).decode())
 atlas.save('/tmp/fsqa/atlas.png')
+# secondo atlante delle case (71-74): 2x2 caselle da 1024
+case=Image.new('RGBA',(2048,2048),(0,0,0,0))
+for i,name in enumerate(('71_casa_fiorentina_c.png','72_palazzetto_pietra_grigia.png','73_casa_fiorentina_e.png')):
+ for f,p in enumerate(views(name)):
+  case.paste(p.resize((512,512),Image.LANCZOS),((i%2)*1024+(f%2)*512,(i//2)*1024+(f//2)*512))
+out=io.BytesIO();case.save(out,'WEBP',quality=82)
+open('public/facade-sheets/case.b64','w').write(base64.b64encode(out.getvalue()).decode())
+case.save('/tmp/fsqa/case.png')
