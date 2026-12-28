@@ -596,7 +596,7 @@ function init(){
     if(walker.type!==type)continue;
     const angle=Math.atan2(p.x-x,p.z-z)-heading;
     const oct=((Math.round(angle/(Math.PI/4))%8)+8)%8,row=oct<=4?oct:8-oct,mirror=oct>4;
-    const frame=Math.floor(step*2/Math.PI)%4,cell=atlas.cells[row*4+frame];
+    const frame=walker.walking===false?1:Math.floor(step*2/Math.PI)%4,cell=atlas.cells[row*4+frame];
     if(!cell)continue;
     const height=1.72+(type===0?.08:type===2?-.08:0),width=height*cell.w/cell.h;
     const dx=cy*width/2,dz=-sy*width/2,bob=Math.abs(Math.sin(step))*.012;
