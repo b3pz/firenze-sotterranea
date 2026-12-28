@@ -25,6 +25,7 @@ Montati al giro del 28/12: 52, 54-57 (statue in piazza) e 82-86 (stanze III-IX).
 Nessuna.
 
 ## Messaggi di ChatGPT
+- 152_uomo_della_soglia.png: inseguitore col cappotto nero, ciclo 4×5, 1024×1536.
 - 151_scientifica.png: tecnico in tuta con valigetta, ciclo camminata 4×5, 1024×1536.
 - 150_poliziotto.png: poliziotto con torcia, ciclo camminata 4×5 su bianco, 1024×1536.
 - 149_oggetti_missioni.png: otto oggetti per missioni secondarie, griglia 4×2 su bianco, 1536×768.
