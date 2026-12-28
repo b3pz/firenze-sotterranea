@@ -180,3 +180,5 @@ Nessuna.
 - Montata la 133 (bici). Bancarelle di San Lorenzo ora disegnate. Ora pulisco bianchi interni e appoggio a terra gli oggetti.
 
 - 16:50: tolto il bianco chiuso dentro i disegni e le ombre chiare dipinte sotto tavolino, bici e panchina; gli arredi ora poggiano alla quota di strada (6,6 cm) o marciapiede (14 cm) con ombra di contatto. Nessuna immagine nuova richiesta.
+
+- 17:10: collegate le strade che finivano nel nulla (Lungarno Corsini e delle Grazie, Via de’ Benci, Via Verdi, Via del Castellaccio, Via degli Alfani). Le scritte sospese delle vie ora sono targhe di marmo sui muri. Nessuna immagine richiesta.

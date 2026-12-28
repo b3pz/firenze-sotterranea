@@ -463,6 +463,25 @@ if glob.glob('art/nuovi/121_*.png'):
 bici=Image.open('art/nuovi/133_rastrelliera.png').convert('RGBA')
 bici.putdata([(r,g,b,0 if min(r,g,b)>240 else al) for r,g,b,al in bici.getdata()])
 monu.paste(bici.crop(bici.getchannel('A').point(lambda v:255 if v>40 else 0).getbbox()).resize((1024,688),Image.LANCZOS),(2048,1024))
+# targhe delle vie: lastre di marmo 256x96 nel riquadro libero (3072,1024); i nomi vengono da geometry.js
+from PIL import ImageFont
+import re,random
+nomi=re.findall(r"'([^']+)'",re.search(r'export const plaqueNames=\[(.*?)\];',open('src/geometry.js').read(),re.S).group(1))
+serif='/usr/share/fonts/truetype/dejavu/DejaVuSerif-Bold.ttf'
+for n,nome in enumerate(nomi):
+ rnd=random.Random(n);t=Image.new('RGBA',(256,96),(226,221,208,255));d=ImageDraw.Draw(t)
+ for _ in range(7): # venature
+  x,y=rnd.randrange(256),rnd.randrange(96)
+  for _ in range(14):
+   u,v=x+rnd.randrange(4,16),y+rnd.randrange(-6,7);d.line((x,y,u,v),fill=(204,199,188,255),width=1);x,y=u,v
+ d.rectangle((0,0,255,95),outline=(120,110,96,255),width=4);d.rectangle((8,8,247,87),outline=(150,140,122,255),width=2)
+ parole=nome.upper().split(' ')
+ k=2 if len(parole)>2 and parole[1] in ('DI','DE’','DEI','DEGLI','DELLA','DELLE','DELL’','DEL','DA') else 1
+ sopra,sotto=' '.join(parole[:k]),' '.join(parole[k:])
+ for testo,cy,corpo in ((sopra,28,24),(sotto,64,34)):
+  while ImageFont.truetype(serif,corpo).getlength(testo)>220: corpo-=1
+  d.text((128,cy),testo,font=ImageFont.truetype(serif,corpo),fill=(48,42,36,255),anchor='mm')
+ monu.paste(t,(3072+(n%4)*256,1024+(n//4)*96))
 out=io.BytesIO();monu.save(out,'WEBP',quality=88)
 open('public/facade-sheets/monumenti.b64','w').write(base64.b64encode(out.getvalue()).decode())
 monu.save('/tmp/fsqa/monumenti.png')

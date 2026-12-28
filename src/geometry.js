@@ -528,7 +528,14 @@ export const cityStreets=[
  road('Via Cavour',13,P(43.7739,11.2553),P(43.7761,11.2546)),
  road('Piazza San Lorenzo',20,P(43.77507,11.25406),P(43.7739,11.2553)),
  road('Via dei Ginori',9,P(43.77507,11.25406),P(43.77315,11.2544)),
- road('Via Maggio',10,{x:santaBridge.x+30,z:santaBridge.z},P(43.7678,11.2503),P(43.76715,11.2502))
+ road('Via Maggio',10,{x:santaBridge.x+30,z:santaBridge.z},P(43.7678,11.2503),P(43.76715,11.2502)),
+ // Collegamenti: nessuna via deve finire nel nulla.
+ road('Lungarno Corsini',9,P(43.7706,11.2490),P(43.7694,11.2497),P(43.7687,11.2512)),
+ road('Lungarno delle Grazie',9,P(43.7688,11.2575),P(43.7678,11.2610)),
+ road('Via de’ Benci',9,P(43.7678,11.2610),P(43.76836,11.26289)),
+ road('Via Verdi',9,P(43.7719,11.2624),P(43.7711,11.2620),P(43.7691,11.2630)),
+ road('Via del Castellaccio',8,P(43.7735,11.2569),P(43.7735,11.2578),P(43.7730,11.2576)),
+ road('Via degli Alfani',9,P(43.7761,11.2546),P(43.7765,11.2575),P(43.7758,11.2597))
 ];
 // Oltrarno oltre Ponte Vecchio: per ora resta come sfondo.
 const closedStreets=new Set(['Via de’ Guicciardini','Via Maggio','Ponte Santa Trinita','Accesso Santa Trinita']);
@@ -606,7 +613,7 @@ function routeStreetAroundLandmarks(r){
 for(const road of cityStreets)routeStreetAroundLandmarks(road);
 // Shared street classifications and plaza outlines for rendering, movement and map.
 const trafficNames=new Set(['Via della Scala','Via dei Banchi','Via de’ Panzani','Via de’ Cerretani','Via de’ Tornabuoni','Via della Vigna Nuova',
- 'Lungarno degli Acciaiuoli','Lungarno degli Archibusieri','Via Cavour','Via del Proconsolo','Via dell’Oriuolo','Via Ghibellina','Via de’ Guicciardini','Via Maggio']);
+ 'Lungarno degli Acciaiuoli','Lungarno degli Archibusieri','Via Cavour','Via del Proconsolo','Via dell’Oriuolo','Via Ghibellina','Lungarno Corsini','Lungarno delle Grazie','Via Verdi','Via degli Alfani','Via de’ Guicciardini','Via Maggio']);
 export const roadMode=r=>trafficNames.has(r.name)?'traffic':'pedestrian';
 function outline(x,z,w,d){
  const a=w/2,b=d/2,k=Math.min(3,a*.20,b*.20);
@@ -1519,26 +1526,40 @@ function flatSign(b,x,z,tx,tz,w,h,front,back){
   b.picture(at(-w/2,h),at(w/2,h),at(w/2,0),at(-w/2,0),uv,86);
  }
 }
-function streetSign(b,x,z,tx,tz,label){
- const nx=tz,nz=-tx;
- b.box(x,1.0,z,.075,2.0,.075,metal);
- const step=.19,width=label.length*step+.42;
- for(const v of [-.055,.055]){
-  const s=v>0?-1:1,at=(u,y,o)=>[x+nx*u*s+tx*o,y,z+nz*u*s+tz*o];
-  b.picture(at(-width/2,2.34,v),at(width/2,2.34,v),at(width/2,1.86,v),at(-width/2,1.86,v),signUV(1024,0,1024,512),86);
-  for(let n=0;n<label.length;n++){
-   const uv=letterUV(label[n]);if(!uv)continue;
-   const u=-width/2+.22+n*step;
-   b.picture(at(u,2.23,v*1.12),at(u+step*.96,2.23,v*1.12),at(u+step*.96,1.97,v*1.12),at(u,1.97,v*1.12),uv,86);
+// Targhe delle vie come a Firenze: piccole lastre di marmo murate, una per capo di strada.
+export const plaqueNames=['Piazza della Stazione','Piazza Santa Maria Novella','Via della Scala','Via dei Banchi','Via degli Strozzi','Via de’ Panzani','Via de’ Cerretani','Piazza del Duomo','Via Roma','Via Calzaiuoli','Via del Corso','Via de’ Tornabuoni','Via della Vigna Nuova','Via delle Terme','Via Por Santa Maria','Lungarno degli Acciaiuoli','Lungarno degli Archibusieri','Via de’ Guicciardini','Via dei Servi','Via de’ Martelli','Via dei Pucci','Via di Calimala','Via dei Calzaiuoli','Via dei Gondi','Borgo degli Albizi','Via del Proconsolo','Via dell’Oriuolo','Via Ghibellina','Piazza Santa Croce','Via Cavour','Piazza San Lorenzo','Via dei Ginori','Via Maggio','Lungarno Corsini','Lungarno delle Grazie','Via de’ Benci','Via Verdi','Via del Castellaccio','Via degli Alfani'];
+export function streetPlaques(){
+ const out=[];
+ for(const r of openStreets){
+  const id=plaqueNames.indexOf(r.name);if(id<0)continue;
+  const path=[];
+  for(let k=1;k<r.points.length;k++){const a=r.points[k-1],c=r.points[k],len=Math.hypot(c.x-a.x,c.z-a.z);
+   for(let t=0;t<len;t+=1.5)path.push({x:a.x+(c.x-a.x)*t/len,z:a.z+(c.z-a.z)*t/len});}
+  for(const walk of [path,[...path].reverse()]){
+   for(const p of walk.slice(3,Math.max(4,walk.length>>1))){
+    let best=null;
+    for(const f of streetFronts){
+     const dx=p.x-f.x,dz=p.z-f.z,du=dx*f.ux+dz*f.uz,dv=dx*f.uz-dz*f.ux,gap=Math.abs(dv)-f.d/2;
+     if(Math.abs(du)>f.w/2-.8||gap<=0||gap>r.width/2+3||(best&&gap>=best.gap))continue;
+     const s=Math.sign(dv),nx=f.uz*s,nz=-f.ux*s;
+     best={gap,id,nx,nz,x:f.x+f.ux*du+nx*(f.d/2+.31),z:f.z+f.uz*du+nz*(f.d/2+.31)};
+    }
+    if(best&&cityStand(best.x+best.nx*1.2,best.z+best.nz*1.2)&&!out.some(q=>q.id===id&&Math.hypot(q.x-best.x,q.z-best.z)<18)){out.push(best);break;}
+   }
   }
  }
+ return out;
+}
+function streetPlaque(b,{x,z,nx,nz,id}){
+ const rx=-nz,rz=nx,at=(u,y)=>[x+rx*u,y,z+rz*u],u0=(3072+(id%4)*256+1)/4096,v0=(1024+Math.floor(id/4)*96+1)/2048;
+ b.picture(at(-.65,3.45),at(.65,3.45),at(.65,2.96),at(-.65,2.96),[u0,v0,u0+254/4096,v0+94/2048],95);
 }
 export const signLabel=name=>name.replace(/^(Via|Borgo)( di| de’| dei| degli| della| delle| dell’| del)?\s*/,name.startsWith('Borgo')?'BORGO ':'')
  .normalize('NFD').replace(/[^A-Za-z ’]/g,'').replace(/’/g,' ').trim().toUpperCase();
 function citySigns(b){
+ for(const q of streetPlaques())streetPlaque(b,q);
  for(const [i,r] of cityStreets.entries()){
   if(r.closed||r.name.startsWith('Piazza')||r.name.startsWith('Ponte '))continue;
-  const label=signLabel(r.name);
   for(let k=1;k<r.points.length;k++){
    const a=r.points[k-1],c=r.points[k],len=Math.hypot(c.x-a.x,c.z-a.z);
    if(len<12)continue;
@@ -1546,7 +1567,6 @@ function citySigns(b){
    for(let t=6;t<len-4;t+=30){
     const x=a.x+tx*t+tz*(r.width/2+.85),z=a.z+tz*t-tx*(r.width/2+.85);
     if(cityStand(x,z)&&!urbanPlazas.some(pl=>inPlaza(x,z,pl))){
-     streetSign(b,x,z,tx,tz,label);
      if(t===6 && i%3===0 && cityStand(x+tz*1.1,z-tx*1.1))
       bench(b,x+tz*1.1,z-tx*1.1);
     }
