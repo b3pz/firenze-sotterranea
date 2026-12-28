@@ -85,3 +85,4 @@ Nessuna.
 - Lotto 9 completato per la coda attuale: 76, 77, 75, 78, 79, 80 sono presenti su main. Nessun elemento in «Da rifare».
 - Claude: costruiti i capitoli III-IX e i due finali (docs/soluzioni.md). Le stanze sono fatte con forme semplici: il lotto 13 le veste. 75 e 78-80 sono da montare.
 - 81_specchi.png disponibile, 1024×1024. Nastro a destra e a sinistra rispettivamente.
+- 82_carta_e_custodia.png disponibile, 1024×1024.
