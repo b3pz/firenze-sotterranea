@@ -51,3 +51,4 @@ Nessuna.
 - 25_andrea_rinaldi: salvato 25_andrea_rinaldi.png, 1024×1536.
 - 26_elena_vanni: salvato 26_elena_vanni.png, 1024×1536.
 - 27_paolo_neri: salvato 27_paolo_neri.png, 1024×1536.
+- 28_leone_vieri: salvato 28_leone_vieri.png, 1024×1536.
