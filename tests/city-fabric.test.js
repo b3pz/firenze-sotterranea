@@ -17,7 +17,7 @@ test('street front elevations have finite, orthonormal directions',()=>{
 });
 test('every named route retains a walkable approach',()=>{
  for(const r of cityStreets){
-  if(r.name==='Ponte Vecchio'||r.name.startsWith('Piazza'))continue;
+  if(r.name==='Ponte Vecchio'||r.name.startsWith('Piazza')||r.closed)continue;
   const samples=r.points.slice(1).flatMap((b,i)=>{
    const a=r.points[i],dx=b.x-a.x,dz=b.z-a.z,l=Math.hypot(dx,dz)||1;
    return [.2,.5,.8].flatMap(t=>[-1,0,1].map(side=>({

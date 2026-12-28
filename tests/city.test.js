@@ -24,7 +24,7 @@ test('landmark approaches are connected to the station',()=>{
    if(!seen.has(k)&&cityStand(xx,zz)){seen.add(k);queue.push([xx,zz]);}
   }
  }
- for(const p of cityPlaces){
+ for(const p of cityPlaces.filter(p=>!p.closed)){
   assert.ok(queue.some(([x,z])=>Math.hypot(Math.max(0,Math.abs(x-p.x)-p.w/2),Math.max(0,Math.abs(z-p.z)-p.d/2))<8),p.name);
  }
 });

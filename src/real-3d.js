@@ -1,5 +1,5 @@
 import {bounds as actorBounds} from './actor-bounds.js';
-import {buildStation,Mesh,stationStand,cityPlaces,cityBlocks,streetFronts,streetAt,river,landmarkMesh,cityLifeMesh,cityStreets,cityWalkers,urbanPlazas,roadMode,safeSpawn,cityExtras,shopEntrances,stationShopEntrances,shopRoomStand} from './geometry.js';
+import {buildStation,Mesh,stationStand,cityPlaces,cityBlocks,streetFronts,streetAt,river,landmarkMesh,cityLifeMesh,cityStreets,cityWalkers,urbanPlazas,roadMode,safeSpawn,cityStand,cityExtras,shopEntrances,stationShopEntrances,shopRoomStand} from './geometry.js';
 const $=s=>document.querySelector(s), canvas=$('#view');
 const gl=canvas.getContext('webgl',{antialias:true});
 const modal=$('#modal'),goal=$('#goal');
@@ -111,7 +111,7 @@ function move(dx,dz){
  if(canStand(p.x,p.z+dz))p.z+=dz;
 }
 function cityTarget(){
- return cityPlaces.find(q=>!visited.has(q.name))||cityPlaces[0];
+ return cityPlaces.find(q=>!q.closed&&!visited.has(q.name))||cityPlaces[0];
 }
 function cityDistance(q){
  // Distance to the closest accessible edge of a landmark.
@@ -144,8 +144,8 @@ function interact(){
    dialog(shop.name,'Puoi esplorare il locale. Torna alla porta e premi Spazio per uscire.','Entra');
    return;
   }
-  let marker=cityPlaces.find(q=>q.kind==='marker'&&Math.hypot(p.x-q.x,p.z-q.z)<4);
-  let nearby=marker||cityPlaces.slice().sort((a,b)=>cityDistance(a)-cityDistance(b))[0];
+  let marker=cityPlaces.find(q=>!q.closed&&q.kind==='marker'&&Math.hypot(p.x-q.x,p.z-q.z)<4);
+  let nearby=marker||cityPlaces.filter(q=>!q.closed).sort((a,b)=>cityDistance(a)-cityDistance(b))[0];
   if(cityDistance(nearby)>3){dialog('Esplora Firenze','Avvicinati a un monumento per osservarlo. La mappa mostra il percorso narrativo.','Continua');return;}
   if(nearby.name==='Rogo di Savonarola'){inspectSavonarola();return;}
   if(nearby.name==='Palazzo Vecchietti'){inspectVecchietti();return;}
@@ -157,7 +157,7 @@ function interact(){
  if(stage===0){
  stage=1;dialog('Il giornale','La cronaca parla della scomparsa dello storico Paolo Neri. Un appunto rimanda al fascicolo della Questura. Vanni conferma l’incarico. Sul margine leggi «Non sto più seguendo la mappa. Seguo solo quello che manca.»','Esci sul piazzale');
  }else if(stage===1){
- stage=2;dialog('Una foto sul lampione','Una stampa è fissata al palo. Mostra una figura cornuta piegata all’angolo di un palazzo. Sul retro trovi scritto Palazzo Vecchietti.','Comunica a Vanni',()=>{stage=3;dialog('Fine del prologo','Vanni ha ricevuto l’indirizzo. Segui la strada oltre il piazzale per esplorare Firenze.','Torna alla scena');});
+ stage=2;dialog('Una foto sul lampione','Una stampa è fissata al palo. In lontananza, davanti alla stazione, c’è qualcuno con il tuo cappotto. Sembri tu, appena arrivato. In alto, sull’angolo di un palazzo, una figura cornuta. Giri la foto: «Palazzo Vecchietti, 2006».','Comunica a Vanni',()=>{stage=3;dialog('Fine del prologo','Vanni ha ricevuto l’indirizzo. Segui la strada oltre il piazzale per esplorare Firenze.','Torna alla scena');});
  }else dialog('Prologo concluso','Hai comunicato l’indirizzo a Vanni. Puoi ancora esplorare la scena.','Esplora');
 }
 let mapOpen=false, lastMapDraw=0;
@@ -165,7 +165,9 @@ function mapGoal(){
  return stage===3?cityTarget():stage===0?{x:2.65,z:20}:{x:4,z:46};
 }
 // Both views share the same world coordinates as movement and collisions.
+let mapSpots=[];
 function drawMap(el,large=false){
+ if(large)mapSpots=[];
  const mapP=insideShop||p;
  const c=el.getContext('2d'),W=el.width,H=el.height;
  const goalPoint=mapGoal();
@@ -195,7 +197,7 @@ function drawMap(el,large=false){
   c.lineWidth=width*scale;c.lineJoin='round';c.lineCap='round';c.strokeStyle=color;c.stroke();
  }
  line(river.points,river.width+7,'#998363');line(river.points,river.width,'#557478');
- for(const r of cityStreets){
+ for(const r of cityStreets.filter(r=>!r.closed)){
   line(r.points,r.width+6,'#b29b76');
   line(r.points,r.width,roadMode(r)==='traffic'?'#514f49':roadMode(r)==='pedestrian'?'#d2bb91':'#98866c');
  }
@@ -214,9 +216,10 @@ function drawMap(el,large=false){
  }
  function dot(x,z,r,color){let [a,b]=screen(x,z);c.beginPath();c.arc(a,b,r,0,Math.PI*2);c.fillStyle=color;c.fill();}
  function diamond(x,z,r,color){let [a,b]=screen(x,z);c.beginPath();c.moveTo(a,b-r);c.lineTo(a+r,b);c.lineTo(a,b+r);c.lineTo(a-r,b);c.closePath();c.fillStyle=color;c.fill();}
- for(let q of [...cityPlaces,...cityExtras]){
+ for(let q of [...cityPlaces,...cityExtras].filter(q=>!q.closed)){
   let [x,y]=screen(q.x,q.z);if(x<8||x>W-8||y<8||y>H-8)continue;
-  diamond(q.x,q.z,large?6:3,'#f1d29a');
+  diamond(q.x,q.z,large?6:3,visited.has(q.name)?'#9fe08a':'#f1d29a');
+  if(large)mapSpots.push({q,x,y});
   if(large){c.font='15px system-ui';c.fillStyle='#fff0d3';c.strokeStyle='#30251d';c.lineWidth=3;c.textAlign='center';c.strokeText(q.name,x,y-9);c.fillText(q.name,x,y-9);}
  }
  diamond(goalPoint.x,goalPoint.z,large?8:5,'#ffb854');
@@ -231,6 +234,19 @@ function toggleMap(){
  if(mapOpen){drawMap($('#bigMap'),true);$('#mapClose').focus();}
  else canvas.focus();
 }
+// Spostamento rapido: un tocco su un luogo già risolto (verde) ti riporta lì.
+$('#bigMap').onclick=e=>{
+ if(stage!==3||insideShop)return;
+ const el=$('#bigMap'),box=el.getBoundingClientRect(),k=Math.min(box.width/el.width,box.height/el.height);
+ const x=(e.clientX-box.left-(box.width-el.width*k)/2)/k,y=(e.clientY-box.top-(box.height-el.height*k)/2)/k;
+ const reach=26/k;
+ const hit=mapSpots.filter(s=>visited.has(s.q.name)).map(s=>({s,d:Math.hypot(s.x-x,s.y-y)})).filter(v=>v.d<reach).sort((a,b)=>a.d-b.d)[0];
+ if(!hit)return;
+ const q=hit.s.q,to=safeSpawn(q.x,q.z,cityStand);
+ if(!to)return;
+ p={x:to.x,z:to.z,yaw:Math.atan2(q.x-to.x,q.z-to.z),pitch:.05};
+ toggleMap();
+};
 $('#mapBtn').onclick=toggleMap;$('#mapClose').onclick=toggleMap;$('#radarButton').onclick=toggleMap;
 canvas.tabIndex=0;
 $('#act').onclick=interact;
