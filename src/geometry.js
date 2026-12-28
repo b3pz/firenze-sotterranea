@@ -342,6 +342,7 @@ export function buildStation(){
   for(let z=54;z<103;z+=3)b.box(0,.01,z,.12,.02,1.3,[.73,.63,.40]);
   // A zebra crossing links both pavements.
   for(let z=77.5;z<81;z+=.8)b.box(0,.028,z,8.5,.025,.42,[.76,.71,.60]);
+  stationApproach(b);
   buildCity(b);
   shopRoom(b);
   return b.data();
@@ -376,8 +377,42 @@ export function peopleMesh(time){
   return b.data();
 }
 
+// Street-facing blocks close the lateral edges of the station forecourt.
+function stationApproach(b){
+ for(const side of [-1,1]){
+  for(const [i,z] of [43.5,55,65,88,98].entries()){
+   const x=side*28.5,w=i===0?9:9.8,d=7.2,h=9+(i%3)*1.15;
+   const m=new Mesh();
+   facadeBox(m,0,0,w,h,d,1+(i%3)*4,0,'house');
+   houseRoof(m,0,h+.14,0,w+.34,d+.45,.85);
+   m.box(w*.27,h+1.25,0,.53,1.3,.53,stone,3);
+   shopDetails(m,{x,z,w,seed:i},d/2+.035);
+   // Local front faces the square, with a threshold on the pavement.
+   m.box(0,.11,d/2+.08,w*.94,.18,.38,stone,3);
+   const uz=-side;
+   for(let k=0;k<m.v.length;k+=10){
+    const lx=m.v[k],lz=m.v[k+2],nx=m.v[k+3],nz=m.v[k+5];
+    b.v.push(x+uz*lz,m.v[k+1],z+uz*lx,
+      uz*nz,m.v[k+4],uz*nx,...m.v.slice(k+6,k+10));
+   }
+  }
+  b.box(side*23.9,.015,72,.25,.13,66,stone,42);
+  b.box(side*25.1,-.005,72,2.1,.15,66,[.58,.53,.44],42);
+  for(const z of [49,61,72,85,96])streetLamp(b,side*23.1,z);
+ }
+}
+
 // Shared walkable areas. Tracks and buffer stops are excluded.
 export function stationStand(x,z){
+ if(z>=40&&z<104&&Math.abs(x)<24.4){
+  if([-1,1].some(side=>[58,70,89,101].some(zz=>
+   !(side===1&&zz>=89)&&Math.abs(x-side*15)<6.35&&Math.abs(z-zz)<5.85)))return false;
+  if(x>8&&x<24&&z>79&&z<97){
+   const diagonal=Math.min(Math.abs((x-9)-(z-80)*12.5/16),Math.abs((23-x)-(z-80)*12.5/16));
+   return z<83||z>93||diagonal<1.3;
+  }
+  return true;
+ }
  if(z >= 97 && z < 104)return Math.abs(x)<10;
  if(z >= 104)return cityStand(x,z);
  if(z < -72)return false;
@@ -448,6 +483,7 @@ export const santaBridge={...P(43.76901,11.25033),w:56,d:7};
 const road=(name,width,...points)=>({name,width:width*cityScale,points});
 export const cityStreets=[
  road('Piazza della Stazione',15,station,{x:0,z:122},P(43.7750,11.2489),smn),
+ {name:'Via di raccordo della Stazione',width:5.2,points:[{x:0,z:114},{x:26,z:114},{x:31,z:128}]},
  road('Piazza Santa Maria Novella',20,smn,P(43.7735,11.2500),scala),
  road('Via della Scala',10,scala,P(43.7732,11.2527)),
  road('Via dei Banchi',9,smn,P(43.7730,11.2509),banchi,vec),
@@ -702,6 +738,22 @@ for(const [ri,r] of cityStreets.entries()){
   }
  }
 }
+// Joined houses along the new transverse lane at the station exit.
+const stationLaneHouses=[];
+for(const z of [106,122])for(const x of [13,20]){
+ const q={x,z,w:6.8,d:5.8,h:9+((x+z)%3)*1.1,kind:'house',infill:true};
+ if(cityStreets.some(r=>roadHitsBox(x,z,q.w,q.d,r)))continue;
+ if([...cityPlaces,...cityExtras].some(v=>Math.abs(x-v.x)<(q.w+v.w)/2+.2&&Math.abs(z-v.z)<(q.d+v.d)/2+.2))continue;
+ for(let i=cityBlocks.length-1;i>=0;i--){
+  const v=cityBlocks[i];
+  if(Math.abs(x-v.x)<(q.w+v.w)/2+.1&&Math.abs(z-v.z)<(q.d+v.d)/2+.1)cityBlocks.splice(i,1);
+ }
+ for(let i=streetFronts.length-1;i>=0;i--){
+  const v=streetFronts[i];
+  if(frontageOverlaps(v.x,v.z,v.ux,v.uz,v.w,v.d,q,.1))streetFronts.splice(i,1);
+ }
+ cityBlocks.push(q);stationLaneHouses.push(q);
+}
 export function streetAt(x,z){
  if(z<104)return 'Strade di Firenze';
  if(Math.abs(x-bridge.x)<bridge.w/2&&Math.abs(z-bridge.z)<bridge.d/2)return 'Ponte Vecchio';
@@ -727,6 +779,7 @@ export function cityStand(x,z){
  const onBridge=(Math.abs(z-bridge.z)<bridge.d/2&&Math.abs(x-bridge.x)<bridge.w/2+12)||
   (Math.abs(z-santaBridge.z)<santaBridge.d/2&&Math.abs(x-santaBridge.x)<santaBridge.w/2+3);
  if(lineDist(x,z,river.points)<river.width/2&&!onBridge)return false;
+
  if(marketStalls.some(p=>Math.abs(x-p.x)<p.w/2+.24&&Math.abs(z-p.z)<p.d/2+.24))return false;
  if(signoriaStatues.some(p=>Math.hypot(x-p.x,z-p.z)<p.r+.35))return false;
  if(cityBlocks.some(p=>near(x,z,p,.72)))return false;
@@ -757,6 +810,11 @@ export function cityStand(x,z){
   }
   return p.kind!=='square'&&p.kind!=='marker'&&p.kind!=='bridge'&&near(x,z,p,.4);
  }))return false;
+ // At the station, only the approach and its cross street are open.
+ if(z<130){
+  return Math.abs(x)<8.1 ||
+   cityStreets.some(r=>onRoad(x,z,r,2.4));
+ }
  // The outer edge follows the planted boundary walls behind the blocks.
  return urbanPlazas.some(pl=>inPlaza(x,z,pl))||
   roadBounds.some(r=>x>=r.minX-22&&x<=r.maxX+22&&z>=r.minZ-22&&z<=r.maxZ+22&&onRoad(x,z,r,23.8))||
