@@ -493,22 +493,6 @@ function init(){
  const nightUniform=gl.getUniformLocation(prog,'nightMode');
  let u=Object.fromEntries(['eye','rightV','upV','forwardV','aspect','offsetV'].map(n=>[n,gl.getUniformLocation(prog,n)]));
 
- // A second train travels on the far track, outside the platform boundary.
- const train=new Mesh(),silver=[.54,.57,.56],iron=[.19,.22,.22],red=[.38,.13,.11];
- 
-
- for(let z=-10;z<=10;z+=5){
-  train.box(-9.1,1.15,z,2.1,2.55,4.85,silver);
-  spriteStation(train,-8.035,0,z,4.82,2.55,0,30,'z');
-  train.box(-9.1,2.48,z,1.85,.22,4.72,iron);
-  train.box(-8.04,.45,z,.04,.22,4.75,red);
-  for(let zz=z-1.8;zz<z+2;zz+=.9){
-   train.box(-8.02,1.65,zz,.07,.8,.69,iron);
-   train.box(-7.97,1.65,zz,.04,.67,.57,[.28,.39,.43],5);
-  }
- }
- const trainData=train.data(),trainBuf=gl.createBuffer();
- gl.bindBuffer(gl.ARRAY_BUFFER,trainBuf);gl.bufferData(gl.ARRAY_BUFFER,trainData,gl.STATIC_DRAW);
  const sp=gl.createProgram();
  gl.attachShader(sp,shader(gl.VERTEX_SHADER,'attribute vec3 pos; attribute vec2 uv; uniform vec3 eye; uniform vec3 rightV; uniform vec3 upV; uniform vec3 forwardV; uniform float aspect; varying vec2 tc; void main(){vec3 d=pos-eye;float z=dot(d,forwardV);gl_Position=vec4(dot(d,rightV)*1.25/aspect,dot(d,upV)*1.25,z*1.00004-.2,z);tc=uv;}'));
  gl.attachShader(sp,shader(gl.FRAGMENT_SHADER,'precision mediump float; uniform sampler2D sheet; uniform float nightMode; varying vec2 tc; void main(){vec4 c=texture2D(sheet,tc);if(c.a<.45)discard;if(nightMode>.5)c.rgb*=vec3(.46,.51,.66);gl_FragColor=c;}'));
@@ -598,38 +582,16 @@ function init(){
   gl.drawArrays(gl.TRIANGLE_STRIP,0,4);gl.disableVertexAttribArray(skyCorner);gl.enable(gl.DEPTH_TEST);
  }
  function sprites(w,h,sy,cy,spitch,cp,time){
-  if(!ready)return;
   gl.useProgram(sp);gl.uniform1f(su.nightMode,night?1:0);gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,tex);gl.bindBuffer(gl.ARRAY_BUFFER,sb);
   for(const [a,n,off] of [[sa,3,0],[ta,2,12]]){gl.enableVertexAttribArray(a);gl.vertexAttribPointer(a,n,gl.FLOAT,false,20,off);}
   gl.uniform3f(su.eye,p.x,1.65,p.z);gl.uniform3f(su.rightV,cy,0,-sy);
   gl.uniform3f(su.upV,-sy*spitch,cp,-cy*spitch);gl.uniform3f(su.forwardV,sy*cp,spitch,cy*cp);gl.uniform1f(su.aspect,w/h);
-  const walkers=[
-   [2.4,-3,6,0],[-.3,5,4,0],[1,19,5,0],[-3,27,6,0],
-   [-1,32,4,0],[-5,44,4,0],[1.5,9,1.5,1]
-  ];
-  for(let group=0;group<2;group++){
-   if(group&&!cleanerReady)continue;
-   gl.bindTexture(gl.TEXTURE_2D,group?cleanerTex:tex);
-   let verts=[];
-   for(let j=0;j<walkers.length;j++){
-    const [x,base,range,type]=walkers[j];if(type!==group)continue;
-    let phase=time*.30+j*1.8,z=base+Math.sin(phase)*range;
-    let heading=Math.cos(phase)>0?0:Math.PI;
-    let angle=Math.atan2(p.x-x,p.z-z)-heading;
-    let idx=(Math.round(angle/(Math.PI/4))+16)%8;
-    let l=idx/8,r=(idx+1)/8,dx=cy*.42,dz=-sy*.42;
-    let bob=Math.abs(Math.sin(time*5+j))*.025;
-    let pts=[[x-dx,1.85+bob,z-dz,l,0],[x+dx,1.85+bob,z+dz,r,0],[x+dx,.015+bob,z+dz,r,1],[x-dx,.015+bob,z-dz,l,1]];
-    for(const i of [0,1,2,0,2,3])verts.push(...pts[i]);
-   }
-   gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(verts),gl.DYNAMIC_DRAW);gl.drawArrays(gl.TRIANGLES,0,verts.length/5);
-  }
   for(let type=0;type<actorNames.length;type++){
    const name=actorNames[type],entry=actorTextures[type],atlas=actorBounds[name];
    if(!entry.ready)continue;
    gl.bindTexture(gl.TEXTURE_2D,entry.texture);
    const verts=[];
-   for(const walker of cityWalkers(time,p)){
+   for(const walker of sceneWalkers(time,p)){
     const {x,z,heading,step}=walker;
     if(walker.type!==type)continue;
     const angle=Math.atan2(p.x-x,p.z-z)-heading;
@@ -681,12 +643,6 @@ function init(){
    }
    gl.drawArrays(gl.TRIANGLES,0,lifeData.length/10);
   }
-  gl.bindBuffer(gl.ARRAY_BUFFER,trainBuf);
-  for(const [name,n,off] of [['pos',3,0],['normal',3,12],['color',3,24],['material',1,36]]){
-   let a=gl.getAttribLocation(prog,name);gl.vertexAttribPointer(a,n,gl.FLOAT,false,40,off);
-  }
-  gl.uniform3f(u.offsetV,0,0,-1.6-27*(1+Math.cos(time*.12)));
-  gl.drawArrays(gl.TRIANGLES,0,trainData.length/10);
   sprites(w,h,sy,cy,sp,cp,time);
  };
 }
