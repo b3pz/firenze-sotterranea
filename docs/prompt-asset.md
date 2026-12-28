@@ -98,8 +98,29 @@ Sagome 2D viste di fronte, sfondo trasparente, dipinte nello stesso stile.
 50 Palazzo di Via Cavour in bugnato, con finestre vere (FACCIATE).
 51 Auto d'epoca: 3 colori, ciascuno con 8 viste (griglia 4x2, un file per colore), stessa scala.
 
+## Lotto 9: tutte le statue (OGGETTO 4 VISTE, un file ciascuna, pietra o bronzo dipinti, con il loro basamento)
+52 David (copia di Piazza della Signoria).
+53 Marzocco, il leone con lo scudo gigliato.
+54 Fontana del Nettuno.
+55 Cosimo I a cavallo.
+56 Perseo con la testa di Medusa (senza sangue).
+57 Ratto delle Sabine.
+58 Ferdinando I a cavallo (Santissima Annunziata).
+59 Monumento a Dante (Santa Croce).
+60 Colonna dell'Abbondanza (Piazza della Repubblica).
+61 Giovanni dalle Bande Nere seduto (San Lorenzo).
+(Diavolino, Colonna della Giustizia e Porcellino sono gli asset 21-23.)
+
+## Lotto 10: semafori e cose varie
+62 Semaforo pedonale (griglia 4x2): omino rosso, giallo, verde, spento; di fronte e di fianco, stesso palo.
+63 Piccioni (griglia 4x2): 4 fotogrammi di volo, 2 a terra, 2 che beccano.
+64 Banchi del mercato (griglia 4x2): 4 banchi con tende e merci diverse, di fronte e di fianco.
+65 Cose varie da strada (griglia 4x4): carretto, carriola, cassette, botti, sacchi, scala a pioli, transenna, cono, cassonetto, vaso grande, ombrellone chiuso, ombrellone aperto, cabina telefonica, buca delle lettere, idrante, orologio su palo.
+66 Cose sull'Arno (griglia 2x2): barca dei renaioli di fianco e di fronte, pontile, boa.
+67 Cielo e sfondo (un file 1536x1024, ripetibile in orizzontale): profilo delle colline fiorentine al mattino, cielo trasparente sopra.
+
 ## Come lavorare
-- Lo 01 (San Lorenzo) è già approvato e salvato. Continua dallo 02, poi 42-45, poi riprendi dallo 03. Una immagine per risposta, poi aspetta il mio "ok" o le correzioni.
+- Lo 01 (San Lorenzo) è già approvato e salvato. Continua dallo 02, poi 42-45 (targhe, alfabeto, segnali, semaforo), poi riprendi dallo 03. Una immagine per risposta, poi aspetta il mio "ok" o le correzioni.
 - Sopra l'immagine scrivi il percorso completo del file (es. art/nuovi/02_santa_maria_maggiore.png).
 - Prima di consegnare controlla: griglia corretta, trasparenza, nessuna prospettiva nelle facciate, nessun soggetto tagliato.
 - Se non puoi rispettare una regola, dimmelo invece di ignorarla.
