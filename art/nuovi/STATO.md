@@ -199,3 +199,5 @@ Corretto: Bargello e Badia erano irraggiungibili a piedi (aggiunta Via Dante Ali
 - 28/12 sera: nuova richiesta, lotto 23 in docs/prompt-asset.md (134 copertina, 135 logo, 136 copertina larga) per B3PZ World.
 
 - 28/12 23:50: NUOVA RICHIESTA, lotto 24 (137-149) in docs/prompt-asset.md: spalletta, limiti a 4 viste, botteghe alte, benzinaio, abitacolo e volante. Chat, parti pure.
+
+- 29/12 00:40: montate 137 e 138. NUOVA RICHIESTA, lotto 25 (150-159): polizia, uomo della Soglia, scena del delitto, luci notturne e spaventi.

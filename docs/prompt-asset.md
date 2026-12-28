@@ -265,3 +265,15 @@ Dove è scritto "4 VISTE": lo stesso oggetto, stessa scala e stessa linea di ter
 - **147_auto_ammaccata.png** (stessa impaginazione a 8 viste della 51 turchese, stessa scala): la stessa auto con parafanghi e cofano ammaccati, un fanale rotto.
 - **148_benzinaio_uomo.png** (1536x512, 4 VISTE, celle 384x512): benzinaio anziano in tuta e berretto. Più **148b_ritratto_benzinaio.png** (384x384, busto di fronte).
 - **149_oggetti_missioni.png** (1536x768, griglia 4x2, celle 384x384): per le missioni secondarie: lettera sigillata; mazzo di chiavi; anello; spartito; gatto soriano seduto; tanica di benzina; vecchia macchina fotografica; pacco legato con lo spago.
+
+## Lotto 25: Firenze di notte, polizia, inseguimento e spaventi (150-159) — FALLO SUBITO
+
+Consegnati e ricevuti 137-142: ottimi. Stesso stile dipinto. "PERSONAGGIO" = stessa impaginazione e stessi nomi di vista della 25 (5 righe x 4 passi, fondo bianco, piedi allineati). Niente sangue, niente marchi o stemmi veri.
+
+- **150_poliziotto.png** (PERSONAGGIO): agente di polizia italiano, divisa blu scura e berretto, torcia in mano.
+- **151_scientifica.png** (PERSONAGGIO): tecnico della scientifica in tuta bianca con cappuccio e valigetta.
+- **152_uomo_della_soglia.png** (PERSONAGGIO): l'inseguitore. Impermeabile lungo nero, bavero alto, cappello che lascia il viso in ombra, al collo un medaglione di bronzo col giglio spezzato. Passo pesante, spalle avanti. Deve far paura già da lontano.
+- **153_auto_polizia.png** (stesse 8 viste della 51 turchese, stessa scala): utilitaria blu della polizia con fascia bianca e lampeggiante sul tetto, senza scritte.
+- **154_scena_delitto_4_viste.png** (1536x2048, griglia 4x4, 4 VISTE): paletti con nastro giallo e nero; faro da indagine su treppiede; cartellini numerati delle prove con valigetta; telo bianco che copre una sagoma a terra (composto, non crudo).
+- **155_luci_notturne.png** (2048x1024, SFONDO TRASPARENTE, griglia 4x2, celle 512x512): quattro finestre con persiane e luce calda (una con una sagoma nera dietro il vetro); lampione fiorentino acceso con alone; lanterna a muro accesa; alone di luce tondo sul selciato visto dall'alto; vetrina illuminata di notte.
+- **156_spavento_ombra.png**, **157_spavento_uomo.png**, **158_spavento_finestra.png**, **159_spavento_cavallo.png** (1536x1024 ciascuno, scena piena su nero, soggetto al centro e vicinissimo): il volto della presenza (quella della 110) con gli occhi di brace; il viso dell'uomo della Soglia che sbuca di colpo; una mano pallida contro il vetro di una finestra buia; il muso del cavallo nero con gli occhi accesi.
