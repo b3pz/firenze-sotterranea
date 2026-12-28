@@ -347,3 +347,13 @@ for img,nome,buie in ((cripta,'cripta',[(1536,2048,3072,3072),(0,3072,2560,4096)
  out=io.BytesIO();img.save(out,'WEBP',quality=85)
  open(f'public/facade-sheets/{nome}.b64','w').write(base64.b64encode(out.getvalue()).decode())
  img.save(f'/tmp/fsqa/{nome}.png')
+
+# capitolo II (113): sportello, neon, scalini, faldone
+im=arte('113_inventari_oggetti');w=im.width//2
+for i in range(4):
+ p=bordo(im.crop(((i%2)*w,(i//2)*w,(i%2+1)*w,(i//2+1)*w)),244,3);p=p.crop(p.getbbox()).resize((256,256),Image.LANCZOS)
+ p.putalpha(p.getchannel('A').filter(ImageFilter.MinFilter(3)));arredi.paste(p,(1024+i*256,1664))
+ombra(arredi,[(1024,1664,1280,1920),(1536,1664,2048,1920)])
+out=io.BytesIO();arredi.save(out,'WEBP',quality=85)
+open('public/facade-sheets/arredi.b64','w').write(base64.b64encode(out.getvalue()).decode())
+arredi.save('/tmp/fsqa/arredi.png')

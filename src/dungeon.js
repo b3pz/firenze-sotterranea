@@ -109,6 +109,7 @@ export const ART={
  segno:i=>auv(768+(i%2)*256,640+Math.floor(i/2)*256,256,256),
  ombra:i=>auv((i%4)*256,1152+Math.floor(i/4)*341,256,341),
   oggetto:name=>{const i=['vetro','frammento','manovella','lanterna','olio','lente','velina','matita','legno','stoffa','fiammiferi','pianta'].indexOf(name);return auv(1024+(i%8)*128,1408+Math.floor(i/8)*128,128,128);},
+ inventari:i=>auv(1024+i*256,1664,256,256),
  liscio:i=>[1280+(i%2)*384,640+Math.floor(i/2)*384]
 };
 export function billboard(b,eye,x,z,w,h,uv,y=0){
@@ -167,7 +168,7 @@ function archive(b){
  for(const z of [-13.4,13.4])b.box(x,2.2,z,6.4,4.5,.3,WALL,3);
  floorTiles(b,x-3,x+3,-13.3,13.3,.006,1);
  tiled(b,[x-2.6,0,13.24],[5.2,0,0],[0,4.4,0],2);tiled(b,[x+2.6,0,-13.24],[-5.2,0,0],[0,4.4,0],2);
- for(let z=-10;z<=10;z+=5)b.box(x,4.36,z,1.6,.08,.35,[.95,.97,1]);
+ for(let z=-10;z<=10;z+=5)b.picture([x-1,4.38,z+.3],[x+1,4.38,z+.3],[x+1,4.38,z-.3],[x-1,4.38,z-.3],ART.inventari(1),93);
  for(const side of [-1,1]){
   const face=x+side*2.3;
   b.box(x+side*3.05,2.2,0,.2,4.5,27,WALL,3);
@@ -176,7 +177,7 @@ function archive(b){
    shelfPanel(b,x+side*2.6,side,z0,z0+2.2,.1+row*2.1,2.2+row*2.1,i*3+row+(side>0?1:0));
   }
   // il posto vuoto del faldone 06
-  if(side>0)b.box(x+2.55,2.0,ARCHIVE.gap.z,.04,.7,.8,[.03,.025,.02]);
+  if(side>0){const gz=ARCHIVE.gap.z;b.picture([x+2.54,2.55,gz+.5],[x+2.54,2.55,gz-.5],[x+2.54,1.45,gz-.5],[x+2.54,1.45,gz+.5],ART.inventari(0),93);}
  }
  plate(b,x+2.24,2.0,ARCHIVE.gap.z+.75,1,'05');
  plate(b,x+2.24,2.0,ARCHIVE.gap.z-.75,1,'07');
@@ -185,8 +186,7 @@ function archive(b){
   plate(b,r.x+.45,.55,r.z,-1,String(i+1));
  }
  // Scala di uscita in fondo.
- for(let i=0;i<4;i++)b.box(x,.1+i*.2,12.2+i*.28,2,.2,.3,[.45,.40,.33],3);
- b.box(x,2.1,13.2,1.8,2.6,.08,DARK);
+ b.picture([x+1.7,3.3,13.15],[x-1.7,3.3,13.15],[x-1.7,0,13.15],[x+1.7,0,13.15],ART.inventari(2),93);
 }
 
 export function buildDungeon(b,wallMat){court(b,wallMat);archive(b);}
@@ -220,7 +220,7 @@ export function dungeonDynamic(b,eye,state,time){
  for(const r of ARCHIVE.registers)sprite(b,eye,r.x,0,r.z,.95,1.3,thing(0));
  cartSprite(b,eye,cx,cz);
  if(state.cart===ARCHIVE.correctStop&&!state.taken){
-  b.box(ARCHIVE.x+2.45,2.34,ARCHIVE.gap.z,.42,.62,.16,[.62,.16,.12]);
+  {const fx=ARCHIVE.x+2.24,fz=ARCHIVE.gap.z;b.picture([fx,2.75,fz+.36],[fx,2.75,fz-.36],[fx,1.95,fz-.36],[fx,1.95,fz+.36],ART.inventari(3),93);}
   plate(b,ARCHIVE.x+2.21,2.4,ARCHIVE.gap.z,1,'06');
  }
 }

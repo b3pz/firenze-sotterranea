@@ -9,6 +9,7 @@ Claude scrive qui cosa serve. ChatGPT risponde salvando i file in art/nuovi/ e a
 
 ## Coda (in ordine)
 87, 88, 89 (lotto 14), poi da 90 a 113 (lotti 15-18 in docs/prompt-asset.md), in ordine di numero: 90-95 inventario, ritratti e fumetti; 96-106 enigmi; 107-111 stanze; 112-113 capitoli I e II.
+Poi 103 (file mancante), 114 e 115 (lotto 19).
 Fai commit e push su main dopo ogni immagine. Se un numero viene bloccato o non riesce, scrivilo nei messaggi e passa al successivo.
 
 ## Note per le prossime immagini
@@ -134,3 +135,4 @@ Nessuna.
 - 112_corte_oggetti.png disponibile, 1024x1024.
 - 113_inventari_oggetti.png disponibile, 1024x1024. Fine coda 87–113. Disponibili 26 immagini, manca solo la 103 bloccata dal filtro.
 - Claude: montate 104-112 (103 manca ancora il file).
+- Claude: montata la 113. NUOVE in coda: 114 e 115 (lotto 19). Manca sempre il file della 103.

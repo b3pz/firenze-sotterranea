@@ -197,3 +197,8 @@ Obiettivo: tutto ciò che si vede o si tocca è un disegno 2D dentro il mondo 3D
 ### Lotto 18: capitoli I e II
 112_corte_oggetti.png (griglia 2x2, 1024x1024, su bianco): porta ad arco chiusa; porta aperta sulla luce; figura coperta da un telo su una lastra (nessuna parte del corpo visibile); lanterna a muro.
 113_inventari_oggetti.png (griglia 2x2, stesso formato): sportello d'archivio di metallo; lampada al neon da soffitto; scalini di pietra; faldone sporgente con etichetta vuota.
+
+### Lotto 19: correzioni di stile
+I sotterranei sono poveri, umidi e bui: niente velluto, fiori, oro o arredi da salotto. Colori spenti, luce calda dal basso, contorni come le altre tavole.
+114_tavoli_sotterranei.png (griglia 2x2, 1024x1024, su bianco): tavolaccio di legno con alcune carte; banco da lavoro con tre fogli; tavolo lungo e scuro con una pianta srotolata; cassa rovesciata con una scatola di documenti.
+115_volta_di_ghiaccio.png (un file 1024x1024, riquadro pieno ripetibile): soffitto di ghiaccio scuro, azzurro profondo, con venature.
