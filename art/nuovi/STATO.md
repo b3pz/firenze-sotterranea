@@ -62,3 +62,4 @@ Nessuna.
 - 71_casa_fiorentina_c: salvato 71_casa_fiorentina_c.png, 1024×1024.
 - 72_palazzetto_pietra_grigia: salvato 72_palazzetto_pietra_grigia.png, 1024×1024.
 - 73_casa_fiorentina_e: salvato 73_casa_fiorentina_e.png, 1024×1024.
+- 74_casa_torre: salvato 74_casa_torre.png, 1024×1024.
