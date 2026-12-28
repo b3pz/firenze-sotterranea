@@ -46,3 +46,4 @@ Nessuna.
 - 57 57_ratto_delle_sabine: generazione bloccata dal filtro immagini, asset non salvato.
 - 58_ferdinando_primo: salvato 58_ferdinando_primo.png, 1024×1024.
 - 59_dante: salvato 59_dante.png, 1024×1024.
+- 60_colonna_dell_abbondanza: salvato 60_colonna_dell_abbondanza.png, 1024×1024.
