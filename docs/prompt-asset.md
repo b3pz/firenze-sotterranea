@@ -232,3 +232,4 @@ Scene della storia, illustrazioni piene (NON fondo bianco), 1536x1024, stesso tr
 ## Lotto 22: una sola immagine da rifare
 
 - **132_evocazione_2006.png** (1536x1024, scena piena, sostituisce la 130): la 130 mostra persone in abiti dell'Ottocento, ma i fatti sono del **2006**. Serve Leone Vieri di vent'anni più giovane (stesso viso del ritratto, sui 45 anni, capelli scuri appena brizzolati) in abiti del 2006, con quattro o cinque uomini della Soglia in impermeabili e giacche moderne, davanti a una botola di pietra nel pavimento di un deposito d'archivio da cui esce luce rossa. Scaffali metallici e faldoni come nella 129. Nessun cappello d'epoca, nessun mantello.
+- **133_rastrelliera.png** (1536x1024, fondo bianco): rastrelliera con una bicicletta vista di lato, TUTTA dentro l immagine. In 126 la bici ha la ruota posteriore tagliata e spezzata in due.

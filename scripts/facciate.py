@@ -397,6 +397,23 @@ out=io.BytesIO();arredi.save(out,'WEBP',quality=85)
 open('public/facade-sheets/arredi.b64','w').write(base64.b64encode(out.getvalue()).decode())
 arredi.save('/tmp/fsqa/arredi.png')
 
+# arredo nitido (126): otto oggetti 256x512 nell'ultima fascia libera dell'atlante arredi
+nit=Image.open('art/nuovi/126_arredo_nitido.png').convert('RGBA')
+for n,box in enumerate(((0,0,512,1024),(512,0,1024,1024),(1024,0,1536,1024),(1536,0,2048,1024),
+                        (0,1024,512,2048),(512,1024,1012,2048),(1024,1024,1362,2048),(1396,1024,2048,2048))):
+ p=nit.crop(box)
+ a,b=p.size
+ for s in [(x,y) for x in range(0,a,7) for y in (0,b-1)]+[(x,y) for y in range(0,b,7) for x in (0,a-1)]:
+  c=p.getpixel(s)
+  if c[3] and min(c[:3])>236: ImageDraw.floodfill(p,s,(0,0,0,0),thresh=28)
+ if n==7: p.putdata([(r,g,bl,0 if min(r,g,bl)>243 else al) for r,g,bl,al in p.getdata()]) # bianco fra i raggi
+ p=p.crop(p.getchannel('A').point(lambda v:255 if v>40 else 0).getbbox())
+ print('nitido',n,round(p.width/p.height,3))
+ arredi.paste(p.resize((256,512),Image.LANCZOS),(n*256,3584))
+out=io.BytesIO();arredi.save(out,'WEBP',quality=86)
+open('public/facade-sheets/arredi.b64','w').write(base64.b64encode(out.getvalue()).decode())
+arredi.save('/tmp/fsqa/arredi.png')
+
 # monumenti fedeli (120-125): quinto atlante 4096x2048, un riquadro 1024 per edificio (fronte, destra, retro, sinistra)
 import glob
 monu=Image.new('RGBA',(4096,2048),(0,0,0,0))

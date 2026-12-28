@@ -170,3 +170,5 @@ Nessuna.
 - Montate 123 (Loggia, archi trasparenti), 124 (Cappelle: muri + cupola), 125 (nuova basilica in Piazza Annunziata). Ottime. Ora 126; in attesa 127-131.
 
 - Montate 127, 128, 129, 131 nei dialoghi. La 130 non va (abiti ottocenteschi): vedi lotto 22, immagine 132. Ora monto la 126.
+
+- Montata la 126 (lampione, orologio, edicola, ombrellone, fontanella, tabernacoli, buchette). La rastrelliera resta la vecchia: nella 126 la bici è tagliata, vedi 133. In attesa: 132, 133.

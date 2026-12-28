@@ -1482,10 +1482,14 @@ function cityMonuments(b,eye,close){
 }
 
 // Oggetto disegnato: un piano lungo (dx,dz), oppure due incrociati.
+// Arredo disegnato ad alta risoluzione (126): indice del vecchio disegno -> [casella, larghezza/altezza].
+const NITIDI={0:[0,.18],115:[1,.395],11:[2,.594],111:[3,.709],200:[4,.543],201:[5,.788],6:[6,.363]};
 function deco(b,i,x,z,dx,dz,w,h,y=0,cross=false){
+ const nitido=NITIDI[i];if(nitido)w=h*nitido[1];
  for(const [ux,uz] of cross?[[dx,dz],[-dz,dx]]:[[dx,dz]]){
   const at=(u,v)=>[x+ux*u,v,z+uz*u];
-  b.picture(at(-w/2,y+h),at(w/2,y+h),at(w/2,y),at(-w/2,y),i>=100?propUV(i-100):decoUV(i),86);
+  if(nitido){const u=nitido[0]/8;b.picture(at(-w/2,y+h),at(w/2,y+h),at(w/2,y),at(-w/2,y),[u+.001,3584.5/4096,u+.124,4095.5/4096],93);}
+  else b.picture(at(-w/2,y+h),at(w/2,y+h),at(w/2,y),at(-w/2,y),i>=100?propUV(i-100):decoUV(i),86);
  }
 }
 const letterUV=ch=>{const i='ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789'.indexOf(ch);return i<0?null:signUV((i%6)*170+4,Math.floor(i/6)*170,162,170);};
@@ -1846,6 +1850,9 @@ function continuousFronts(b){
    deco(m,i,-q.w*.34,zz+.55,1,0,s,s);
   }
   if(q.seed%11===4)deco(m,113,q.w*.30,zz+.10,1,0,.75,.75,.95);
+  // Tabernacoli e buchette del vino sui muri di casa.
+  if(!shop&&q.seed%10===2)deco(m,200,q.w*.33,zz+.07,1,0,1,1.7,1.55);
+  if(!shop&&q.seed%10===7)deco(m,201,-q.w*.34,zz+.07,1,0,1,.85,.85);
   // Vita alle finestre: lanterne, panni stesi e qualche bandiera.
   if(q.seed%2===0){
    const x=-q.w*.42;
