@@ -895,7 +895,7 @@ export function busStops(){
  if(busCache)return busCache;
  const wanted=[['stazione','Stazione · Via della Scala',{x:100,z:208}],
   ['duomo','Duomo · Via de’ Cerretani',P(43.7733,11.2537)],
-  ['sanmarco','San Marco · Via dei Ginori',{x:30,z:385}],
+  ['sanmarco','San Marco · Via Cavour',{x:30,z:385}],
   ['bargello','Bargello · Santa Croce',P(43.7703,11.2592)],
   ['pontevecchio','Lungarno · Ponte Vecchio',P(43.7687,11.2531)],
   ['tornabuoni','Via de’ Tornabuoni',P(43.7706,11.2515)]];
@@ -1242,31 +1242,19 @@ export function cityLifeMesh(time,eye={x:0,z:0},carViews=new Map(),night=false){
   }else{uv=cell(p.type===0?3:p.type,3,2);mat=39;}
   b.picture(pt(-w/2,h),pt(w/2,h),pt(w/2,0),pt(-w/2,0),uv,mat);
  }
- // Paline: palo, disco arancio, pensilina stretta. Non occupano il passaggio.
+ // Palina e pensilina disegnate: stanno sul bordo esterno, parallele alla strada.
  for(const s of busStops()){
   if(!close(s.x,s.z))continue;
-  const x=s.x+s.out.x*.55,z=s.z+s.out.z*.55,iron=[.16,.18,.17],orange=[.93,.48,.08];
-  b.box(x,1.35,z,.09,2.7,.09,iron);
-  b.box(x,2.85,z,.62,.62,.10,orange);b.box(x,2.85,z,.10,.62,.62,orange);
-  b.box(x,2.85,z,.36,.14,.14,[.96,.92,.80]);
-  b.box(x,.04,z,1.3,.05,1.3,orange);
+  const at=(u,v,y)=>[s.x+s.dirx*u+s.out.x*v,y,s.z+s.dirz*u+s.out.z*v];
+  const wall=(u0,v0,u1,v1,f)=>b.picture(at(u0,v0,2.6),at(u1,v1,2.6),at(u1,v1,.08),at(u0,v0,.08),face(f),70+12);
+  wall(-1.25,.72,1.25,.72,0);wall(1.25,.75,-1.25,.75,2);wall(1.25,.74,1.25,-.1,1);
  }
  function bus(x,z,heading){
   const fx=Math.sin(heading),fz=Math.cos(heading),sx=fz,sz=-fx;
-  const part=(u,v,y,w,l,h,col,mat=0)=>{
-   const pt=(a,c,yy)=>[x+sx*(u+a)+fx*(v+c),yy,z+sz*(u+a)+fz*(v+c)],a=w/2,c=l/2,t=y+h;
-   b.quad(pt(-a,-c,y),pt(a,-c,y),pt(a,-c,t),pt(-a,-c,t),col,mat);
-   b.quad(pt(a,c,y),pt(-a,c,y),pt(-a,c,t),pt(a,c,t),col,mat);
-   b.quad(pt(-a,c,y),pt(-a,-c,y),pt(-a,-c,t),pt(-a,c,t),col,mat);
-   b.quad(pt(a,-c,y),pt(a,c,y),pt(a,c,t),pt(a,-c,t),col,mat);
-   b.quad(pt(-a,-c,t),pt(a,-c,t),pt(a,c,t),pt(-a,c,t),col,mat);
-  };
-  const orange=[.86,.43,.10],glass=[.16,.23,.27],cream=[.88,.84,.70];
-  part(0,0,.38,1.9,4.6,.85,orange);part(0,0,1.23,1.86,4.5,.85,glass);
-  part(0,0,2.08,1.9,4.6,.30,orange);part(0,0,2.38,1.7,4.2,.10,cream);
-  for(const v of [-2.1,-.7,.7,2.1])for(const u of [-.93,.93])part(u,v,1.23,.07,.14,.85,orange);
-  for(const v of [-1.5,1.5])for(const u of [-.90,.90])part(u,v,.10,.22,.75,.62,[.08,.08,.08]);
-  part(0,2.32,.70,1.2,.04,.22,[.97,.90,.62],night?4:0);
+  const at=(u,v,y)=>[x+sx*u+fx*v,y,z+sz*u+fz*v],w=.95,l=2.4,top=2.55,low=.1;
+  const wall=(u0,v0,u1,v1,f)=>b.picture(at(u0,v0,top),at(u1,v1,top),at(u1,v1,low),at(u0,v0,low),face(f),70+11);
+  wall(-w,l,w,l,0);wall(w,-l,-w,-l,2);wall(w,l,w,-l,3);wall(-w,-l,-w,l,1);
+  b.quad(at(-w,-l,top-.12),at(w,-l,top-.12),at(w,l,top-.12),at(-w,l,top-.12),[.86,.43,.10]);
  }
  function car(id,x,z,heading){
   if(!close(x,z))return;

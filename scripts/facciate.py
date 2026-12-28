@@ -23,7 +23,7 @@ SHEETS+=[
 # San Lorenzo ha il cielo color pietra: si taglia lungo il profilo dei tetti
 ROOF={(0,0):[(0,265),(0,96),(62,58),(62,36),(132,3),(204,36),(204,58),(264,96),(264,265)],
       (0,2):[(0,264),(0,96),(62,58),(62,33),(132,2),(204,33),(204,58),(264,96),(264,264)]}
-atlas=Image.new('RGBA',(4096,3072),(0,0,0,0))
+atlas=Image.new('RGBA',(4096,4096),(0,0,0,0))
 for i,(name,boxes) in enumerate(SHEETS):
  im=Image.open('art/nuovi/'+name).convert('RGBA');k=im.width/530
  for f,box in enumerate(boxes):
@@ -40,6 +40,25 @@ for i,(name,boxes) in enumerate(SHEETS):
     if c[3] and min(c[:3])>232: ImageDraw.floodfill(p,s,(0,0,0,0),thresh=40)
    if i==1: p=p.crop(p.getbbox())
   atlas.paste(p.resize((512,512),Image.LANCZOS),((i%4)*1024+(f%2)*512,(i//4)*1024+(f//2)*512))
+def clear(p,seeds):
+ for s in seeds:
+  c=p.getpixel(s)
+  if c[3] and min(c[:3])>232: ImageDraw.floodfill(p,s,(0,0,0,0),thresh=40)
+def views(name):
+ # quattro viste (davanti, fianco destro, dietro, fianco sinistro), ritagliate sul disegno
+ im=Image.open('art/nuovi/'+name).convert('RGBA');w,h=im.size
+ for x,y in ((0,0),(1,0),(0,1),(1,1)):
+  p=im.crop((x*w//2,y*h//2,(x+1)*w//2,(y+1)*h//2));a,b=p.size
+  clear(p,[(u,v) for u in range(0,a,9) for v in (0,b-1)]+[(u,v) for v in range(0,b,9) for u in (0,a-1)])
+  yield p.crop(p.getbbox())
+for slot,name in ((11,'68_autobus.png'),(12,'69_palina.png')):
+ for f,p in enumerate(views(name)):
+  atlas.paste(p.resize((512,512),Image.LANCZOS),((slot%4)*1024+(f%2)*512,(slot//4)*1024+(f//2)*512))
+# interno dell'autobus: il finestrino bianco diventa un buco
+inside=Image.open('art/nuovi/70_finestrino.png').convert('RGBA')
+ImageDraw.floodfill(inside,(inside.width//2,inside.height//4),(0,0,0,0),thresh=40)
+buf=io.BytesIO();inside.resize((1200,800),Image.LANCZOS).save(buf,'WEBP',quality=84)
+open('public/facade-sheets/finestrino.b64','w').write(base64.b64encode(buf.getvalue()).decode())
 out=io.BytesIO();atlas.save(out,'WEBP',quality=80)
 open('public/facade-sheets/nuove.b64','w').write(base64.b64encode(out.getvalue()).decode())
 atlas.save('/tmp/fsqa/atlas.png')

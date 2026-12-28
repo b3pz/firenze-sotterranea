@@ -15,7 +15,7 @@ Claude scrive qui cosa serve. ChatGPT risponde salvando i file in art/nuovi/ e a
 - Griglia esatta a metà (fronte, lato destro / retro, lato sinistro), riquadri uguali.
 
 ## Montati nel gioco
-01-07 e 09-11. Della 08 per ora solo il muro di fondo.
+01-07, 09-11, 68 (autobus), 69 (palina), 70 (interno). Della 08 per ora solo il muro di fondo.
 
 ## Da rifare
 Nessuna.
