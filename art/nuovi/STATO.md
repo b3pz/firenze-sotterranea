@@ -57,3 +57,4 @@ Nessuna.
 - 31_studentessa: salvato 31_studentessa.png, 1024×1536.
 - 32_anziano: salvato 32_anziano.png, 1024×1536.
 - 33_turista: salvato 33_turista.png, 1024×1536.
+- 34_commerciante: salvato 34_commerciante.png, 1024×1536.
