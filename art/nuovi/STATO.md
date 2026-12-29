@@ -291,3 +291,5 @@ Codex — 174 pronta, incisione sottile su pietra con margini sfumati.
 Codex — 175 pronta, asciutta a sinistra e bagnata a destra. Lotto 29 completo.
 
 Codex — 176 pronta, otto pulsanti verificati a 48 px.
+
+Codex — 177 pronta, otto oggetti del 2026 in griglia 4×2.
