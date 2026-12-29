@@ -1015,7 +1015,7 @@ export function cityStand(x,z){
    const wing=p.d*.28;
    return near(x,z,{x:p.x,z:p.z-p.d/2+wing/2,w:p.w,d:wing},.4)||
     near(x,z,{x:p.x,z:p.z+p.d/2-wing/2,w:p.w,d:wing},.4)||
-    near(x,z,{x:p.x+p.w/2-1.6,z:p.z,w:3.2,d:p.d},.4);
+    [-1,1].some(k=>near(x,z,{x:p.x+p.w/2-1.6,z:p.z+k*(p.d/4+1.5),w:3.2,d:p.d/2-3},.2));
   }
   return p.kind!=='square'&&p.kind!=='marker'&&p.kind!=='bridge'&&near(x,z,p,.4);
  }))return false;
@@ -2396,8 +2396,16 @@ function buildCity(b,only=null){
     painted(b,0,2,[x0,side<0?court:outer],[x0,side<0?outer:court],h,.2,.2+Math.min(.6,wing/h));
     roof(b,x,h,zz,w+.6,wing+.6,1.8);
    }
-   painted(b,0,0,[x1,z+d/2],[x1,z-d/2],h);
-   painted(b,0,0,[x1-3.2,z-inner/2],[x1-3.2,z+inner/2],h,.18,.82);
+   // Il braccio sull'Arno ha l'arco aperto: si passa sotto e si esce sul lungarno.
+   const g=2.6,A=5.6,u=(px,y)=>{const t=(px-.0)*510/4096;return [1/4096+t,1/2048+(1-y/h)*509/2048];};
+   const parete=(xx,za,zb,sa,sb,y0)=>{const [ua,v0]=u(sa,h),[ub,v1]=u(sb,y0);b.picture([xx,h,za],[xx,h,zb],[xx,y0,zb],[xx,y0,za],[ua,v0,ub,v1],95);};
+   for(const [xx,half,sa,sb,dir] of [[x1,d/2,0,1,-1],[x1-3.2,inner/2,.18,.82,1]]){
+    const za=z-dir*half,zb=z+dir*half,at=zz=>sa+(sb-sa)*(zz-za)/(zb-za);
+    const p0=z-dir*g,p1=z+dir*g;
+    parete(xx,za,p0,sa,at(p0),0);parete(xx,p0,p1,at(p0),at(p1),A);parete(xx,p1,zb,at(p1),sb,0);
+   }
+   for(const side of [-1,1])b.box(x1-1.6,A/2,z+side*(g+.2),3.3,A,.4,stone,3);
+   b.box(x1-1.6,A+.18,z,3.4,.36,g*2+.8,stone,3);
    roof(b,x1-1.6,h,z,3.6,inner+.5,1.6);
    continue;
   }
@@ -2478,7 +2486,10 @@ export function shadowCasters(){
  const rett=(x,z,w,d,h,ux=1,uz=0)=>out.push({h,pts:[[-w/2,-d/2],[w/2,-d/2],[w/2,d/2],[-w/2,d/2]].map(([a,c])=>[x+ux*a+uz*c,z+uz*a-ux*c])});
  for(const q of streetFronts)rett(q.x,q.z,q.w,q.d,q.h,q.ux,q.uz);
  for(const q of cityBlocks)rett(q.x,q.z,q.w,q.d,q.h||9);
- for(const q of cityPlaces)if(!['square','marker','bridge','market'].includes(q.kind))rett(q.x,q.z,q.w,q.d,q.h||9);
+ for(const q of cityPlaces)if(!['square','marker','bridge','market'].includes(q.kind)){
+  if(q.name==='Galleria degli Uffizi')for(const k of [-1,1])rett(q.x,q.z+k*q.d*.36,q.w,q.d*.28,q.h||13);
+  else rett(q.x,q.z,q.w,q.d,q.h||9);
+ }
  return out;
 }
 export function landmarkMesh(name){const b=new Mesh();buildCity(b,name);return b.data();}
