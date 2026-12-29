@@ -489,8 +489,8 @@ export const cityExtras=[
 const P=point;
 // Badia e Bargello, a due passi l'una dall'altro, si compenetravano: li scostiamo lungo Via del Proconsolo.
 for(const [name,dz,depth] of [['Badia Fiorentina',-2.6,28],['Museo del Bargello',2.6,32]]){const q=[...cityPlaces,...cityExtras].find(p=>p.name===name);q.z+=dz;q.d=depth*cityScale;}
-// Gli Uffizi finivano 13 metri dentro l'Arno: ora si fermano sulla riva.
-{const q=cityPlaces.find(p=>p.name==='Galleria degli Uffizi');q.x=430;q.w=22;}
+// Gli Uffizi come sono davvero: subito a sud di Palazzo Vecchio, dietro la Loggia, lunghi fino all'Arno.
+{const q=cityPlaces.find(p=>p.name==='Galleria degli Uffizi');q.x=415;q.z=440;q.w=30;q.d=24;}
 // La basilica della Santissima Annunziata chiude la piazza a nord: le case generiche le lasciano il posto.
 {const sq=cityPlaces.find(p=>p.name==='Santissima Annunziata'),w=22,d=11;
  cityExtras.push({name:'Basilica della Santissima Annunziata',chapter:'Riferimento urbano',x:sq.x,z:sq.z-sq.d/2-d/2,w,d,h:14.4,kind:'basilica'});}
@@ -569,6 +569,8 @@ for(const r of cityStreets.filter(r=>r.name.startsWith('Lungarno'))){
  for(let i=1;i<r.points.length;i++){const a=r.points[i-1],b=r.points[i];for(let k=i===1?0:1;k<=4;k++)dense.push({x:a.x+(b.x-a.x)*k/4,z:a.z+(b.z-a.z)*k/4});}
  for(const p of dense)while(gap(p)<limit)p.x-=.5;
  r.points=dense;
+ // Davanti agli Uffizi il lungarno corre sulla riva, lasciando il posto alle due ali.
+ if(r.name==='Lungarno degli Archibusieri')r.points=[[413,392],[417,398],[428,408],[435,416],[437,424],[437,458],[433,468],[421,484],[413,497]].map(([x,z])=>({x,z}));
 }
 // Route streets around landmark footprints before generating houses, paving
 // and traffic. Some source points denote the centre of a landmark.
@@ -635,6 +637,19 @@ raccordo('Piazza del Duomo',5.2,[150,408],[144,411]);
 raccordo('Piazza del Duomo',5.2,[144,453],[140,471]);
 raccordo('Via de’ Benci',4.68,[425,722],[396,726]);
 for(const road of cityStreets)routeStreetAroundLandmarks(road);
+// Niente spigoli: ogni svolta diventa una curva (e la mezzeria la segue). I capi restano dove sono.
+for(const r of cityStreets){
+ const p=r.points,out=[p[0]];
+ for(let i=1;i<p.length-1;i++){
+  const a=p[i-1],v=p[i],c=p[i+1],l1=Math.hypot(v.x-a.x,v.z-a.z),l2=Math.hypot(c.x-v.x,c.z-v.z);
+  const turn=Math.acos(Math.max(-1,Math.min(1,((v.x-a.x)*(c.x-v.x)+(v.z-a.z)*(c.z-v.z))/(l1*l2||1))));
+  if(turn<.12){out.push(v);continue;}
+  const d=Math.min(7,l1*.45,l2*.45),from={x:v.x-(v.x-a.x)/l1*d,z:v.z-(v.z-a.z)/l1*d},to={x:v.x+(c.x-v.x)/l2*d,z:v.z+(c.z-v.z)/l2*d};
+  for(let k=0;k<=6;k++){const t=k/6,u=1-t;out.push({x:u*u*from.x+2*u*t*v.x+t*t*to.x,z:u*u*from.z+2*u*t*v.z+t*t*to.z});}
+ }
+ if(p.length>1)out.push(p[p.length-1]);
+ r.points=out;
+}
 // Shared street classifications and plaza outlines for rendering, movement and map.
 const trafficNames=new Set(['Via della Scala','Via dei Banchi','Via de’ Panzani','Via de’ Cerretani','Via de’ Tornabuoni','Via della Vigna Nuova',
  'Lungarno degli Acciaiuoli','Lungarno degli Archibusieri','Via Cavour','Via del Proconsolo','Via dell’Oriuolo','Via Ghibellina','Lungarno Corsini','Lungarno delle Grazie','Via Verdi','Via degli Alfani',
@@ -1017,6 +1032,7 @@ function walkableGround(x,z){
   openPlazas.some(pl=>inPlaza(x,z,pl))||
   [...cityPlaces,...cityExtras].some(p=>!p.closed&&p.kind!=='bridge'&&near(x,z,p,5))||
   // lungo l'Arno si arriva fino alla spalletta: niente muri invisibili davanti all'acqua
+  (offBank(x,z)<30&&openStreets.some(r=>r.name.startsWith('Lungarno')&&onRoad(x,z,r,34)))||
   (offBank(x,z)<14&&openStreets.some(r=>onRoad(x,z,r,20)));
 }
 // A spawn must have room to move in every direction, including diagonals.
@@ -2132,8 +2148,9 @@ function buildCity(b,only=null){
   priorWalk.push({poly:q.wide,box:bounds(q.wide)});
  }
  const onAsphalt=(x,z,self)=>carriage.some(q=>q.r!==self&&lineDist(x,z,q.r.points)<q.r.width/2+.15);
+ const percorso=new Map();
  for(const q of carriage){
-  const dx=q.c.x-q.a.x,dz=q.c.z-q.a.z,len=Math.hypot(dx,dz);if(len<.5)continue;
+  const dx=q.c.x-q.a.x,dz=q.c.z-q.a.z,len=Math.hypot(dx,dz);if(len<.05)continue;
   const tx=dx/len,tz=dz/len,nx=tz,nz=-tx,half=q.r.width/2;
   const at=(t,v,y)=>[q.a.x+tx*t+nx*v,y,q.a.z+tz*t+nz*v];
   const strip=(t0,t1,v0,v1,y,col)=>b.quad(at(t0,v0,y),at(t1,v0,y),at(t1,v1,y),at(t0,v1,y),col);
@@ -2147,10 +2164,12 @@ function buildCity(b,only=null){
    }
   }
   // Mezzeria tratteggiata, interrotta agli incroci e sulle strisce.
-  for(let t=1;t+1.6<len;t+=3.6){
-   const p=at(t+.8,0,0);
+  const done=percorso.get(q.r)||0;percorso.set(q.r,done+len);
+  for(let k=Math.floor((done-1)/3.6);1+k*3.6<done+len;k++){
+   const da=Math.max(0,1+k*3.6-done),a1=Math.min(len,1+k*3.6+1.6-done);if(a1-da<.05)continue;
+   const p=at((da+a1)/2,0,0);
    if(onAsphalt(p[0],p[2],q.r)||urbanLayout.crossings.some(c=>Math.hypot(c.x-p[0],c.z-p[2])<3))continue;
-   strip(t,t+1.6,-.07,.07,.072,[.86,.84,.74]);
+   strip(da,a1,-.07,.07,.072,[.86,.84,.74]);
   }
  }
  for(const c of urbanLayout.crossings){
