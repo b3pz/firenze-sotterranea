@@ -242,3 +242,4 @@ Corretto: Bargello e Badia erano irraggiungibili a piedi (aggiunta Via Dante Ali
 
 Vanno bene: 139, 140, 142, 147, 153, 154, 160, 161, 163, 164, 165.
 Prima di segnare un file come pronto: aprilo su sfondo magenta e controlla che si veda tutto e che non ci siano riquadri bianchi.
+5. **161_preso_cavallo.png**: DA RIFARE (l'avevo approvato a torto). Il petto ha pettorali e addominali da uomo e le zampe anteriori sembrano braccia: pare un centauro. Deve essere un cavallo vero: petto stretto e verticale senza muscoli "umani", zampe anteriori sottili con ginocchio e pastorale, zoccoli piccoli, collo lungo, visto di tre quarti dal basso mentre si impenna (si devono capire schiena e zampe posteriori). Stessa corte, stessi occhi di brace.
