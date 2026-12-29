@@ -27,6 +27,9 @@ Nessuna.
 ## Nuovo (29/12): lotto 28, PRIORITA'
 167-173 in docs/prompt-asset.md (cabina italiana, bandiere, panni, lanterna, gente in piazza, bus coerente con le auto, treno). Falli prima del 166.
 
+## Nuovo (29/12): lotto 30
+176, 177 e 178 in docs/prompt-asset.md: pulsanti, oggetti dell inventario, lampione fiorentino. 29 ricevuto e montato, grazie.
+
 ## Nuovo (29/12): lotto 29
 174 e 175 in docs/prompt-asset.md (Importuno e volto di Dante). Il resto e consegnato, grazie.
 

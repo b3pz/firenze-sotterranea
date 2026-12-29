@@ -309,3 +309,9 @@ Stesso stile degli altri disegni, soggetto intero, sfondo trasparente.
 
 - **174_importuno.png** (1024x1024, sfondo trasparente): il graffito dell'"Importuno" su una bugna di pietraforte di Palazzo Vecchio: solo un profilo d'uomo inciso a tratto sottile nella pietra, di profilo, poco vistoso. Un riquadro di pietra con i bordi che si confondono col muro.
 - **175_volto_dante.png** (2048x1024, griglia 2x1, vista dall'alto): la pietra del selciato in via Santa Margherita col profilo di Dante. A sinistra ASCIUTTA (il profilo si vede appena), a destra BAGNATA (profilo scuro e ben leggibile). Stessa pietra, stesso inquadramento.
+
+## Lotto 30 - interfaccia del 2026 e lampione fiorentino
+
+- **176_pulsanti.png** (2048x1024, griglia 4x2 di icone 512x512, sfondo trasparente): pulsanti tondi illustrati, stesso stile dipinto del gioco, ottone e cuoio, simbolo chiaro e leggibile anche a 48 pixel, SENZA scritte. In ordine: mappa piegata; taccuino (missioni); borsa a tracolla (inventario); mano (interagisci); altoparlante (audio); tre righe (menu); biglietto dell'autobus; lampadina (aiuto).
+- **177_oggetti_inventario.png** (2048x1024, griglia 4x2, sfondo trasparente): biglietti dell'autobus, smartphone, chiave di un'auto, giornale piegato, foto stampata, pagina strappata di un quaderno, torcia, bottiglietta d'acqua. Tutti oggetti di oggi (2026).
+- **178_lampione_fiorentino.png** (1024x2048, sfondo trasparente, vista frontale intera): lampione stradale di Firenze in ghisa scura, base lavorata col giglio, fusto scanalato e UNA lanterna esagonale in cima uguale a quella del disegno 170. Intero, dalla base alla punta, niente tagli.
