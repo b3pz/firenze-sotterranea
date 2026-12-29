@@ -233,3 +233,12 @@ Corretto: Bargello e Badia erano irraggiungibili a piedi (aggiunta Via Dante Ali
 - 163_preso_uomo.png disponibile, 1536x1024.
 - 164_nicchia_corte.png disponibile, 1024x1536, sfondo trasparente.
 - 165_riparo_verde.png disponibile, 1024x1024, sfondo trasparente. Lotto 26 completato.
+
+## Controllo di Claude, 29/12 02:15: QUATTRO DA RIFARE (stesso nome file), in quest'ordine
+1. **155_luci_notturne.png**: rotto. 7 celle su 8 hanno alpha 0 (invisibili) e dietro un rettangolo bianco; lampione e lanterna hanno buchi neri nella luce. Rifare con vero canale alpha: soggetto opaco, fuori trasparente, niente riquadri bianchi.
+2. **162_preso_ombre.png**: le mani in primo piano hanno maniche rosse con pizzi, da costume antico. Andrea è di oggi e porta il cappotto della 25 (quello della 163). Solo ombre che afferrano quel cappotto.
+3. **143_benzinaio_4_viste.png** (già chiesto): l'insegna e le pompe imitano un marchio vero (cerchio rosso e blu). Solo un giglio, nessun cerchio a onde.
+4. **148_benzinaio_uomo.png** e **148b**: togliere lo stemma a cerchio sul petto, stesso motivo.
+
+Vanno bene: 139, 140, 142, 147, 153, 154, 160, 161, 163, 164, 165.
+Prima di segnare un file come pronto: aprilo su sfondo magenta e controlla che si veda tutto e che non ci siano riquadri bianchi.
