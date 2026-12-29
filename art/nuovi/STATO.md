@@ -316,3 +316,5 @@ Codex — 184_secondari_c.png pronto, 1536x2048.
 Codex — 185_secondari_d.png pronto, 1536x1024.
 
 Codex — 186_ritratti_secondari.png pronto, 1536x1536.
+
+Codex — 188_foto_lampione_b.png pronto, 1536x1024.
