@@ -280,3 +280,5 @@ Codex — 167b retro della cabina, da abbinare alla 167.
 Codex — 169 aggiornata al 2026 con jeans, felpa e abbigliamento sportivo.
 
 Codex — 169b retro dei panni, stessa griglia della 169.
+
+Codex — 167b sostituita con retro fisso e sportello tecnico. Usare questa versione con la 167.
