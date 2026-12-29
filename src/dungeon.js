@@ -129,8 +129,8 @@ export function prop(b,eye,x,z,w,h,uv,y=0){
 // Arredi da quattro lati (119): riga 0 leggio, 1 schedario, 2 pozzo; facing è la direzione del davanti.
 export function turned(b,eye,x,z,h,row,facing=0,y=0){
  const q=((Math.round((Math.atan2(eye.x-x,eye.z-z)-facing)/(Math.PI/2))%4)+4)%4;
- const a=facing+q*Math.PI/2,ux=Math.cos(a)*h*.375,uz=-Math.sin(a)*h*.375,uv=auv([0,3,2,1][q]*384,2048+row*512,384,512);
- b.picture([x-ux,y+h,z-uz],[x+ux,y+h,z+uz],[x+ux,y,z+uz],[x-ux,y,z-uz],uv,93);
+ const a=facing+q*Math.PI/2,ux=Math.cos(a)*h*.375,uz=-Math.sin(a)*h*.375,uv=auv(q*384,2048+row*512,384,512);
+ b.picture([x+ux,y+h,z+uz],[x-ux,y+h,z-uz],[x-ux,y,z-uz],[x+ux,y,z+uz],uv,93);
  if(y<.2&&h>.6)shadow(b,x,z,h*.75);
 }
 // Arredo fermo: ha un davanti e non segue chi gioca. Contro una parete le sta parallelo;

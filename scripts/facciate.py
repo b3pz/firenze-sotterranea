@@ -125,9 +125,23 @@ pl=sheet('62_semaforo_pedonale.png')
 for i in range(4):
  p=cut(pl.crop((i*384,0,(i+1)*384,512)))
  wide.paste(p.resize((250,378),Image.LANCZOS),(2048+i*256+3,1024+3))
+def vuoti(p,soglia=244,scarto=12,area=20):
+ # bianco rimasto chiuso fra braccio e busto, catene, zampe: non si raggiunge dai bordi; via anche l'orlo chiaro
+ import numpy as np,cv2
+ a=np.array(p.convert('RGBA'));v=a[...,:3].astype(int)
+ bianco=((v.min(2)>=soglia)&(v.max(2)-v.min(2)<=scarto)&(a[...,3]>0)).astype(np.uint8)
+ n,l,s,_=cv2.connectedComponentsWithStats(bianco,4)
+ # le strisce sottili e lunghe sono riflessi del marmo dei piedistalli: restano
+ riflesso=lambda w,h:(w>2.6*h and h<14) or (h>2.6*w and w<8)
+ togli=np.isin(l,[i for i in range(1,n) if s[i,4]>=area and not riflesso(s[i,2],s[i,3])])
+ for _ in range(2):
+  fuori=(togli|(a[...,3]<40)).astype(np.uint8)
+  togli|=(cv2.dilate(fuori,np.ones((3,3),np.uint8))>0)&(v.min(2)>=205)&(v.max(2)-v.min(2)<=30)&(a[...,3]>0)
+ a[togli,3]=0
+ return Image.fromarray(a)
 dv=sheet('21_diavolino.png')
 for i in range(4):
- w=dv.width//2;p=cut(dv.crop(((i%2)*w,(i//2)*w,(i%2+1)*w,(i//2+1)*w)))
+ w=dv.width//2;p=vuoti(cut(dv.crop(((i%2)*w,(i//2)*w,(i%2+1)*w,(i//2+1)*w))),238,16,12)
  wide.paste(p.resize((506,506),Image.LANCZOS),(3072+(i%2)*512+3,1024+(i//2)*512+3))
 # monumenti (22,23,53,58,59,60) e lapide (24): seconda metà dell'atlante, 4 viste da 512 in fila
 tall=Image.new('RGBA',(4096,4096),(0,0,0,0));tall.paste(wide,(0,0))
@@ -158,6 +172,7 @@ for n,name in enumerate(('22_colonna_della_giustizia','23_fontana_del_porcellino
    a[np.isin(l,[i for i in range(1,n) if st[i,4]>=250]),3]=0
    return Image.fromarray(a)
   vs=[vuota(v) for v in vs]
+ if name!='23_fontana_del_porcellino':vs=[vuoti(v) for v in vs]
  k=504/max(max(v.size) for v in vs)
  for i,v in enumerate(vs):
   v=v.resize((max(1,round(v.width*k)),max(1,round(v.height*k))),Image.LANCZOS)
@@ -353,7 +368,7 @@ for n,(x,y) in zip(('52_david','55_cosimo_primo','54_fontana_del_nettuno','56_pe
  viste=[]
  for i in range(4):
   p=bordo(im.crop(((i%2)*512,(i//2)*512,(i%2+1)*512,(i//2+1)*512)),247)
-  if n=='55_cosimo_primo':p=buchi(p)
+  p=vuoti(p)
   viste.append(p.crop(p.getbbox()))
  k=min(508/max(p.width for p in viste),508/max(p.height for p in viste))
  for i,p in enumerate(viste):
@@ -363,7 +378,7 @@ for n,x in (('82_carta_e_custodia',1024),('85_chiostro',2048),('86_sala_del_ghia
  im=arte(n).resize((1024,1024),Image.LANCZOS)
  for i in range(4):
   p=im.crop(((i%2)*512+2,(i//2)*512+2,(i%2+1)*512-2,(i//2+1)*512-2)).resize((512,512),Image.LANCZOS)
-  if n.startswith('86') and i==2:bordo(p,238)
+  if n.startswith('86') and i==2:p=vuoti(bordo(p,238),236,16,12)
   cripta.paste(p,(x+(i%2)*512,1024+(i//2)*512))
 for n,x in (('187_ombre_2006',0),('84_arredi',1536)):
  im=arte(n).resize((1536,1024),Image.LANCZOS)

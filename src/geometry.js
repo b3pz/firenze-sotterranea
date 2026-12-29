@@ -1317,13 +1317,15 @@ export function cityLifeMesh(time,eye={x:0,z:0},carViews=new Map(),night=false,e
  for(const p of signoriaStatues){
   if(!close(p.x,p.z))continue;
   const dx=eye.x-p.x,dz=eye.z-p.z,len=Math.hypot(dx,dz)||1;
-  const k=((Math.round(Math.atan2(dx,dz)/(Math.PI/2))%4)+4)%4;
   if(p.type===5){monument(b,eye,2,p.x,p.z,3.0);continue;}
   // David, Cosimo I, Nettuno, Perseo, Ratto delle Sabine (52, 55, 54, 56, 57): quattro viste in un riquadro 2x2.
-  const [ox,oy]=[[0,0],[1024,0],[2048,0],[3072,0],[0,1024]][p.type],h=[4.6,5.8,6.4,5,5][p.type],cell4=[0,3,2,1][k];
-  const [rx,rz]=across(k*Math.PI/2),at=(u,y)=>[p.x+rx*u,y+.04,p.z+rz*u];
+  const [ox,oy]=[[0,0],[1024,0],[2048,0],[3072,0],[0,1024]][p.type],h=[4.6,5.8,6.4,5,5][p.type];
+  // Dove guarda la statua vera: David, Cosimo e Nettuno verso la piazza (ovest); le due della Loggia a nord.
+  const face=[Math.PI,Math.PI,Math.PI,Math.PI*1.5,Math.PI*1.5][p.type];
+  const view=((Math.round((Math.atan2(dx,dz)-face)/(Math.PI/2))%4)+4)%4;
+  const [rx,rz]=across(face+view*Math.PI/2),at=(u,y)=>[p.x+rx*u,y+.04,p.z+rz*u];
   groundShadow(b,p.x,p.z,h*.26);
-  b.picture(at(-h/2,h),at(h/2,h),at(h/2,0),at(-h/2,0),cuv(ox+(cell4%2)*512,oy+Math.floor(cell4/2)*512,512,512),92);
+  b.picture(at(h/2,h),at(-h/2,h),at(-h/2,0),at(h/2,0),cuv(ox+(view%2)*512,oy+Math.floor(view/2)*512,512,512),92);
  }
  pigeons(b,time,eye);
  cityMonuments(b,eye,close);
@@ -1651,8 +1653,8 @@ function monument(b,eye,slot,x,z,size,y=0,face=Math.PI){
  const view=((Math.round((Math.atan2(dx,dz)-face)/(Math.PI/2))%4)+4)%4;
  const [rx,rz]=across(face+view*Math.PI/2),at=(u,v)=>[x+rx*u,v,z+rz*u];
  groundShadow(b,x,z,size*.36,y);
- b.picture(at(-size/2,y+size),at(size/2,y+size),at(size/2,y),at(-size/2,y),
-  signUV((slot%2)*2048+[0,3,2,1][view]*512,2048+Math.floor(slot/2)*512,512,512),86);
+ b.picture(at(size/2,y+size),at(-size/2,y+size),at(-size/2,y),at(size/2,y),
+  signUV((slot%2)*2048+view*512,2048+Math.floor(slot/2)*512,512,512),86);
 }
 function cityMonuments(b,eye,close){
  const place=n=>cityPlaces.concat(cityExtras).find(q=>q.name===n);
@@ -1662,8 +1664,8 @@ function cityMonuments(b,eye,close){
   const u=1/4096+512/4096,v=1024/2048+1/2048;
   b.picture([cm.x-rx,cm.h,cm.z-rz],[cm.x+rx,cm.h,cm.z+rz],[cm.x+rx,low,cm.z+rz],[cm.x-rx,low,cm.z-rz],[u,v,u+510/4096,v+.51*510/2048],95);
  }
- const list=[['Colonna della Giustizia',0,q=>[q.x,q.z,7.5]],['Loggia del Mercato Nuovo',1,q=>[q.x-q.w/2-1.2,q.z,2.2]],
-  ['Santissima Annunziata',3,q=>[q.x,q.z,6.4]],['Santa Croce',4,q=>[q.x-q.w/2-2,q.z,5.6]],['Piazza della Repubblica',5,q=>[q.x,q.z,7.2]]];
+ const list=[['Colonna della Giustizia',0,q=>[q.x,q.z,7.5]],['Loggia del Mercato Nuovo',1,q=>[q.x+q.w/2+1.2,q.z,2.2],Math.PI/2],
+  ['Santissima Annunziata',3,q=>[q.x,q.z,6.4],Math.PI/2],['Santa Croce',4,q=>[q.x-q.w/2-2,q.z,5.6]],['Piazza della Repubblica',5,q=>[q.x,q.z,7.2]]];
  // Giovanni dalle Bande Nere (61): una sola sagoma, con la vista del lato da cui la guardi.
  const sl=place('San Lorenzo');
  if(sl){const x=sl.x+sl.w*.42,z=sl.z-sl.d/2-4.1;
@@ -1671,13 +1673,13 @@ function cityMonuments(b,eye,close){
    const view=((Math.round((Math.atan2(eye.x-x,eye.z-z)-Math.PI)/(Math.PI/2))%4)+4)%4;
    const [rx,rz]=across(Math.PI+view*Math.PI/2),at=(u,v)=>[x+rx*u,v,z+rz*u];
    groundShadow(b,x,z,1.3);
-   b.picture(at(-1.7,3.8),at(1.7,3.8),at(1.7,.03),at(-1.7,.03),cell(view,2,2),47);
+   b.picture(at(1.7,3.8),at(-1.7,3.8),at(-1.7,.03),at(1.7,.03),cell(view,2,2),47);
   }
  }
- for(const [name,slot,where] of list){
+ for(const [name,slot,where,face] of list){
   const q=place(name);if(!q)continue;
   const [x,z,size,y=0]=where(q);
-  if(close(x,z))monument(b,eye,slot,x,z,size,y);
+  if(close(x,z))monument(b,eye,slot,x,z,size,y,face);
  }
 }
 
@@ -1915,7 +1917,7 @@ function urbanCutout(b,x,y,z,w,h,index,axis,sign=1){
 }
 function streetFurnishings(b){
  // Niente oggetti davanti ai monumenti.
- const keep=cityPlaces.concat(cityExtras).flatMap(q=>q.name==='Loggia del Mercato Nuovo'?[[q.x-q.w/2-1.2,q.z]]:
+ const keep=cityPlaces.concat(cityExtras).flatMap(q=>q.name==='Loggia del Mercato Nuovo'?[[q.x+q.w/2+1.2,q.z]]:
   ['Colonna della Giustizia','Santissima Annunziata','Piazza della Repubblica','Rogo di Savonarola'].includes(q.name)?[[q.x,q.z]]:
   q.name==='Santa Croce'?[[q.x-q.w/2-2,q.z]]:q.name==='San Lorenzo'?[[q.x+q.w*.42,q.z-q.d/2-4.1]]:[]);
  const kinds=[[10,1.7,1.5],[11,2.4,2.8],[6,.95,1.9],[10,1.7,1.5],[15,1.8,.75],[7,1.7,1.15],
@@ -2238,6 +2240,8 @@ function buildCity(b,only=null){
  }
  // Ingressi pedonali: paletti e cartello blu, le auto non entrano.
  for(const m of urbanLayout.mouths){
+  // niente paletti e cartelli davanti alle statue
+  if(signoriaStatues.some(s=>Math.hypot(s.x-m.x,s.z-m.z)<m.width/2+7))continue;
   const nx=m.tz,nz=-m.tx,half=m.width/2;
   for(let v=-half+.25;v<=half;v+=(m.width-.5)/3){
    const x=m.x+nx*v,z=m.z+nz*v;

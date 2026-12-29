@@ -25,6 +25,7 @@ for key,name in (('addetto','29_addetto_alle_pulizie'),('pendolare','30_pendolar
  save(im,f'public/actors/{key}.b64');im.save(f'/tmp/fsqa/{key}.png')
  d[key]={'w':512,'h':768,'cells':cells}
 open(f,'w').write(s[:i]+json.dumps(d,separators=(',',':'))+s[i+n:])
-st=clear(Image.open('art/nuovi/61_giovanni_dalle_bande_nere.png').convert('RGBA'),2,2).resize((512,512),Image.LANCZOS)
+exec('def vuoti'+open('scripts/facciate.py').read().split('def vuoti')[1].split("dv=sheet")[0])
+st=vuoti(clear(Image.open('art/nuovi/61_giovanni_dalle_bande_nere.png').convert('RGBA'),2,2)).resize((512,512),Image.LANCZOS)
 save(st,'public/monuments/bande-nere.b64')
 st.save('/tmp/fsqa/bande_new.png')
