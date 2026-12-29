@@ -477,8 +477,11 @@ for(const [name,dz,depth] of [['Badia Fiorentina',-2.6,28],['Museo del Bargello'
 // Gli Uffizi come sono davvero: subito a sud di Palazzo Vecchio, dietro la Loggia, lunghi fino all'Arno.
 {const q=cityPlaces.find(p=>p.name==='Galleria degli Uffizi');q.x=415;q.z=440;q.w=30;q.d=24;}
 // La basilica della Santissima Annunziata chiude la piazza a nord: le case generiche le lasciano il posto.
-{const sq=cityPlaces.find(p=>p.name==='Santissima Annunziata'),w=22,d=11;
- cityExtras.push({name:'Basilica della Santissima Annunziata',chapter:'Riferimento urbano',x:sq.x,z:sq.z-sq.d/2-d/2,w,d,h:14.4,kind:'basilica'});}
+{const sq=cityPlaces.find(p=>p.name==='Santissima Annunziata'),w=11,d=19;
+ // Come nella realtà: basilica a nord (-x), Spedale degli Innocenti a est (+z), piazza aperta a sud.
+ const bx=sq.x-sq.w/2-w/2;
+ cityExtras.push({name:'Basilica della Santissima Annunziata',chapter:'Riferimento urbano',x:bx,z:sq.z-1.2,w,d,h:14.4,kind:'basilica'});
+ const chiostro=cityPlaces.find(p=>p.name==='Chiostrino dei Voti');chiostro.x=bx;chiostro.z=sq.z-1.2-d/2-chiostro.d/2-.2;}
 const station={x:0,z:104};
 const smn=P(43.7740,11.2496), scala=P(43.77425,11.2505),
  banchi=P(43.77225,11.2519), vec=P(43.77162,11.25296),
@@ -1290,7 +1293,7 @@ urbanNetwork.stops=urbanLayout.signals;
   if(lineDist(x,z,river.points)<river.width/2+14)continue;
   if(cityStreets.some(r=>lineDist(x,z,r.points)<r.width/2+6))continue;
   if(marks.some(q=>Math.abs(x-q.x)<(q.w||0)/2+8&&Math.abs(z-q.z)<(q.d||0)/2+8))continue;
-  if(![12,22].some(r=>Array.from({length:8},(_,i)=>i*Math.PI/4).some(a=>cityStand(x+Math.sin(a)*r,z+Math.cos(a)*r))))continue;
+  if(![12,22,34,46].some(r=>Array.from({length:8},(_,i)=>i*Math.PI/4).some(a=>cityStand(x+Math.sin(a)*r,z+Math.cos(a)*r))))continue;
   cityBlocks.push({x,z,w:7.4,d:7.4,h:8.5+((x+z*3)%4+4)%4*1.4,kind:'house'});
  }
 }
@@ -2348,8 +2351,8 @@ function buildCity(b,only=null){
   }
   if(kind==='basilica'){
    const a=x-w/2,c=x+w/2,f=z-d/2,g=z+d/2;
-   painted(b,5,0,[c,g],[a,g],h);painted(b,5,1,[a,g],[a,f],h);
-   painted(b,5,2,[a,f],[c,f],h);painted(b,5,3,[c,f],[c,g],h);
+   painted(b,5,0,[c,f],[c,g],h);painted(b,5,1,[c,g],[a,g],h);
+   painted(b,5,2,[a,g],[a,f],h);painted(b,5,3,[a,f],[c,f],h);
    b.box(x,h*.55,z,w-.4,.16,d-.4,[.45,.25,.16],24);
    continue;
   }
