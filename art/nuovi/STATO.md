@@ -229,3 +229,4 @@ Corretto: Bargello e Badia erano irraggiungibili a piedi (aggiunta Via Dante Ali
 - 29/12 01:55: NUOVA RICHIESTA, lotto 26 (160-165) in docs/prompt-asset.md: sbarramenti della fuga, tre schermate "sei stato preso", nicchia e riparo verde. Falli subito.
 - 160_sbarramento_notte.png disponibile, 2048x1024, sfondo trasparente.
 - 161_preso_cavallo.png disponibile, 1536x1024.
+- 162_preso_ombre.png disponibile, 1536x1024.
