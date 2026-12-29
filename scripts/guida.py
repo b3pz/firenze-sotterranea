@@ -16,3 +16,5 @@ save('cruscotto','144_cruscotto.png',(1536,1024))
 save('volante','145_volante.png',(768,768))
 save('crepe','146_parabrezza_crepato.png',(1024,683))
 save('oggetti','149_oggetti_missioni.png',(768,384))
+# spaventi (156, 157, 159); la mano alla finestra (158) non ha fonte nella storia e non si usa
+for name,path in (('spavento_ombra','156_spavento_ombra.png'),('spavento_uomo','157_spavento_uomo.png'),('spavento_cavallo','159_spavento_cavallo.png')): save(name,path,(960,640))

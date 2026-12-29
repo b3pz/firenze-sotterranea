@@ -729,12 +729,7 @@ function screech(){
 const scareBox=layer('scare','position:fixed;inset:0;pointer-events:none;display:none;background:#000;z-index:6',document.body.lastElementChild);
 function scare(kind){
  if(!scares)return;
- const eyes='<ellipse cx="148" cy="135" rx="20" ry="9" fill="#ff7a1f"/><ellipse cx="252" cy="135" rx="20" ry="9" fill="#ff7a1f"/><circle cx="150" cy="135" r="4"/><circle cx="250" cy="135" r="4"/>';
- const art={ombra:'<path d="M60 300C40 160 90 40 200 40s160 120 140 260c-30-30-40 10-70-10-20 30-50 0-70 20-20-20-50 10-70-20-30 20-40-20-70 10z" fill="#1c1a22"/>'+eyes,
-  uomo:'<path d="M95 300V175q0-95 105-95t105 95v125z" fill="#15120f"/><ellipse cx="200" cy="165" rx="62" ry="78" fill="#b9a48c"/><path d="M70 122h260l-48-18q-6-70-82-70t-82 70z" fill="#0b0a09"/><path d="M160 220q40-16 80 0" stroke="#3a1c14" stroke-width="6" fill="none"/>'+eyes,
-  finestra:'<rect x="70" y="30" width="260" height="240" fill="#161c28" stroke="#4a3a2a" stroke-width="14"/><path d="M200 30v240M70 150h260" stroke="#4a3a2a" stroke-width="8"/><path d="M155 270c-10-60-35-70-40-110 14-6 24 14 34 30V80c2-16 20-16 22 0v80h6V62c2-16 22-16 22 0v98h6V72c2-16 20-16 22 0v94h6v-66c3-15 19-14 20 0v110q-6 40-28 60z" fill="#d9cdbd"/>',
-  cavallo:'<path d="M110 300c10-90 20-150 50-190l-18-80 46 48 22-2 46-50-12 80c40 40 56 130 40 194l-40 20-30-40-30 42z" fill="#0d0b0c"/>'+eyes.replace(/cx="148"/,'cx="168"').replace(/cx="150"/,'cx="170"').replace(/cx="252"/,'cx="240"').replace(/cx="250"/,'cx="238"')}[kind];
- scareBox.innerHTML='<svg viewBox="0 0 400 300" preserveAspectRatio="xMidYMid meet" style="width:100%;height:100%">'+art+'</svg>';
+ scareBox.innerHTML='<img alt="" src="'+driveArt('spavento_'+kind)+'" style="width:100%;height:100%;object-fit:cover">';
  scareBox.style.display='block';scareBox.firstChild.animate([{transform:'scale(.6)'},{transform:'scale(1.35)'}],{duration:650,easing:'ease-out'});
  screech();navigator.vibrate?.([120,60,200]);setTimeout(()=>scareBox.style.display='none',650);
 }
@@ -754,7 +749,7 @@ function nightTick(dt){
  if(chase){
   const state=stepPursuit(chase,p,dt);
   if(state==='safe'){caseNotes.add('inseguito-'+nextChapter());save();endChase();say('Agente di pattuglia','«Si calmi, è al sicuro. Lì dietro non c’è più nessuno… ma ho visto anch’io un cappello scuro svoltare l’angolo.»');}
-  else if(state==='caught'){const back=chase.from;scare('uomo');endChase();setTimeout(()=>say('Una mano sulla spalla','«Il disco, Rinaldi. Sappiamo dov’è cucito.» Si divincola, e quando si volta non c’è più nessuno. Meglio non fermarsi: rifaccia la strada e corra dalla pattuglia.','Riprova',()=>{p.x=back.x;p.z=back.z;}),700);}
+  else if(state==='caught'){const back=chase.from;scare('uomo');endChase();setTimeout(()=>say('Una mano sulla spalla','Un uomo col cappello scuro le afferra il bavero, tasta la stoffa e sorride. «Il cappotto di sua madre. Bene: lo porti fino in fondo.» La lascia andare, e quando si volta non c’è più. Meglio non ritrovarselo addosso: rifaccia la strada e corra dalla pattuglia.','Riprova',()=>{p.x=back.x;p.z=back.z;}),700);}
   return;
  }
  remember(trail,p);
@@ -1398,7 +1393,7 @@ function init(){
  const img=new Image();
  img.onload=()=>{gl.bindTexture(gl.TEXTURE_2D,tex);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,img);ready=true;};
  img.src=typeof INSPECTOR_ASSET!=='undefined'?INSPECTOR_ASSET:'./public/studio/inspector-turn.png';
- const actorNames=['padre','teresa','nico','sara','addetto','pendolare','studentessa','anziano','turista','commerciante','vigile','vanni','neri','vieri','poliziotto','scientifica'];
+ const actorNames=['padre','teresa','nico','sara','addetto','pendolare','studentessa','anziano','turista','commerciante','vigile','vanni','neri','vieri','poliziotto','scientifica','soglia'];
  const actorTextures=actorNames.map(name=>{
   const texture=gl.createTexture(),entry={texture,ready:false};
   const image=new Image();
@@ -1503,7 +1498,7 @@ function init(){
    if(stage===3&&!underground(p.x))for(const q of PEOPLE){const s=personSpot(q);if(Math.hypot(p.x-s.x,p.z-s.z)<60)extraActors.push({x:s.x,z:s.z,type:q.who,heading:Math.atan2(p.x-s.x,p.z-s.z),step:0,walking:false});}
    if(!underground(p.x)){
     for(const [i,o] of officers().entries())if(Math.hypot(p.x-o.x,p.z-o.z)<60)extraActors.push({x:o.x,z:o.z,type:i%2&&!chase?15:14,heading:Math.atan2(p.x-o.x,p.z-o.z),step:0,walking:false});
-    if(chase)extraActors.push({x:chase.x,z:chase.z,type:13,heading:Math.atan2(p.x-chase.x,p.z-chase.z),step:time*7,walking:chase.t>1.5});
+    if(chase)extraActors.push({x:chase.x,z:chase.z,type:16,heading:Math.atan2(p.x-chase.x,p.z-chase.z),step:time*7,walking:chase.t>1.5});
    }
    for(const walker of [...sceneWalkers(time,p),...extraActors]){
     const {x,z,heading,step}=walker;

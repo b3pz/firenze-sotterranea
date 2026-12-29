@@ -53,3 +53,7 @@ Se il giocatore ha raccolto tutte le prove, ricostruisce la falsificazione e sal
 - Dopo il capitolo VI Vanni consegna un'utilitaria di servizio. Carburante e riparazioni al distributore all'estremità della città.
 - Capitoli VII-IX: di notte. Un uomo della Soglia può seguire Andrea a piedi; le pattuglie sono il riparo. Qualche apparizione, disattivabile dal menu.
 - La polizia presidia i luoghi segnalati: Palazzo Vecchietti (Bellini), Ponte Vecchio (Santi), Colonna della Giustizia (Neri, a caso chiuso).
+
+### L'uomo col cappello (inseguitore)
+
+Uno degli uomini della Soglia presenti con Vieri nel 2006. Nei capitoli VII-IX segue Andrea per accertarsi che porti ancora il cappotto di Lucia: a Vieri serve che arrivi all'ultima porta col sigillo, quindi non gli fa del male. Non si nomina e non parla del disco. La sua identità si chiarisce solo dopo il finale (viene fermato con Vieri). Regola per testi e disegni: nessun elemento notturno senza una fonte nella storia, e niente che anticipi disco, sigillo o colpevole.

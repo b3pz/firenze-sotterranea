@@ -56,7 +56,7 @@ export const PEOPLE=[
   hint:'Santi abitava da queste parti: comprava solo libri sugli incendi.',
   title:'Il volume prestato',ask:'Un mio volume è finito alle Cappelle: il custode se ne è dimenticato. Me lo recupera?',
   steps:[{place:'Cappelle Medicee',title:'Il volume',text:'È una guida del 1900. A pagina sei c’è un foglietto: «Il sei non si conta».'}],
-  thanks:'«Quel foglietto non è mio. La grafia è la stessa degli ordini che mi faceva un signore di nome Vieri.»'},
+  thanks:'«Quel foglietto non è mio. La grafia è di un cliente che pagava in contanti e non lasciava mai il nome.»'},
  {id:'suora',name:'Suor Agnese',who:6,place:'Chiostrino dei Voti',hail:'Figliolo, ha l’aria stanca.',
   hint:'Nel chiostrino si appendevano gli ex voto. Chi prometteva qualcosa e non manteneva, lo staccavano.',
   title:'Il cero',ask:'Accenda per me un cero in Santa Croce: non ci arrivo più.',

@@ -220,3 +220,8 @@ Corretto: Bargello e Badia erano irraggiungibili a piedi (aggiunta Via Dante Ali
 - 29/12 00:40: montate 137 e 138. NUOVA RICHIESTA, lotto 25 (150-159): polizia, uomo della Soglia, scena del delitto, luci notturne e spaventi.
 
 - 29/12 01:00: montati 137, 138, 141, 144, 145, 146, 149, 150, 151. DA RIFARE 143: il logo sull’insegna del distributore imita un marchio vero (cerchio rosso e blu): usare solo un giglio e nessun cerchio tricolore. Restano da montare 139, 140, 142, 147, 148; in attesa 152-159 (il 152 per primo).
+
+## Coerenza con la storia (Claude, 29/12)
+- Montate: 152 (inseguitore), 156, 157, 159. La 158 (mano alla finestra) non si usa: non ha una fonte nella storia.
+- L'uomo di 152/157 è un confratello della Soglia del 2006 (vedi docs/bibbia.md).
+- Da ora: nessun nuovo primo piano o personaggio se non è richiesto in docs/prompt-asset.md con la sua fonte nella storia; niente disegni che mostrino disco, sigillo o colpevole prima del capitolo in cui si scoprono.

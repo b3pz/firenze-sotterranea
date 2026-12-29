@@ -3,7 +3,7 @@
 export const CRIME_SCENES=[
  {place:'Palazzo Vecchietti',from:'chapter1',to:'chapter4',who:'Agente Rossi',line:'«La dottoressa Bellini l’abbiamo trovata qui sotto, grazie alla sua segnalazione. Il nastro resta finché la scientifica non ha finito.»'},
  {place:'Ponte Vecchio',from:'chapter5',to:'chapter8',who:'Agente Conti',line:'«Il tesserino di Santi veniva dalle camere di custodia. La scientifica sta rilevando le impronte sulla cassetta.»'},
- {place:'Colonna della Giustizia',from:'chapter9',to:null,who:'Commissario di turno',line:'«Neri è sull’ambulanza. Vieri è già in questura. Stanotte può dormire, Rinaldi.»'}
+ {place:'Colonna della Giustizia',from:'chapter9',to:null,who:'Commissario di turno',line:'«Neri è sull’ambulanza. Vieri è già in questura, e con lui un tale col cappello scuro: era nella sua squadra già nel 2006. Stanotte può dormire, Rinaldi.»'}
 ];
 export const activeScenes=has=>CRIME_SCENES.filter(s=>has(s.from)&&!(s.to&&has(s.to)));
 
@@ -39,7 +39,5 @@ export function stepPursuit(c,p,dt,speed=4){
 }
 export const SCARES=[
  {id:'colonna',place:'Santa Maria Maggiore',kind:'ombra'},
- {id:'lorenzo',place:'San Lorenzo',kind:'finestra'},
- {id:'ponte',place:'Ponte Vecchio',kind:'uomo'},
  {id:'signoria',place:'Palazzo Vecchio',kind:'cavallo'}
 ];
