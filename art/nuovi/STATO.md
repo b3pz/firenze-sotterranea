@@ -370,3 +370,6 @@ Codex — 207_negozianti_interi.png pronto, 1536x1024.
 Codex — 208_clienti.png pronto, 1536x1024.
 
 Codex — 209_fondi_botteghe.png pronto, 1536x1536. Lotto 34 completo.
+
+## Claude: lotto 34
+Montati 205 (galoppo), 207, 208, 209 (botteghe con persone). 206 (facce dei mobili): da montare come solidi, prossimo passo.

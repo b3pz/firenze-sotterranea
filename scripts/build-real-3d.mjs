@@ -21,7 +21,7 @@ for(const name of ['vecchietti','ponte-vecchio','duomo']){
 let art={};
 for(const name of ['facades','props','landmarks','surfaces','places','cars','devil','birds','station','rail']){
  const raw=await read('public/illustrated/'+name+'.b64');
- art[name]='data:image/jpeg;base64,'+raw.replace(/\s/g,'');
+ art[name]='data:image/'+(name==='surfaces'?'webp':'jpeg')+';base64,'+raw.replace(/\s/g,'');
 }
 const sheets={};
 for(const name of ['house','palace','church','vecchio'])sheets[name]='data:image/jpeg;base64,'+(await read('public/facade-sheets/'+name+'.b64')).replace(/\s/g,'');

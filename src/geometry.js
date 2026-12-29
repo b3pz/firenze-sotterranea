@@ -224,7 +224,7 @@ export function buildStation(){
   // Edicola, bar e biglietteria della stazione (disegno 202).
   [28.4,24,19.6].forEach((zc,i)=>{
    const u=(1+i)/4;
-   b.picture([7.9,4.3,zc+2.15],[7.9,4.3,zc-2.15],[7.9,0,zc-2.15],[7.9,0,zc+2.15],[u+.001,.501,u+.249,.749],67);
+   b.picture([7.9,4.3,zc+2.15],[7.9,4.3,zc-2.15],[7.9,0,zc-2.15],[7.9,0,zc+2.15],[u+.001,.2505,u+.249,.3745],67);
   });
   // Hang the clock and compact departure board in front of the glazing.
   // Faces look toward the platforms and remain clear of the exit canopy.
@@ -1050,6 +1050,11 @@ export function shopRoomStand(x,z){
  const k=Math.round((1500-x)/14),dx=x-(1500-14*k);
  return k>=0&&k<SHOPS.length&&Math.abs(dx)<3.65&&z>-4.65&&z<-.9;
 }
+// Figura intera dell'atlante delle superfici (207, 208), rivolta verso l'ingresso.
+function person(b,x,z,w,h,px,y){
+ b.picture([x-w/2,y+h,z],[x+w/2,y+h,z],[x+w/2,y,z],[x-w/2,y,z],[(px+1)/2048,3415/4096,(px+169)/2048,4095/4096],67);
+ b.oval(x,.011,z,w*.3,.004,w*.18,[0,0,0],97);
+}
 function shopRoom(b){
  const wall=[.56,.43,.29],wood=[.32,.19,.10];
  SHOPS.forEach((name,k)=>{
@@ -1063,8 +1068,14 @@ function shopRoom(b){
   b.box(x,3.65,-1,8.2,.20,8.2,wall,66);
   for(const bx of [-2,0,2])b.box(x+bx,3.5,-2.2,.16,.14,5.6,wood,16);
   for(const bx of [-1.3,1.3]){b.box(x+bx,3.2,-1.2,.03,.46,.03,[.12,.11,.1],17);b.oval(x+bx,2.93,-1.2,.2,.13,.2,[1,.86,.55],19);}
-  const u=(k%4)/4,v=(1536+Math.floor(k/4)*256)/2048;
-  b.picture([x-3.9,3.55,.3],[x+3.9,3.55,.3],[x+3.9,0,.3],[x-3.9,0,.3],[u+.001,v+.001,u+.249,v+.124],67);
+  // fondo dipinto (209), negoziante in carne e ossa dietro un banco vero, due clienti
+  const u=(k%4)/4,v=(2048+Math.floor(k/4)*342)/4096,dv=342/4096;
+  b.picture([x-2.7,3.55,.9],[x+2.7,3.55,.9],[x+2.7,0,.9],[x-2.7,0,.9],[u+.001,v+.001,u+.249,v+dv-.001],67);
+  const who=[0,1,2,3,4,5][k];
+  person(b,x,.15,1.1,2.2,who*170,0);
+  b.picture([x-2.7,1.02,-.25],[x+2.7,1.02,-.25],[x+2.7,0,-.25],[x-2.7,0,-.25],[u+.001,v+dv*.76,u+.249,v+dv-.001],67);
+  b.box(x,1.05,-.05,5.4,.07,.5,[.36,.21,.11],16);
+  for(const [dx,dz,n] of [[-1.25,-1.5,(k+1)%6],[1.3,-.9,[3,0,2,4,1,5][k]]])person(b,x+dx,dz,.9,1.78,1024+n*170,0);
  });
 }
 export function safeSpawn(x,z,stand=stationStand){

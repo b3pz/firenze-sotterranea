@@ -230,10 +230,12 @@ export function dungeonDynamic(b,eye,state,time){
    // Il cavallo nero (76): attraversa la corte davanti alla nicchia, visto da otto lati.
    const hz=s.phase==='hunt'?-8.4+(22-s.distance)*.5:2.6+s.t*1.6,hx=COURT.x+.8,bob=Math.abs(Math.sin(time*7))*.07;
    if(hz<8.5){
-    const view=((Math.round(Math.atan2(eye.x-hx,eye.z-hz)/(Math.PI/4))%8)+8)%8,n=(8-view)%8;
-    const l=Math.hypot(eye.x-hx,eye.z-hz)||1,ux=(eye.z-hz)/l*1.45,uz=-(eye.x-hx)/l*1.45,x0=1024+(n%4)*256,y0=3656+Math.floor(n/4)*220;
+    const view=((Math.round(Math.atan2(eye.x-hx,eye.z-hz)/(Math.PI/4))%8)+8)%8;
+    // Galoppo (205): quattro fasi; di fronte, di spalle o di fianco (specchiato dall'altro lato).
+    const row=view===0?1:view===4?2:0,wide=1.95,l=Math.hypot(eye.x-hx,eye.z-hz)||1,ux=(eye.z-hz)/l*wide,uz=-(eye.x-hx)/l*wide;
+    const frame=Math.floor(time*10)%4,u0=(frame*384+1)/2048,u1=(frame*384+383)/2048,v0=(2732+row*227+1)/4096,v1=(2732+row*227+226)/4096;
     const q=(u,y)=>[hx+ux*u,y+bob,hz+uz*u];
-    b.picture(q(-1,2.5),q(1,2.5),q(1,0),q(-1,0),vUV(x0,y0,256,220),91);
+    b.picture(q(-1,2.3),q(1,2.3),q(1,0),q(-1,0),view>4?[u1,v0,u0,v1]:[u0,v0,u1,v1],67);
    }
   }
   return;
