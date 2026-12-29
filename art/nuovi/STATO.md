@@ -352,3 +352,5 @@ Codex — 201_muro_stazione.png pronto, 1024x1024. Ripetizione orizzontale.
 Codex — 202_fronti_stazione.png pronto, 1536x1024.
 
 Codex — 203_interni_a.png pronto, 1536x1024.
+
+Codex — 204_interni_b.png pronto, 1536x1024. Lotto 33 completo.
