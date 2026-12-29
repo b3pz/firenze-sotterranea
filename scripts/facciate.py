@@ -223,7 +223,12 @@ for r in range(4):
   for s in ((0,0),(383,0),(0,511),(383,511),(192,0),(192,511)):
    if p.getpixel(s)[3] and min(p.getpixel(s)[:3])>232: ImageDraw.floodfill(p,s,(0,0,0,0),thresh=30)
   p=p.crop(p.getchannel('A').point(lambda v:255 if v>20 else 0).getbbox())
-  signs.paste(p.resize((252,252),Image.LANCZOS),(1024+(r*2+c)*256+2,1794))
+  p=p.resize((252,252),Image.LANCZOS)
+  if r<2: # siepi e fioriere sono solidi: ogni riga occupa tutta la faccia, così gli spigoli si chiudono
+   for y in range(252):
+    riga=p.crop((0,y,252,y+1));bb=riga.getchannel('A').point(lambda v:255 if v>90 else 0).getbbox()
+    if bb and bb[2]-bb[0]>150: p.paste(riga.crop((bb[0]+1,0,bb[2]-1,1)).resize((252,1),Image.LANCZOS),(0,y))
+  signs.paste(p,(1024+(r*2+c)*256+2,1794))
 # lastrico pedonale (166) al posto della sezione di muro
 signs.paste(Image.open('art/nuovi/166_lastrico_pedonale.png').convert('RGBA').resize((512,512),Image.LANCZOS),(2048,512))
 b2=io.BytesIO();signs.save(b2,'WEBP',quality=88)

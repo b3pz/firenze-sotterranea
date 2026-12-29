@@ -1573,7 +1573,7 @@ function cityBoundaries(b){
   const side=(u0,v0,u1,v1,uv)=>b.picture(at(u0,v0,h),at(u1,v1,h),at(u1,v1,0),at(u0,v0,0),uv,86);
   side(-w/2,-d/2,w/2,-d/2,front);side(w/2,d/2,-w/2,d/2,front);
   side(-w/2,d/2,-w/2,-d/2,end);side(w/2,-d/2,w/2,d/2,end);
-  if(top){const y=kind===3?h*.86:h*.66;b.quad(at(-w/2+.08,-d/2+.04,y),at(w/2-.08,-d/2+.04,y),at(w/2-.08,d/2-.04,y),at(-w/2+.08,d/2-.04,y),top,0);}
+  if(top){const y=kind===3?h*.86:h*.9;b.quad(at(-w/2+.08,-d/2+.04,y),at(w/2-.08,-d/2+.04,y),at(w/2-.08,d/2-.04,y),at(-w/2+.08,d/2-.04,y),top,0);}
  }
 }
 // Painted street signs use the same world coordinates in both lighting modes.

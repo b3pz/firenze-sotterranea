@@ -80,6 +80,49 @@ function bells(volume){
   o.connect(g);g.connect(master);o.start(t);o.stop(t+2.5);
  }
 }
+// Musica e rumori, generati dal browser: un bordone scuro che cambia con il luogo, il battito quando
+// qualcosa insegue, e rumori radi sottoterra e di notte.
+let score=null,nextNote=0,nextNoise=0,nextHeart=0,mood='';
+const inDanger=()=>!!chase||(underground(p.x)&&(room.escape==='run'||['warning','hunt','passing'].includes(under.presence.phase)));
+function tone(f,dur,gain,type='sine',attack=.02,delay=0,slide=0){
+ const t=audio.currentTime+delay,o=audio.createOscillator(),g=audio.createGain();o.type=type;o.frequency.setValueAtTime(f,t);
+ if(slide)o.frequency.exponentialRampToValueAtTime(slide,t+dur);
+ g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(gain,t+attack);g.gain.exponentialRampToValueAtTime(.0001,t+dur);
+ o.connect(g);g.connect(master);o.start(t);o.stop(t+dur+.05);
+}
+function music(t){
+ if(!score){
+  const out=audio.createGain(),f=audio.createBiquadFilter();out.gain.value=0;f.type='lowpass';f.frequency.value=420;f.connect(out);out.connect(master);
+  const voices=[0,1,2].map(i=>{const o=audio.createOscillator(),g=audio.createGain();o.type=i?'sawtooth':'triangle';o.frequency.value=55*(i+1);g.gain.value=i?.16:.5;
+   const lfo=audio.createOscillator(),depth=audio.createGain();lfo.frequency.value=.05+i*.037;depth.gain.value=i?.09:.2;lfo.connect(depth);depth.connect(g.gain);
+   o.connect(g);g.connect(f);o.start();lfo.start();return o;});
+  score={out,f,voices};
+ }
+ const now=audio.currentTime,danger=inDanger(),next=danger?'fuga':underground(p.x)?'sotto':night?'notte':'giorno';
+ if(next!==mood){
+  mood=next;
+  const [chord,level,cut]={giorno:[[110,164.8,220],.05,500],notte:[[73.4,110,155.6],.16,430],sotto:[[55,82.4,87.3],.22,340],fuga:[[61.7,87.3,92.5],.34,900]}[next];
+  score.voices.forEach((o,i)=>o.frequency.setTargetAtTime(chord[i],now,1.2));
+  score.out.gain.setTargetAtTime(level,now,danger?.3:2);score.f.frequency.setTargetAtTime(cut,now,1.5);
+ }
+ if(danger&&t>nextHeart){nextHeart=t+620;tone(62,.16,.5);tone(52,.2,.38,'sine',.02,.19);}
+ if(t>nextNote){
+  nextNote=t+5000+Math.random()*7000;
+  if(mood!=='giorno'&&!danger){const scale=[220,233.1,261.6,311.1,329.6,415.3];tone(scale[Math.random()*scale.length|0],3.6,.05,'sine',.9);}
+ }
+ if(t>nextNoise){
+  nextNoise=t+7000+Math.random()*11000;
+  if(mood==='sotto'){const k=Math.random()*4|0;
+   if(k===0){tone(1500,.09,.07,'sine',.005,0,620);tone(1200,.09,.04,'sine',.005,.32,500);} // goccia
+   else if(k===1)tone(95,1.8,.11,'sawtooth',.5,0,61); // ferro che si assesta
+   else if(k===2){noiseBurst(700,'bandpass',.5,1.1);noiseBurst(520,'bandpass',.35,1.4,1.5);} // respiro
+   else for(let i=0;i<3;i++)noiseBurst(300,'lowpass',1.3,.12,i*.55); // passi dietro
+  }else if(mood==='notte'){
+   if(Math.random()<.5){tone(392,.7,.045,'triangle',.2,0,370);tone(370,1,.035,'triangle',.3,.8,330);} // richiamo lontano
+   else noiseBurst(900,'highpass',.12,1.6); // vento
+  }
+ }
+}
 function atmosphere(t){
  const below=underground(p.x),phase=dayPhase();
  night=nightChoice??phase==='notte';
@@ -92,6 +135,7 @@ function atmosphere(t){
  }
  guide(moved);
  if(!audio||!soundOn||audio.state!=='running')return;
+ music(t);
  if(!driving&&!paused&&moved<6&&(walked+=moved)>.85){
   walked=0;
   if(below||insideShop){noiseBurst(520,'lowpass',.9,.09);noiseBurst(420,'lowpass',.3,.09,.13);}
@@ -120,7 +164,7 @@ function guide(moved){
  if(!guideBox){
   const touch=matchMedia('(pointer:coarse)').matches;
   guideBox=layer('guide','position:fixed;left:50%;top:max(8px,10%);transform:translateX(-50%);width:min(64vw,360px);max-height:64dvh;overflow:auto;background:#25211eee;border:1px solid #917858;border-radius:12px;padding:14px 18px;font-size:14px;line-height:1.55;white-space:pre-line;z-index:3;cursor:pointer',fade);
-  guideBox.textContent=(touch?'Muoviti con la levetta a sinistra (fino in fondo corri)\nTrascina il dito per guardarti intorno\nIl tasto con la mano serve per agire':'Muoviti con W A S D (Maiusc per correre)\nTrascina il mouse o usa le frecce per guardare\nSpazio per agire')+'\nPer le distanze lunghe c’è l’autobus, alle paline\nApri la mappa e tocca un punto: la linea ti ci porta\n\nTocca qui per chiudere';
+  guideBox.textContent=(touch?'Muoviti con la levetta a sinistra (fino in fondo corri)\nTrascina il dito per guardarti intorno\nIl tasto con la mano serve per agire':'Muoviti con W A S D (Maiusc per correre)\nClicca e muovi il mouse per guardare (Esc lo libera)\nSpazio per agire')+'\nPer le distanze lunghe c’è l’autobus, alle paline\nApri la mappa e tocca un punto: la linea ti ci porta\n\nTocca qui per chiudere';
   guideBox.onclick=done;guideFrom=0;setTimeout(()=>{if(guideBox)done();},12000);
  }
  if(moved<6&&(guideFrom+=moved)>14)done();
@@ -135,7 +179,15 @@ function illustrate(id){
  const img=document.createElement('img');img.id='scene';img.src=SCENES[id];img.alt='';
  $('#title').before(img);
 }
+// Da computer: un clic sulla scena aggancia il mouse per guardarsi intorno, Esc lo libera.
+const finePointer=matchMedia('(pointer:fine)');
+document.addEventListener('mousemove',e=>{
+ if(document.pointerLockElement!==canvas||paused||mapOpen)return;
+ p.yaw+=e.movementX*.0025;p.pitch=Math.max(-1.35,Math.min(1.35,p.pitch-e.movementY*.0025));
+});
+canvas.addEventListener('click',()=>{if(finePointer.matches&&!paused&&!mapOpen&&!document.pointerLockElement)canvas.requestPointerLock?.()?.catch?.(()=>{});});
 function dialog(t,b,label,fn){
+ if(document.pointerLockElement)document.exitPointerLock();
  paused=true;keys.clear();document.querySelector('#caseChoices')?.remove();
  $('#modal small').textContent=underground(p.x)?'CAPITOLO '+romanHere():stage<3?'CAPITOLO ZERO':caseNotes.has('chapter9')?'EPILOGO':'CAPITOLO '+roman(nextChapter());
  const over=/^Fine del capitolo (\S+)$/.exec(t);if(over)$('#modal small').textContent='CAPITOLO '+over[1];
@@ -1140,6 +1192,7 @@ function zoomMap(f,sx,sy){
  redrawMap();
 }
 function toggleMap(){
+ if(document.pointerLockElement)document.exitPointerLock();
  if(!mapOpen&&paused)return;
  mapOpen=!mapOpen;$('#mapPanel').hidden=!mapOpen;keys.clear();
  if(mapOpen){
