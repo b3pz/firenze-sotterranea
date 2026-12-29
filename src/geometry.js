@@ -102,7 +102,7 @@ export function buildStation(){
    for(let x=-22.5;x<4.4;x+=3){
     const tint=(Math.round(z+72)/3+Math.round(x+22.5)/3)%3;
     b.box(x+1.5,4.48,z+1.5,2.96,.07,2.96,
-     tint===0?[.40,.49,.50]:[.34,.43,.45],5);
+     tint===0?[.40,.49,.50]:[.34,.43,.45],64);
    }
    b.box(-9,4.37,z,27.2,.15,.13,metal);
   }
@@ -130,9 +130,9 @@ export function buildStation(){
   }
   // The head canopy covers the full transverse platform. Every sign and
   // column below it is attached to a real structural member.
-  b.box(-9.0,4.43,13.6,27.5,.18,3.4,metal);
+  b.box(-9.0,4.43,13.6,27.5,.18,3.4,metal,64);
   for(let x=-22.5;x<4.4;x+=2.7){
-   b.box(x+1.35,4.54,13.6,2.56,.07,3.24,[.38,.47,.49],5);
+   b.box(x+1.35,4.54,13.6,2.56,.07,3.24,[.38,.47,.49],64);
    b.box(x,4.32,13.6,.10,.15,3.4,metal);
   }
   b.box(-22.7,2.15,-29,.32,4.3,87,facade,16);
@@ -156,7 +156,7 @@ export function buildStation(){
   b.box(0,-.15,25,16,.3,26,[.68,.59,.48],6);
   b.box(-8.1,2.8,26.5,.3,5.6,23,facade,16);
   b.box(8.1,2.8,25,.3,5.6,26,facade,16);
-  b.box(0,5.6,25,16.3,.24,26,dark,2);
+  b.box(0,5.6,25,16.3,.24,26,[.38,.47,.49],64);
   // Portal from platform, with clear central passage
   for(let z of [12,38]){
     if(z===38)b.box(-5.5,2.7,z,5,5.4,.34,facade,16);
@@ -339,7 +339,7 @@ export function buildStation(){
   }
   for(let z=54;z<103;z+=3)b.box(0,.01,z,.12,.02,1.3,[.73,.63,.40]);
   // A zebra crossing links both pavements.
-  for(let z=77.5;z<81;z+=.8)b.box(0,.028,z,8.5,.025,.42,[.76,.71,.60]);
+  for(let z=77.5;z<81;z+=.8)b.box(0,.028,z,8.5,.025,.42,[.76,.71,.60],63);
   stationApproach(b);
   buildCity(b);
   shopRoom(b);
@@ -923,8 +923,8 @@ export function streetAt(x,z){
  if(z<104)return 'Strade di Firenze';
  if(Math.abs(x-bridge.x)<bridge.w/2&&Math.abs(z-bridge.z)<bridge.d/2)return 'Ponte Vecchio';
  if(Math.abs(x-santaBridge.x)<santaBridge.w/2&&Math.abs(z-santaBridge.z)<santaBridge.d/2)return 'Ponte Santa Trinita';
- const square=urbanPlazas.find(p=>p.name==='Piazza della Repubblica');
- if(inPlaza(x,z,square))return square.name;
+ const square=urbanPlazas.find(p=>inPlaza(x,z,p));
+ if(square)return square.name;
  return cityStreets.reduce((best,r)=>onRoad(x,z,r,2)&&(!best||lineDist(x,z,r.points)<lineDist(x,z,best.points))?r:best,null)?.name||'Centro storico';
 }
 const marketStalls=[];
@@ -1669,7 +1669,7 @@ function cityMonuments(b,eye,close){
 const NITIDI={0:[0,.18],115:[1,.395],11:[2,.594],111:[3,.709],200:[4,.543],201:[5,.788],6:[6,.363]};
 // Ombra di contatto sotto gli oggetti che poggiano a terra.
 // Quota del selciato: piazze e vie pedonali 6,6 cm, marciapiedi ai lati delle carreggiate 14 cm.
-function quota(x,z){
+export function quota(x,z){
  if(Math.abs(z)<30)return .1; // arredi di facciata, in coordinate della casa
  if(urbanPlazas.some(pl=>inPlaza(x,z,pl)))return .066;
  let marciapiede=false;
@@ -1791,7 +1791,7 @@ function signoriaScene(b){
  // Ground contact shadows remain fixed while the painted views turn with the observer.
  for(const p of signoriaStatues){
   const dims=[[3.2,3.2],[5.3,5.3],[6.8,7.0],[3.6,3.6],[4.4,3.6],[2.5,2.5]][p.type];
-  b.oval(p.x,.07,p.z,p.r,.025,p.r,[.27,.23,.18],0);
+  b.oval(p.x,.07,p.z,p.r*1.15,.004,p.r*1.15,[0,0,0],97);
  }
 }
 // Open Renaissance market with stone piers and a bronze boar fountain.
@@ -2182,14 +2182,14 @@ function buildCity(b,only=null){
   const dx=q.c.x-q.a.x,dz=q.c.z-q.a.z,len=Math.hypot(dx,dz);if(len<.05)continue;
   const tx=dx/len,tz=dz/len,nx=tz,nz=-tx,half=q.r.width/2;
   const at=(t,v,y)=>[q.a.x+tx*t+nx*v,y,q.a.z+tz*t+nz*v];
-  const strip=(t0,t1,v0,v1,y,col)=>b.quad(at(t0,v0,y),at(t1,v0,y),at(t1,v1,y),at(t0,v1,y),col);
+  const strip=(t0,t1,v0,v1,y,col,mat)=>b.quad(at(t0,v0,y),at(t1,v0,y),at(t1,v1,y),at(t0,v1,y),col,mat);
   for(let t=0;t<len-.05;t+=1){
    const u=Math.min(len,t+1);
    for(const side of [-1,1]){
     const p=at((t+u)/2,side*(half+.14),0);
     if(onAsphalt(p[0],p[2],q.r))continue;
-    strip(t,u,side*half,side*(half+.28),.17,[.83,.81,.74]);
-    b.quad(at(t,side*half,.065),at(u,side*half,.065),at(u,side*half,.17),at(t,side*half,.17),[.45,.43,.39]);
+    strip(t,u,side*half,side*(half+.28),.17,[.83,.81,.74],62);
+    b.quad(at(t,side*half,.065),at(u,side*half,.065),at(u,side*half,.17),at(t,side*half,.17),[.45,.43,.39],62);
    }
   }
   // Mezzeria tratteggiata, interrotta agli incroci e sulle strisce.
@@ -2198,13 +2198,13 @@ function buildCity(b,only=null){
    const da=Math.max(0,1+k*3.6-done),a1=Math.min(len,1+k*3.6+1.6-done);if(a1-da<.05)continue;
    const p=at((da+a1)/2,0,0);
    if(onAsphalt(p[0],p[2],q.r)||urbanLayout.crossings.some(c=>Math.hypot(c.x-p[0],c.z-p[2])<3))continue;
-   strip(da,a1,-.07,.07,.072,[.86,.84,.74]);
+   strip(da,a1,-.07,.07,.072,[.86,.84,.74],63);
   }
  }
  for(const c of urbanLayout.crossings){
   const nx=c.tz,nz=-c.tx,at=(u,v)=>[c.x+c.tx*u+nx*v,.078,c.z+c.tz*u+nz*v];
   const n=Math.floor((c.width-.3)/.95),start=-(n-1)*.95/2;
-  for(let i=0;i<n;i++){const v=start+i*.95;b.quad(at(-1.2,v-.27),at(1.2,v-.27),at(1.2,v+.27),at(-1.2,v+.27),[.93,.92,.86]);}
+  for(let i=0;i<n;i++){const v=start+i*.95;b.quad(at(-1.2,v-.27),at(1.2,v-.27),at(1.2,v+.27),at(-1.2,v+.27),[.93,.92,.86],63);}
  }
  // Ingressi pedonali: paletti e cartello blu, le auto non entrano.
  for(const m of urbanLayout.mouths){

@@ -342,3 +342,7 @@ Griglia PERSONE = 4 colonne (fronte, destra, retro, sinistra), celle 384x512, og
 - **197_cordolo.png** (1024x256, ripetibile in orizzontale): cordolo di pietra serena visto dall'alto.
 - **198_vernice_strada.png** (1024x1024, texture ripetibile): vernice bianca consumata su asfalto, per strisce e linee.
 - **199_volta_corte.png** (1024x1024, texture ripetibile): volta di pietra scura umida, vista da sotto.
+
+## Lotto 32
+
+- **200_vetrina_scala.png** (1024x1024, scena piena, di fronte): la vetrina di un negozio fiorentino di oggi vista da fuori, cornice di legno scuro; nel vetro il riflesso di una scala di pietra che scende nel buio, con una luce calda in fondo. Nessuna scritta, nessuna persona. Stesso stile dipinto.

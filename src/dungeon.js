@@ -54,7 +54,7 @@ const WALL=[.30,.26,.22],WOOD=[.27,.17,.09],DARK=[.07,.06,.06],LAMP=[1,.78,.36],
 function court(b,wallMat){
  const x=COURT.x;
  b.box(x,-.12,0,14,.24,18,[.34,.30,.26],3);
- b.box(x,6.6,0,14.4,.3,18.4,DARK);
+ b.quad([x-7.2,6.5,-9.2],[x+7.2,6.5,-9.2],[x+7.2,6.5,9.2],[x-7.2,6.5,9.2],[.5,.5,.5],65);
  // Portici dipinti (75): 0 lanterne, 1 nicchia, 2 portone, 3 muro cieco.
  const panel=(k,part=1)=>vUV(2048+k*512,0,Math.round(512*part),512);
  const front=(x0,x1,k,part)=>b.picture([x+x0,6.5,9],[x+x1,6.5,9],[x+x1,0,9],[x+x0,0,9],panel(k,part),91);
@@ -71,11 +71,9 @@ function court(b,wallMat){
  b.box(x+7.1,3.25,(-9+sz-1.5)/2,.2,6.5,sz-1.5+9,WALL,3);
  b.box(x+7.1,3.25,(sz+1.5+9)/2,.2,6.5,9-sz-1.5,WALL,3);
  b.box(x+7.1,4.75,sz,.2,3.5,3,WALL,3);
- b.box(x+7.35,1.5,sz,.1,3,3,[1,.76,.36],98);
- for(const d of [-1.55,1.55]){b.box(x+7,1.5,sz+d,.35,3,.2,[.55,.46,.32],3);b.box(x+6.8,1.5,sz+d*.93,.06,3,.08,[1,.8,.4],98);}
- b.box(x+6.8,3.02,sz,.06,.1,3,[1,.8,.4],98);
- b.box(x+7.2,2.55,sz,.22,.34,.34,LAMP);
- b.oval(x+5.6,.02,sz,1.5,.012,1.3,[.66,.50,.24]);
+ // La nicchia è dipinta (164): arco, colonne e lanterna. Dietro, il muro.
+ b.box(x+7.15,2.3,sz,.2,4.6,3.2,WALL,3);
+ b.picture([x+6.93,4.5,sz+1.5],[x+6.93,4.5,sz-1.5],[x+6.93,0,sz-1.5],[x+6.93,0,sz+1.5],cuv(3584,3328,342,512),92);
  // Il telo, la sedia e il fascicolo.
  const s=COURT.scene;
  // Lanterne a muro (112).

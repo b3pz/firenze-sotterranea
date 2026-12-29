@@ -354,7 +354,7 @@ for n,x in (('82_carta_e_custodia',1024),('85_chiostro',2048),('86_sala_del_ghia
   p=im.crop(((i%2)*512+2,(i//2)*512+2,(i%2+1)*512-2,(i//2+1)*512-2)).resize((512,512),Image.LANCZOS)
   if n.startswith('86') and i==2:bordo(p,238)
   cripta.paste(p,(x+(i%2)*512,1024+(i//2)*512))
-for n,x in (('83_ombre_senza_volto',0),('84_arredi',1536)):
+for n,x in (('187_ombre_2006',0),('84_arredi',1536)):
  im=arte(n).resize((1536,1024),Image.LANCZOS)
  for i in range(8):
   p=bordo(im.crop(((i%4)*384,(i//4)*512,(i%4+1)*384,(i//4+1)*512)),240);p=p.crop(p.getbbox())
@@ -591,3 +591,14 @@ vagone((320,520,660,1015),2432,2048,384,608)    # coda
 out=io.BytesIO();monu.save(out,'WEBP',quality=88)
 open('public/facade-sheets/monumenti.b64','w').write(base64.b64encode(out.getvalue()).decode())
 monu.save('/tmp/fsqa/monumenti.png')
+
+# nicchia della corte (164) e segno della Soglia (194) nei riquadri liberi dell'atlante della cripta
+cripta=Image.open('/tmp/fsqa/cripta.png').convert('RGBA')
+n=arte('164_nicchia_corte');n=n.crop(n.getchannel('A').point(lambda v:255 if v>40 else 0).getbbox()).resize((342,512),Image.LANCZOS)
+cripta.paste(n,(3584,3328))
+s=arte('194_segno_soglia');s=s.crop(s.getchannel('A').point(lambda v:255 if v>40 else 0).getbbox());s.thumbnail((252,252),Image.LANCZOS)
+alfa=s.getchannel('A').filter(ImageFilter.MaxFilter(3)).point(lambda v:int(v*.8));s=Image.new('RGBA',s.size,(198,180,148,0));s.putalpha(alfa)
+cripta.paste(s,(3328+(256-s.width)//2,3840+(256-s.height)//2))
+out=io.BytesIO();cripta.save(out,'WEBP',quality=85)
+open('public/facade-sheets/cripta.b64','w').write(base64.b64encode(out.getvalue()).decode())
+cripta.save('/tmp/fsqa/cripta.png')

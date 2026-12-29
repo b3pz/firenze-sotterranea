@@ -1,13 +1,13 @@
 import {bounds as actorBounds} from './actor-bounds.js';
 import {COMANDI,joyLayout,joyPressed,joyActions} from './gamepad.js';
-import {busStops,buildStation,Mesh,stationStand,cityPlaces,cityBlocks,streetFronts,streetAt,river,landmarkMesh,cityLifeMesh,cityStreets,cityWalkers,urbanPlazas,roadMode,safeSpawn,cityStand,cityExtras,shopEntrances,stationShopEntrances,shopRoomStand,onCarriage,riverX,shadowCasters,gasStation,parkedSpots,trafficSpots,faces,bagnaVolto} from './geometry.js';
+import {busStops,buildStation,Mesh,stationStand,cityPlaces,cityBlocks,streetFronts,streetAt,river,landmarkMesh,cityLifeMesh,cityStreets,cityWalkers,urbanPlazas,roadMode,safeSpawn,quota,cityStand,cityExtras,shopEntrances,stationShopEntrances,shopRoomStand,onCarriage,riverX,shadowCasters,gasStation,parkedSpots,trafficSpots,faces,bagnaVolto} from './geometry.js';
 import {COURT,ARCHIVE,underground,dungeonStand,newPresence,stepPresence,dungeonDynamic} from './dungeon.js';
 import {CASE,INQUIRY_NOTES,pendingStep,ready} from './inquiry.js';
 import {speaker,inventory} from './inventory.js';
 import {PEOPLE,personStep,questState,questPlace} from './quests.js';
 import {newCar,broken,stepCar} from './driving.js';
 import {activeScenes,SCARES,remember,raiseWalls,stepHunt,walled,bearing} from './night.js';
-import {PORTRAITS,ICONS,UI_ART,INFORMANTS_ART,SCENES} from './ui-art.js';
+import {PORTRAITS,ICONS,UI_ART,INFORMANTS_ART,PEOPLE_ART,SCENES} from './ui-art.js';
 import {NOTES,CHAPTERS,PROPS,newRoomState,chapterSpawn,chapterStand,chapterDynamic,chapterInteract,stepChase,ending,INTRO,chapterGoal,chapterHint} from './chapters.js';
 import {openPuzzle} from './puzzle-ui.js';
 const $=s=>document.querySelector(s), canvas=$('#view');
@@ -429,7 +429,7 @@ const G={
    say('Fine','La Sesta Stanza. Hai chiuso il caso. Puoi restare in città, tornare nelle stanze a cercare i fogli, o ricominciare.','Resto in città');
    choices([['Ricomincia da capo',()=>{modal.hidden=true;paused=false;restart();}]]);
   };
-  const show=i=>{const [title,text]=e.pages[i];scene(['sigillo','notte','scheda'][i]);say(title,text,'Continua',i+1<e.pages.length?()=>show(i+1):last);};
+  const show=i=>{const [title,text]=e.pages[i];scene(['porta','arresto','lucia'][i]);say(title,text,'Continua',i+1<e.pages.length?()=>show(i+1):last);};
   show(0);
  }
 };
@@ -631,7 +631,7 @@ function interact(){
  if(stage===0){
  stage=1;dialog('Il giornale','Tre persone sono scomparse in nove giorni: gli archivisti Giulia Bellini e Marco Santi, poi lo storico Paolo Neri. Tutti studiavano l’incendio di un deposito di documenti, nel 2006: ci lavorava tua madre, Lucia. Sono passati vent’anni: lei poi si ammalò, e morì nel 2011 senza averne mai parlato. Sei cresciuto tra i suoi libri di storia, e a fare indagini hai cominciato per somigliarle. La commissaria Vanni, della Questura, lo sa: ha voluto te lo stesso. Allegato al giornale c’è un foglio del suo fascicolo. Sul margine leggi «Non sto più seguendo la mappa. Seguo solo quello che manca.»','Esci sul piazzale');
  }else if(stage===1){
- stage=2;scene('foto');dialog('Una foto sul lampione','Una stampa è fissata al palo. Un palazzo di sera e, davanti, qualcuno di spalle con un cappotto uguale al tuo. Giri la foto. A penna: «Palazzo Vecchietti, 2006. Guarda in alto, all’angolo».','Comunica a Vanni',()=>{stage=3;save();dialog('Virgilio · Auricolare','«Buongiorno, Rinaldi. Sono Virgilio Sarti: ho insegnato storia per trent’anni, e sua madre era la mia allieva migliore. La commissaria Vanni mi ha chiesto di farle da guida. Parlo in cuffia, ma non scendo da nessuna parte. Palazzo Vecchietti: segua la linea oro.»','In cammino');});
+ stage=2;scene('foto');dialog('Una foto sul lampione','Una stampa è fissata al palo. Un palazzo di sera e, davanti, una donna di spalle con un cappotto uguale al tuo. Giri la foto. A penna: «Palazzo Vecchietti, 2006. Guarda in alto, all’angolo».','Comunica a Vanni',()=>{stage=3;save();dialog('Virgilio · Auricolare','«Buongiorno, Rinaldi. Sono Virgilio Sarti: ho insegnato storia per trent’anni, e sua madre era la mia allieva migliore. La commissaria Vanni mi ha chiesto di farle da guida. Parlo in cuffia, ma non scendo da nessuna parte. Palazzo Vecchietti: segua la linea oro.»','In cammino');});
  }else dialog('Prologo concluso','Hai comunicato l’indirizzo a Vanni. Puoi ancora esplorare la scena.','Esplora');
 }
 let mapOpen=false, lastMapDraw=0;
@@ -1313,7 +1313,7 @@ function init(){
 }
  let prog=gl.createProgram();
  gl.attachShader(prog,shader(gl.VERTEX_SHADER,"attribute vec3 pos; attribute vec3 normal; attribute vec3 color; attribute float material;\nuniform vec3 eye; uniform vec3 offsetV; uniform vec3 rightV; uniform vec3 upV; uniform vec3 forwardV; uniform float aspect;\nvarying vec3 vColor; varying vec3 world; varying vec3 norm; varying float m; varying float light; varying float dist;\nvoid main(){vec3 d=pos+offsetV-eye;float z=dot(d,forwardV);gl_Position=vec4(dot(d,rightV)*1.25/aspect,dot(d,upV)*1.25,z*1.00004-.2,z);vColor=color;world=pos+offsetV;norm=normal;m=material;dist=length(d);light=.75+.23*abs(dot(normal,normalize(vec3(.4,.8,-.4))));}"));
- gl.attachShader(prog,shader(gl.FRAGMENT_SHADER,"precision highp float;\nuniform float nightMode; uniform sampler2D shade; uniform sampler2D paint; uniform sampler2D shop; uniform sampler2D details; uniform sampler2D facadeArt; uniform sampler2D propArt; uniform sampler2D landmarkArt; uniform sampler2D surfaceArt; uniform sampler2D monumentArt; uniform sampler2D heroArt; uniform sampler2D signArt; uniform sampler2D houseArt; uniform sampler2D vitaArt; uniform sampler2D criptaArt; uniform sampler2D arrediArt; uniform sampler2D monumentiArt;\nvarying vec3 vColor; varying vec3 world; varying vec3 norm; varying float m; varying float light; varying float dist;\nvoid main(){\n if(m>97.5&&m<98.5){ gl_FragColor=vec4(vColor,1.); return; }\n if(m>96.5&&m<97.5){ if(mod(floor(gl_FragCoord.x)+floor(gl_FragCoord.y),2.)<.5)discard; gl_FragColor=vec4(.04,.03,.025,1.); return; }\n vec3 c=vColor;\n vec2 uv=abs(norm.y)>.6?world.xz:(abs(norm.x)>.6?world.zy:world.xy);\n if(m>85.5&&m<86.5){\n  vec4 ink=texture2D(signArt,vColor.xy); if(ink.a<.5)discard; c=ink.rgb;\n }else if(m>92.5&&m<93.5){\n  vec4 ink=texture2D(arrediArt,vColor.xy); if(ink.a<.5)discard; c=ink.rgb;\n }else if(m>94.5&&m<95.5){\n  vec4 ink=texture2D(monumentiArt,vec2(vColor.x,vColor.y*.5)); if(ink.a<.5)discard; c=ink.rgb;\n }else if(m>95.5&&m<96.5){\n  vec4 ink=texture2D(monumentiArt,vColor.xy); if(ink.a<.5)discard; c=ink.rgb;\n }else if(m>91.5&&m<92.5){\n  vec4 ink=texture2D(criptaArt,vColor.xy); if(ink.a<.5)discard; c=ink.rgb;\n }else if(m>90.5&&m<91.5){\n  vec4 ink=texture2D(vitaArt,vColor.xy); if(ink.a<.5)discard; c=ink.rgb;\n }else if(m>86.5&&m<90.5){\n  float s=floor(m-87.+.5); vec4 ink=texture2D(houseArt,(vec2(mod(s,2.),floor(s/2.))+vColor.xy)/2.);\n  if(ink.a<.5)discard; c=ink.rgb;\n }else if(m>69.5&&m<85.5){\n  float s=floor(m-70.+.5); vec4 ink=texture2D(heroArt,(vec2(mod(s,4.),floor(s/4.))+vColor.xy)/vec2(4.,4.));\n  if(ink.a<.5)discard; c=ink.rgb;\n }else if(m>57.5&&m<58.5){\n  vec2 q=fract(world.xz/3.2);\n  vec3 paving=texture2D(surfaceArt,vec2(q.x*.496+.002,q.y*.496+.002)).rgb;\n  c=mix(paving,vec3(.46,.43,.37),smoothstep(25.,110.,dist)*.75);\n }else if(m>56.5&&m<57.5){\n  vec4 ink=texture2D(monumentArt,vec2(vColor.x,.875+vColor.y*.125));\n  if(min(ink.r,min(ink.g,ink.b))>.78&&max(ink.r,max(ink.g,ink.b))-min(ink.r,min(ink.g,ink.b))<.10)discard;\n  c=ink.rgb;\n }else if(m>55.5&&m<56.5){\n  vec4 ink=texture2D(monumentArt,vec2(vColor.x,.5+vColor.y*.375));\n  if(ink.a<.45)discard;c=ink.rgb;\n }else if(m>51.5&&m<55.5){\n  vec3 ink=texture2D(facadeArt,vColor.xy*.5+vec2(.5,0.)).rgb;\n  float tint=floor(m-52.+.5);\n  vec3 hue=tint<.5?vec3(1.,.92,.78):tint<1.5?vec3(.89,.94,.96):tint<2.5?vec3(1.,.83,.71):vec3(.91,.87,.80);\n  c=ink*hue;\n }else if(m>47.5&&m<51.5){\n  vec4 ink=texture2D(propArt,vColor.xy/vec2(3.,2.)+vec2(1./3.,0.));if(ink.a<.45)discard;\n  float tint=floor(m-48.+.5); c=ink.rgb; if(tint>.5){float l=dot(c,vec3(.30,.59,.11)); vec3 hue=tint<1.5?vec3(.38,.57,.60):tint<2.5?vec3(.70,.65,.49):vec3(.35,.43,.37);c=hue*l*1.65;}\n }else if(m>46.5&&m<47.5){\n  vec4 ink=texture2D(monumentArt,vec2(.25+vColor.x*.25,.25+vColor.y*.25));if(ink.a<.45)discard;c=ink.rgb;\n }else if(m>45.5&&m<46.5){\n  vec4 ink=texture2D(monumentArt,vec2(vColor.x*.25,.25+vColor.y*.25));if(ink.a<.45)discard;c=ink.rgb;\n }else if(m>44.5&&m<45.5){\n  vec4 ink=texture2D(monumentArt,vec2(.5+vColor.x*.5,vColor.y*.5));if(ink.a<.45)discard;c=ink.rgb;\n }else if((m>43.05&&m<43.4)||(m>43.6&&m<44.4)){\n  vec2 cellp=m>43.6?vec2(0.,0.):(m<43.2?vec2(1.,0.):vec2(0.,1.)); vec3 warm=vec3(1.); float size=m<43.2?3.2:(m<43.4?5.2:3.6);\n  vec2 at=(vec2(2048.,0.)+cellp*512.+2.+fract(world.xz/size)*508.)/vec2(4096.,4096.);\n  vec3 flat_=cellp.x>.5?vec3(.64,.64,.62):(cellp.y>.5?vec3(.68,.60,.47):vec3(.24,.24,.25));\n  c=mix(texture2D(signArt,at).rgb,flat_,smoothstep(14.,75.,dist))*warm;\n }else if(m>40.5&&m<44.5){\n  vec2 q=world.xz; float n=fract(sin(dot(floor(q*28.),vec2(12.9898,78.233)))*43758.5453);\n  if(m<41.5){\n   vec2 tile=vec2(q.x/.36+mod(floor(q.y/.24),2.)*.5,q.y/.24);\n   vec2 f=fract(tile);\n   float seam=min(min(f.x,1.-f.x),min(f.y,1.-f.y));\n   float stone=fract(sin(dot(floor(tile),vec2(41.7,93.1)))*4375.3);\n   c=vec3(.39,.36,.31)*(.86+.12*stone+.07*n)*mix(.82,1.,smoothstep(.015,.07,seam));\n  }\n  else if(m>43.05&&m<43.2){\n   vec2 tile=vec2(q.x/1.3+mod(floor(q.y/.65),2.)*.5,q.y/.65); vec2 f=fract(tile);\n   float seam=min(min(f.x,1.-f.x),min(f.y,1.-f.y));\n   c=vec3(.66,.66,.63)*(.95+.07*n)*mix(.72,1.,smoothstep(.008,.03,seam));\n  }\n  else if(m>43.2&&m<43.4){\n   vec2 tile=vec2(q.x/.46+mod(floor(q.y/.23),2.)*.5,q.y/.23); vec2 f=fract(tile);\n   float seam=min(min(f.x,1.-f.x),min(f.y,1.-f.y));\n   float stone=fract(sin(dot(floor(tile),vec2(41.7,93.1)))*4375.3); c=vec3(.69,.48,.34)*(.88+.14*stone+.06*n)*mix(.80,1.,smoothstep(.015,.07,seam));\n  }\n  else if(m<43.5){\n   float size=m<42.5?.78:.72; float depth=m<42.5?.48:.50; vec2 tile=vec2(q.x/size+mod(floor(q.y/depth),2.)*.5,q.y/depth); vec2 f=fract(tile);\n   float seam=min(min(f.x,1.-f.x),min(f.y,1.-f.y));\n   vec3 base=m<42.5?vec3(.55,.49,.39):vec3(.50,.44,.35);\n   float stone=fract(sin(dot(floor(tile),vec2(41.7,93.1)))*4375.3); c=base*(.87+.10*stone+.08*n)*mix(.78,1.,smoothstep(.006,.035,seam));\n  }else{c=vec3(.19,.20,.22)*(.90+.18*n);}\n }else if(m>39.5&&m<40.5){\n  vec4 ink=texture2D(monumentArt,vec2(vColor.x,.5+vColor.y*.5));if(ink.a<.45)discard; if(vColor.y>.75 && min(ink.r,min(ink.g,ink.b))>.70 && max(ink.r,max(ink.g,ink.b))-min(ink.r,min(ink.g,ink.b))<.09)discard; c=ink.rgb;\n }else if(m>38.5&&m<39.5){\n  vec4 ink=texture2D(monumentArt,vec2(vColor.x*.5,vColor.y*.25));if(ink.a<.45)discard;c=ink.rgb;\n }else if(m>37.5&&m<38.5){\n  c=texture2D(shop,vColor.xy).rgb;\n }else if(m>31.5){\n  vec2 offset=m>34.5?vec2(0.,0.):(m<32.5?vec2(.5,0.):(m<33.5?vec2(0.,.5):vec2(.5,.5)));\n  c=texture2D(facadeArt,vColor.xy*.5+offset).rgb;\n }else if(m>30.5&&m<31.5){\n  c=texture2D(landmarkArt,vec2(vColor.x*.5,vColor.y)).rgb;\n }else if(m>25.5&&m<30.5){\n  float k=floor(m-25.+.5);\n  vec2 q=vec2(mod(k,3.),floor(k/3.));\n  vec4 ink=texture2D(propArt,vColor.xy/vec2(3.,2.)+q/vec2(3.,2.));\n  if(ink.a<.45)discard;\n  c=ink.rgb;\n }else if(m>3.5&&m<4.5){\n  c=vec3(1.,.88,.65);\n }else if(m>6.5&&m<7.5){\n  c=texture2D(shop,vec2((30.6-world.z)/13.2,1.-world.y/4.76)).rgb;\n }else if(m>7.5&&m<8.5){\n  vec2 q=vColor.xy;\n  c=texture2D(details,vec2(q.x*.5,q.y*.5)).rgb;\n }else if(m>8.5&&m<9.5){\n  vec2 q=vColor.xy;\n  c=texture2D(details,vec2(.5+q.x*.5,q.y*.5)).rgb;\n  }else if(m>24.5&&m<25.5){\n  vec4 ink=texture2D(landmarkArt,vec2(.5+vColor.x*.5,vColor.y));\n  if(ink.a<.45)discard;\n  c=ink.rgb;\n }else if(m>23.5&&m<24.5){\n  vec2 q=fract(world.xz/3.);\n  c=texture2D(surfaceArt,vec2(q.x*.496+.002,q.y*.496+.502)).rgb;\n }else if(m>21.5&&m<22.5){\n  vec4 ink=texture2D(landmarkArt,vec2(vColor.x*.5,vColor.y));\n  if(ink.a<.45)discard;\n  c=ink.rgb;\n }else if(m>20.5&&m<21.5){\n  vec4 ink=texture2D(propArt,vColor.xy/vec2(3.,2.));\n  if(ink.a<.45)discard;\n  c=ink.rgb;\n }else if(m>19.5&&m<20.5){\n  c=texture2D(facadeArt,vColor.xy*.5).rgb;\n }else if(m>15.5){\n  vec2 q=fract(uv/2.1);\n  vec3 grain=texture2D(paint,vec2(q.x*.496+.002,q.y*.996+.002)).rgb;\n  c*=.81+.28*dot(grain,vec3(.30,.59,.11));\n  c*=.94+.06*sin(uv.y*22.);\n }else if(m>14.5){\n  vec2 q=fract(world.xz/3.2);\n  c=texture2D(paint,vec2(q.x*.496+.502,q.y*.996+.002)).rgb*.80;\n }else if(m>13.5){\n  vec2 q=fract(uv/3.8);\n  vec3 grain=texture2D(paint,vec2(q.x*.496+.002,q.y*.996+.002)).rgb;\n  c*=.73+.42*dot(grain,vec3(.30,.59,.11));\n  float row=floor(uv.y/.72);\n  vec2 cell=fract(vec2(uv.x/1.5+mod(row,2.)*.5,uv.y/.72));\n  float seam=min(min(cell.x,1.-cell.x)*1.5,min(cell.y,1.-cell.y)*.72);\n  c*=mix(.72,1.,smoothstep(.008,.035,seam));\n  c*=.93+.07*sin(uv.y*8.)+.05*fract(sin(dot(floor(uv*35.),vec2(12.9,78.2)))*4375.);\n }else if(m>10.5){\n  float kind=clamp(floor(m-11.+.5),0.,2.);\n  float center=world.x<0. ? (kind<.5?56.5:68.9):62.7;\n  vec2 q=vec2((world.z-center)*(world.x>0.?-1.:1.)/3.7+.5,(3.45-world.y)/.4);\n  c=texture2D(details,vec2((kind+clamp(q.x,.01,.99))/3.,.5+clamp(q.y,.01,.99)*.5)).rgb;\n }else if(m>9.5){\n  float n=fract(sin(dot(floor(uv*42.),vec2(12.9898,78.233)))*4375.5);\n  c*=.64+n*.75;\n }else if((m>2.5&&m<4.5)||m==1.||m==6.){\n  bool floorMat=m==1.||m==6.;\n  vec2 q=fract(uv/(floorMat?3.2:3.8));\n  vec2 atlas=vec2(q.x*.496+(floorMat?.502:.002),q.y*.996+.002);\n  if(floorMat&&world.z>104.){\n   vec2 q2=fract(world.xz/3.2);\n   c=texture2D(surfaceArt,vec2(q2.x*.496+.002,q2.y*.496+.002)).rgb;\n  }else c=mix(c,texture2D(paint,atlas).rgb,floorMat?.83:.79);\n }else if(m==5.){\n  c+=vec3(.08,.11,.13)*pow(abs(sin(world.z*1.7+world.y*2.)),8.);\n }\n c*=m>3.5&&m<4.5?1.:mix(light, floor(light*8.)/8., .65);\n if(nightMode>.5){\n  float lit=0.;\n  if(m>31.5 && m<37.5 && c.b>c.r*.88 && max(c.r,max(c.g,c.b))<.55){lit=.48;}\n  c=c*vec3(.31,.39,.57)+vec3(1.,.61,.27)*lit;\n  if(m>3.5 && m<4.5)c=vec3(1.,.75,.41);\n }\n float fog=world.z<104.?smoothstep(20.,65.,dist)*.65:smoothstep(130.,1100.,dist)*.48;\n if(world.y<.3&&world.z>104.&&world.x<900.&&norm.y!=0.){vec2 su=vec2((world.x+200.)/1100.,(world.z-100.)/1100.); float om=texture2D(shade,su).a; c*=1.-om*(nightMode>.5?.18:.36);}\n c=mix(c,nightMode>.5?vec3(.075,.09,.15):vec3(.34,.32,.29),fog);\n gl_FragColor=vec4(c,1.);\n}"));
+ gl.attachShader(prog,shader(gl.FRAGMENT_SHADER,"precision highp float;\nuniform float nightMode; uniform sampler2D shade; uniform sampler2D paint; uniform sampler2D shop; uniform sampler2D details; uniform sampler2D facadeArt; uniform sampler2D propArt; uniform sampler2D landmarkArt; uniform sampler2D surfaceArt; uniform sampler2D monumentArt; uniform sampler2D heroArt; uniform sampler2D signArt; uniform sampler2D houseArt; uniform sampler2D vitaArt; uniform sampler2D criptaArt; uniform sampler2D arrediArt; uniform sampler2D monumentiArt;\nvarying vec3 vColor; varying vec3 world; varying vec3 norm; varying float m; varying float light; varying float dist;\nvoid main(){\n if(m>97.5&&m<98.5){ gl_FragColor=vec4(vColor,1.); return; }\n if(m>96.5&&m<97.5){ if(mod(floor(gl_FragCoord.x)+floor(gl_FragCoord.y),2.)<.5)discard; gl_FragColor=vec4(.04,.03,.025,1.); return; }\n vec3 c=vColor;\n vec2 uv=abs(norm.y)>.6?world.xz:(abs(norm.x)>.6?world.zy:world.xy);\n if(m>85.5&&m<86.5){\n  vec4 ink=texture2D(signArt,vColor.xy); if(ink.a<.5)discard; c=ink.rgb;\n }else if(m>92.5&&m<93.5){\n  vec4 ink=texture2D(arrediArt,vColor.xy); if(ink.a<.5)discard; c=ink.rgb;\n }else if(m>94.5&&m<95.5){\n  vec4 ink=texture2D(monumentiArt,vec2(vColor.x,vColor.y*.5)); if(ink.a<.5)discard; c=ink.rgb;\n }else if(m>95.5&&m<96.5){\n  vec4 ink=texture2D(monumentiArt,vColor.xy); if(ink.a<.5)discard; c=ink.rgb;\n }else if(m>91.5&&m<92.5){\n  vec4 ink=texture2D(criptaArt,vColor.xy); if(ink.a<.5)discard; c=ink.rgb;\n }else if(m>90.5&&m<91.5){\n  vec4 ink=texture2D(vitaArt,vColor.xy); if(ink.a<.5)discard; c=ink.rgb;\n }else if(m>86.5&&m<90.5){\n  float s=floor(m-87.+.5); vec4 ink=texture2D(houseArt,(vec2(mod(s,2.),floor(s/2.))+vColor.xy)/2.);\n  if(ink.a<.5)discard; c=ink.rgb;\n }else if(m>69.5&&m<85.5){\n  float s=floor(m-70.+.5); vec4 ink=texture2D(heroArt,(vec2(mod(s,4.),floor(s/4.))+vColor.xy)/vec2(4.,4.));\n  if(ink.a<.5)discard; c=ink.rgb;\n }else if(m>61.5&&m<65.5){\n  float k=floor(m-62.+.5); vec2 q=fract(k<.5?uv/1.6:(k<1.5?world.xz/1.4:(k<2.5?world.xz/3.4:world.xz/3.2)));\n  vec2 cell=k<.5?vec2(.5,0.):(k<1.5?vec2(.75,0.):(k<2.5?vec2(.5,.5):vec2(.75,.5)));\n  c=texture2D(surfaceArt,cell+vec2(.002,.004)+q*vec2(.246,.492)).rgb*(k<1.5?1.:.82);\n }else if(m>57.5&&m<58.5){\n  vec2 q=fract(world.xz/3.2);\n  vec3 paving=texture2D(surfaceArt,vec2(.5,1.)*vec2(q.x*.496+.002,q.y*.496+.002)).rgb;\n  c=mix(paving,vec3(.46,.43,.37),smoothstep(25.,110.,dist)*.75);\n }else if(m>56.5&&m<57.5){\n  vec4 ink=texture2D(monumentArt,vec2(vColor.x,.875+vColor.y*.125));\n  if(min(ink.r,min(ink.g,ink.b))>.78&&max(ink.r,max(ink.g,ink.b))-min(ink.r,min(ink.g,ink.b))<.10)discard;\n  c=ink.rgb;\n }else if(m>55.5&&m<56.5){\n  vec4 ink=texture2D(monumentArt,vec2(vColor.x,.5+vColor.y*.375));\n  if(ink.a<.45)discard;c=ink.rgb;\n }else if(m>51.5&&m<55.5){\n  vec3 ink=texture2D(facadeArt,vColor.xy*.5+vec2(.5,0.)).rgb;\n  float tint=floor(m-52.+.5);\n  vec3 hue=tint<.5?vec3(1.,.92,.78):tint<1.5?vec3(.89,.94,.96):tint<2.5?vec3(1.,.83,.71):vec3(.91,.87,.80);\n  c=ink*hue;\n }else if(m>47.5&&m<51.5){\n  vec4 ink=texture2D(propArt,vColor.xy/vec2(3.,2.)+vec2(1./3.,0.));if(ink.a<.45)discard;\n  float tint=floor(m-48.+.5); c=ink.rgb; if(tint>.5){float l=dot(c,vec3(.30,.59,.11)); vec3 hue=tint<1.5?vec3(.38,.57,.60):tint<2.5?vec3(.70,.65,.49):vec3(.35,.43,.37);c=hue*l*1.65;}\n }else if(m>46.5&&m<47.5){\n  vec4 ink=texture2D(monumentArt,vec2(.25+vColor.x*.25,.25+vColor.y*.25));if(ink.a<.45)discard;c=ink.rgb;\n }else if(m>45.5&&m<46.5){\n  vec4 ink=texture2D(monumentArt,vec2(vColor.x*.25,.25+vColor.y*.25));if(ink.a<.45)discard;c=ink.rgb;\n }else if(m>44.5&&m<45.5){\n  vec4 ink=texture2D(monumentArt,vec2(.5+vColor.x*.5,vColor.y*.5));if(ink.a<.45)discard;c=ink.rgb;\n }else if((m>43.05&&m<43.4)||(m>43.6&&m<44.4)){\n  vec2 cellp=m>43.6?vec2(0.,0.):(m<43.2?vec2(1.,0.):vec2(0.,1.)); vec3 warm=vec3(1.); float size=m<43.2?3.2:(m<43.4?5.2:3.6);\n  vec2 at=(vec2(2048.,0.)+cellp*512.+2.+fract(world.xz/size)*508.)/vec2(4096.,4096.);\n  vec3 flat_=cellp.x>.5?vec3(.64,.64,.62):(cellp.y>.5?vec3(.68,.60,.47):vec3(.24,.24,.25));\n  c=mix(texture2D(signArt,at).rgb,flat_,smoothstep(14.,75.,dist))*warm;\n }else if(m>40.5&&m<44.5){\n  vec2 q=world.xz; float n=fract(sin(dot(floor(q*28.),vec2(12.9898,78.233)))*43758.5453);\n  if(m<41.5){\n   vec2 tile=vec2(q.x/.36+mod(floor(q.y/.24),2.)*.5,q.y/.24);\n   vec2 f=fract(tile);\n   float seam=min(min(f.x,1.-f.x),min(f.y,1.-f.y));\n   float stone=fract(sin(dot(floor(tile),vec2(41.7,93.1)))*4375.3);\n   c=vec3(.39,.36,.31)*(.86+.12*stone+.07*n)*mix(.82,1.,smoothstep(.015,.07,seam));\n  }\n  else if(m>43.05&&m<43.2){\n   vec2 tile=vec2(q.x/1.3+mod(floor(q.y/.65),2.)*.5,q.y/.65); vec2 f=fract(tile);\n   float seam=min(min(f.x,1.-f.x),min(f.y,1.-f.y));\n   c=vec3(.66,.66,.63)*(.95+.07*n)*mix(.72,1.,smoothstep(.008,.03,seam));\n  }\n  else if(m>43.2&&m<43.4){\n   vec2 tile=vec2(q.x/.46+mod(floor(q.y/.23),2.)*.5,q.y/.23); vec2 f=fract(tile);\n   float seam=min(min(f.x,1.-f.x),min(f.y,1.-f.y));\n   float stone=fract(sin(dot(floor(tile),vec2(41.7,93.1)))*4375.3); c=vec3(.69,.48,.34)*(.88+.14*stone+.06*n)*mix(.80,1.,smoothstep(.015,.07,seam));\n  }\n  else if(m<43.5){\n   float size=m<42.5?.78:.72; float depth=m<42.5?.48:.50; vec2 tile=vec2(q.x/size+mod(floor(q.y/depth),2.)*.5,q.y/depth); vec2 f=fract(tile);\n   float seam=min(min(f.x,1.-f.x),min(f.y,1.-f.y));\n   vec3 base=m<42.5?vec3(.55,.49,.39):vec3(.50,.44,.35);\n   float stone=fract(sin(dot(floor(tile),vec2(41.7,93.1)))*4375.3); c=base*(.87+.10*stone+.08*n)*mix(.78,1.,smoothstep(.006,.035,seam));\n  }else{c=vec3(.19,.20,.22)*(.90+.18*n);}\n }else if(m>39.5&&m<40.5){\n  vec4 ink=texture2D(monumentArt,vec2(vColor.x,.5+vColor.y*.5));if(ink.a<.45)discard; if(vColor.y>.75 && min(ink.r,min(ink.g,ink.b))>.70 && max(ink.r,max(ink.g,ink.b))-min(ink.r,min(ink.g,ink.b))<.09)discard; c=ink.rgb;\n }else if(m>38.5&&m<39.5){\n  vec4 ink=texture2D(monumentArt,vec2(vColor.x*.5,vColor.y*.25));if(ink.a<.45)discard;c=ink.rgb;\n }else if(m>37.5&&m<38.5){\n  c=texture2D(shop,vColor.xy).rgb;\n }else if(m>31.5){\n  vec2 offset=m>34.5?vec2(0.,0.):(m<32.5?vec2(.5,0.):(m<33.5?vec2(0.,.5):vec2(.5,.5)));\n  c=texture2D(facadeArt,vColor.xy*.5+offset).rgb;\n }else if(m>30.5&&m<31.5){\n  c=texture2D(landmarkArt,vec2(vColor.x*.5,vColor.y)).rgb;\n }else if(m>25.5&&m<30.5){\n  float k=floor(m-25.+.5);\n  vec2 q=vec2(mod(k,3.),floor(k/3.));\n  vec4 ink=texture2D(propArt,vColor.xy/vec2(3.,2.)+q/vec2(3.,2.));\n  if(ink.a<.45)discard;\n  c=ink.rgb;\n }else if(m>3.5&&m<4.5){\n  c=vec3(1.,.88,.65);\n }else if(m>6.5&&m<7.5){\n  c=texture2D(shop,vec2((30.6-world.z)/13.2,1.-world.y/4.76)).rgb;\n }else if(m>7.5&&m<8.5){\n  vec2 q=vColor.xy;\n  c=texture2D(details,vec2(q.x*.5,q.y*.5)).rgb;\n }else if(m>8.5&&m<9.5){\n  vec2 q=vColor.xy;\n  c=texture2D(details,vec2(.5+q.x*.5,q.y*.5)).rgb;\n  }else if(m>24.5&&m<25.5){\n  vec4 ink=texture2D(landmarkArt,vec2(.5+vColor.x*.5,vColor.y));\n  if(ink.a<.45)discard;\n  c=ink.rgb;\n }else if(m>23.5&&m<24.5){\n  vec2 q=fract(world.xz/3.);\n  c=texture2D(surfaceArt,vec2(.5,1.)*vec2(q.x*.496+.002,q.y*.496+.502)).rgb;\n }else if(m>21.5&&m<22.5){\n  vec4 ink=texture2D(landmarkArt,vec2(vColor.x*.5,vColor.y));\n  if(ink.a<.45)discard;\n  c=ink.rgb;\n }else if(m>20.5&&m<21.5){\n  vec4 ink=texture2D(propArt,vColor.xy/vec2(3.,2.));\n  if(ink.a<.45)discard;\n  c=ink.rgb;\n }else if(m>19.5&&m<20.5){\n  c=texture2D(facadeArt,vColor.xy*.5).rgb;\n }else if(m>15.5){\n  vec2 q=fract(uv/2.1);\n  vec3 grain=texture2D(paint,vec2(q.x*.496+.002,q.y*.996+.002)).rgb;\n  c*=.81+.28*dot(grain,vec3(.30,.59,.11));\n  c*=.94+.06*sin(uv.y*22.);\n }else if(m>14.5){\n  vec2 q=fract(world.xz/3.2);\n  c=texture2D(paint,vec2(q.x*.496+.502,q.y*.996+.002)).rgb*.80;\n }else if(m>13.5){\n  vec2 q=fract(uv/3.8);\n  vec3 grain=texture2D(paint,vec2(q.x*.496+.002,q.y*.996+.002)).rgb;\n  c*=.73+.42*dot(grain,vec3(.30,.59,.11));\n  float row=floor(uv.y/.72);\n  vec2 cell=fract(vec2(uv.x/1.5+mod(row,2.)*.5,uv.y/.72));\n  float seam=min(min(cell.x,1.-cell.x)*1.5,min(cell.y,1.-cell.y)*.72);\n  c*=mix(.72,1.,smoothstep(.008,.035,seam));\n  c*=.93+.07*sin(uv.y*8.)+.05*fract(sin(dot(floor(uv*35.),vec2(12.9,78.2)))*4375.);\n }else if(m>10.5){\n  float kind=clamp(floor(m-11.+.5),0.,2.);\n  float center=world.x<0. ? (kind<.5?56.5:68.9):62.7;\n  vec2 q=vec2((world.z-center)*(world.x>0.?-1.:1.)/3.7+.5,(3.45-world.y)/.4);\n  c=texture2D(details,vec2((kind+clamp(q.x,.01,.99))/3.,.5+clamp(q.y,.01,.99)*.5)).rgb;\n }else if(m>9.5){\n  float n=fract(sin(dot(floor(uv*42.),vec2(12.9898,78.233)))*4375.5);\n  c*=.64+n*.75;\n }else if((m>2.5&&m<4.5)||abs(m-1.)<.3||abs(m-6.)<.3){\n  bool floorMat=abs(m-1.)<.3||abs(m-6.)<.3;\n  vec2 q=fract(uv/(floorMat?3.2:3.8));\n  vec2 atlas=vec2(q.x*.496+(floorMat?.502:.002),q.y*.996+.002);\n  if(floorMat&&world.z>104.){\n   vec2 q2=fract(world.xz/3.2);\n   c=texture2D(surfaceArt,vec2(.5,1.)*vec2(q2.x*.496+.002,q2.y*.496+.002)).rgb;\n  }else if(floorMat&&world.x<900.&&world.y>-.1){\n     vec2 q2=fract(world.xz/2.4);\n     c=texture2D(surfaceArt,vec2(.502,.004)+q2*vec2(.246,.492)).rgb*(m>5.5?vec3(1.2,1.12,1.):vec3(.84,.81,.76));\n    }else c=mix(c,texture2D(paint,atlas).rgb,floorMat?.83:.79);\n }else if(abs(m-5.)<.3){\n  c+=vec3(.08,.11,.13)*pow(abs(sin(world.z*1.7+world.y*2.)),8.);\n }\n c*=m>3.5&&m<4.5?1.:mix(light, floor(light*8.)/8., .65);\n if(nightMode>.5){\n  float lit=0.;\n  if(m>31.5 && m<37.5 && c.b>c.r*.88 && max(c.r,max(c.g,c.b))<.55){lit=.48;}\n  c=c*vec3(.31,.39,.57)+vec3(1.,.61,.27)*lit;\n  if(m>3.5 && m<4.5)c=vec3(1.,.75,.41);\n }\n float fog=world.z<104.?smoothstep(20.,65.,dist)*.65:smoothstep(130.,1100.,dist)*.48;\n if(world.y<.3&&world.z>104.&&world.x<900.&&norm.y!=0.){vec2 su=vec2((world.x+200.)/1100.,(world.z-100.)/1100.); float om=texture2D(shade,su).a; c*=1.-om*(nightMode>.5?.18:.36);}\n c=mix(c,nightMode>.5?vec3(.075,.09,.15):vec3(.34,.32,.29),fog);\n gl_FragColor=vec4(c,1.);\n}"));
  gl.linkProgram(prog);if(!gl.getProgramParameter(prog,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(prog));
  gl.useProgram(prog);
  const monumentTex=gl.createTexture();
@@ -1616,10 +1616,10 @@ artTexture(5,'propArt','props',typeof PROP_ART!=='undefined'?PROP_ART:null,'prop
 
  const sp=gl.createProgram();
  gl.attachShader(sp,shader(gl.VERTEX_SHADER,'attribute vec3 pos; attribute vec2 uv; uniform vec3 eye; uniform vec3 rightV; uniform vec3 upV; uniform vec3 forwardV; uniform float aspect; varying vec2 tc; void main(){vec3 d=pos-eye;float z=dot(d,forwardV);gl_Position=vec4(dot(d,rightV)*1.25/aspect,dot(d,upV)*1.25,z*1.00004-.2,z);tc=uv;}'));
- gl.attachShader(sp,shader(gl.FRAGMENT_SHADER,'precision mediump float; uniform sampler2D sheet; uniform float nightMode; varying vec2 tc; void main(){vec4 c=texture2D(sheet,tc);if(c.a<.45)discard;if(nightMode>.5)c.rgb*=vec3(.46,.51,.66);gl_FragColor=c;}'));
+ gl.attachShader(sp,shader(gl.FRAGMENT_SHADER,'precision mediump float; uniform sampler2D sheet; uniform float nightMode; uniform float soft; varying vec2 tc; void main(){vec4 c=texture2D(sheet,tc);if(soft>.5){gl_FragColor=vec4(0.,0.,0.,c.a);return;}if(c.a<.45)discard;if(nightMode>.5)c.rgb*=vec3(.46,.51,.66);gl_FragColor=c;}'));
  gl.linkProgram(sp);if(!gl.getProgramParameter(sp,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(sp));
  const su=Object.fromEntries(['eye','rightV','upV','forwardV','aspect','nightMode'].map(n=>[n,gl.getUniformLocation(sp,n)]));
- const sa=gl.getAttribLocation(sp,'pos'),ta=gl.getAttribLocation(sp,'uv');
+ const sa=gl.getAttribLocation(sp,'pos'),ta=gl.getAttribLocation(sp,'uv'),softU=gl.getUniformLocation(sp,'soft');
  // Painted landmarks remain anchored at every viewing distance.
  const sb=gl.createBuffer(),tex=gl.createTexture();let ready=false;
  gl.bindTexture(gl.TEXTURE_2D,tex);
@@ -1732,6 +1732,8 @@ artTexture(5,'propArt','props',typeof PROP_ART!=='undefined'?PROP_ART:null,'prop
   for(const [a,n,off] of [[sa,3,0],[ta,2,12]]){gl.enableVertexAttribArray(a);gl.vertexAttribPointer(a,n,gl.FLOAT,false,20,off);}
   gl.uniform3f(su.eye,p.x,driving?1.3:1.65,p.z);gl.uniform3f(su.rightV,cy,0,-sy);
   gl.uniform3f(su.upV,-sy*spitch,cp,-cy*spitch);gl.uniform3f(su.forwardV,sy*cp,spitch,cy*cp);gl.uniform1f(su.aspect,w/h);
+  const standing=sheetPeople();
+  shadows(standing);
   for(let type=0;type<actorNames.length;type++){
    const name=actorNames[type],entry=actorTextures[type],atlas=actorBounds[name];
    if(!entry.ready)continue;
@@ -1740,17 +1742,16 @@ artTexture(5,'propArt','props',typeof PROP_ART!=='undefined'?PROP_ART:null,'prop
    const extraActors=stage>=1&&!underground(p.x)&&Math.hypot(p.x-VANNI.x,p.z-VANNI.z)<30?
     [{x:VANNI.x,z:VANNI.z,type:11,heading:Math.atan2(p.x-VANNI.x,p.z-VANNI.z),step:0,walking:false}]:[];
    const who=openStep();
-   if(who?.who==='vanni'||who?.who==='vieri'){const s=spotFor(who);extraActors.push({x:s.x,z:s.z,type:who.who==='vanni'?11:13,heading:s.heading,step:0,walking:false});}
+   if(who?.who==='vanni'){const s=spotFor(who);extraActors.push({x:s.x,z:s.z,type:11,heading:s.heading,step:0,walking:false});}
    if(underground(p.x)&&p.x>2350){
     const stand=(x,z,type)=>({x,z,type,heading:Math.atan2(p.x-x,p.z-z),step:0,walking:false}),x0=CHAPTERS[9].x;
     if(!caseNotes.has('chapter9'))extraActors.push(stand(x0+PROPS[9].neri[0],PROPS[9].neri[1],12));if(room.stage>=1)extraActors.push(stand(x0+PROPS[9].vieri[0],PROPS[9].vieri[1],13));
    }
-   if(stage===3&&!underground(p.x))for(const q of PEOPLE){const s=personSpot(q);if(Math.hypot(p.x-s.x,p.z-s.z)<60)extraActors.push({x:s.x,z:s.z,type:q.who,heading:Math.atan2(p.x-s.x,p.z-s.z),step:0,walking:false});}
    if(!underground(p.x)){
     for(const [i,o] of officers().entries())if(Math.hypot(p.x-o.x,p.z-o.z)<60)extraActors.push({x:o.x,z:o.z,type:i%2&&!chase?15:14,heading:Math.atan2(p.x-o.x,p.z-o.z),step:0,walking:false});
     if(chase)extraActors.push({x:chase.x,z:chase.z,type:16,heading:Math.atan2(p.x-chase.x,p.z-chase.z),step:time*7,walking:chase.t>1.5});
    }
-   for(const walker of [...sceneWalkers(time,p),...extraActors]){
+   for(const walker of [...sceneWalkers(time,p),...extraActors,...vigili]){
     const {x,z,heading,step}=walker;
     if(walker.type!==type)continue;
     const angle=Math.atan2(p.x-x,p.z-z)-heading;
@@ -1761,35 +1762,76 @@ artTexture(5,'propArt','props',typeof PROP_ART!=='undefined'?PROP_ART:null,'prop
     const dx=cy*width/2,dz=-sy*width/2,bob=Math.abs(Math.sin(step))*.012;
     const l=cell.x/atlas.w,r=(cell.x+cell.w)/atlas.w,top=cell.y/atlas.h,bot=(cell.y+cell.h)/atlas.h;
     const u0=mirror?r:l,u1=mirror?l:r;
-    const pts=[[x-dx,height+bob,z-dz,u0,top],[x+dx,height+bob,z+dz,u1,top],
-     [x+dx,.015+bob,z+dz,u1,bot],[x-dx,.015+bob,z-dz,u0,bot]];
+    const g=ground(x,z)+bob,pts=[[x-dx,g+height,z-dz,u0,top],[x+dx,g+height,z+dz,u1,top],
+     [x+dx,g,z+dz,u1,bot],[x-dx,g,z-dz,u0,bot]];
     for(const i of [0,1,2,0,2,3])verts.push(...pts[i]);
    }
    gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(verts),gl.DYNAMIC_DRAW);
    gl.drawArrays(gl.TRIANGLES,0,verts.length/5);
   }
-  informant(cy,sy);
+  drawPeople(cy,sy,standing);
  }
- // L'informatore che ti aspetta, dal lato da cui lo guardi (fronte, destra, retro, sinistra).
- let peopleTex=null,peopleReady=false;
- function informant(cy,sy){
-  if(!peopleTex){
-   peopleTex=gl.createTexture();const image=new Image();
-   image.onload=()=>{gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,peopleTex);
-    gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,image);
-    for(const a of [gl.TEXTURE_WRAP_S,gl.TEXTURE_WRAP_T])gl.texParameteri(gl.TEXTURE_2D,a,gl.CLAMP_TO_EDGE);
-    for(const a of [gl.TEXTURE_MIN_FILTER,gl.TEXTURE_MAG_FILTER])gl.texParameteri(gl.TEXTURE_2D,a,gl.LINEAR);
-    peopleReady=true;};
-   image.src=INFORMANTS_ART;
+ // Chi sta fermo ad aspettare: informatori, incarichi e il pensionato. Quattro viste dipinte,
+ // con un verso fisso (spalle al luogo): girandogli attorno si vedono fianchi e schiena.
+ const ground=(x,z)=>underground(x)||z<104?0:quota(x,z);
+ const vigili=[];
+ function sheetPeople(){
+  const out=[];vigili.length=0;if(underground(p.x))return out;
+  const facing=(s,name)=>{const q=placeOf(name);return Math.atan2(s.x-q.x,s.z-q.z);};
+  const step=openStep();
+  if(step&&typeof step.who==='number'){const s=spotFor(step);out.push({x:s.x,z:s.z,heading:s.heading,art:0,i:step.who});}
+  if(step?.who==='vieri'){const s=spotFor(step);out.push({x:s.x,z:s.z,heading:s.heading,art:1,i:13});}
+  if(stage===3)for(const [i,q] of PEOPLE.entries()){
+   if(q.id==='vigile'){const a=personSpot(q);if(Math.hypot(p.x-a.x,p.z-a.z)<60)vigili.push({x:a.x,z:a.z,type:10,heading:facing(a,q.place),step:0,walking:false});continue;}const s=personSpot(q);if(Math.hypot(p.x-s.x,p.z-s.z)<60)out.push({x:s.x,z:s.z,heading:facing(s,q.place),art:1,i:i>2?i-1:i});
   }
-  const step=openStep();if(!peopleReady||!step||typeof step.who!=='number')return;
-  const {x,z,heading}=spotFor(step);
-  const view=((Math.round((Math.atan2(p.x-x,p.z-z)-heading)/(Math.PI/2))%4)+4)%4;
-  const h=1.76,w=h/2,dx=cy*w/2,dz=-sy*w/2,l=step.who/8,r=(step.who+1)/8,top=view/4,bot=(view+1)/4;
-  const pts=[[x-dx,h,z-dz,l,top],[x+dx,h,z+dz,r,top],[x+dx,0,z+dz,r,bot],[x-dx,0,z-dz,l,bot]];
-  const verts=[];for(const i of [0,1,2,0,2,3])verts.push(...pts[i]);
-  gl.bindTexture(gl.TEXTURE_2D,peopleTex);
-  gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(verts),gl.DYNAMIC_DRAW);gl.drawArrays(gl.TRIANGLES,0,6);
+  return out;
+ }
+ const sheets=[INFORMANTS_ART,PEOPLE_ART].map(src=>{
+  const t={tex:gl.createTexture(),ready:false},image=new Image();
+  image.onload=()=>{gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,t.tex);
+   gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,image);
+   for(const a of [gl.TEXTURE_WRAP_S,gl.TEXTURE_WRAP_T])gl.texParameteri(gl.TEXTURE_2D,a,gl.CLAMP_TO_EDGE);
+   for(const a of [gl.TEXTURE_MIN_FILTER,gl.TEXTURE_MAG_FILTER])gl.texParameteri(gl.TEXTURE_2D,a,gl.LINEAR);
+   t.ready=true;};
+  image.src=src;return t;
+ });
+ function drawPeople(cy,sy,list){
+  for(const q of list){
+   const sheet=sheets[q.art];if(!sheet.ready)continue;
+   const view=((Math.round((Math.atan2(p.x-q.x,p.z-q.z)-q.heading)/(Math.PI/2))%4)+4)%4;
+   const h=1.76,w=h/2,dx=cy*w/2,dz=-sy*w/2;
+   // informatori: una colonna a persona, una riga a vista; gente: due persone per riga, viste in fila
+   const l=q.art?((q.i%2)*1024+view*256)/2048:q.i/8,r=q.art?((q.i%2)*1024+(view+1)*256)/2048:(q.i+1)/8;
+   const top=q.art?Math.floor(q.i/2)/8:view/4,bot=q.art?(Math.floor(q.i/2)+1)/8:(view+1)/4;
+   const g=ground(q.x,q.z),pts=[[q.x-dx,g+h,q.z-dz,l,top],[q.x+dx,g+h,q.z+dz,r,top],[q.x+dx,g,q.z+dz,r,bot],[q.x-dx,g,q.z-dz,l,bot]];
+   const verts=[];for(const i of [0,1,2,0,2,3])verts.push(...pts[i]);
+   gl.bindTexture(gl.TEXTURE_2D,sheet.tex);
+   gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(verts),gl.DYNAMIC_DRAW);gl.drawArrays(gl.TRIANGLES,0,6);
+  }
+ }
+ // Un'ombra morbida sotto i piedi di ognuno: senza, le figure sembrano sospese.
+ const blob=gl.createTexture();
+ {const c=document.createElement('canvas');c.width=c.height=64;const g=c.getContext('2d'),f=g.createRadialGradient(32,32,4,32,32,31);
+  f.addColorStop(0,'rgba(0,0,0,.55)');f.addColorStop(.6,'rgba(0,0,0,.32)');f.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=f;g.fillRect(0,0,64,64);
+  gl.bindTexture(gl.TEXTURE_2D,blob);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,c);
+  for(const a of [gl.TEXTURE_WRAP_S,gl.TEXTURE_WRAP_T])gl.texParameteri(gl.TEXTURE_2D,a,gl.CLAMP_TO_EDGE);
+  for(const a of [gl.TEXTURE_MIN_FILTER,gl.TEXTURE_MAG_FILTER])gl.texParameteri(gl.TEXTURE_2D,a,gl.LINEAR);}
+ function shadows(standing){
+  const feet=[...standing,...vigili,...sceneWalkers(performance.now()/1000,p)];
+  if(!underground(p.x)){
+   feet.push(...officers());if(chase)feet.push(chase);
+   if(stage>=1)feet.push(VANNI);const who=openStep();if(who?.who==='vanni')feet.push(spotFor(who));
+  }
+  const verts=[];
+  for(const q of feet){
+   if(Math.hypot(p.x-q.x,p.z-q.z)>45)continue;const n=.46,y=ground(q.x,q.z)+.012;
+   const pts=[[q.x-n,y,q.z-n,0,0],[q.x+n,y,q.z-n,1,0],[q.x+n,y,q.z+n,1,1],[q.x-n,y,q.z+n,0,1]];
+   for(const i of [0,1,2,0,2,3])verts.push(...pts[i]);
+  }
+  if(!verts.length)return;
+  gl.uniform1f(softU,1);gl.enable(gl.BLEND);gl.blendFuncSeparate(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA,gl.ZERO,gl.ONE);gl.depthMask(false);
+  gl.bindTexture(gl.TEXTURE_2D,blob);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(verts),gl.DYNAMIC_DRAW);gl.drawArrays(gl.TRIANGLES,0,verts.length/5);
+  gl.depthMask(true);gl.disable(gl.BLEND);gl.uniform1f(softU,0);
  }
  const lifeBuf=gl.createBuffer();
  let lifeTime=-1,lifeData=new Float32Array();

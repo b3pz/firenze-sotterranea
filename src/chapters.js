@@ -187,6 +187,8 @@ export function buildChapters(b){for(const [n,c] of Object.entries(CHAPTERS)){
   if(art[1]!==null)floorTiles(b,c.x-c.hx,c.x+c.hx,-c.hz,c.hz,4.59,art[1]);
  }
  const {x,hx,hz}=c;
+ // il segno della Soglia, graffiato accanto alla porta d'uscita
+ if(n!=='9')b.picture([x+2.9,2.1,hz-.14],[x+1.9,2.1,hz-.14],[x+1.9,1.1,hz-.14],[x+2.9,1.1,hz-.14],cuv(3328,3840,256,256),92);
  if(n==='6'){smooth(b,[x-hx,0,hz-.04],[2*hx,0,0],[0,4.6,0],1);smooth(b,[x+hx,0,-hz+.04],[-2*hx,0,0],[0,4.6,0],1);smooth(b,[x+hx-.04,0,hz],[0,0,-2*hz],[0,4.6,0],1);smooth(b,[x-hx+.04,0,-hz],[0,0,2*hz],[0,4.6,0],1);}
  if(n==='8')smooth(b,[x-hx,.008,-hz],[2*hx,0,0],[0,0,2*hz],3);
  if(n==='6'||n==='8'||n==='9')smooth(b,[x-hx,4.58,-hz],[2*hx,0,0],[0,0,2*hz],n==='8'?2:n==='9'?4:0,n==='9'?7:2.5);
@@ -277,8 +279,8 @@ export function chapterDynamic(b,eye,st,time){
    const [ax,az]=beam.path[i-1],[bx,bz]=beam.path[i];
    // nucleo chiaro all'altezza degli specchi e la sua scia sul pavimento
    const w=Math.abs(bx-ax),d=Math.abs(bz-az),pulse=.02*Math.sin(time*5+i);
-   b.box(x+(ax+bx)/2,1.32,(az+bz)/2,w+.07+pulse,.07+pulse,d+.07+pulse,[1,.93,.55],98);
-   b.box(x+(ax+bx)/2,.025,(az+bz)/2,w+.22,.01,d+.22,[.82,.62,.22],98);
+   b.box(x+(ax+bx)/2,1.32,(az+bz)/2,w+.025+pulse*.4,.025+pulse*.4,d+.025+pulse*.4,[1,.95,.7],98);
+   b.box(x+(ax+bx)/2,.025,(az+bz)/2,w+.09,.008,d+.09,[.55,.43,.2],98);
   }
   if(!st.solved)sprite(b,eye,x+p.target[0],0,p.target[1],1.9,1.9,vUV(3072,3072,512,512));
   if(!st.solved)sprite(b,eye,x+p.decoy[0],0,p.decoy[1],1.9,1.9,vUV(3584,3072,512,512));
@@ -343,7 +345,9 @@ function light(G,st){
 }
 
 function vieriSpeech(G,st){
-   if(!st.solved)G.scene?.('evocazione');G.say('Leone Vieri',st.solved?'Si siede e non dice più nulla. Aspetta.':'«Ci siamo già parlati, in Piazza della Repubblica. Vent’anni fa portai fuori dal deposito le carte con le porte, poi chiamai quello che sta sotto: il fuoco fu suo. Sua madre e i Custodi del Giglio lo ricacciarono giù con un disco di bronzo. Finché quel disco esiste, ogni porta che apro si può richiudere. Lei lo nascose, e poteva trovarlo solo suo figlio: per questo la foto sul lampione, per questo i cerchi. Me lo dia, lo fonderò. E agli atti risulterà che ha fatto tutto sua madre.»','Non rispondere',st.solved?undefined:()=>{G.scene?.('notte');G.say('Virgilio · Auricolare','«Non glielo dia. Sua madre ha taciuto fino all’ultimo per tenerlo lontano da quell’uomo.»','Continua');});
+   if(st.solved){G.say('Leone Vieri','Si siede e non dice più nulla. Aspetta.','Non rispondere');return;}
+   const virgilio=()=>{G.scene?.('notte');G.say('Virgilio · Auricolare','«Non glielo dia. Sua madre ha taciuto fino all’ultimo per tenerlo lontano da quell’uomo.»','Continua');};
+   G.scene?.('evocazione');G.say('Leone Vieri','«Ci siamo già parlati, in Piazza della Repubblica. Vent’anni fa portai fuori dal deposito le carte con le porte, poi chiamai quello che sta sotto: il fuoco fu suo. Sua madre e i Custodi del Giglio lo ricacciarono giù con un disco di bronzo. Finché quel disco esiste, ogni porta che apro si può richiudere.»','Continua',()=>G.say('Leone Vieri','«Lei lo nascose, e poteva trovarlo solo suo figlio: per questo la foto sul lampione, per questo i cerchi. Me lo dia, lo fonderò. E agli atti risulterà che ha fatto tutto sua madre.»','Non rispondere',virgilio));
 }
 const USE={
  3(G,st,c){
@@ -366,7 +370,7 @@ const USE={
    if(count(st,4)<6){G.say('Il tavolo di ricomposizione','Sul carrello c’è l’impronta di un foglio strappato. Hai '+count(st,4)+' frammenti su 6.');return;}
    puzzle(G,{type:'jigsaw',title:'Il verbale strappato',text:'Tocca un pezzo e poi una casella. Toccalo di nuovo per girarlo.',art:'verbale',state:st.torn,pieces:pieces(st,4),holes:[]},
     ()=>jigsawSolved(st.torn),()=>{st.solved=true;G.note('revisions');G.chime();
-     G.say('Il foglio è intero','È la revisione originale, con stemma e sigillo di ceralacca. Le copie non servono più: la montagna di carta si apre.','Passa');});return;
+     G.say('Il foglio è intero','È la revisione originale, con sigillo e firma. In alto a destra la data: 12 novembre 2006. Le copie non servono più: la montagna di carta si apre.','Passa');});return;
   }
   if(atDoor(G,c)&&st.solved){G.finish();return;}
   G.say('Carta ovunque','Copie di copie fino al soffitto. L’originale è stato strappato: i frammenti brillano sul pavimento.');
@@ -475,7 +479,7 @@ const USE={
   if(near(G,c,p.desk,1.8)&&!st.solved){
    if(st.stage===0){
     if(count(st,9)<5){G.say('Il tavolo del giudizio','La pianta va ricomposta: hai '+count(st,9)+' pezzi su 5.');return;}
-    puzzle(G,{type:'jigsaw',title:'La pianta del deposito',text:'Sei posti, cinque pezzi. Le stanze hanno un numero: lascia vuoto il posto di quella che manca.',art:'pianta',state:st.plan,pieces:pieces(st,9),holes:[5]},
+    puzzle(G,{type:'jigsaw',title:'La pianta del deposito',text:'Cinque stanze le hai attraversate: mettile in fila nell’ordine in cui ci sei passato, tre per riga. Il sesto posto resta vuoto.',art:'pianta',state:st.plan,pieces:pieces(st,9),holes:[5]},
      ()=>jigsawSolved(st.plan,[5]),()=>{st.stage=1;G.note('position');G.chime();
       G.say('La sesta stanza','La casella che resta vuota è la sesta: non è in nessuna pianta perché è quella in cui sei. Vanni riceve la posizione. Alle tue spalle, passi: Leone Vieri è tornato.','Voltati',()=>vieriSpeech(G,st));});return;
    }
@@ -564,10 +568,10 @@ export function chapterGoal(n,st){
 }
 export function chapterHint(n,st){
  if(n===3)return !st.mirrors[2].glass?'Uno specchio ha la cornice vuota. Cerchi il vetro, poi lo monti.':'Segua il raggio: dove finisce, lì c’è lo specchio da girare. Uno va messo di taglio per lasciarlo passare.';
- if(n===4)return 'Raccolga tutti i frammenti. Sul tavolo, lo stemma va in testa al foglio e il sigillo di ceralacca in fondo.';
+ if(n===4)return 'Raccolga tutti i frammenti. È un verbale: titolo in alto a sinistra, data a destra, sigillo in basso e firma nell’angolo.';
  if(n===5)return 'Ricevuta A e registro B hanno un numero in comune. Il tesserino di Santi dice come usarlo.';
  if(n===6)return st.escape==='run'?'Il verde è riparo. Ci resti finché passano.':!st.lantern?'Prima il corpo, poi quello che brucia, infine il vetro.':'Guardi che cosa c’è sugli scaffali in ognuna delle tre scene.';
  if(n===7)return 'Confronti le date sui leggii: tre dicono la stessa cosa, una no. Poi la velina va diritta e centrata.';
  if(n===8)return !st.torch?'Legno, stoffa, olio, poi la fiamma.':!st.panel?'Parta dall’anello grande: le linee devono arrivare tutte allo stesso punto.':'La segnalazione dice come si compone: anno, poi numero dell’uscita contestata.';
- return st.stage===0?'Ogni stanza ha il suo numero: in ordine da sinistra, tre per fila.':st.stage===1?'Servono la denuncia, il registro e il verbale falso.':'La data è quella del registro originale.';
+ return st.stage===0?'La corte, gli scaffali, gli specchi; poi le carte e le cassette. Da sinistra a destra, tre per fila.':st.stage===1?'Servono la denuncia, il registro e il verbale falso.':'La data è quella del registro originale.';
 }

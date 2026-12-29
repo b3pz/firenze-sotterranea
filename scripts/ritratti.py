@@ -39,13 +39,26 @@ def scontorna(im):
  for xy in [(x,y) for x in range(0,w,8) for y in (0,h-1)]+[(x,y) for y in range(0,h,8) for x in (0,w-1)]:
   if min(im.getpixel(xy)[:3])>238 and im.getpixel(xy)[3]:ImageDraw.floodfill(im,xy,(255,255,255,0),thresh=28)
  return im
+import numpy as np
+from scipy import ndimage
+def pulisci(p):
+ a=np.array(p);alto=a.shape[0]
+ bianco=(a[...,3]>0)&(a[...,:3].min(axis=2)>243)
+ label,n=ndimage.label(bianco)
+ for k in range(1,n+1):
+  ys,xs=np.where(label==k)
+  if len(ys)>60 and ys.mean()>alto*.55 and ys.max()<alto*.97:a[ys,xs,3]=0
+ # l'orlo chiaro lasciato dal fondo bianco
+ pieno=a[...,3]>0;orlo=pieno&~ndimage.binary_erosion(pieno,iterations=3)
+ a[orlo&(a[...,:3].min(axis=2)>205),3]=0
+ return Image.fromarray(a)
 gente=Image.new('RGBA',(2048,2048),(0,0,0,0))
-for s,n in enumerate(('116_informatori_a','117_informatori_b')):
+for s,n in enumerate(('179_informatori_2026_a','180_informatori_2026_b')):
  f=apri(n);cw,ch=f.width//4,f.height//4
  for r in range(4):
   who=s*4+r
   for v in range(4):
-   p=scontorna(f.crop((v*cw,r*ch,(v+1)*cw,(r+1)*ch)));p=p.crop(p.getbbox())
+   p=pulisci(scontorna(f.crop((v*cw,r*ch,(v+1)*cw,(r+1)*ch))));p=p.crop(p.getbbox())
    k=min(504/p.height,252/p.width);p=p.resize((round(p.width*k),round(p.height*k)),Image.LANCZOS)
    p.putalpha(p.getchannel('A').filter(ImageFilter.MinFilter(3)))
    gente.alpha_composite(p,(who*256+(256-p.width)//2,v*512+508-p.height))
@@ -53,11 +66,30 @@ for s,n in enumerate(('116_informatori_a','117_informatori_b')):
     q=soggetto(f.crop((0,r*ch,cw,(r+1)*ch)));lato=round(q.height*.34);cx=q.width//2
     ritratti['inf%d'%who]=uri(q.crop((cx-lato//2,0,cx+lato//2,lato)).resize((192,192),Image.LANCZOS))
 # i busti dedicati (118) sostituiscono quelli ritagliati
-bu=apri('118_ritratti_informatori');bw,bh=bu.width//4,bu.height//2
+bu=apri('181_ritratti_informatori_2026');bw,bh=bu.width//4,bu.height//2
 for i in range(8):ritratti['inf%d'%i]=uri(soggetto(bu.crop(((i%4)*bw,(i//4)*bh,(i%4+1)*bw,(i//4+1)*bh))).resize((192,192),Image.LANCZOS))
 gente.save('/tmp/fsqa/gente.png')
+# gente degli incarichi (182-185): nell'ordine di src/quests.js, il quindicesimo è il pensionato
+volti=Image.new('RGBA',(2048,4096),(0,0,0,0))
+fogli=[(apri(n),righe) for n,righe in (('182_secondari_a',4),('183_secondari_b',4),('184_secondari_c',4),('185_secondari_d',2))]
+who=0
+for f,righe in fogli:
+ cw,ch=f.width//4,f.height//righe
+ for r in range(righe):
+  # due persone per riga, ciascuna 4 viste da 256x512: who%2 sceglie la metà, who//2 la riga
+  for v in range(4):
+   p=pulisci(scontorna(f.crop((v*cw,r*ch,(v+1)*cw,(r+1)*ch))));p=p.crop(p.getbbox())
+   k=min(504/p.height,252/p.width);p=p.resize((round(p.width*k),round(p.height*k)),Image.LANCZOS)
+   p.putalpha(p.getchannel('A').filter(ImageFilter.MinFilter(3)))
+   volti.alpha_composite(p,((who%2)*1024+v*256+(256-p.width)//2,(who//2)*512+508-p.height))
+  who+=1
+br=apri('186_ritratti_secondari');bw=br.width//4
+NOMI='orafo studentessa vigile turista anziano fioraia banchiere restauratrice guida campanaro libraio suora tassista archivista pensionato'.split()
+for i,k in enumerate(NOMI):ritratti['q-'+k]=uri(soggetto(br.crop(((i%4)*bw,(i//4)*bw,(i%4+1)*bw,(i//4+1)*bw))).resize((192,192),Image.LANCZOS))
+volti.save('/tmp/fsqa/volti.png')
 buf=io.BytesIO();gente.save(buf,'WEBP',quality=86)
-open('src/ui-art.js','w').write('// Generato da scripts/ritratti.py\nexport const PORTRAITS='+json.dumps(ritratti)+';\nexport const ICONS='+json.dumps(icone)+';\nexport const INFORMANTS_ART="data:image/webp;base64,'+base64.b64encode(buf.getvalue()).decode()+'";\n')
+vb=io.BytesIO();volti.save(vb,'WEBP',quality=84)
+open('src/ui-art.js','w').write('// Generato da scripts/ritratti.py\nexport const PORTRAITS='+json.dumps(ritratti)+';\nexport const ICONS='+json.dumps(icone)+';\nexport const INFORMANTS_ART="data:image/webp;base64,'+base64.b64encode(buf.getvalue()).decode()+'";\nexport const PEOPLE_ART="data:image/webp;base64,'+base64.b64encode(vb.getvalue()).decode()+'";\n')
 sheet=Image.new('RGBA',(max(8*96,len(ritratti)*192),192+3*96),(60,50,40,255))
 for i,v in enumerate(ritratti.values()):sheet.paste(Image.open(io.BytesIO(base64.b64decode(v.split(',')[1]))),(i*192,0))
 for i,v in enumerate(icone.values()):
@@ -96,15 +128,15 @@ ui['scale']=[pezzo(s,((i%2)*512,(i//2)*512,(i%2+1)*512,(i//2+1)*512),256) for i 
 # il bianco racchiuso fra le catene del piatto
 p=taglia(s.crop((0,512,512,1024)));p.thumbnail((256,256),Image.LANCZOS)
 p.putdata([(r,g,b,0 if min(r,g,b)>232 else al) for r,g,b,al in p.getdata()]);ui['scale'][2]=png(p)
-ui['verbale']=png(apri('102_documento_verbale').resize((600,400),Image.LANCZOS),86)
+ui['verbale']=png(apri('192_verbale_strappato').resize((600,400),Image.LANCZOS),86)
 v=apri('104_velina_e_copia')
 ui['copia']=png(v.crop((0,167,768,602)).resize((600,340),Image.LANCZOS))
 ui['velina']=png(v.crop((768,167,1536,602)).resize((600,340),Image.LANCZOS))
 m=apri('106_parti_lanterna_torcia')
 ui['banco']=[pezzo(m,((i%4)*384,(i//4)*512,(i%4+1)*384,(i//4+1)*512),220) for i in range(8)]
-ui['pianta']=png(apri('103_pianta_deposito').resize((600,400),Image.LANCZOS),86)
+ui['pianta']=png(apri('193_pianta_stanze').resize((600,400),Image.LANCZOS),86)
 open('src/ui-art.js','a').write('export const PUZZLE_ART='+json.dumps(ui)+';\n')
 
 # Scene della storia (127, 128, 129, 131) mostrate nei dialoghi. La 132 sostituisce la 130.
-scene={k:png(apri(n).convert('RGB').resize((960,640),Image.LANCZOS),80) for k,n in (('foto','127_foto_lampione'),('scheda','128_foto_0614'),('notte','129_notte_del_2006'),('sigillo','131_porta_sigillata'),('evocazione','132_evocazione_2006'))}
+scene={k:png(apri(n).convert('RGB').resize((960,640),Image.LANCZOS),80) for k,n in (('foto','188_foto_lampione_b'),('porta','189_finale_porta'),('arresto','190_finale_arresto'),('lucia','191_finale_lucia'),('scheda','128_foto_0614'),('notte','129_notte_del_2006'),('sigillo','131_porta_sigillata'),('evocazione','132_evocazione_2006'))}
 open('src/ui-art.js','a').write('export const SCENES='+json.dumps(scene)+';\n')

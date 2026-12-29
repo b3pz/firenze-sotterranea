@@ -13,14 +13,8 @@ function drawing(kind,ready){
  if(kind==='verbale'){
   picture(PUZZLE_ART.verbale,img=>{g.drawImage(img,0,0,300,200);ready();});
  }else{
-  // la pianta dipinta (103); i numeri delle stanze li scrive il gioco
-  picture(PUZZLE_ART.pianta,img=>{
-   g.drawImage(img,0,0,300,200);
-   for(let i=0;i<5;i++){const x=(i%3)*100+17,y=Math.floor(i/3)*100+17;
-    g.fillStyle='#efe4c6';g.beginPath();g.arc(x,y,10,0,7);g.fill();g.strokeStyle='#3b2e1c';g.lineWidth=1.5;g.stroke();
-    g.fillStyle='#2a2018';g.font='bold 14px serif';g.textAlign='center';g.fillText(String(i+1),x,y+5);}
-   ready();
-  });
+  // le cinque stanze attraversate, dipinte: si riconoscono senza numeri
+  picture(PUZZLE_ART.pianta,img=>{g.drawImage(img,0,0,300,200);ready();});
  }
  return c;
 }
