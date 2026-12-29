@@ -334,3 +334,5 @@ Codex — 194_segno_soglia.png pronto, 1024x1024.
 Codex — 195_coppi.png pronto, 1024x1024.
 
 Codex — 196_tettoia_stazione.png pronto, 1024x1024.
+
+Codex — 197_cordolo.png pronto, 1024x256.
