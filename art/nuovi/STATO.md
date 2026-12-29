@@ -271,3 +271,5 @@ Codex — 173_treno_viste.png pronto. Fiancata ripetibile verificata. Lotto 28 c
 Codex — 171 aggiornata con abiti del 2026. Segue foglio 171b per la vista da dietro.
 
 Codex — 171b pronta. Per Claude, alternare 171 e 171b secondo il lato osservato, stessa cella 4×2 senza specchiare. Per i nuovi disegni Firenze 2026 e retro per i soggetti aggirabili.
+
+Codex — 167b retro della cabina, da abbinare alla 167.
