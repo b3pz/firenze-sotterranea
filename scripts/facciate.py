@@ -599,6 +599,18 @@ vagone((920,100,1872,420),0,2048,2048,576)      # fiancata lunga
 vagone((1010,560,1800,1010),0,2624,1152,576)    # fiancata con la porta
 vagone((320,10,660,500),2048,2048,384,608)      # testa
 vagone((320,520,660,1015),2432,2048,384,608)    # coda
+# mobili dei sotterranei (206): 16 facce piatte da 256, riga r a partire da x=r*1024, y=3328
+_m=Image.open('art/nuovi/206_mobili_facce.png').convert('RGBA');_lato=_m.width//4
+for r in range(4):
+ for c in range(4):
+  t=_m.crop((c*_lato,r*_lato,(c+1)*_lato,(r+1)*_lato))
+  px=t.load()
+  for j in range(t.height):
+   for i in range(t.width):
+    R,G,B,A=px[i,j]
+    if R>100 and B>100 and R>G*1.3 and B>G*1.3: px[i,j]=(R,G,B,0)
+  t=t.crop(t.getchannel('A').point(lambda v:255 if v>60 else 0).getbbox())
+  monu.paste(t.resize((256,256),Image.LANCZOS),(r*1024+c*256,3328))
 out=io.BytesIO();monu.save(out,'WEBP',quality=88)
 open('public/facade-sheets/monumenti.b64','w').write(base64.b64encode(out.getvalue()).decode())
 monu.save('/tmp/fsqa/monumenti.png')

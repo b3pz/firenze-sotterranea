@@ -1150,13 +1150,15 @@ function houseRoof(b,x,y,z,w,d,rise){
  b.quad([c,y,f],[c,y,g],[r,y+rise,z],[r,y+rise,z],clay,24);
  b.box(x,y-.07,z,w,.16,d,[.38,.29,.21],16);
 }
+// Oggetti tondi (lampioni, ombrelloni, vasi, cestini, edicole): la forma è uguale da ogni lato,
+// quindi un solo disegno rivolto a chi guarda li rende pieni senza farli incrociare.
+const tondi=new Map();
 function streetLamp(b,x,z){
  if(intralcia(x,z,.3))return;
  b.box(x,.10,z,.42,.20,.42,[.19,.22,.20]);
- // Lampione fiorentino in ghisa (178): due sagome incrociate, buono da ogni lato.
+ // Lampione fiorentino in ghisa (178).
  const uv=[3073/4096,2049/4096,3327/4096,3071/4096],h=4.1,w=h/8;
- b.picture([x-w,h,z],[x+w,h,z],[x+w,.08,z],[x-w,.08,z],uv,96);
- b.picture([x,h,z-w],[x,h,z+w],[x,.08,z+w],[x,.08,z-w],uv,96);
+ tondi.set(x+','+z,{x,z,y:.08,w:w*2,h:h-.08,uv,mat:96});
 }
 function cathedral(b,p){
  const {x,z}=p, marble=[.70,.69,.60],green=[.27,.39,.33],terra=[.56,.27,.15];
@@ -1320,6 +1322,7 @@ export function cityLifeMesh(time,eye={x:0,z:0},carViews=new Map(),night=false,e
   // David, Cosimo I, Nettuno, Perseo, Ratto delle Sabine (52, 55, 54, 56, 57): quattro viste in un riquadro 2x2.
   const [ox,oy]=[[0,0],[1024,0],[2048,0],[3072,0],[0,1024]][p.type],h=[4.6,5.8,6.4,5,5][p.type],cell4=[0,3,2,1][k];
   const [rx,rz]=across(k*Math.PI/2),at=(u,y)=>[p.x+rx*u,y+.04,p.z+rz*u];
+  groundShadow(b,p.x,p.z,h*.26);
   b.picture(at(-h/2,h),at(h/2,h),at(h/2,0),at(-h/2,0),cuv(ox+(cell4%2)*512,oy+Math.floor(cell4/2)*512,512,512),92);
  }
  pigeons(b,time,eye);
@@ -1440,14 +1443,11 @@ export function cityLifeMesh(time,eye={x:0,z:0},carViews=new Map(),night=false,e
    flatSign(b,x+c.tx*.9,z+c.tz*.9,-c.tz*side,c.tx*side,.85,2.7,signUV(2048+walk*256+3,1027,250,378),signUV(2048+3*256+3,1027,250,378));
   }
  }
- const p=cityPlaces[0],bx=p.x+p.w/2+.06,bz=p.z-p.d/2+.85;
- if(close(bx,bz)){
-  // Mensola in pietra: la figura disegnata ha già il suo capitello.
-  // Vista scelta in base a dove si trova chi guarda.
-  const dx=eye.x-bx,dz=eye.z-bz,len=Math.hypot(dx,dz)||1;
-  const a=Math.atan2(dz,dx),view=Math.abs(a)<.8?0:Math.abs(a)>2.35?2:a>0?1:3;
-  const rx=-dz/len,rz=dx/len,at=(u,y)=>[bx+.3+rx*u,y,bz+rz*u];
-  b.picture(at(-.5,4.45),at(.5,4.45),at(.5,3.3),at(-.5,3.3),signUV(3072+(view%2)*512+3,1024+Math.floor(view/2)*512+3,506,506),86);
+ diavolino(b,eye,close);
+ for(const o of tondi.values()){
+  if(!close(o.x,o.z))continue;
+  const [rx,rz]=across(Math.atan2(eye.x-o.x,eye.z-o.z)),at=(u,v)=>[o.x+rx*u,v,o.z+rz*u];
+  b.picture(at(-o.w/2,o.y+o.h),at(o.w/2,o.y+o.h),at(o.w/2,o.y),at(-o.w/2,o.y),o.uv,o.mat);
  }
  return b.data();
 }
@@ -1624,13 +1624,33 @@ function pigeons(b,time,eye){
   }
  }
 }
+// Il Diavolino sta murato all'angolo di Palazzo Vecchietti: la mensola tocca il muro e la figura
+// guarda sempre in fuori. Chi gli gira intorno vede il fronte o uno dei due fianchi.
+function diavolino(b,eye,close){
+ const p=cityPlaces[0],wx=p.x+p.w/2,z=p.z-p.d/2+.85;
+ if(!close(wx,z))return;
+ const w=1.15,y0=3.25,y1=y0+w,cell=(c,r)=>signUV(3072+c*512+3,1024+r*512+3,506,506);
+ const a=Math.atan2(eye.z-z,eye.x-wx);
+ const show=(l,r,uv)=>b.picture([l[0],y1,l[1]],[r[0],y1,r[1]],[r[0],y0,r[1]],[l[0],y0,l[1]],uv,86);
+ if(Math.abs(a)<.8){
+  const x=wx+w*.57;
+  show([x,z-w/2],[x,z+w/2],cell(0,0));
+  // La pietra che regge la mensola, dal muro fino al disegno.
+  const s=[.46,.39,.29];
+  b.box((wx+x-.04)/2,y0+w*.31,z,x-wx-.04,.06,w*.56,s,3);
+  b.box((wx+x-.24)/2,y0+w*.2,z,x-wx-.24,.2,w*.2,s,3);
+ }else if(a<0)show([wx-w*.09,z],[wx+w*.91,z],cell(1,0));
+ else show([wx+w*.89,z],[wx-w*.11,z],cell(1,1));
+}
 // Direzione del piano che mostra il lato rivolto verso l'angolo a.
 const across=a=>[Math.cos(a),-Math.sin(a)];
+const groundShadow=(b,x,z,d,y=0)=>b.oval(x,y+.09,z,d,.004,d,[0,0,0],97);
 // Monumento disegnato: mostra la vista del lato da cui lo si guarda.
 function monument(b,eye,slot,x,z,size,y=0,face=Math.PI){
  const dx=eye.x-x,dz=eye.z-z,len=Math.hypot(dx,dz)||1;
  const view=((Math.round((Math.atan2(dx,dz)-face)/(Math.PI/2))%4)+4)%4;
  const [rx,rz]=across(face+view*Math.PI/2),at=(u,v)=>[x+rx*u,v,z+rz*u];
+ groundShadow(b,x,z,size*.36,y);
  b.picture(at(-size/2,y+size),at(size/2,y+size),at(size/2,y),at(-size/2,y),
   signUV((slot%2)*2048+[0,3,2,1][view]*512,2048+Math.floor(slot/2)*512,512,512),86);
 }
@@ -1650,6 +1670,7 @@ function cityMonuments(b,eye,close){
   if(close(x,z)){
    const view=((Math.round((Math.atan2(eye.x-x,eye.z-z)-Math.PI)/(Math.PI/2))%4)+4)%4;
    const [rx,rz]=across(Math.PI+view*Math.PI/2),at=(u,v)=>[x+rx*u,v,z+rz*u];
+   groundShadow(b,x,z,1.3);
    b.picture(at(-1.7,3.8),at(1.7,3.8),at(1.7,.03),at(-1.7,.03),cell(view,2,2),47);
   }
  }
@@ -1677,17 +1698,18 @@ export function quota(x,z){
  return marciapiede?.14:.066;
 }
 const posa=(b,x,y,z,dx,dz,w)=>b.oval(x,y+.006,z,Math.abs(dx)*w*.4+Math.abs(dz)*.16,.004,Math.abs(dz)*w*.4+Math.abs(dx)*.16,[0,0,0],97);
-function deco(b,i,x,z,dx,dz,w,h,y=0,cross=false){
+// 6 fontanella e 115 orologio hanno un fronte e restano fermi; questi invece sono tondi.
+const TONDI=new Set([10,11,108,109,110,111]);
+function deco(b,i,x,z,dx,dz,w,h,y=0){
  if(y<.5&&!postoLibero(x,z,Math.min(1.2,(NITIDI[i]?h*NITIDI[i][1]:i===7?h*1.49:w)/2)))return;
  const nitido=NITIDI[i];if(nitido)w=h*nitido[1];
  const bici=i===7;if(bici)w=h*1.49;
  if(y===0){y=quota(x,z);posa(b,x,y,z,dx,dz,i===0||i===115||i===111?.9:w);}
- for(const [ux,uz] of cross?[[dx,dz],[-dz,dx]]:[[dx,dz]]){
-  const at=(u,v)=>[x+ux*u,v,z+uz*u];
-  if(bici)b.picture(at(-w/2,y+h),at(w/2,y+h),at(w/2,y),at(-w/2,y),[2049/4096,1025/2048,3071/4096,1711/2048],95);
-  else if(nitido){const u=nitido[0]/8;b.picture(at(-w/2,y+h),at(w/2,y+h),at(w/2,y),at(-w/2,y),[u+.001,3584.5/4096,u+.124,4095.5/4096],93);}
-  else b.picture(at(-w/2,y+h),at(w/2,y+h),at(w/2,y),at(-w/2,y),i>=100?propUV(i-100):decoUV(i),86);
- }
+ const u=nitido?nitido[0]/8:0;
+ const uv=bici?[2049/4096,1025/2048,3071/4096,1711/2048]:nitido?[u+.001,3584.5/4096,u+.124,4095.5/4096]:i>=100?propUV(i-100):decoUV(i);
+ const mat=bici?95:nitido?93:86;
+ if(TONDI.has(i)){tondi.set(x+','+z+','+y,{x,z,y,w,h,uv,mat});return;}
+ b.picture([x-dx*w/2,y+h,z-dz*w/2],[x+dx*w/2,y+h,z+dz*w/2],[x+dx*w/2,y,z+dz*w/2],[x-dx*w/2,y,z-dz*w/2],uv,mat);
 }
 const letterUV=ch=>{const i='ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789'.indexOf(ch);return i<0?null:signUV((i%6)*170+4,Math.floor(i/6)*170,162,170);};
 const roadUV=(sheet,i)=>signUV(sheet*1024+(i%4)*256+3,1024+Math.floor(i/4)*384+3,250,378);
@@ -1898,7 +1920,7 @@ function streetFurnishings(b){
   q.name==='Santa Croce'?[[q.x-q.w/2-2,q.z]]:q.name==='San Lorenzo'?[[q.x+q.w*.42,q.z-q.d/2-4.1]]:[]);
  const kinds=[[10,1.7,1.5],[11,2.4,2.8],[6,.95,1.9],[10,1.7,1.5],[15,1.8,.75],[7,1.7,1.15],
   [100,2,2],[111,2.8,2.8],[109,1.3,1.3],[115,3.8,3.8],[10,1.7,1.5],[102,1.4,1.4],[6,.95,1.9],
-  [108,1.3,1.3],[110,2.5,2.5],[106,1.5,1.5],[107,.75,.75]];
+  [108,1.3,1.3],[110,2.5,2.5]];
  let n=0;
  for(const pl of openPlazas){
   const cx=pl.points.reduce((v,q)=>v+q[0],0)/pl.points.length,cz=pl.points.reduce((v,q)=>v+q[1],0)/pl.points.length;
@@ -1909,7 +1931,7 @@ function streetFurnishings(b){
     const px=x+(cx-x)/dl*2.2,pz=z+(cz-z)/dl*2.2;
     if(!cityStand(px,pz)||busStops().some(q=>Math.hypot(q.x-px,q.z-pz)<4)||[...crowds,...booths].some(q=>Math.hypot(q.x-px,q.z-pz)<4)||keep.some(([x,z])=>Math.hypot(x-px,z-pz)<8))continue;
     const [i,w,h]=kinds[n++%kinds.length];
-    deco(b,i,px,pz,(bx-ax)/len,(bz-az)/len,w,h,0,[10,11,6,111,115,112,110,109,114,107,108,102].includes(i));
+    deco(b,i,px,pz,(bx-ax)/len,(bz-az)/len,w,h);
    }
   }
  }
@@ -2219,7 +2241,7 @@ function buildCity(b,only=null){
   const nx=m.tz,nz=-m.tx,half=m.width/2;
   for(let v=-half+.25;v<=half;v+=(m.width-.5)/3){
    const x=m.x+nx*v,z=m.z+nz*v;
-   deco(b,5,x,z,nx,nz,.30,1.0,0,true);
+   deco(b,5,x,z,nx,nz,.30,1.0,0);
   }
   const x=m.x+nx*(half+.6),z=m.z+nz*(half+.6);
   b.box(x,.6,z,.07,1.2,.07,metal);flatSign(b,x,z,m.tx,m.tz,1.15,2.35,roadUV(0,0),roadUV(0,0));

@@ -71,7 +71,30 @@ function walls(b,c,side,front){
 }
 const STAND={};let building=0;
 const stand=(x,z,w,h,uv,y=0)=>(STAND[building]??=[]).push([x,z,w,h,uv,y]);
-const table=(x,z,kind=0,w=1.25)=>stand(x,z,w,w,ART.tavolo(kind));
+// Tavoli e casse sono solidi con le facce dipinte (206): stanno fermi e ci si gira intorno.
+const MOBILI={};
+const table=(x,z,kind=0,w=1.25)=>(MOBILI[building]??=[]).push([x,z,kind,w]);
+// riga e colonna del disegno 206
+const faccia=(r,c)=>[(r*1024+c*256+3)/4096,(3328+3)/2048,(r*1024+c*256+253)/4096,(3328+253)/2048];
+function mobile(b,x,z,kind,w,cx){
+ // il fronte guarda il centro della stanza
+ const [fx,fz]=Math.abs(x-cx)>Math.abs(z)?[x>cx?-1:1,0]:[0,z>0?-1:1];
+ const at=(u,y,d)=>[x-fz*u+fx*d,y,z+fx*u+fz*d];
+ const lati=(W,D,y0,y1,fronte,fianco,retro,u0=0,d0=0)=>{
+  const l=u0-W/2,r=u0+W/2,n=d0+D/2,f=d0-D/2;
+  for(const [a,c,uv] of [[[l,n],[r,n],fronte],[[r,n],[r,f],fianco],[[r,f],[l,f],retro],[[l,f],[l,n],fianco]])
+   b.picture(at(a[0],y1,a[1]),at(c[0],y1,c[1]),at(c[0],y0,c[1]),at(a[0],y0,a[1]),uv,95);
+ };
+ const piano=(W,D,y,uv)=>b.picture(at(-W/2,y,-D/2),at(W/2,y,-D/2),at(W/2,y,D/2),at(-W/2,y,D/2),uv,95);
+ b.oval(x,.011,z,w*.5,.004,w*.42,[0,0,0],97);
+ if(kind===3){const W=w*.86,D=w*.66,H=w*.72;lati(W,D,0,H,faccia(0,0),faccia(0,1),faccia(0,3));piano(W,D,H,faccia(0,2));return;}
+ const W=w*.95,D=w*.62,H=w*.56;
+ if(kind===2){lati(W,D,0,H,faccia(2,1),faccia(2,2),faccia(2,2));piano(W,D,H,faccia(2,0));return;}
+ const gamba=faccia(1,2),g=w*.09;
+ for(const u of [-1,1])for(const d of [-1,1])lati(g,g,0,H-w*.14,gamba,gamba,gamba,u*(W/2-g),d*(D/2-g));
+ lati(W,D,H-w*.14,H,faccia(1,kind===1?1:0),faccia(1,0),faccia(1,0));
+ piano(W,D,H,faccia(1,kind===0?3:0));
+}
 function chLamp(b,x,z,y=2.8,col=LAMP){stand(x,z,.6,.8,ART.colonne(col===GREEN?3:2),y-.4);}
 function chShell(b,c){
  const {x,hx,hz,floor,wall}=c;
@@ -179,7 +202,7 @@ const BUILD={
  }
 };
 export function buildChapters(b){for(const [n,c] of Object.entries(CHAPTERS)){
- building=+n;STAND[n]=[];
+ building=+n;STAND[n]=[];MOBILI[n]=[];
  chShell(b,c);
  const art=PAINTED[n];
  if(art){
@@ -250,6 +273,7 @@ export function chapterDynamic(b,eye,st,time){
   for(const s of [-1,1])prop(b,eye,x+s*3.4,c.hz-.5,2.2,2.2,cuv(1536,3584,512,512),1);
   prop(b,eye,x+p.desk[0]+.3,p.desk[1]-.05,.38,.38,cuv(2048,3584,512,512),.97);
  }
+ for(const [mx,mz,kind,w] of MOBILI[n]||[])mobile(b,mx,mz,kind,w,x);
  for(const [sx,sz,w,h,uv,y] of STAND[n]||[])still(b,eye,sx,sz,w,h,uv,y,x,c.hx,c.hz);
  // il foglio di Dante, se non è già nel taccuino
  if(PAGE_AT[n]&&!st.pageTaken){const [fx,fz]=PAGE_AT[n],y=.3+Math.sin(time*2)*.06;decal(b,x+fx,fz,.45,ART.segno(3),.035);prop(b,eye,x+fx,fz,.55,.55,cuv(1536,3072,512,512),y-.1);}
