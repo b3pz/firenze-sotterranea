@@ -569,6 +569,21 @@ def vagone(box,x,y,w,h):
  p=tr.crop((round(box[0]*kx),round(box[1]*ky),round(box[2]*kx),round(box[3]*ky)))
  p=p.crop(p.getchannel('A').point(lambda v:255 if v>60 else 0).getbbox())
  monu.paste(p.resize((w,h),Image.LANCZOS),(x,y))
+lamp=Image.open('art/nuovi/178_lampione_fiorentino.png').convert('RGBA')
+lamp=lamp.crop(lamp.getchannel('A').point(lambda v:255 if v>60 else 0).getbbox())
+lamp=lamp.resize((round(lamp.width*1022/lamp.height),1022),Image.LANCZOS)
+monu.paste(lamp,(3072+(256-lamp.width)//2,2049))
+# pulsanti (176) e oggetti (177) dell'interfaccia
+import json as _json
+def url(p,l):
+ b=io.BytesIO();p.thumbnail((l,l),Image.LANCZOS);p.save(b,'WEBP',quality=88);return 'data:image/webp;base64,'+base64.b64encode(b.getvalue()).decode()
+def griglia(name,l):
+ im=Image.open('art/nuovi/'+name).convert('RGBA');w,h=im.width//4,im.height//2
+ for n in range(8):
+  p=im.crop(((n%4)*w,(n//4)*h,(n%4+1)*w,(n//4+1)*h))
+  yield url(p.crop(p.getchannel('A').point(lambda v:255 if v>60 else 0).getbbox()),l)
+ui={'btn':list(griglia('176_pulsanti.png',168)),'item':dict(zip(('biglietti','telefono','chiaveauto','giornale','fotografia','foglietto','torciaoggi','acqua'),griglia('177_oggetti_inventario.png',128)))}
+open('public/facade-sheets/interfaccia.json','w').write(_json.dumps(ui))
 vagone((920,100,1872,420),0,2048,2048,576)      # fiancata lunga
 vagone((1010,560,1800,1010),0,2624,1152,576)    # fiancata con la porta
 vagone((320,10,660,500),2048,2048,384,608)      # testa

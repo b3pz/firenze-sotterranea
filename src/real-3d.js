@@ -144,6 +144,10 @@ function dialog(t,b,label,fn){
  $('#next').textContent=label;$('#next').onclick=()=>{modal.hidden=true;paused=false;fn?.();};
  modal.hidden=false;$('#next').focus();
 }
+if(typeof UI2026!=='undefined')for(const [sel,n] of [['#mapBtn',0],['#notes',1],['#bag',2],['#act',3],['#sound',4],['#menu summary',5],['#hint',7]]){
+ const el=$(sel);if(!el)continue;el.classList.add('art');el.style.backgroundImage='url('+UI2026.btn[n]+')';
+}
+$('#notes').title='Missioni';$('#notes').setAttribute('aria-label','Missioni');
 for(const k of ['balloon','plate','panel','slot'])document.documentElement.style.setProperty('--'+k,'url('+UI_ART[k]+')');
 // Chi parla: ritratto e nuvoletta; senza disegno resta l'iniziale.
 function portrait(who){
@@ -157,12 +161,17 @@ function portrait(who){
 function backpack(){
  if(paused)return;
  const list=inventory(chapterHere(),room,PROPS,NOTES,id=>caseNotes.has(id));
- say('Zaino',list.length?'Tocca un oggetto per guardarlo.':'È vuoto. Gli oggetti raccolti finiscono qui.','Chiudi');
+ say('Zaino','Tocca un oggetto per guardarlo.','Chiudi');
  const grid=document.createElement('div');grid.id='caseChoices';grid.className='bag';$('#modal article').classList.add('bagopen');
  for(const item of list){
   const b=document.createElement('button'),i=document.createElement('img');b.type='button';
   i.src=ICONS[item.icon]||ICONS.taccuino;i.alt='';
   b.append(i,item.name);b.onclick=()=>{$('#body').textContent=item.name+'. '+item.info;};grid.appendChild(b);
+ }
+ for(const [ok,icon,name,info] of [[true,'telefono','Telefono','In cuffia c’è Virgilio.'],[stage>0,'giornale','Il giornale','Tre persone scomparse in nove giorni.'],[hasTickets(),'biglietti','Biglietti del bus','Valgono su tutta la linea.'],[hasCar(),'chiaveauto','Chiave dell’auto','Le auto parcheggiate col lampeggio.']]){
+  if(!ok||typeof UI2026==='undefined')continue;
+  const b=document.createElement('button'),i=document.createElement('img');b.type='button';i.src=UI2026.item[icon];i.alt='';
+  b.append(i,name);b.onclick=()=>{$('#body').textContent=name+'. '+info;};grid.appendChild(b);
  }
  $('#next').before(grid);
 }
@@ -384,8 +393,13 @@ function restart(){
 }
 function notebook(){
  if(paused)return;
- const list=[...caseNotes].map(k=>NOTES[k]||INQUIRY_NOTES[k]).filter(Boolean).map(t=>'• '+t);
- say('Taccuino',list.length?list.join('\n'):'Ancora nessun elemento.','Chiudi');
+ const done=[1,2,3,4,5,6,7,8,9].filter(n=>caseNotes.has('chapter'+n)).length;
+ const side=activeQuests().map(q=>'• '+q.title+': '+questPlace(q,known));
+ say('Missioni','ADESSO\n'+$('#goal').textContent+(route.length>1?' · '+Math.round(routeLength())+' m':'')+'\n\nFAVORI\n'+(side.join('\n')||'Nessuno in sospeso.')+'\n\nCapitoli risolti: '+done+' di 9','Chiudi');
+ choices([['Rileggi gli indizi',box=>{
+  box.remove();const list=[...caseNotes].map(k=>NOTES[k]||INQUIRY_NOTES[k]).filter(Boolean).map(t=>'• '+t);
+  $('#title').textContent='Indizi';$('#body').textContent=list.length?list.join('\n'):'Ancora nessuno.';
+ }]]);
 }
 // La fuga del capitolo VI: fiato, presenza alle spalle, ripari.
 function chaseTick(dt){
@@ -600,8 +614,15 @@ const nearStop=(reach=2.8)=>stage===3&&!insideShop&&!underground(p.x)?busStops()
 const rideNotes=['Un passeggero scende in fretta. Sul sedile resta un biglietto: «Non fidarti della strada più corta».',
  'Dal finestrino vedi qualcuno con il tuo cappotto, fermo sul marciapiede. Quando l’autobus svolta non c’è più.',
  'L’autista dice che ieri un uomo ha chiesto di scendere dove non esiste nessuna fermata.'];
+// Sull'autobus si sale col biglietto: il blocchetto lo regala il vigile Bruni, in cambio di un favore.
+const hasTickets=()=>caseNotes.has('q:vigile:done');
 function busMenu(stop){
  busKnown.add(stop.id);
+ if(!hasTickets()){
+  const vigile=PEOPLE.find(q=>q.id==='vigile');
+  dialog('Fermata · '+stop.name,'Senza biglietto non si sale. Il vigile Bruni, in Piazza della Repubblica, ne ha un blocchetto: in cambio di un favore.','Vado a piedi');
+  choices([['Segnalo sulla mappa',()=>{modal.hidden=true;paused=false;setPin({...personSpot(vigile),name:vigile.name});}]]);return;
+ }
  const others=busStops().filter(q=>q.id!==stop.id&&busKnown.has(q.id));
  if(!others.length){dialog('Fermata · '+stop.name,'Nessun’altra fermata sulla tua linea. Raggiungine un’altra a piedi e la troverai qui.','Continua');return;}
  dialog('Fermata · '+stop.name,'Dove vuoi scendere?','Resto a piedi');
@@ -847,7 +868,7 @@ function meet(q){
   say(q.name,'«'+q.hail+'»\n'+q.hint+'\n\n'+q.title+': «'+q.ask+'»','Non ora');
   choices([['Ci penso io',box=>{box.remove();modal.hidden=true;paused=false;caseNotes.add('q:'+q.id+':on');follow('q:'+q.id);save();}]]);
  }else if(state==='return'){
-  caseNotes.add('q:'+q.id+':done');follow('main');save();chime();say(q.name,q.thanks+'\n\nIncarico concluso: '+q.title+'.');
+  caseNotes.add('q:'+q.id+':done');follow('main');save();chime();say(q.name,q.thanks+(q.id==='vigile'?'\n\n«E tenga: un blocchetto di biglietti dell’autobus. A me non servono.»':'')+'\n\nIncarico concluso: '+q.title+'.');
  }else say(q.name,state==='done'?'«Torni quando vuole.»\n'+q.hint:'«Allora, ci è stato?»\n'+q.hint);
 }
 function errand(q){

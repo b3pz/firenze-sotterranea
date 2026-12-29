@@ -1154,7 +1154,10 @@ function houseRoof(b,x,y,z,w,d,rise){
 function streetLamp(b,x,z){
  if(intralcia(x,z,.3))return;
  b.box(x,.10,z,.42,.20,.42,[.19,.22,.20]);
- deco(b,0,x,z,1,0,1.25,4.1,0,true);
+ // Lampione fiorentino in ghisa (178): due sagome incrociate, buono da ogni lato.
+ const uv=[3073/4096,2049/4096,3327/4096,3071/4096],h=4.1,w=h/8;
+ b.picture([x-w,h,z],[x+w,h,z],[x+w,.08,z],[x-w,.08,z],uv,96);
+ b.picture([x,h,z-w],[x,h,z+w],[x,.08,z+w],[x,.08,z-w],uv,96);
 }
 function cathedral(b,p){
  const {x,z}=p, marble=[.70,.69,.60],green=[.27,.39,.33],terra=[.56,.27,.15];
