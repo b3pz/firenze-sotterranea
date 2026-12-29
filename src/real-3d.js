@@ -119,7 +119,7 @@ function guide(moved){
  if(!guideBox){
   const touch=matchMedia('(pointer:coarse)').matches;
   guideBox=layer('guide','position:fixed;left:50%;top:24%;transform:translateX(-50%);width:min(88vw,360px);background:#25211eee;border:1px solid #917858;border-radius:12px;padding:14px 18px;font-size:14px;line-height:1.55;white-space:pre-line;z-index:3;cursor:pointer',fade);
-  guideBox.textContent=(touch?'Muoviti con le frecce a sinistra\nTrascina il dito per guardarti intorno\nIl tasto con la mano serve per agire':'Muoviti con W A S D (Maiusc per correre)\nTrascina il mouse o usa le frecce per guardare\nSpazio per agire')+'\nPer le distanze lunghe c’è l’autobus, alle paline\nApri la mappa e tocca un punto: la linea ti ci porta\n\nTocca qui per chiudere';
+  guideBox.textContent=(touch?'Muoviti con la levetta a sinistra (fino in fondo corri)\nTrascina il dito per guardarti intorno\nIl tasto con la mano serve per agire':'Muoviti con W A S D (Maiusc per correre)\nTrascina il mouse o usa le frecce per guardare\nSpazio per agire')+'\nPer le distanze lunghe c’è l’autobus, alle paline\nApri la mappa e tocca un punto: la linea ti ci porta\n\nTocca qui per chiudere';
   guideBox.onclick=done;guideFrom=0;
  }
  if(moved<6&&(guideFrom+=moved)>14)done();
@@ -712,7 +712,7 @@ function driveTick(dt,t){
  let power=0;
  if(!paused&&!mapOpen){
   const down=(...k)=>k.some(k=>keys.has(k))?1:0;
-  power=stepCar(c,{gas:down('w','arrowup')-down('s','arrowdown'),turn:down('d','arrowright')-down('a','arrowleft')},dt,carRoad,trafficSpots());
+  power=stepCar(c,{gas:down('w','arrowup')-down('s','arrowdown')||stick.f,turn:down('d','arrowright')-down('a','arrowleft')||stick.r},dt,carRoad,trafficSpots());
   // trascinando si guarda di lato, poi lo sguardo torna sulla strada
   lookOff=Math.max(-1.2,Math.min(1.2,lookOff+Math.atan2(Math.sin(p.yaw-lastYaw),Math.cos(p.yaw-lastYaw))))*(drag?1:Math.max(0,1-dt*3));
   if(power)crash(power);
@@ -1213,14 +1213,29 @@ document.addEventListener('keydown',e=>{
  if(k===' '||k==='e'){e.preventDefault();if(!e.repeat)interact();}
 });
 document.addEventListener('keyup',e=>keys.delete(e.key.toLowerCase()));
-window.addEventListener('blur',()=>keys.clear());
-canvas.onpointerdown=e=>{drag={x:e.clientX,y:e.clientY};canvas.setPointerCapture(e.pointerId);};
-canvas.onpointermove=e=>{if(!drag||paused)return;p.yaw+=(e.clientX-drag.x)*.004;p.pitch=Math.max(-1.35,Math.min(1.35,p.pitch-(e.clientY-drag.y)*.004));drag={x:e.clientX,y:e.clientY};};
-canvas.onpointerup=canvas.onpointercancel=()=>drag=null;
-for(const b of document.querySelectorAll('[data-k]')){
- b.onpointerdown=e=>{b.setPointerCapture(e.pointerId);keys.add(b.dataset.k);};
- b.onpointerup=b.onpointercancel=()=>keys.delete(b.dataset.k);
+window.addEventListener('blur',()=>{keys.clear();stickReset();drag=null;});
+canvas.onpointerdown=e=>{if(drag)return;drag={id:e.pointerId,x:e.clientX,y:e.clientY};canvas.setPointerCapture(e.pointerId);};
+canvas.onpointermove=e=>{if(!drag||drag.id!==e.pointerId||paused)return;p.yaw+=(e.clientX-drag.x)*.004;p.pitch=Math.max(-1.35,Math.min(1.35,p.pitch-(e.clientY-drag.y)*.004));drag={id:e.pointerId,x:e.clientX,y:e.clientY};};
+canvas.onpointerup=canvas.onpointercancel=canvas.onlostpointercapture=e=>{if(drag&&drag.id===e.pointerId)drag=null;};
+// Levetta: avanti/indietro cammina, ai lati fa il passo laterale, spinta fino in fondo si corre.
+// Lo sguardo si sposta trascinando lo schermo con l'altro dito.
+const stick={f:0,r:0,id:null},pad3=$('#touch'),knob=$('#knob');
+function stickSet(f,r){
+ stick.f=f;stick.r=r;
+ knob.style.transform='translate('+(r*37)+'px,'+(-f*37)+'px)';
+ pad3.classList.toggle('run',Math.hypot(f,r)>.96);
 }
+function stickReset(){stick.id=null;stickSet(0,0);}
+function stickAt(e){
+ const box=pad3.getBoundingClientRect(),x=(e.clientX-box.left-box.width/2)/(box.width*.38),y=(e.clientY-box.top-box.height/2)/(box.height*.38),l=Math.max(1,Math.hypot(x,y));
+ const dead=v=>Math.abs(v)<.18?0:v;
+ stickSet(-dead(y/l),dead(x/l));
+}
+pad3.onpointerdown=e=>{if(stick.id!==null)return;e.preventDefault();stick.id=e.pointerId;try{pad3.setPointerCapture(e.pointerId);}catch{}stickAt(e);};
+pad3.onpointermove=e=>{if(e.pointerId===stick.id)stickAt(e);};
+pad3.onpointerup=pad3.onpointercancel=pad3.onlostpointercapture=e=>{if(e.pointerId===stick.id)stickReset();};
+document.addEventListener('contextmenu',e=>e.preventDefault());
+document.addEventListener('visibilitychange',()=>{keys.clear();stickReset();drag=null;});
 function shader(type,src){let s=gl.createShader(type);gl.shaderSource(s,src);gl.compileShader(s);if(!gl.getShaderParameter(s,gl.COMPILE_STATUS))throw Error(gl.getShaderInfoLog(s));return s;}
 function init(){
  if(!gl){
@@ -1763,11 +1778,12 @@ try{
   nightTick(dt);
   giveKeys();
   joyTick();
+  if((paused||mapOpen)&&stick.id!==null)stickReset();
   if(!paused&&!mapOpen&&!driving){
    let down=k=>keys.has(k)?1:0;
    p.yaw+=(down('arrowright')-down('arrowleft'))*dt*1.7;
    p.pitch=Math.max(-1.35,Math.min(1.35,p.pitch+(down('arrowup')-down('arrowdown'))*dt*1.4));
-   let f=down('w')-down('s'),r=down('d')-down('a'),l=Math.hypot(f,r)||1,v=dt*((keys.has('shift')||(chase&&matchMedia('(pointer:coarse)').matches))&&!(room.escape==='run'&&room.stamina<=0&&underground(p.x))?(p.z>=104?(chase?7:12):4.8):(p.z>=104?4.5:2.5))/l;
+   let f=down('w')-down('s')||stick.f,r=down('d')-down('a')||stick.r,l=Math.max(1,Math.hypot(f,r)),v=dt*((keys.has('shift')||Math.hypot(stick.f,stick.r)>.96||(chase&&matchMedia('(pointer:coarse)').matches))&&!(room.escape==='run'&&room.stamina<=0&&underground(p.x))?(p.z>=104?(chase?7:12):4.8):(p.z>=104?4.5:2.5))/l;
    move((Math.sin(p.yaw)*f+Math.cos(p.yaw)*r)*v,(Math.cos(p.yaw)*f-Math.sin(p.yaw)*r)*v);
   }
   let d=Math.min(devicePixelRatio||1,1.5),w=Math.round(canvas.clientWidth*d),h=Math.round(canvas.clientHeight*d);
