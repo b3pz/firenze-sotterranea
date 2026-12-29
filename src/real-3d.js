@@ -1,4 +1,5 @@
 import {bounds as actorBounds} from './actor-bounds.js';
+import {COMANDI,joyLayout,joyPressed,joyActions} from './gamepad.js';
 import {busStops,buildStation,Mesh,stationStand,cityPlaces,cityBlocks,streetFronts,streetAt,river,landmarkMesh,cityLifeMesh,cityStreets,cityWalkers,urbanPlazas,roadMode,safeSpawn,cityStand,cityExtras,shopEntrances,stationShopEntrances,shopRoomStand,onCarriage,riverX,shadowCasters,gasStation,parkedSpots,trafficSpots,faces,bagnaVolto} from './geometry.js';
 import {COURT,ARCHIVE,underground,dungeonStand,newPresence,stepPresence,dungeonDynamic} from './dungeon.js';
 import {CASE,INQUIRY_NOTES,pendingStep,ready} from './inquiry.js';
@@ -1088,7 +1089,111 @@ $('#shareView').onclick=async()=>{
 $('#reset').onclick=()=>{$('#menu').open=false;restart();};
 $('#prompt').onclick=interact;
 $('#notes').onclick=notebook;$('#bag').onclick=backpack;
+// --- menu iniziale (e di pausa) ---
+let titleEl=null,wasPaused=true,keptSave=null,joyCapture=null;
+const overlayButtons=()=>{
+ const top=titleEl||($('#mapPanel').hidden?null:$('#mapPanel'))||($('#puzzle').hidden?null:$('#puzzle'))||(modal.hidden?null:modal);
+ return top?[...top.querySelectorAll('button:not([disabled]),canvas[data-piece]')].filter(el=>el.offsetParent!==null||el.getClientRects().length):[];
+};
+function moveFocus(step){
+ const all=overlayButtons();if(!all.length)return;
+ let i=all.indexOf(document.activeElement);
+ i=i<0?0:(i+step+all.length)%all.length;all[i].tabIndex=0;all[i].focus();
+}
+function closeTitle(){titleEl?.remove();titleEl=null;joyCapture=null;keys.clear();paused=wasPaused;if(!modal.hidden)$('#next').focus();}
+function titleButtons(list){
+ const box=titleEl.querySelector('#titleList');box.textContent='';
+ for(const [label,fn] of list){const b=document.createElement('button');b.textContent=label;b.onclick=()=>fn(b);box.append(b);}
+ box.querySelector('button')?.focus();
+}
+function titleMain(start){
+ const audioLabel=()=>'Audio: '+($('#sound').classList.contains('off')?'no':'sì');
+ let sure=false;
+ titleButtons([
+  ...(start&&keptSave?[['Continua',()=>{const kept=keptSave;closeTitle();caseNotes=new Set(kept.notes);visited=new Set(kept.visited);stage=3;p={x:kept.pos.x,z:kept.pos.z,yaw:kept.pos.yaw||0,pitch:0};modal.hidden=true;paused=false;}]]:[]),
+  ...(start?[]:[['Riprendi',closeTitle]]),
+  ['Nuova partita',b=>{
+   if(start&&!keptSave){closeTitle();return;}
+   if(!sure){sure=true;b.textContent='Sicuro? Il salvataggio si cancella';return;}
+   closeTitle();modal.hidden=true;paused=false;restart();
+  }],
+  ['Comandi',()=>titleControls(start)],
+  [audioLabel(),b=>{$('#sound').click();b.textContent=audioLabel();}]
+ ]);
+}
+function titleControls(start){
+ const pad=[...(navigator.getGamepads?.()||[])].find(Boolean);
+ titleEl.querySelector('#titleHelp').textContent=pad?'Joystick collegato: '+pad.id.split('(')[0].trim():'Joystick: collegalo e premi un tasto. Tastiera: WASD cammina, frecce guardano, Spazio agisce, M mappa, Esc menu.';
+ titleButtons([
+  ...(pad?[['Riassegna i tasti del joystick',()=>learnJoy(start)],['Tasti di partenza',()=>{try{localStorage.removeItem('sesta-joy');}catch{}joySaved=null;titleEl.querySelector('#titleHelp').textContent='Ripristinati.';}]]:[]),
+  ['Indietro',()=>{titleEl.querySelector('#titleHelp').textContent='';titleMain(start);}]
+ ]);
+}
+// Si preme un tasto per volta: così va bene qualunque controller.
+function learnJoy(start){
+ const found={};let i=0,armed=false;
+ const ask=()=>titleEl.querySelector('#titleHelp').textContent='Premi il tasto per: '+COMANDI[i][1]+' ('+(i+1)+' di '+COMANDI.length+')';
+ titleButtons([['Annulla',()=>titleControls(start)]]);ask();
+ joyCapture=on=>{
+  if(!on.size){armed=true;return;}
+  if(!armed)return;armed=false;
+  found[COMANDI[i][0]]=[[...on][0]];
+  if(++i<COMANDI.length){ask();return;}
+  joyCapture=null;joySaved=found;try{localStorage.setItem('sesta-joy',JSON.stringify(found));}catch{}
+  titleControls(start);titleEl.querySelector('#titleHelp').textContent='Tasti salvati.';
+ };
+}
+function openTitle(start){
+ if(titleEl)return;
+ wasPaused=start?true:paused;paused=true;keys.clear();
+ titleEl=document.createElement('div');titleEl.id='titleScreen';
+ titleEl.innerHTML='<div><h1>La Sesta Stanza</h1><p>Un mistero a Firenze</p><div id="titleList"></div><p id="titleHelp" role="status"></p></div>';
+ const art=typeof COVER_ART!=='undefined'?COVER_ART:{wide:'./art/nuovi/136_copertina_larga.png',tall:'./art/nuovi/134_copertina.png'};
+ titleEl.style.setProperty('--wide','url('+art.wide+')');titleEl.style.setProperty('--tall','url('+art.tall+')');
+ document.body.append(titleEl);titleMain(start);
+}
+// --- joystick ---
+let joySaved=null,joyHeld=new Set(),joyBefore=new Set();
+try{joySaved=JSON.parse(localStorage.getItem('sesta-joy'));}catch{}
+const JOY_KEYS={su:'w',giu:'s',sinistra:'arrowleft',destra:'arrowright',passoS:'a',passoD:'d',run:'shift'};
+function joyTick(){
+ const pad=[...(navigator.getGamepads?.()||[])].find(Boolean);if(!pad)return;
+ const on=joyPressed(pad);
+ if(joyCapture){joyCapture(on);joyBefore=joyActions(on,joyLayout(pad.id,joySaved));return;}
+ const now=joyActions(on,joyLayout(pad.id,joySaved)),before=joyBefore,hit=a=>now.has(a)&&!before.has(a);
+ joyBefore=now;
+ const menuOpen=titleEl||mapOpen||!modal.hidden||!$('#puzzle').hidden;
+ for(const [a,k] of Object.entries(JOY_KEYS)){
+  if(now.has(a)&&!menuOpen){keys.add(k);joyHeld.add(k);}
+  else if(joyHeld.has(k)){keys.delete(k);joyHeld.delete(k);}
+ }
+ if(menuOpen){
+  if(hit('su')||hit('sinistra'))moveFocus(-1);
+  if(hit('giu')||hit('destra'))moveFocus(1);
+  if(hit('act')){const all=overlayButtons();if(all.includes(document.activeElement))document.activeElement.click();else moveFocus(1);}
+  if(hit('map')&&mapOpen)toggleMap();
+  if(hit('back')){
+   if(titleEl){if(!wasPaused||modal.hidden===false)closeTitle();}
+   else if(mapOpen)toggleMap();
+   else if(!$('#puzzle').hidden)$('#pzClose')?.click();
+   else if(!modal.hidden&&!document.querySelector('#caseChoices'))$('#next').click();
+  }
+  if(hit('menu')&&titleEl)closeTitle();
+  return;
+ }
+ if(hit('act'))interact();
+ if(hit('map'))toggleMap();
+ if(hit('notes'))notebook();
+ if(hit('bag'))backpack();
+ if(hit('menu'))openTitle(false);
+}
 document.addEventListener('keydown',e=>{
+ if(titleEl){
+  if(['ArrowDown','ArrowRight','ArrowUp','ArrowLeft'].includes(e.key)){e.preventDefault();moveFocus(['ArrowDown','ArrowRight'].includes(e.key)?1:-1);}
+  else if(e.key==='Escape'&&!wasPaused)closeTitle();
+  return;
+ }
+ if(e.key==='Escape'&&!mapOpen&&!paused){openTitle(false);return;}
  if(mapOpen){if(e.key==='Escape'||e.key.toLowerCase()==='m'){e.preventDefault();toggleMap();}return;}
  if(e.code==='KeyI'&&!paused){backpack();return;}
  if(e.key==='Tab'&&!paused){e.preventDefault();notebook();return;}
@@ -1657,6 +1762,7 @@ try{
   driveTick(dt,t);
   nightTick(dt);
   giveKeys();
+  joyTick();
   if(!paused&&!mapOpen&&!driving){
    let down=k=>keys.has(k)?1:0;
    p.yaw+=(down('arrowright')-down('arrowleft'))*dt*1.7;
@@ -1745,11 +1851,8 @@ try{
   }
  }else{
   intro();
-  const kept=loadSave();
-  if(kept?.pos){
-   say('Partita salvata','Vuoi riprendere da dove eri rimasto?','Nuova partita',()=>restart());
-   choices([['Continua',()=>{caseNotes=new Set(kept.notes);visited=new Set(kept.visited);stage=3;p={x:kept.pos.x,z:kept.pos.z,yaw:kept.pos.yaw||0,pitch:0};modal.hidden=true;paused=false;}]]);
-  }
+  const kept=loadSave();keptSave=kept?.pos?kept:null;
+  openTitle(true);
  }
  requestAnimationFrame(frame);
 }catch(e){dialog('Visualizzazione non disponibile',String(e),'Riprova',()=>location.reload());}

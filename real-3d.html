@@ -14,6 +14,13 @@ body #touch{bottom:14px;left:10px;display:grid;grid-template-columns:repeat(3,48
 #touch button{width:48px;height:48px;padding:0;border-radius:50%;background:#2b241dd0}
 #touch [data-k=w]{grid-area:1/2}#touch [data-k=a]{grid-area:2/1}#touch [data-k=s]{grid-area:2/2}#touch [data-k=d]{grid-area:2/3}
 }
+#titleScreen{position:fixed;inset:0;z-index:40;background:#14100d var(--wide) center/cover;display:flex;align-items:flex-end;justify-content:center;padding:4vh 16px;text-align:center}
+@media(orientation:portrait){#titleScreen{background-image:var(--tall)}}
+#titleScreen>div{width:min(340px,100%);max-height:92dvh;overflow:auto;background:#17120ecc;border:1px solid #b89a65;border-radius:16px;padding:16px}
+#titleScreen h1{margin:0;font:700 30px serif;color:#f4dfb4}#titleScreen p{margin:4px 0 10px}#titleList{display:flex;flex-direction:column;gap:8px}
+#titleList button{min-height:46px;border-radius:99px;border:2px solid #b89a65;background:#2b241d;color:#f4dfb4;font:600 16px system-ui;cursor:pointer}
+#titleList button:focus{outline:3px solid #ffd46b;background:#4d4133}
+button:focus-visible,canvas[data-piece]:focus{outline:3px solid #ffd46b}
 #puzzle{position:fixed;inset:0;z-index:6;background:#0d0c0bd9;display:grid;place-items:center;padding:10px;overflow:auto}#puzzle[hidden]{display:none}
 #puzzle article{width:min(440px,100%);max-height:94dvh;overflow:auto;text-align:center;background:#24201d;border:1px solid #82735c;border-radius:12px;padding:14px}
 #puzzle h2{margin:0 0 6px}#puzzle p{margin:6px 0}#puzzle button{min-height:40px;min-width:44px}
