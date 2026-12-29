@@ -232,3 +232,4 @@ Corretto: Bargello e Badia erano irraggiungibili a piedi (aggiunta Via Dante Ali
 - 162_preso_ombre.png disponibile, 1536x1024.
 - 163_preso_uomo.png disponibile, 1536x1024.
 - 164_nicchia_corte.png disponibile, 1024x1536, sfondo trasparente.
+- 165_riparo_verde.png disponibile, 1024x1024, sfondo trasparente. Lotto 26 completato.
