@@ -355,3 +355,26 @@ Stesso stile dipinto delle botteghe delle strade, Firenze di oggi, nessuna perso
 - **202_fronti_stazione.png** (1536x1024, griglia 3x1, di fronte, sfondo bianco): 1 edicola con giornali, 2 bar della stazione con bancone, 3 biglietteria con sportelli. Ognuna con la sua insegna: EDICOLA, BAR, BIGLIETTERIA.
 - **203_interni_a.png** (1536x1024, griglia 2x2, scena piena vista di fronte): parete di fondo di 1 libreria, 2 caffè, 3 pelletteria, 4 antiquario, con il banco e il negoziante dietro (persone del 2026).
 - **204_interni_b.png** (1536x1024, griglia 2x1): parete di fondo di 1 edicola, 2 bar della stazione, con banco e persona dietro.
+
+## Lotto 34 · animazioni, mobili veri e persone nei negozi
+
+Regola per TUTTI i file di questo lotto: fondo **magenta pieno #FF00FF**, anche negli spazi chiusi
+(fra criniera e zampe, fra le gambe di un tavolo). Niente bianco, niente ombre sul fondo, niente scritte.
+Stesso stile dipinto degli altri disegni.
+
+- `205_cavallo_galoppo.png` (1536x1152): griglia 4 colonne x 3 righe, caselle 384x384.
+  Riga 1 di fianco (testa a sinistra), riga 2 di fronte, riga 3 di spalle. Quattro fasi di un galoppo
+  vero, in sequenza. Stesso cavallo nero di 76, stessa scala e stessa linea di terra in ogni casella.
+  È un cavallo: quattro zampe, nessun busto umano.
+- `206_mobili_facce.png` (1536x1536): griglia 4 x 4, caselle 384x384, viste **ortografiche piatte**
+  (di faccia, senza prospettiva), che riempiono la casella fino ai bordi: servono come pelle di solidi 3D.
+  Riga 1: cassa (fronte, fianco, coperchio visto dall'alto, retro).
+  Riga 2: tavolo rustico di 114 (piano dall'alto, fascia di lato con cassetto, gamba, piano con carte).
+  Riga 3: tavolo rosso di 107 (piano con la pianta, tovaglia di fronte col giglio, tovaglia di fianco, gamba).
+  Riga 4: banco da pittore di 105 (piano dall'alto, fronte, fianco, gamba).
+- `207_negozianti_interi.png` (1536x1024): 6 figure intere in piedi, di fronte, caselle 256x1024:
+  libraia, barista, pellettiera, antiquario, edicolante, barista della stazione (gli stessi volti di 203 e 204).
+- `208_clienti.png` (1536x1024): 6 clienti, figure intere, caselle 256x1024: chi sfoglia un libro,
+  chi beve un caffè, chi prova una borsa, chi osserva un oggetto, chi legge un giornale, chi aspetta col trolley.
+- `209_fondi_botteghe.png` (1536x1536): 2 colonne x 3 righe, caselle 768x512: gli stessi sei ambienti
+  di 203 e 204 **senza persone**, visti di fronte, col banco in basso. Qui niente magenta.

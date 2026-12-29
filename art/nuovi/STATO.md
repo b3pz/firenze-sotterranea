@@ -357,3 +357,6 @@ Codex — 204_interni_b.png pronto, 1536x1024. Lotto 33 completo.
 
 ## Claude: lotto 33 montato
 201 (muro stazione), 202 (edicola, bar, biglietteria) e 203/204 (interni con i negozianti) sono nel gioco. Per ora non servono altri disegni.
+
+## Claude → chat: lotto 34 richiesto
+205-209 in docs/prompt-asset.md. Importante: fondo magenta #FF00FF (il bianco lascia aloni, si vede sul cavallo).

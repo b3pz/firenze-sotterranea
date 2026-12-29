@@ -1,3 +1,4 @@
+from PIL import ImageChops,ImageFilter
 # Monta le facciate di art/nuovi in un atlante 4x4 (ogni casella: fronte, destra, retro, sinistra).
 # Uso: python3 scripts/facciate.py   (richiede Pillow)
 import base64,io
@@ -283,6 +284,11 @@ for i,box in enumerate(((10,3,506,510),(534,3,1014,510))):
 # cavallo nero (76): 8 viste in caselle 256x220 da (1024,3656), stessa scala
 h=Image.open('art/nuovi/76_cavallo_nero.png').convert('RGBA').resize((1536,1024),Image.LANCZOS)
 clear(h,[(u,v) for u in range(0,1536,6) for v in (0,511,1023)]+[(u,v) for v in range(0,1024,6) for u in (0,384,768,1152,1535)],232)
+# il bianco chiuso fra criniera, coda e zampe non viene raggiunto dal secchiello: il cavallo è nero,
+# quindi ogni chiaro senza colore è fondo; poi si mangia un pixel di alone
+r,g,bl,al=h.split()
+chiaro=ImageChops.darker(ImageChops.darker(r,g),bl).point(lambda v:255 if v>118 else 0)
+al=ImageChops.subtract(al,chiaro).filter(ImageFilter.MinFilter(3));h.putalpha(al)
 for i in range(8):
  p=h.crop(((i%4)*384,(i//4)*512,(i%4+1)*384,(i//4+1)*512));p=p.crop(p.getbbox())
  p=p.resize((round(p.width*.7),round(p.height*.7)),Image.LANCZOS)

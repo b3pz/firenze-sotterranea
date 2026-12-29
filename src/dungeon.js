@@ -111,18 +111,19 @@ export const ART={
  inventari:i=>auv(1024+i*256,1664,256,256),
  liscio:i=>i===4?[1536,256]:[1280+(i%2)*384,640+Math.floor(i/2)*384]
 };
-// Nessun oggetto segue più chi gioca: due piani incrociati, fermi nel mondo.
-function crossed(b,x,y,z,w,h,uv,mat){
- for(const [ux,uz] of [[w/2,0],[0,w/2]])b.picture([x-ux,y+h,z-uz],[x+ux,y+h,z+uz],[x+ux,y,z+uz],[x-ux,y,z-uz],uv,mat);
+// Un disegno solo, dritto davanti a chi guarda: niente piani incrociati (si vedeva la croce).
+function standee(b,eye,x,y,z,w,h,uv,mat){
+ const l=Math.hypot(eye.x-x,eye.z-z)||1,ux=(eye.z-z)/l*w/2,uz=-(eye.x-x)/l*w/2;
+ b.picture([x-ux,y+h,z-uz],[x+ux,y+h,z+uz],[x+ux,y,z+uz],[x-ux,y,z-uz],uv,mat);
 }
 export function billboard(b,eye,x,z,w,h,uv,y=0){
  // il telo sulla lastra è steso in un verso solo
  if(uv===ART.telo)b.picture([x-w/2,y+h,z],[x+w/2,y+h,z],[x+w/2,y,z],[x-w/2,y,z],uv,93);
- else crossed(b,x,y,z,w,h,uv,93);
+ else standee(b,eye,x,y,z,w,h,uv,93);
  if(y<.2&&h>.6)shadow(b,x,z,w);
 }
 export function prop(b,eye,x,z,w,h,uv,y=0){
- crossed(b,x,y,z,w,h,uv,92);
+ standee(b,eye,x,y,z,w,h,uv,92);
  if(y<.2&&h>.6)shadow(b,x,z,w);
 }
 // Arredi da quattro lati (119): riga 0 leggio, 1 schedario, 2 pozzo; facing è la direzione del davanti.
@@ -133,12 +134,12 @@ export function turned(b,eye,x,z,h,row,facing=0,y=0){
  if(y<.2&&h>.6)shadow(b,x,z,h*.75);
 }
 // Arredo fermo: ha un davanti e non segue chi gioca. Contro una parete le sta parallelo;
-// in mezzo alla stanza è fatto di due piani incrociati, così si può girargli attorno.
-export function still(b,x,z,w,h,uv,y,cx,hx,hz){
+// in mezzo alla stanza si offre di fronte a chi guarda.
+export function still(b,eye,x,z,w,h,uv,y,cx,hx,hz){
  const plane=(ux,uz,d=0)=>b.picture([x-ux+d*uz,y+h,z-uz+d*ux],[x+ux+d*uz,y+h,z+uz+d*ux],[x+ux+d*uz,y,z+uz+d*ux],[x-ux+d*uz,y,z-uz+d*ux],uv,93);
  if(hx-Math.abs(x-cx)<1.3)plane(0,x<cx?-w/2:w/2);
  else if(hz-Math.abs(z)<1.3)plane(z>0?w/2:-w/2,0);
- else{plane(w/2,0);plane(0,w/2);}
+ else standee(b,eye,x,y,z,w,h,uv,93);
  if(y<.2&&h>.6)shadow(b,x,z,w);
 }
 // Ombra di contatto: un'ellisse retinata sotto i piedi di chi sta a terra.
@@ -169,7 +170,7 @@ export function roomTiles(b,x,hx,hz,height,cell){
  tiled(b,[x+hx-.01,0,hz],[0,0,-2*hz],h,cell);tiled(b,[x-hx+.01,0,-hz],[0,0,2*hz],h,cell);
 }
 // Oggetto di scena dipinto, fermo al suo posto.
-export function sprite(b,eye,x,y,z,w,h,uv){crossed(b,x,y,z,w,h,uv,91);}
+export function sprite(b,eye,x,y,z,w,h,uv){standee(b,eye,x,y,z,w,h,uv,91);}
 // Oggetti (79): 0 leggio, 1 sedia, 2 tavolo col telo, 3 lanterna, 4 pozzo, 5 botte, 6 cassa, 7 faldone rosso.
 export const thing=i=>vUV(2048+(i%4)*384,1024+Math.floor(i/4)*512,384,512);
 // Carrello (78) visto da otto lati.
