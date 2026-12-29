@@ -221,10 +221,11 @@ export function buildStation(){
   b.box(4,1.62,45.89,.48,.60,.025,[.76,.68,.53],3);
   b.box(4,1.67,45.87,.36,.40,.018,[.33,.29,.24]);
   b.box(4,1.91,45.85,.22,.055,.02,[.62,.53,.35]);
-  // Edicola e caffè come in città; la biglietteria tiene il suo sportello dipinto.
-  stationFront(b,7.9,28.4,-1,2);
-  stationFront(b,7.9,24,-1,1);
-  b.picture([7.9,4.0,21.8],[7.9,4.0,17.4],[7.9,0,17.4],[7.9,0,21.8],[.667,0,1,1],38);
+  // Edicola, bar e biglietteria della stazione (disegno 202).
+  [28.4,24,19.6].forEach((zc,i)=>{
+   const u=(1+i)/4;
+   b.picture([7.9,4.3,zc+2.15],[7.9,4.3,zc-2.15],[7.9,0,zc-2.15],[7.9,0,zc+2.15],[u+.001,.501,u+.249,.749],67);
+  });
   // Hang the clock and compact departure board in front of the glazing.
   // Faces look toward the platforms and remain clear of the exit canopy.
   for(const x of [-3.1,0])b.box(x,4.91,33.2,.045,.88,.045,metal);
@@ -1042,28 +1043,29 @@ export const shopEntrances=(()=>{
  }
  return out;
 })();
+// Sei botteghe, sei stanze uguali una accanto all'altra: cambia il disegno in fondo (203, 204).
+const SHOPS=['Libreria','Caffè','Bottega del cuoio','Antiquario','Edicola','Bar della stazione'];
+export const shopX=name=>1500-14*Math.max(0,SHOPS.indexOf(name));
 export function shopRoomStand(x,z){
- return Math.abs(x-1500)<3.65&&z> -4.65&&z<4.65&&
-  !(z>2.65&&Math.abs(x-1500)<2.6)&&
-  !(Math.abs(x-1500)>2.8&&z>-.5&&z<3.8);
+ const k=Math.round((1500-x)/14),dx=x-(1500-14*k);
+ return k>=0&&k<SHOPS.length&&Math.abs(dx)<3.65&&z>-4.65&&z<-.9;
 }
 function shopRoom(b){
- const x=1500,wall=[.56,.43,.29],wood=[.32,.19,.10];
- b.box(x,-.10,0,8.3,.20,10.3,wood,16);
- for(const side of [-1,1]){
-  b.box(x+side*4,1.8,0,.25,3.6,10,wall,3);
-  b.box(x+side*2.65,1.8,-5,2.7,3.6,.25,wall,3);
-  b.box(x+side*3.35,.8,1.6,.65,1.6,4.2,wood,16);
-  for(let z=0;z<3.7;z+=.55)for(let y of [1.1,1.55,2.0])
-   b.box(x+side*3.25,y,z,.32,.30,.31,[.38+(Math.floor(z*4)%3)*.10,.28,.16],16);
- }
- b.box(x,1.8,5,8,3.6,.25,wall,3);
- b.box(x,3.45,-5,2.6,.30,.25,wall,3);
- b.box(x,3.65,0,8.2,.20,10.2,wood,16);
- b.box(x,.55,3.4,4.8,1.1,1.5,wood,16);
- b.box(x,1.15,3.4,5,.13,1.6,[.47,.31,.16],16);
- b.box(x,2.3,4.82,3.8,1.3,.12,wood,16);
- b.picture([x-1.7,2.85,4.74],[x+1.7,2.85,4.74],[x+1.7,1.75,4.74],[x-1.7,1.75,4.74],cell(2,4,3),45);
+ const wall=[.56,.43,.29],wood=[.32,.19,.10];
+ SHOPS.forEach((name,k)=>{
+  const x=1500-14*k;
+  b.box(x,-.10,-1,8.3,.20,8.3,wood,16);
+  for(const side of [-1,1]){
+   b.box(x+side*4,1.8,-1,.25,3.6,8.1,wall,66);
+   b.box(x+side*2.65,1.8,-5,2.7,3.6,.25,wall,66);
+  }
+  b.box(x,3.45,-5,2.6,.30,.25,wall,66);
+  b.box(x,3.65,-1,8.2,.20,8.2,wall,66);
+  for(const bx of [-2,0,2])b.box(x+bx,3.5,-2.2,.16,.14,5.6,wood,16);
+  for(const bx of [-1.3,1.3]){b.box(x+bx,3.2,-1.2,.03,.46,.03,[.12,.11,.1],17);b.oval(x+bx,2.93,-1.2,.2,.13,.2,[1,.86,.55],19);}
+  const u=(k%4)/4,v=(1536+Math.floor(k/4)*256)/2048;
+  b.picture([x-3.9,3.55,.3],[x+3.9,3.55,.3],[x+3.9,0,.3],[x-3.9,0,.3],[u+.001,v+.001,u+.249,v+.124],67);
+ });
 }
 export function safeSpawn(x,z,stand=stationStand){
  const clear=(a,b)=>stand(a,b)&&Array.from({length:8},(_,i)=>
