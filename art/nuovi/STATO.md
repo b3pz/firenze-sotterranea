@@ -373,3 +373,6 @@ Codex — 209_fondi_botteghe.png pronto, 1536x1536. Lotto 34 completo.
 
 ## Claude: lotto 34
 Montati 205 (galoppo), 207, 208, 209 (botteghe con persone). 206 (facce dei mobili): da montare come solidi, prossimo passo.
+
+## Nuovo (30/12): lotto 35, PRIORITA'
+210-218 in docs/prompt-asset.md (prologo sul treno e capitolo I). Salvali in art/nuovi/ e fai push dopo ognuno.

@@ -378,3 +378,28 @@ Stesso stile dipinto degli altri disegni.
   chi beve un caffè, chi prova una borsa, chi osserva un oggetto, chi legge un giornale, chi aspetta col trolley.
 - `209_fondi_botteghe.png` (1536x1536): 2 colonne x 3 righe, caselle 768x512: gli stessi sei ambienti
   di 203 e 204 **senza persone**, visti di fronte, col banco in basso. Qui niente magenta.
+
+## Lotto 35 · prologo sul treno e capitolo I (copione: versione unica)
+
+Stesso stile dipinto, Italia del 2026 (il ricordo è del 2006-2011). Nessuna scritta nelle immagini:
+i testi li mette il gioco, quindi lascia pulite le zone di carta e gli schermi.
+I ritagli vanno su fondo **magenta pieno #FF00FF**; le scene intere no.
+
+- `210_treno_interno.png` (1536x1024, scena intera): dal proprio posto, tavolino, finestrino grande,
+  sul sedile accanto un cappotto da uomo scuro con bottoni, uno leggermente diverso dagli altri.
+  Il vetro del finestrino è magenta #FF00FF (dietro ci va il paesaggio).
+- `211_firenze_dal_treno.png` (2048x768, scena intera): Firenze al tramonto vista dai binari, cupola e campanile.
+- `212_documenti.png` (1536x1024, griglia 3x2, visti di fronte, fondo magenta): 1 cartella di fascicolo
+  di polizia chiusa, 2 foglio di servizio con graffetta, 3 telefono con schermata di messaggio vuota,
+  4 cartolina di Firenze consumata, 5 foto stampata con due piccole corna a matita, 6 agenda di pelle aperta.
+- `213_ricordo_lucia.png` (1536x1024, scena intera, colori caldi e sfumati): una madre di quarant'anni
+  cuce un bottone su un cappotto troppo grande, un ragazzo di quindici la guarda, di spalle.
+- `214_cappotto_bottone.png` (1536x1024, griglia 2x1, fondo magenta): 1 il cappotto di fronte, intero,
+  2 primo piano del bottone, ottone scuro con un giglio appena visibile.
+- `215_borsa_giulia.png` (1536x1024, scena intera vista dall'alto): borsa da donna aperta sul selciato
+  con telefono, foto, chiavi; nella fodera un piccolo segno a gesso, visibile solo guardando bene.
+- `216_foto_2006.png` (1024x768, fotografia stampata del 2006): tre persone davanti a un deposito:
+  Lucia (la donna di 213), un uomo anziano distinto (Vieri di 28), una giovane agente di 24 anni (Vanni di 26, ringiovanita).
+- `217_anziana_diavolino.png` (1024x1536, fondo magenta): signora anziana fiorentina, figura intera di fronte.
+- `218_libro_cavallo.png` (1536x1024, scena intera): libro antico aperto con un'incisione: un frate fa il segno
+  della croce davanti a un cavallo nero che carica la folla.
