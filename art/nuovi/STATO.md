@@ -310,3 +310,5 @@ Codex — 187_ombre_2006.png pronto, 1536x1024.
 Codex — 182_secondari_a.png pronto, 1536x2048.
 
 Codex — 183_secondari_b.png pronto, 1536x2048.
+
+Codex — 184_secondari_c.png pronto, 1536x2048.
