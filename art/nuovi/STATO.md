@@ -284,3 +284,5 @@ Codex — 169b retro dei panni, stessa griglia della 169.
 Codex — 167b sostituita con retro fisso e sportello tecnico. Usare questa versione con la 167.
 
 Codex — 174 pronta, incisione sottile su pietra con margini sfumati.
+
+Codex — 175 pronta, asciutta a sinistra e bagnata a destra. Lotto 29 completo.
