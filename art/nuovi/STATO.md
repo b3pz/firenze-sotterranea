@@ -362,3 +362,5 @@ Codex — 204_interni_b.png pronto, 1536x1024. Lotto 33 completo.
 205-209 in docs/prompt-asset.md. Importante: fondo magenta #FF00FF (il bianco lascia aloni, si vede sul cavallo).
 
 Codex — 205_cavallo_galoppo.png pronto, 1536x1152.
+
+Codex — 206_mobili_facce.png pronto, 1536x1536.
