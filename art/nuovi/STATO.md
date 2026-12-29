@@ -330,3 +330,5 @@ Codex — 192_verbale_strappato.png pronto, 1536x1024.
 Codex — 193_pianta_stanze.png pronto, 1536x1024.
 
 Codex — 194_segno_soglia.png pronto, 1024x1024.
+
+Codex — 195_coppi.png pronto, 1024x1024.
