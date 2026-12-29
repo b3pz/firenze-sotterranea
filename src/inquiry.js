@@ -23,6 +23,33 @@ export const CASE={
   step('up-9b','Battistero di San Giovanni','Virgilio · Auricolare','«Ho riletto i suoi fogli. Il disco non si usa da fuori: si gira da dentro, con la porta aperta, finché il giglio torna intero. Il disco che ha trovato nella fodera di sua madre lo tenga a portata di mano.»','Il sigillo si usa da dentro, con la porta aperta. È il disco trovato nel cappotto di Lucia.')]
 };
 export const INQUIRY_NOTES=Object.fromEntries(Object.values(CASE).flat().map(s=>[s.id,s.note]));
+// Indagine senza freccia: ogni meta è un indizio, e il posto lo ricava chi gioca.
+export const RIDDLES={
+ 'up-3a':'Vanni aspetta dov’era il mercato vecchio: oggi ci sono un grande arco e una colonna.',
+ 'up-3b':'Il sacrestano sta all’ombra della cupola più grande della città.',
+ 'up-4a':'La chiesa dei Medici, quella rimasta con la facciata nuda.',
+ 'up-4b':'Il tipografo abita sotto una finestra che non guarda più: la murarono dopo una congiura.',
+ 'up-4c':'Torni alla colonna dell’Abbondanza: un pensionato chiede di lei.',
+ 'up-5a':'L’orefice aspetta sotto la loggia del cinghiale, quello a cui tutti toccano il muso.',
+ 'up-5b':'Vanni è fra le due ali lunghe che dal palazzo del potere scendono verso l’Arno.',
+ 'up-5c':'La piazzetta che porta il nome del fiore della città.',
+ 'up-6a':'Davanti alla chiesa dove riposano i grandi, tranne Dante.',
+ 'up-6b':'Il palazzo con la torre che fu carcere, oggi pieno di statue.',
+ 'up-7a':'La badia col campanile sottile, di fronte al palazzo delle statue.',
+ 'up-7b':'La torre che comanda la piazza del potere.',
+ 'up-8a':'Il portico di Brunelleschi dove si lasciavano i bambini.',
+ 'up-8b':'Dove i Medici dormono sotto una cupola rossa, alle spalle della loro chiesa.',
+ 'up-8c':'Il piccolo chiostro degli ex voto, sulla stessa piazza del portico dei bambini.',
+ 'up-9a':'Il palazzo di bugnato che un banchiere volle più imponente di quello dei Medici.',
+ 'up-9b':'La porta del Paradiso.'
+};
+export const ENTRY_RIDDLES={
+ 'Santa Maria Maggiore':'La scala è sotto la chiesa dal cui campanile si affaccia una testa di pietra.',
+ 'Ponte Vecchio':'La scala è sul ponte delle botteghe d’oro.',
+ 'Rogo di Savonarola':'La scala è dove bruciarono il frate: cerchi il disco di marmo nel selciato.',
+ 'Santissima Annunziata':'La scala è nella basilica che guarda il portico dei bambini.',
+ 'Colonna della Giustizia':'La scala è sotto la colonna venuta da Roma, con la Giustizia in cima.'
+};
 // Il prossimo passo in città, se c'è.
 export const pendingStep=(n,has)=>(CASE[n]||[]).find(s=>!has(s.id)&&(!s.need||has(s.need)))||null;
 // Si può scendere quando i passi obbligatori prima della discesa sono fatti.

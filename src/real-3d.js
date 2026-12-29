@@ -2,7 +2,7 @@ import {bounds as actorBounds} from './actor-bounds.js';
 import {COMANDI,joyLayout,joyPressed,joyActions} from './gamepad.js';
 import {busStops,buildStation,Mesh,stationStand,cityPlaces,cityBlocks,streetFronts,streetAt,river,landmarkMesh,cityLifeMesh,cityStreets,cityWalkers,urbanPlazas,roadMode,safeSpawn,quota,cityStand,cityExtras,shopEntrances,stationShopEntrances,shopRoomStand,onCarriage,riverX,shadowCasters,gasStation,parkedSpots,trafficSpots,faces,bagnaVolto} from './geometry.js';
 import {COURT,ARCHIVE,underground,dungeonStand,newPresence,stepPresence,dungeonDynamic} from './dungeon.js';
-import {CASE,INQUIRY_NOTES,pendingStep,ready} from './inquiry.js';
+import {CASE,INQUIRY_NOTES,pendingStep,ready,RIDDLES,ENTRY_RIDDLES} from './inquiry.js';
 import {speaker,inventory} from './inventory.js';
 import {PEOPLE,personStep,questState,questPlace} from './quests.js';
 import {newCar,broken,stepCar} from './driving.js';
@@ -334,8 +334,33 @@ const romanHere=()=>roman(chapterHere());
 const entryName=n=>CHAPTERS[n]?.entry||CHAPTERS[n-1]?.entry;
 // «a Santa Maria Maggiore», ma «al rogo», «sul ponte», «alla colonna».
 const atPlace=name=>({'Ponte Vecchio':'sul Ponte Vecchio','Rogo di Savonarola':'al disco del rogo di Savonarola, in Piazza della Signoria','Santissima Annunziata':'alla Santissima Annunziata','Colonna della Giustizia':'alla Colonna della Giustizia'})[name]||'a '+name;
+// Dal capitolo III la meta non si dà: si ricava dall'indizio. La freccia si riaccende dal menu o chiedendo aiuto.
+let guided=false,shown=new Set(),helped={};
+try{guided=localStorage.getItem('sesta-freccia')==='1';shown=new Set(JSON.parse(localStorage.getItem('sesta-svelate'))||[]);}catch{}
+function goalKey(n){const s=pendingStep(n,known);return s?s.id:entryName(n);}
+function riddleFor(n){const s=pendingStep(n,known);return s?RIDDLES[s.id]:ENTRY_RIDDLES[entryName(n)];}
+function hiddenGoal(){
+ const n=nextChapter();
+ return !guided&&stage===3&&caseNotes.has('chapter2')&&n<=9&&!shown.has(goalKey(n))&&!!riddleFor(n);
+}
+// Tre aiuti, uno alla volta: l'indizio, la direzione, e solo alla fine il nome con la freccia.
+function askHelp(){
+ const n=nextChapter(),k=goalKey(n),level=helped[k]=(helped[k]||0)+1,q=cityTarget();
+ if(level===1)return '«'+riddleFor(n)+'» Se non le basta, mi richiami.';
+ if(level===2){
+  const nord=p.x-q.x,est=q.z-p.z,a=Math.round(Math.atan2(est,nord)/(Math.PI/4)),via=['nord','nord-est','est','sud-est','sud','sud-ovest','ovest','nord-ovest'][(a+8)%8];
+  return 'Vada verso '+via+', sono circa '+Math.round(Math.hypot(nord,est)/10)*10+' metri in linea d’aria. «'+riddleFor(n)+'»';
+ }
+ shown.add(k);routeKey='';try{localStorage.setItem('sesta-svelate',JSON.stringify([...shown]));}catch{}
+ return 'Va bene: è '+atPlace(q.name)+'. Gliela segno sulla mappa.';
+}
+function toggleArrow(){
+ guided=!guided;routeKey='';try{localStorage.setItem('sesta-freccia',guided?'1':'0');}catch{}
+ $('#arrowBtn').textContent=guided?'Freccia guida: sì':'Freccia guida: no';
+}
 function whereNow(n){
  const s=pendingStep(n,known);
+ if(!guided&&n>=3&&riddleFor(n))return '«'+riddleFor(n)+'»';
  if(s)return '«Prossima tappa: '+s.place+'. '+(s.who===undefined?'La richiamo quando è lì.':'La aspetta '+(/^Commissaria/.test(s.title)?'la ':'')+(s.title[0].toLowerCase()+s.title.slice(1))+'.')+(n<4?' Segua la linea oro.':'')+'»';
  return '«Adesso si scende. La scala è '+atPlace(entryName(n))+'.'+(n<4?' Segua la linea oro e si fermi lì davanti.':'')+'»';
 }
@@ -439,7 +464,7 @@ const G={
 };
 function restart(){
  try{localStorage.removeItem('firenze-sotterranea');localStorage.removeItem('sesta-guida-mappa');pins=[];track='main';hailed.clear();localStorage.removeItem('sesta-auto');driving=null;showCockpit(false);cars=[newCar(parkedSpots[2].x,parkedSpots[2].z,parkedSpots[2].yaw,'mia-0')];}catch{}
- visited.clear();caseNotes.clear();under=newUnder();room=newRoomState();rooms={};roomChapter=0;stage=0;p={x:1,z:-9,yaw:0,pitch:0};intro();
+ visited.clear();caseNotes.clear();shown.clear();helped={};try{localStorage.removeItem('sesta-svelate');}catch{}under=newUnder();room=newRoomState();rooms={};roomChapter=0;stage=0;p={x:1,z:-9,yaw:0,pitch:0};intro();
 }
 function notebook(){
  if(paused)return;
@@ -952,13 +977,15 @@ function hail(t){
  }else if(hailBox&&(t>hailUntil||paused))hailBox.hidden=true;
 }
 function mapGoal(){
- return stage===3?cityTarget():stage===0?{x:2.65,z:20}:{x:4,z:46};
+ return stage===3?(hiddenGoal()?null:cityTarget()):stage===0?{x:2.65,z:20}:{x:4,z:46};
 }
 const navTarget=()=>track==='safe'&&chase?chase.safe:track==='gas'?gasStation:trackedPin()||(trackedQuest()?questSpot(trackedQuest()):mapGoal());
 const guideColor=()=>track==='safe'?'#ff3b30':track==='gas'?'#ff7a5c':trackedPin()?'#56c3ff':trackedQuest()?'#8fe07a':'#ffc04d';
 function updateRoute(now){
  if(insideShop||underground(p.x))return;
- const to=navTarget(),k=to.x+','+to.z;
+ const to=navTarget();
+ if(!to){route=[];routeKey='';return;}
+ const k=to.x+','+to.z;
  // arrivato al segnaposto si torna alla missione, ma il punto resta salvato
  if(track==='gas'&&atPump()){follow('main');return;}
  if(trackedPin()&&rectGap(p.x,p.z,trackedPin())<4){follow('main');return;}
@@ -1041,7 +1068,7 @@ function drawMap(el,large=false){
   for(const q of places)diamond(q.x,q.z,6*dpr,visited.has(q.name)?'#9fe08a':'#f1d29a');
   if(stage===3)for(const q of PEOPLE)if(questState(q,known)!=='done'){const a=personSpot(q),[x,y]=screen(a.x,a.z);mapSpots.push({q:{x:a.x,z:a.z,w:0,d:0,name:q.name},x:x/dpr,y:y/dpr});}
  }else for(const q of places)diamond(q.x,q.z,4,visited.has(q.name)?'#9fe08a':'#f1d29a');
- diamond(goalPoint.x,goalPoint.z,(large?10:8)*dpr,'#ffb854');
+ if(goalPoint)diamond(goalPoint.x,goalPoint.z,(large?10:8)*dpr,'#ffb854');
  const mark=(x,z,text,col)=>{const [a,b]=screen(x,z),r=(large?9:7)*dpr;c.fillStyle=col;c.strokeStyle='#241708';c.lineWidth=2*dpr;c.beginPath();c.rect(a-r,b-r,2*r,2*r);c.fill();c.stroke();c.fillStyle='#fff';c.font='bold '+1.4*r+'px system-ui';c.textAlign='center';c.textBaseline='middle';c.fillText(text,a,b+dpr);c.textBaseline='alphabetic';};
  if(large&&stage===3)for(const q of shopEntrances){mark(q.x,q.z,'N','#8a5a2b');const [x,y]=screen(q.x,q.z);mapSpots.push({q:{x:q.x,z:q.z,w:0,d:0,name:q.name},x:x/dpr,y:y/dpr});}
  if(hasCar()){for(const q of cars)if(q!==driving)mark(q.x,q.z,'A','#3f6f8a');mark(gasStation.x,gasStation.z,'B','#b23a2a');}
@@ -1068,8 +1095,8 @@ function drawMap(el,large=false){
    for(const q of activeQuests()){const a=questSpot(q),[x,y]=screen(a.x,a.z);put('◆ '+q.title,x,y,13,'#b9f7a6',around);}
    for(const q of PEOPLE)if(questState(q,known)!=='done'){const a=personSpot(q),[x,y]=screen(a.x,a.z);put(q.name,x,y,12,'#e9c8ff',around);}
   }
-  const order=places.slice().sort((a,b)=>(rectGap(b.x,b.z,goalPoint)<1)-(rectGap(a.x,a.z,goalPoint)<1)||(b.w*b.d||0)-(a.w*a.d||0));
-  for(const q of order){const [x,y]=screen(q.x,q.z);put(q.name,x,y,14,rectGap(q.x,q.z,goalPoint)<1?'#ffd27a':'#fff3da',around);}
+  const order=places.slice().sort((a,b)=>(!!goalPoint&&rectGap(b.x,b.z,goalPoint)<1)-(!!goalPoint&&rectGap(a.x,a.z,goalPoint)<1)||(b.w*b.d||0)-(a.w*a.d||0));
+  for(const q of order){const [x,y]=screen(q.x,q.z);put(q.name,x,y,14,goalPoint&&rectGap(q.x,q.z,goalPoint)<1?'#ffd27a':'#fff3da',around);}
   if(view.fit*view.zoom>1.3){
    const done=[];
    for(const r of cityStreets.filter(r=>!r.closed&&r.name))for(let i=1;i<r.points.length;i++){
@@ -1086,9 +1113,11 @@ function drawMap(el,large=false){
  if(!large){
   // freccia sul bordo: indica da che parte andare
   const next=route.find(q=>Math.hypot(q.x-mapP.x,q.z-mapP.z)>7)||navTarget();
+  if(next){
   const [nx,ny]=screen(next.x,next.z),a=Math.atan2(ny-H/2,nx-W/2);
   c.save();c.translate(W/2+Math.cos(a)*W*.39,H/2+Math.sin(a)*H*.39);c.rotate(a);
   c.beginPath();c.moveTo(17,0);c.lineTo(-7,-13);c.lineTo(-1,0);c.lineTo(-7,13);c.closePath();c.fillStyle=guideColor();c.strokeStyle='#241708';c.lineWidth=3;c.stroke();c.fill();c.restore();
+  }
   c.font='bold 14px system-ui';c.textAlign='center';c.textBaseline='middle';c.fillStyle='#f8e6c7';c.strokeStyle='#241708';c.lineWidth=3;
   const tx=W/2+Math.sin(-turn)*W*.43,ty=H/2-Math.cos(turn)*H*.43;c.strokeText('N',tx,ty);c.fillText('N',tx,ty);c.textBaseline='alphabetic';
  }
@@ -1101,7 +1130,7 @@ function redrawMap(){
   const b=document.createElement('button');b.type='button';b.textContent=label;b.setAttribute('aria-pressed',String(id===track||id==='main'&&!trackedPin()&&!trackedQuest()));
   b.onclick=()=>{follow(id);routeAt=0;updateRoute(performance.now());redrawMap();};return b;
  }));
- $('#mapInfo').textContent=(track==='gas'?'Benzinaio':trackedPin()?'Segnaposto':trackedQuest()?'Incarico':'Missione')+' · '+Math.round(routeLength())+' m a piedi. Tocca la mappa per salvare un punto.';
+ $('#mapInfo').textContent=(track==='gas'?'Benzinaio':trackedPin()?'Segnaposto':trackedQuest()?'Incarico':'Missione')+(route.length>1?' · '+Math.round(routeLength())+' m a piedi':' · la meta si ricava dall’indizio')+'. Tocca la mappa per salvare un punto.';
 }
 function centerMap(){const m=insideShop||under.back||p;view.x=m.x;view.z=m.z;}
 function zoomMap(f,sx,sy){
@@ -1157,7 +1186,7 @@ $('#nightBtn').onclick=toggleNight;
 
 const underHint=()=>p.x>1750?chapterHint(chapterHere(),room):p.x<1650?(under.presence.phase==='done'?'La porta in fondo alla corte è aperta.':under.presence.phase==='idle'?'C’è un fascicolo sulla sedia, accanto al telo. Guardi prima dov’è la nicchia illuminata, a destra.':'La nicchia a destra, quella con la luce. Cammini, e ci resti.'):
  under.taken?'Ha la pagina. La scala è in fondo al corridoio.':!caseNotes.has('register-2')?'Confronti i tre registri sui leggii. Uno elenca un numero che gli altri saltano.':'Il 06 sta tra il 05 e il 07, in alto. Spinga il carrello fin lì.';
-$('#hint').onclick=()=>underground(p.x)?dialog('Virgilio · Auricolare',underHint(),'Ho capito'):dialog('Virgilio · Auricolare',stage===0?'Il giornale è sulla panca a destra, dentro la sala. Segui il passaggio centrale.':stage<3?'Il lampione è sul piazzale oltre l’uscita, sulla destra.':caseNotes.has('rogo-date')?'Il confronto sulla targa di Savonarola è registrato. Puoi proseguire verso '+cityTarget().name+'.':'Segui il rombo dorato sulla mappa verso '+cityTarget().name+'. Per il Diavolino cerca la figura all’angolo del palazzo e premi E.','Continua');
+$('#hint').onclick=()=>underground(p.x)?dialog('Virgilio · Auricolare',underHint(),'Ho capito'):hiddenGoal()?dialog('Virgilio · Auricolare',askHelp(),'Ho capito'):dialog('Virgilio · Auricolare',stage===0?'Il giornale è sulla panca a destra, dentro la sala. Segui il passaggio centrale.':stage<3?'Il lampione è sul piazzale oltre l’uscita, sulla destra.':caseNotes.has('rogo-date')?'Il confronto sulla targa di Savonarola è registrato. Puoi proseguire verso '+cityTarget().name+'.':'Segui il rombo dorato sulla mappa verso '+cityTarget().name+'. Per il Diavolino cerca la figura all’angolo del palazzo e premi E.','Continua');
 $('#shareView').onclick=async()=>{
  if(insideShop||underground(p.x)){dialog('Condividi vista','Esci dal locale per condividere una vista della città.','Continua');return;}
  const url=new URL(location.href);
@@ -1169,6 +1198,8 @@ $('#shareView').onclick=async()=>{
   dialog('Copia il collegamento',url.href,'Continua');
  }
 };
+$('#arrowBtn').onclick=()=>{$('#menu').open=false;toggleArrow();};
+$('#arrowBtn').textContent=guided?'Freccia guida: sì':'Freccia guida: no';
 $('#reset').onclick=()=>{$('#menu').open=false;restart();};
 $('#prompt').onclick=interact;
 $('#notes').onclick=notebook;$('#bag').onclick=backpack;
@@ -1921,7 +1952,7 @@ try{
    trainGain.gain.setTargetAtTime(.05+.22/(1+Math.abs(trainZ-p.z)*.12),audio.currentTime,.5);
    if(!paused&&soundOn&&t-lastChime>45000){lastChime=t;chime();}
   }
-  goal.textContent=stage===0?'Il giornale, nell’atrio':stage===1?'Il lampione sul piazzale':stage===3?cityTarget().name:'Prologo concluso';
+  goal.textContent=stage===0?'Il giornale, nell’atrio':stage===1?'Il lampione sul piazzale':stage===3?(hiddenGoal()?riddleFor(nextChapter()):cityTarget().name):'Prologo concluso';
   const objective=goal.textContent;
   const nearbyShop=insideShop?null:(stage===0?stationShopEntrances:stage===3?shopEntrances:[]).find(q=>Math.hypot(q.x-p.x,q.z-p.z)<1.9);
   const stopNear=nearStop(6);
