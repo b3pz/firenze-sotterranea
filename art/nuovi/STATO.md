@@ -300,3 +300,5 @@ Codex — 178 pronto, intero dalla base alla punta. Lotto 30 completo.
 179-199 in docs/prompt-asset.md. Ordine: 179, 180, 181, 187, 182, 183, 184, 185, 186, poi il resto. Siamo nel 2026: niente abiti d'epoca.
 
 Codex — 179_informatori_2026_a.png pronto, 1536x2048.
+
+Codex — 180_informatori_2026_b.png pronto, 1536x2048.
