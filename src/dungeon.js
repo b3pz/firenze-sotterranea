@@ -71,8 +71,9 @@ function court(b,wallMat){
  b.box(x+7.1,3.25,(-9+sz-1.5)/2,.2,6.5,sz-1.5+9,WALL,3);
  b.box(x+7.1,3.25,(sz+1.5+9)/2,.2,6.5,9-sz-1.5,WALL,3);
  b.box(x+7.1,4.75,sz,.2,3.5,3,WALL,3);
- b.box(x+7.35,1.5,sz,.1,3,3,[.62,.42,.20],3);
- for(const d of [-1.55,1.55])b.box(x+7,1.5,sz+d,.35,3,.2,[.55,.46,.32],3);
+ b.box(x+7.35,1.5,sz,.1,3,3,[1,.76,.36],98);
+ for(const d of [-1.55,1.55]){b.box(x+7,1.5,sz+d,.35,3,.2,[.55,.46,.32],3);b.box(x+6.8,1.5,sz+d*.93,.06,3,.08,[1,.8,.4],98);}
+ b.box(x+6.8,3.02,sz,.06,.1,3,[1,.8,.4],98);
  b.box(x+7.2,2.55,sz,.22,.34,.34,LAMP);
  b.oval(x+5.6,.02,sz,1.5,.012,1.3,[.66,.50,.24]);
  // Il telo, la sedia e il fascicolo.
@@ -218,6 +219,9 @@ export function dungeonDynamic(b,eye,state,time){
   sprite(b,eye,x-5.1,0,6.8,1.1,1,thing(6));sprite(b,eye,x+5.8,0,-6.6,1.1,1,thing(6));
   sprite(b,eye,sc.x+1.7,0,sc.z+.3,.8,1.45,thing(1));
   const d=COURT.door;
+  // mentre il cavallo arriva, una fila di luci porta alla nicchia
+  if(['warning','hunt'].includes(state.presence.phase))for(let i=0;i<8;i++){const k=(i+1)/8,on=(Math.floor(time*6)-i)%4===0;
+   b.box(x+(COURT.shelter.x-x)*k,.03,1+(COURT.shelter.z-1)*k,on?.3:.18,.02,on?.3:.18,[1,on?.86:.62,.3],98);}
   // il telo sulla lastra e la porta in fondo (112)
   billboard(b,eye,sc.x,sc.z,2.5,2.1,ART.telo,-.25);
   const open=state.presence.phase==='done';

@@ -216,7 +216,7 @@ export function chapterStand(x,z,st){
 export function stepChase(st,px,pz,dt,running){
  if(st.escape!=='run')return st.escape;
  const c=CHAPTERS[6],safe=PROPS[6].shelters.some(([sx,sz])=>Math.hypot(px-c.x-sx,pz-sz)<1.25);
- st.threat+=dt*(running?3.9:3.5);
+ st.threat+=dt*(running?6.4:3.5);
  if(safe&&st.threat>pz-2.5){st.t+=dt;st.threat=pz-2.5;if(st.t>2.5){st.threat=pz-12;st.t=0;}}
  else if(!safe)st.t=0;
  if(pz>PROPS[6].light[1]-1.6)st.escape='safe';
@@ -275,9 +275,10 @@ export function chapterDynamic(b,eye,st,time){
   const beam=traceBeam(p.source,[1,0],st.mirrors,p.target);
   for(let i=1;i<beam.path.length;i++){
    const [ax,az]=beam.path[i-1],[bx,bz]=beam.path[i];
-   const uv=auv(2*192+60,896+100,70,40),len=Math.hypot(bx-ax,bz-az)||1,sx=-(bz-az)/len*.09,sz=(bx-ax)/len*.09;
-   b.picture([x+ax,1.42,az],[x+bx,1.42,bz],[x+bx,1.22,bz],[x+ax,1.22,az],uv,93);
-   b.picture([x+ax+sx,1.32,az+sz],[x+bx+sx,1.32,bz+sz],[x+bx-sx,1.32,bz-sz],[x+ax-sx,1.32,az-sz],uv,93);
+   // nucleo chiaro all'altezza degli specchi e la sua scia sul pavimento
+   const w=Math.abs(bx-ax),d=Math.abs(bz-az),pulse=.02*Math.sin(time*5+i);
+   b.box(x+(ax+bx)/2,1.32,(az+bz)/2,w+.07+pulse,.07+pulse,d+.07+pulse,[1,.93,.55],98);
+   b.box(x+(ax+bx)/2,.025,(az+bz)/2,w+.22,.01,d+.22,[.82,.62,.22],98);
   }
   sprite(b,eye,x+p.target[0],0,p.target[1],1.9,1.9,vUV(3072,3072,512,512));
   if(!st.solved)sprite(b,eye,x+p.decoy[0],0,p.decoy[1],1.9,1.9,vUV(3584,3072,512,512));

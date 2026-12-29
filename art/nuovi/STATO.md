@@ -225,3 +225,5 @@ Corretto: Bargello e Badia erano irraggiungibili a piedi (aggiunta Via Dante Ali
 - Montate: 152 (inseguitore), 156, 157, 159. La 158 (mano alla finestra) non si usa: non ha una fonte nella storia.
 - L'uomo di 152/157 è un confratello della Soglia del 2006 (vedi docs/bibbia.md).
 - Da ora: nessun nuovo primo piano o personaggio se non è richiesto in docs/prompt-asset.md con la sua fonte nella storia; niente disegni che mostrino disco, sigillo o colpevole prima del capitolo in cui si scoprono.
+
+- 29/12 01:55: NUOVA RICHIESTA, lotto 26 (160-165) in docs/prompt-asset.md: sbarramenti della fuga, tre schermate "sei stato preso", nicchia e riparo verde. Falli subito.

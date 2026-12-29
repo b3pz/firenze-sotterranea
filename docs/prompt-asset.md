@@ -277,3 +277,14 @@ Consegnati e ricevuti 137-142: ottimi. Stesso stile dipinto. "PERSONAGGIO" = ste
 - **154_scena_delitto_4_viste.png** (1536x2048, griglia 4x4, 4 VISTE): paletti con nastro giallo e nero; faro da indagine su treppiede; cartellini numerati delle prove con valigetta; telo bianco che copre una sagoma a terra (composto, non crudo).
 - **155_luci_notturne.png** (2048x1024, SFONDO TRASPARENTE, griglia 4x2, celle 512x512): quattro finestre con persiane e luce calda (una con una sagoma nera dietro il vetro); lampione fiorentino acceso con alone; lanterna a muro accesa; alone di luce tondo sul selciato visto dall'alto; vetrina illuminata di notte.
 - **156_spavento_ombra.png**, **157_spavento_uomo.png**, **158_spavento_finestra.png**, **159_spavento_cavallo.png** (1536x1024 ciascuno, scena piena su nero, soggetto al centro e vicinissimo): il volto della presenza (quella della 110) con gli occhi di brace; il viso dell'uomo della Soglia che sbuca di colpo; una mano pallida contro il vetro di una finestra buia; il muso del cavallo nero con gli occhi accesi.
+
+## Lotto 26: paura, sconfitta e fuga (160-165) — FALLO SUBITO, in quest'ordine
+
+Stesso stile dipinto. Niente sangue, niente marchi, niente disco, sigillo o colpevole. Ogni disegno ha la sua fonte nella storia.
+
+- **160_sbarramento_notte.png** (2048x1024, sfondo trasparente, griglia 2x1, celle 1024x1024, visti di fronte): a sinistra un cancello di ferro battuto chiuso con catena, a destra transenne da cantiere con lanterna rossa. Devono riempire la cella da bordo a bordo, affiancabili, e leggersi di notte da 30 metri. Fonte: la fuga nella Firenze notturna.
+- **161_preso_cavallo.png** (1536x1024, scena piena): il cavallo nero impennato sopra chi guarda, visto dal basso, nella corte del capitolo I. Fonte: capitolo I.
+- **162_preso_ombre.png** (1536x1024, scena piena): mani d'ombra che si chiudono intorno a chi guarda, nella camera della folla. Fonte: capitolo VI.
+- **163_preso_uomo.png** (1536x1024, scena piena): la mano guantata dell'uomo della 152 che afferra il bavero del cappotto, il suo cappello in alto. Fonte: l'inseguitore.
+- **164_nicchia_corte.png** (1024x1536, sfondo trasparente, di fronte): nicchia di pietra con arco e lanterna accesa, dentro lo spazio per una persona; deve dire da lontano "qui ci si nasconde". Fonte: capitolo I.
+- **165_riparo_verde.png** (1024x1024, sfondo trasparente, visto dall'alto): cerchio di luce verde sul pavimento con un giglio appena accennato. Fonte: capitolo VI, i ripari.
