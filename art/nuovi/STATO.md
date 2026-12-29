@@ -312,3 +312,5 @@ Codex — 182_secondari_a.png pronto, 1536x2048.
 Codex — 183_secondari_b.png pronto, 1536x2048.
 
 Codex — 184_secondari_c.png pronto, 1536x2048.
+
+Codex — 185_secondari_d.png pronto, 1536x1024.
