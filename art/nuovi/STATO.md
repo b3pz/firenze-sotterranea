@@ -326,3 +326,5 @@ Codex — 190_finale_arresto.png pronto, 1536x1024.
 Codex — 191_finale_lucia.png pronto, 1536x1024.
 
 Codex — 192_verbale_strappato.png pronto, 1536x1024.
+
+Codex — 193_pianta_stanze.png pronto, 1536x1024.
