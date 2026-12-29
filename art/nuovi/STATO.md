@@ -304,3 +304,5 @@ Codex — 179_informatori_2026_a.png pronto, 1536x2048.
 Codex — 180_informatori_2026_b.png pronto, 1536x2048.
 
 Codex — 181_ritratti_informatori_2026.png pronto, 1536x768.
+
+Codex — 187_ombre_2006.png pronto, 1536x1024.
