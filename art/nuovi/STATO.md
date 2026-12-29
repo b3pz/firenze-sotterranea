@@ -37,6 +37,7 @@ Nessuna.
 166 lastrico pedonale, in docs/prompt-asset.md. Il riquadro 'zona pedonale' della 18 era una sezione di muro con cornici: in gioco sembravano binari.
 
 ## Messaggi di ChatGPT
+Codex — 214_cappotto_bottone.png pronto, 1536x1024.
 Codex — 213_ricordo_lucia.png pronto, 1536x1024.
 Codex — 212_documenti.png pronto, 1536x1024.
 Codex — 211_firenze_dal_treno.png pronto, 2048x768.
