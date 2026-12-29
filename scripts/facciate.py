@@ -481,6 +481,21 @@ for box in ((512,3584,768,4096),(1536,3584,1792,4096)): buca(arredi,box,256,12) 
 # gente in piazza (171): otto gruppi 256x384 nel riquadro libero, scala unica
 gente=list(disegni('171_gente_in_piazza.png',4,2));kg=min(254/max(p.width for p in gente),381/max(p.height for p in gente))
 for n,p in enumerate(gente): metti(arredi,p,1536+(n%2)*256,2048+(n//2)*384,256,384,kg)
+# i due volti (174, 175): Importuno, Dante asciutto e bagnato, tre caselle 256 libere
+from PIL import ImageEnhance
+from PIL import ImageChops,ImageFilter
+imp=Image.open('art/nuovi/174_importuno.png').convert('RGBA');al=imp.getchannel('A')
+g=imp.convert('L')
+# il tratto inciso è tenue: si ricava per differenza dalla pietra sfocata e si ripassa
+solco=ImageChops.subtract(g.filter(ImageFilter.GaussianBlur(7)),g).point(lambda v:min(255,max(0,v-4)*9)).filter(ImageFilter.MaxFilter(3))
+pietra=imp.convert('RGB').point(lambda v:int(v*.78))
+pietra.paste((48,30,18),(0,0),solco);imp=pietra.convert("RGBA").crop((150,150,874,874))  # solo il cuore del concio, senza alone
+arredi.paste(imp.resize((254,254),Image.LANCZOS),(257,1793))
+dv=Image.open('art/nuovi/175_volto_dante.png').convert('RGBA')
+for n in (0,1):
+ p=dv.crop((n*dv.width//2,0,(n+1)*dv.width//2,dv.height))
+ p=p.crop(p.getchannel('A').point(lambda v:255 if v>60 else 0).getbbox())
+ arredi.paste(p.resize((254,254),Image.LANCZOS),(513+n*256,1793))
 out=io.BytesIO();arredi.save(out,'WEBP',quality=86)
 open('public/facade-sheets/arredi.b64','w').write(base64.b64encode(out.getvalue()).decode())
 arredi.save('/tmp/fsqa/arredi.png')

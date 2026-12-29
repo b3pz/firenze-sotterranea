@@ -954,6 +954,14 @@ function statueLocations(){
  return signoriaProps.map(o=>({...o,x:signoriaPalace.x+o.dx,z:signoriaPalace.z+o.dz}));
 }
 const signoriaStatues=statueLocations();
+// I due volti veri: l'Importuno sulla facciata, a destra dell'ingresso, e Dante nel selciato.
+export const faces={
+ importuno:{x:signoriaPalace.x+4.2,z:signoriaPalace.z-signoriaPalace.d/2},
+ dante:{x:319,z:489}
+};
+let voltoBagnato=false;
+export function bagnaVolto(v){voltoBagnato=v;}
+const faceUV=i=>[(257+i*256)/2048,1793/4096,(511+i*256)/2048,2047/4096];
 // Fermate dell'autobus: sul bordo di una strada carrabile, vicino al luogo indicato.
 let busCache=null;
 export function busStops(){
@@ -1336,6 +1344,11 @@ export function cityLifeMesh(time,eye={x:0,z:0},carViews=new Map(),night=false,e
   const u0=(1536+(n%2)*256+1)/2048,v0=(2048+Math.floor(n/2)*384+1)/4096;
   b.oval(g.x,.09,g.z,1.1,.004,1.1,[0,0,0],97);
   b.picture(q(-1.3,3),q(1.3,3),q(1.3,.09),q(-1.3,.09),[u0,v0,u0+254/2048,v0+382/4096],93);
+ }
+ {
+  const i=faces.importuno,d=faces.dante,h=.55;
+  if(close(i.x,i.z))b.picture([i.x-h,2.1,i.z-.12],[i.x+h,2.1,i.z-.12],[i.x+h,1,i.z-.12],[i.x-h,1,i.z-.12],faceUV(0),93);
+  if(close(d.x,d.z))b.picture([d.x-.7,.14,d.z+.7],[d.x+.7,.14,d.z+.7],[d.x+.7,.14,d.z-.7],[d.x-.7,.14,d.z-.7],faceUV(voltoBagnato?2:1),93);
  }
  for(const c of booths){
   if(!close(c.x,c.z))continue;

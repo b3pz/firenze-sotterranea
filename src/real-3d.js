@@ -1,5 +1,5 @@
 import {bounds as actorBounds} from './actor-bounds.js';
-import {busStops,buildStation,Mesh,stationStand,cityPlaces,cityBlocks,streetFronts,streetAt,river,landmarkMesh,cityLifeMesh,cityStreets,cityWalkers,urbanPlazas,roadMode,safeSpawn,cityStand,cityExtras,shopEntrances,stationShopEntrances,shopRoomStand,onCarriage,riverX,shadowCasters,gasStation,parkedSpots,trafficSpots} from './geometry.js';
+import {busStops,buildStation,Mesh,stationStand,cityPlaces,cityBlocks,streetFronts,streetAt,river,landmarkMesh,cityLifeMesh,cityStreets,cityWalkers,urbanPlazas,roadMode,safeSpawn,cityStand,cityExtras,shopEntrances,stationShopEntrances,shopRoomStand,onCarriage,riverX,shadowCasters,gasStation,parkedSpots,trafficSpots,faces,bagnaVolto} from './geometry.js';
 import {COURT,ARCHIVE,underground,dungeonStand,newPresence,stepPresence,dungeonDynamic} from './dungeon.js';
 import {CASE,INQUIRY_NOTES,pendingStep,ready} from './inquiry.js';
 import {speaker,inventory} from './inventory.js';
@@ -322,6 +322,21 @@ function whereNow(n){
  if(s)return '«Prossima tappa: '+s.place+'. '+(s.who===undefined?'Sono io in cuffia: quando è lì la richiamo.':'La aspetta una persona: '+s.title+'.')+' Segua la linea oro sulla minimappa e, arrivato, usi il tasto con la mano.»';
  return '«Adesso si scende. La scala è a '+entryName(n)+': segua la linea oro, fermi davanti e usi il tasto con la mano. Comparirà “Scendi”.»';
 }
+const nearFace=()=>underground(p.x)||insideShop?null:Object.keys(faces).find(k=>Math.hypot(p.x-faces[k].x,p.z-faces[k].z)<2.6)||null;
+// I due volti aiutano quando ci si blocca: uno dice dove andare, l'altro che cosa manca.
+function faceHelp(who){
+ const n=nextChapter(),started=caseNotes.has('chapter2');
+ if(who==='importuno'){
+  caseNotes.add('volto-importuno');save();
+  say('L’Importuno','Un profilo graffiato nella pietra. A Firenze si racconta che sia di Michelangelo. '+(n>9?'«Ormai la strada la sa.»':started?whereNow(n):'«Guarda dove guarda lui, poi torna a '+cityTarget().name+'.»'));return;
+ }
+ const read=()=>{
+  const s=started&&n<=9?pendingStep(n,known):null;
+  say('Il volto di Dante',n>9?'Il profilo nel selciato ti guarda, e stavolta non ha niente da chiederti.':!started?'Bagnato, il profilo si vede bene. «Il poeta torna utile più avanti», dice Virgilio.':'«Capitolo '+CHAPTERS[n].roman+', '+CHAPTERS[n].title+'. '+(s?'Le manca ancora questo: '+s.title+'.':'In superficie ha tutto: la risposta è di sotto.')+'»');
+ };
+ if(caseNotes.has('volto-dante')){read();return;}
+ G.ask('Una faccia in terra','Nel selciato davanti alla casa di Dante c’è un profilo inciso. Così asciutto si vede appena.',[['Versaci un po’ d’acqua',()=>{caseNotes.add('volto-dante');bagnaVolto(true);save();read();}]],'Lascia stare');
+}
 function atEntrance(){
  const n=nextChapter();if(n<3||n>9||stage!==3||underground(p.x)||insideShop)return null;
  const q=cityPlaces.find(q=>q.name===entryName(n));
@@ -512,6 +527,7 @@ function interact(){
  if(stage===3&&onMark()>=0){lookInWindow(onMark());return;}
  // La storia viene prima: gente, polizia e auto rispondono solo se qui non c'è altro da fare.
  if(!storyHere()){
+  if(stage===3&&nearFace()){faceHelp(nearFace());return;}
   const chore=nearErrand();if(chore){errand(chore);return;}
   const person=nearPerson();if(person){meet(person);return;}
   const agent=nearAgent();if(agent){say(agent.who,agent.line);return;}
@@ -1617,6 +1633,7 @@ artTexture(5,'propArt','props',typeof PROP_ART!=='undefined'?PROP_ART:null,'prop
     else if(caseNotes.has('devil-match')&&!caseNotes.has('chapter1'))for(const m of marks()){
      extra.oval(m.x,.13,m.z,.55,.012,.55,[.92,.90,.82]);extra.oval(m.x,.145,m.z,.40,.012,.40,[.30,.27,.24]);
     }
+    bagnaVolto(caseNotes.has('volto-dante'));
     const city=underground(p.x)?[]:cityLifeMesh(time,p,carViews,night,myCars().filter(c=>c!==driving),[...tapes(),...wallTapes()]);
     if(!underground(p.x))for(const w of sceneWalkers(time,p))if(Math.hypot(w.x-p.x,w.z-p.z)<45)extra.oval(w.x,.15,w.z,.34,.003,.34,[0,0,0],97);
     lifeData=new Float32Array(city.length+extra.v.length);lifeData.set(city);lifeData.set(extra.v,city.length);
