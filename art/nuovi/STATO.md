@@ -320,3 +320,5 @@ Codex — 186_ritratti_secondari.png pronto, 1536x1536.
 Codex — 188_foto_lampione_b.png pronto, 1536x1024.
 
 Codex — 189_finale_porta.png pronto, 1536x1024.
+
+Codex — 190_finale_arresto.png pronto, 1536x1024.
