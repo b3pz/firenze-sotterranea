@@ -231,3 +231,4 @@ Corretto: Bargello e Badia erano irraggiungibili a piedi (aggiunta Via Dante Ali
 - 161_preso_cavallo.png disponibile, 1536x1024.
 - 162_preso_ombre.png disponibile, 1536x1024.
 - 163_preso_uomo.png disponibile, 1536x1024.
+- 164_nicchia_corte.png disponibile, 1024x1536, sfondo trasparente.
