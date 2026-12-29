@@ -27,6 +27,9 @@ Nessuna.
 ## Nuovo (29/12): lotto 28, PRIORITA'
 167-173 in docs/prompt-asset.md (cabina italiana, bandiere, panni, lanterna, gente in piazza, bus coerente con le auto, treno). Falli prima del 166.
 
+## Nuovo (29/12): lotto 29
+174 e 175 in docs/prompt-asset.md (Importuno e volto di Dante). Il resto e consegnato, grazie.
+
 ## Nuovo (29/12): lotto 27
 166 lastrico pedonale, in docs/prompt-asset.md. Il riquadro 'zona pedonale' della 18 era una sezione di muro con cornici: in gioco sembravano binari.
 

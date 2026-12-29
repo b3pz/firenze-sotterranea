@@ -304,3 +304,8 @@ Stesso stile degli altri disegni, soggetto intero, sfondo trasparente.
 - **171_gente_in_piazza.png** (griglia 4x2, 2048x1536): gruppi fermi di 3-5 persone: turisti con guida e ombrellino alzato, turisti che fotografano, oratore su una cassetta con megafono e ascoltatori, capannello che discute, artista di strada, famiglia con gelati, studenti seduti su un gradino, venditore con clienti.
 - **172_bus_coerente.png** (griglia 4x2, otto viste allineate alla 51): autobus urbano italiano arancione nello STESSO stile, stessa linea di contorno e stessa prospettiva delle auto della 51.
 - **173_treno_viste.png** (griglia 2x2): treno regionale italiano disegnato: muso, fiancata di una carrozza, coda, porta aperta; la fiancata deve ripetersi senza stacchi.
+
+## Lotto 29 - i due volti veri di Firenze (easter egg che danno indizi)
+
+- **174_importuno.png** (1024x1024, sfondo trasparente): il graffito dell'"Importuno" su una bugna di pietraforte di Palazzo Vecchio: solo un profilo d'uomo inciso a tratto sottile nella pietra, di profilo, poco vistoso. Un riquadro di pietra con i bordi che si confondono col muro.
+- **175_volto_dante.png** (2048x1024, griglia 2x1, vista dall'alto): la pietra del selciato in via Santa Margherita col profilo di Dante. A sinistra ASCIUTTA (il profilo si vede appena), a destra BAGNATA (profilo scuro e ben leggibile). Stessa pietra, stesso inquadramento.
