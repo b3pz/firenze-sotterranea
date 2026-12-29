@@ -364,3 +364,5 @@ Codex — 204_interni_b.png pronto, 1536x1024. Lotto 33 completo.
 Codex — 205_cavallo_galoppo.png pronto, 1536x1152.
 
 Codex — 206_mobili_facce.png pronto, 1536x1536.
+
+Codex — 207_negozianti_interi.png pronto, 1536x1024.
