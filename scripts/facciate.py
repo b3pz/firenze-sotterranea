@@ -562,6 +562,17 @@ for n,(nome,fondo) in enumerate((('LIBRERIA',(48,72,52)),('CAFFÈ',(104,42,32)),
  d.text((259,59),nome,font=f,fill=(30,20,14,255),anchor='mm');d.text((256,56),nome,font=f,fill=oro,anchor='mm')
  for x in (32,480): d.polygon(((x,46),(x+8,56),(x,66),(x-8,56)),fill=oro)
  monu.paste(t,(2048+(n%2)*512,1712+(n//2)*112))
+# treno (173) nella metà bassa: l'atlante raddoppia, lo shader dimezza la v dei monumenti
+alto=Image.new('RGBA',(4096,4096),(0,0,0,0));alto.paste(monu,(0,0));monu=alto
+tr=Image.open('art/nuovi/173_treno_viste.png').convert('RGBA');kx=tr.width/1872;ky=tr.height/1024
+def vagone(box,x,y,w,h):
+ p=tr.crop((round(box[0]*kx),round(box[1]*ky),round(box[2]*kx),round(box[3]*ky)))
+ p=p.crop(p.getchannel('A').point(lambda v:255 if v>60 else 0).getbbox())
+ monu.paste(p.resize((w,h),Image.LANCZOS),(x,y))
+vagone((920,100,1872,420),0,2048,2048,576)      # fiancata lunga
+vagone((1010,560,1800,1010),0,2624,1152,576)    # fiancata con la porta
+vagone((320,10,660,500),2048,2048,384,608)      # testa
+vagone((320,520,660,1015),2432,2048,384,608)    # coda
 out=io.BytesIO();monu.save(out,'WEBP',quality=88)
 open('public/facade-sheets/monumenti.b64','w').write(base64.b64encode(out.getvalue()).decode())
 monu.save('/tmp/fsqa/monumenti.png')

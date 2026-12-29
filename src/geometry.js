@@ -112,35 +112,20 @@ export function buildStation(){
    b.box(3.9,2.1,z,.16,4.2,.16,metal);
    b.box(2.2,4.22,z,1.1,.07,.19,[.98,.78,.47],4);
   }
-  // Separate train bodies, doors and windows on the rail side only.
+  // I treni sono il disegno 173: fiancate, testa e coda, due carrozze per convoglio.
+  const tuv=(x,y,w,h)=>[(x+1)/4096,(y+1)/4096,(x+w-1)/4096,(y+h-1)/4096];
+  const testa=tuv(2048,2048,384,608),coda=tuv(2432,2048,384,608),lungo=tuv(0,2048,2048,576),porta=tuv(0,2624,1152,576);
   for(const x of [-4.3,-9.1,-13.9,-18.7]){
    for(let z=-69;z+18<=9;z+=19){
-    b.box(x,1.35,z+9,1.65,2.7,18,[.55,.59,.59]);
-    b.box(x,2.69,z+9,1.68,.16,17.9,metal);
-    for(const end of [z-.025,z+18.025]){
-     const sign=end<z?-1:1,face=end+sign*.055;
-     const profile=[[-.825,.30],[-.825,2.35],[-.65,2.68],[.65,2.68],[.825,2.35],[.825,.30]];
-     // Bevelled cab face with a wraparound windscreen and recessed lamps.
-     for(let j=1;j<profile.length-1;j++){
-      const pt=i=>[x+profile[i][0],profile[i][1],face];
-      b.quad(pt(0),pt(j),pt(j+1),pt(j+1),[.52,.56,.55],16);
-     }
-     b.box(x,1.98,face+sign*.028,1.46,.92,.05,[.13,.18,.18]);
-     for(const side of [-1,1]){
-      b.box(x+side*.345,2.02,face+sign*.060,.62,.72,.035,[.27,.38,.40],5);
-      b.box(x+side*.40,1.74,face+sign*.085,.42,.025,.025,metal);
-      b.box(x+side*.58,1.10,face+sign*.03,.28,.23,.055,metal);
-      b.box(x+side*.58,1.10,face+sign*.066,.20,.14,.035,[.89,.75,.47],4);
-     }
-     b.box(x,.68,face+sign*.018,1.62,.24,.055,[.54,.12,.10]);
-     b.box(x,.35,face+sign*.04,1.35,.20,.11,metal);
-     b.box(x,.34,face+sign*.20,.31,.16,.34,metal);
-     b.box(x,2.53,face+sign*.025,.33,.13,.06,[.93,.77,.45],4);
+    b.box(x,.36,z+9,1.3,.5,17.6,[.16,.14,.12]);
+    for(const [k,uv] of [[0,lungo],[1,porta]]){
+     const z0=z+k*9,z1=z0+9,e=x+.83,o=x-.83;
+     b.picture([e,2.85,z0],[e,2.85,z1],[e,.02,z1],[e,.02,z0],uv,96);
+     b.picture([o,2.85,z1],[o,2.85,z0],[o,.02,z0],[o,.02,z1],uv,96);
     }
-    for(let u=z+.05;u+3.32<z+18;u+=3.32){
-     spriteStation(b,x+.835,.08,u+1.66,3.32,2.57,0,30,'z');
-     spriteStation(b,x-.835,.08,u+1.66,3.32,2.57,0,30,'z');
-    }
+    b.picture([x-.86,2.95,z],[x+.86,2.95,z],[x+.86,.02,z],[x-.86,.02,z],coda,96);
+    b.picture([x+.86,2.95,z+18],[x-.86,2.95,z+18],[x-.86,.02,z+18],[x+.86,.02,z+18],testa,96);
+    b.quad([x-.6,2.66,z],[x+.6,2.66,z],[x+.6,2.66,z+18],[x-.6,2.66,z+18],[.40,.40,.39]);
    }
   }
   // The head canopy covers the full transverse platform. Every sign and
