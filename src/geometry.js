@@ -43,8 +43,19 @@ function spriteStation(b,x,y,z,w,h,index,mat,axis='x'){
  if(axis==='z')b.picture([x,y+h,z-w/2],[x,y+h,z+w/2],[x,y,z+w/2],[x,y,z-w/2],uv,mat);
  else b.picture([x-w/2,y+h,z],[x+w/2,y+h,z],[x+w/2,y,z],[x-w/2,y,z],uv,mat);
 }
+// Niente arredi dove si cammina o si guida: sulle carrabili stanno fuori dall'asfalto,
+// sulle pedonali solo accostati al bordo. E mai due uno dentro l'altro.
+export function intralcia(x,z,half=.5){
+ return openStreets.some(r=>lineDist(x,z,r.points)<(roadMode(r)==='traffic'?r.width/2+half*.6:r.width/2-1));
+}
+const posti=[];
+export function postoLibero(x,z,half=.5){
+ if(intralcia(x,z,half)||posti.some(p=>Math.hypot(p.x-x,p.z-z)<(p.half+half)*.75))return false;
+ posti.push({x,z,half});return true;
+}
 // A bench is fixed to the floor, with timber slats and iron feet.
 function bench(b,x,z){
+ if(!postoLibero(x,z,1))return;
  const wood=[.43,.25,.13],iron=[.16,.19,.19];
  for(const dz of [-.68,.68]){
   for(const dx of [-.22,.22]){
@@ -1130,6 +1141,7 @@ function houseRoof(b,x,y,z,w,d,rise){
  b.box(x,y-.07,z,w,.16,d,[.38,.29,.21],16);
 }
 function streetLamp(b,x,z){
+ if(intralcia(x,z,.3))return;
  b.box(x,.10,z,.42,.20,.42,[.19,.22,.20]);
  deco(b,0,x,z,1,0,1.25,4.1,0,true);
 }
@@ -1318,7 +1330,7 @@ export function cityLifeMesh(time,eye={x:0,z:0},carViews=new Map(),night=false,e
   if(typeof id==='number'&&id%12===0&&id<10000){bus(x,z,heading);return;}
   const fx=Math.sin(heading),fz=Math.cos(heading),sx=fz,sz=-fx;
   const pt=(u,v)=>[x+sx*u+fx*v,.10,z+sz*u+fz*v];
-  b.quad(pt(-.87,-1.8),pt(.87,-1.8),pt(.87,1.8),pt(-.87,1.8),[.19,.18,.16]);
+  b.quad(pt(-.5,-1.75),pt(.5,-1.75),pt(.8,-1.25),pt(-.8,-1.25),[.19,.18,.16],97);b.quad(pt(-.8,-1.25),pt(.8,-1.25),pt(.8,1.25),pt(-.8,1.25),[.19,.18,.16],97);b.quad(pt(-.8,1.25),pt(.8,1.25),pt(.5,1.75),pt(-.5,1.75),[.19,.18,.16],97);
   const who=String(id),mix=Array.from(who).reduce((v,c)=>(v*31+c.charCodeAt(0))>>>0,7)%7;
   if(mix<3){
    // Utilitaria d'epoca (51), tre colori, otto viste.
@@ -1635,7 +1647,7 @@ function quota(x,z){
 }
 const posa=(b,x,y,z,dx,dz,w)=>b.oval(x,y+.006,z,Math.abs(dx)*w*.4+Math.abs(dz)*.16,.004,Math.abs(dz)*w*.4+Math.abs(dx)*.16,[0,0,0],97);
 function deco(b,i,x,z,dx,dz,w,h,y=0,cross=false){
- if(y<.5&&onCarriage(x,z,.1))return;
+ if(y<.5&&!postoLibero(x,z,Math.min(1.2,(NITIDI[i]?h*NITIDI[i][1]:i===7?h*1.49:w)/2)))return;
  const nitido=NITIDI[i];if(nitido)w=h*nitido[1];
  const bici=i===7;if(bici)w=h*1.49;
  if(y===0){y=quota(x,z);posa(b,x,y,z,dx,dz,i===0||i===115||i===111?.9:w);}
@@ -1849,7 +1861,7 @@ function squareDetails(b){
 // Cutout artwork is attached to the street-facing elevation, in world space.
 function urbanCutout(b,x,y,z,w,h,index,axis,sign=1){
  // 1-8 sono oggetti da terra: niente margine sotto il disegno, niente rialzo.
- if(index>=1&&index<=8&&y<.3&&onCarriage(x,z,.1))return;
+ if(index>=1&&index<=8&&y<.3&&!postoLibero(x,z,Math.min(1.2,w/2)))return;
  if(index>=1&&index<=8&&y<.3){y=quota(x,z);posa(b,x,y,z,axis==='x'?0:1,axis==='x'?1:0,index===4?.9:w*.8);}
  const uv=cell(index,4,3);
  const pt=(u,v)=>axis==='x'?[x,y+v,z+u*sign]:[x+u*sign,y+v,z];
@@ -2043,6 +2055,8 @@ function placeFront(b,m,q){
 }
 function buildCity(b,only=null){
  if(!only){
+  posti.length=0;
+  for(const q of marketStalls)posti.push({x:q.x,z:q.z,half:1.3});
   cityBoundaries(b);citySigns(b);squareDetails(b);streetFurnishings(b);fixedCityArt(b);continuousFronts(b);marketScene(b);riverLife(b);
   for(const q of shopEntrances){
    const ax=q.axis==='x',xx=q.x-(ax?q.sign*.80:0),zz=q.z-(!ax?q.sign*.80:0);
@@ -2473,11 +2487,12 @@ for(const name of ['Piazza della Repubblica','Santissima Annunziata','Piazzetta 
  if(!pl)continue;
  const xs=pl.points.map(p=>p[0]),zs=pl.points.map(p=>p[1]);
  const x0=Math.min(...xs),x1=Math.max(...xs),z0=Math.min(...zs),z1=Math.max(...zs);
- for(const t of [.22,.50,.78]){
-  const x=x0+(x1-x0)*t,z=z0+2.2;
-  const w=2.1,d=1.35;
+ let messi=0;
+ for(const z of [z0+2.2,z1-2.2,z0+4.4,z1-4.4])for(const t of [.22,.50,.78,.36,.64,.10,.90]){
+  const x=x0+(x1-x0)*t,w=2.1,d=1.35;
+  if(messi>=3||intralcia(x,z,1)||marketStalls.some(p=>Math.hypot(p.x-x,p.z-z)<4))continue;
   if(!cityStand(x,z)||!cityStand(x-w/2,z)||!cityStand(x+w/2,z)||!cityStand(x,z-1.6))continue;
-  marketStalls.push({x,z,w,d,type:marketStalls.length%3,merchant:{x,z:z-1.35}});
+  marketStalls.push({x,z,w,d,type:marketStalls.length%3,merchant:{x,z:z-1.35}});messi++;
  }
 }
 export {marketStalls};

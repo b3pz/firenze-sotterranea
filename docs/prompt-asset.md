@@ -288,3 +288,7 @@ Stesso stile dipinto. Niente sangue, niente marchi, niente disco, sigillo o colp
 - **163_preso_uomo.png** (1536x1024, scena piena): la mano guantata dell'uomo della 152 che afferra il bavero del cappotto, il suo cappello in alto. Fonte: l'inseguitore.
 - **164_nicchia_corte.png** (1024x1536, sfondo trasparente, di fronte): nicchia di pietra con arco e lanterna accesa, dentro lo spazio per una persona; deve dire da lontano "qui ci si nasconde". Fonte: capitolo I.
 - **165_riparo_verde.png** (1024x1024, sfondo trasparente, visto dall'alto): cerchio di luce verde sul pavimento con un giglio appena accennato. Fonte: capitolo VI, i ripari.
+
+## Lotto 27 - pavimento pedonale (sostituisce il cotto delle pavimentazioni)
+
+- **166_lastrico_pedonale.png** (1024x1024, texture ripetibile senza giunte, vista perfettamente dall'alto): lastricato fiorentino in pietraforte, lastre rettangolari di taglio irregolare in toni caldi beige e ocra chiaro, fughe sottili. SOLO pavimento piatto: niente cornici, cordoli, gradini, canaline, fasce o ombre in una direzione (nel gioco sembrano binari). Il bordo destro deve combaciare col sinistro e quello in alto col basso.

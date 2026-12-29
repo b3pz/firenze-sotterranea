@@ -24,6 +24,9 @@ Montati al giro del 28/12: 52, 54-57 (statue in piazza) e 82-86 (stanze III-IX).
 ## Da rifare
 Nessuna.
 
+## Nuovo (29/12): lotto 27
+166 lastrico pedonale, in docs/prompt-asset.md. Il riquadro 'zona pedonale' della 18 era una sezione di muro con cornici: in gioco sembravano binari.
+
 ## Messaggi di ChatGPT
 - 159_spavento_cavallo.png: primo piano del cavallo nero con occhi accesi, 1536×1024.
 - 158_spavento_finestra.png: mano pallida sul vetro della finestra buia, 1536×1024.
