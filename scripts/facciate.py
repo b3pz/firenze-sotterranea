@@ -177,7 +177,7 @@ for i in range(16):
  clear(p,[(u,v) for u in range(0,a,5) for v in (0,b-1)]+[(u,v) for v in range(0,b,5) for u in (0,a-1)])
  p=p.crop(p.getbbox());k=250/max(p.size);p=p.resize((round(p.width*k),round(p.height*k)),Image.LANCZOS)
  cell=Image.new('RGBA',(256,256),(0,0,0,0));cell.paste(p,((256-p.width)//2,253-p.height))
- signs.paste(cell,(512+(i%8)*256,3584+(i//8)*256))
+ if i not in (12,14): signs.paste(cell,(512+(i%8)*256,3584+(i//8)*256))  # niente cabina inglese né idrante americano
 # piccioni (63): 4 pose in volo e 4 a terra, caselle 384x256 accanto agli oggetti
 pic=Image.open('art/nuovi/63_piccioni.png').convert('RGBA').resize((1536,1024),Image.LANCZOS)
 clear(pic,[(u,v) for u in range(0,1536,8) for v in (0,511,512,1023)]+[(u,v) for v in range(0,1024,8) for u in (0,1535)])

@@ -292,3 +292,15 @@ Stesso stile dipinto. Niente sangue, niente marchi, niente disco, sigillo o colp
 ## Lotto 27 - pavimento pedonale (sostituisce il cotto delle pavimentazioni)
 
 - **166_lastrico_pedonale.png** (1024x1024, texture ripetibile senza giunte, vista perfettamente dall'alto): lastricato fiorentino in pietraforte, lastre rettangolari di taglio irregolare in toni caldi beige e ocra chiaro, fughe sottili. SOLO pavimento piatto: niente cornici, cordoli, gradini, canaline, fasce o ombre in una direzione (nel gioco sembrano binari). Il bordo destro deve combaciare col sinistro e quello in alto col basso.
+
+## Lotto 28 - Firenze vera (al posto delle cose fatte da codice o non italiane)
+
+Stesso stile degli altri disegni, soggetto intero, sfondo trasparente.
+
+- **167_cabina_telefonica_italiana.png** (1024x1536): cabina telefonica italiana anni 2000, telaio metallico grigio e vetro, fascia rossa con cornetta in alto, apparecchio arancione o grigio. NIENTE cabina rossa inglese, niente marchi.
+- **168_bandiere_fiorentine.png** (griglia 4x1, 2048x1024): stendardi di stoffa appesi a un'asta orizzontale, con pieghe: giglio rosso di Firenze su bianco; i quattro colori dei quartieri (azzurro Santa Croce, rosso Santa Maria Novella, verde San Giovanni, bianco Santo Spirito).
+- **169_panni_stesi.png** (griglia 2x2, 2048x1024): filo con panni stesi tra due finestre, mollette, stoffe morbide e diverse.
+- **170_lanterna_fiorentina.png** (griglia 2x1, 1024x1024): lanterna fiorentina in ferro battuto con braccio a muro e vetri ambrati, vista di fronte e di profilo; spenta e accesa.
+- **171_gente_in_piazza.png** (griglia 4x2, 2048x1536): gruppi fermi di 3-5 persone: turisti con guida e ombrellino alzato, turisti che fotografano, oratore su una cassetta con megafono e ascoltatori, capannello che discute, artista di strada, famiglia con gelati, studenti seduti su un gradino, venditore con clienti.
+- **172_bus_coerente.png** (griglia 4x2, otto viste allineate alla 51): autobus urbano italiano arancione nello STESSO stile, stessa linea di contorno e stessa prospettiva delle auto della 51.
+- **173_treno_viste.png** (griglia 2x2): treno regionale italiano disegnato: muso, fiancata di una carrozza, coda, porta aperta; la fiancata deve ripetersi senza stacchi.

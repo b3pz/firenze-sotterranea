@@ -46,7 +46,7 @@ function spriteStation(b,x,y,z,w,h,index,mat,axis='x'){
 // Niente arredi dove si cammina o si guida: sulle carrabili stanno fuori dall'asfalto,
 // sulle pedonali solo accostati al bordo. E mai due uno dentro l'altro.
 export function intralcia(x,z,half=.5){
- return openStreets.some(r=>lineDist(x,z,r.points)<(roadMode(r)==='traffic'?r.width/2+half*.6:r.width/2-1));
+ return openStreets.some(r=>lineDist(x,z,r.points)<(roadMode(r)==='traffic'?r.width/2+1.5+half*.6:r.width/2-1));
 }
 const posti=[];
 export function postoLibero(x,z,half=.5){
@@ -954,7 +954,7 @@ export function busStops(){
   for(const r of roads)for(let j=1;j<r.points.length;j++){
    const a=r.points[j-1],b=r.points[j],dx=b.x-a.x,dz=b.z-a.z,len=Math.hypot(dx,dz);
    for(let t=3;t<len-2;t+=2)for(const side of [-1,1]){
-    const off=side*(r.width/2+.8),x=a.x+dx/len*t+dz/len*off,z=a.z+dz/len*t-dx/len*off;
+    const off=side*(r.width/2+.6),x=a.x+dx/len*t+dz/len*off,z=a.z+dz/len*t-dx/len*off;
     const d=Math.hypot(x-to.x,z-to.z);
     if((!best||d<best.d)&&cityStand(x,z)&&cityStand(x+1,z)&&cityStand(x-1,z)&&cityStand(x,z+1)&&cityStand(x,z-1))
      best={id,name,x,z,d,dirx:dx/len,dirz:dz/len,out:{x:dz/len*side,z:-dx/len*side}};
@@ -1393,7 +1393,7 @@ export function cityLifeMesh(time,eye={x:0,z:0},carViews=new Map(),night=false,e
   const widest=Math.max(...n.out.map(o=>o.width));
   for(const arm of n.out){
    // il palo sta sul marciapiede, a destra di chi arriva all'incrocio
-   const back=widest/2+1.8,side=arm.width/2+.55;
+   const back=widest/2+1.8,side=arm.width/2+.4;
    const x=n.x+arm.dx*back-arm.dz*side,z=n.z+arm.dz*back+arm.dx*side;
    if(openStreets.some(r=>roadMode(r)==='traffic'&&lineDist(x,z,r.points)<r.width/2))continue;
    flatSign(b,x,z,arm.dx,arm.dz,1.15,3.6,roadUV(1,['red','amber','green'].indexOf(signalPhase(time,arm.axis))),roadUV(1,5));
@@ -1403,7 +1403,7 @@ export function cityLifeMesh(time,eye={x:0,z:0},carViews=new Map(),night=false,e
   if(!close(c.x,c.z))continue;
   const lamp=roadUV(1,['red','amber','green'].indexOf(signalPhase(time,c.axis)));
   for(const side of [-1,1]){
-   const x=c.x+c.tz*side*(c.width/2+.6),z=c.z-c.tx*side*(c.width/2+.6);
+   const x=c.x+c.tz*side*(c.width/2+.4),z=c.z-c.tx*side*(c.width/2+.4);
    if(onCarriage(x,z,-.05))continue;
    flatSign(b,x,z,c.tx*side,c.tz*side,1.15,3.6,lamp,roadUV(1,5));
    const walk=signalPhase(time,c.axis)==='red'?2:0;
@@ -1819,15 +1819,6 @@ function sanLorenzoMarket(b,p){
 }
 function fixedCityArt(b){
 
- for(const s of urbanNetwork.segments){
-  if(s.mode!=='traffic'||s.len<18)continue;
-  for(let t=12;t<s.len-5;t+=32){
-   const x=s.a.x+s.dx/s.len*t+s.dz/s.len*(s.width/2+1);
-   const z=s.a.z+s.dz/s.len*t-s.dx/s.len*(s.width/2+1);
-   if(!cityStand(x,z))continue;
-   streetLamp(b,x,z);
-  }
- }
 }
 function squareDetails(b){
  signoriaScene(b);
@@ -2018,7 +2009,7 @@ function continuousFronts(b){
    const [i,s]=[[102,1.4],[103,1.1],[104,1.2],[105,2.1],[109,1.3],[101,1.5]][Math.floor(q.seed/5)%6];
    deco(m,i,-q.w*.34,zz+.55,1,0,s,s);
   }
-  if(q.seed%11===4)deco(m,113,q.w*.30,zz+.10,1,0,.75,.75,.95);
+  if(q.seed%61===4)deco(m,113,q.w*.30,zz+.10,1,0,.75,.75,.95);
   // Tabernacoli e buchette del vino sui muri di casa.
   if(!shop&&q.seed%10===2)deco(m,200,q.w*.33,zz+.07,1,0,1,1.7,1.55);
   if(!shop&&q.seed%10===7)deco(m,201,-q.w*.34,zz+.07,1,0,1,.85,.85);
@@ -2026,22 +2017,6 @@ function continuousFronts(b){
   if(q.seed%2===0){
    const x=-q.w*.42;
    deco(m,1,x,zz+.34,0,-1,.66,.82,2.75);
-  }
-  if(q.seed%7===2&&q.h>7){
-   m.box(0,5.25,zz+.30,q.w*.62,.02,.02,[.30,.26,.20]);
-   const cloth=[[.86,.83,.74],[.55,.22,.18],[.30,.42,.55],[.82,.66,.34]];
-   for(let k=0;k<4;k++){
-    const x=-q.w*.24+k*q.w*.16,w=.36+(k%2)*.16,drop=.55+((q.seed+k)%3)*.14;
-    m.quad([x-w/2,5.24,zz+.30],[x+w/2,5.24,zz+.30],[x+w/2,5.24-drop,zz+.34],[x-w/2,5.24-drop,zz+.34],cloth[(q.seed+k)%4]);
-   }
-  }else if(q.seed%11===4){
-   const red=[.66,.12,.10],white=[.90,.88,.80];
-   m.box(q.w*.30,4.9,zz+.45,.05,.05,.95,[.30,.24,.16]);
-   m.quad([q.w*.30,4.86,zz+.12],[q.w*.30,4.86,zz+.86],[q.w*.30,3.66,zz+.86],[q.w*.30,3.66,zz+.12],white);
-   for(const side of [-.012,.012]){
-    const x=q.w*.30+side;
-    m.quad([x,4.62,zz+.49],[x,4.26,zz+.66],[x,3.90,zz+.49],[x,4.26,zz+.32],red);
-   }
   }
   placeFront(b,m,q);
  }
@@ -2477,6 +2452,15 @@ function buildCity(b,only=null){
    b.box(x,1.6,z-d/2-.25,1.8,2.8,.12,[.47,.39,.29],14);
   }
  }
+}
+// Impronte di quello che fa ombra: case, facciate e monumenti (pianta e altezza).
+export function shadowCasters(){
+ const out=[];
+ const rett=(x,z,w,d,h,ux=1,uz=0)=>out.push({h,pts:[[-w/2,-d/2],[w/2,-d/2],[w/2,d/2],[-w/2,d/2]].map(([a,c])=>[x+ux*a+uz*c,z+uz*a-ux*c])});
+ for(const q of streetFronts)rett(q.x,q.z,q.w,q.d,q.h,q.ux,q.uz);
+ for(const q of cityBlocks)rett(q.x,q.z,q.w,q.d,q.h||9);
+ for(const q of cityPlaces)if(!['square','marker','bridge','market'].includes(q.kind))rett(q.x,q.z,q.w,q.d,q.h||9);
+ return out;
 }
 export function landmarkMesh(name){const b=new Mesh();buildCity(b,name);return b.data();}
 
