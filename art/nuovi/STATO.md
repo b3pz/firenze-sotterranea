@@ -295,3 +295,6 @@ Codex — 176 pronta, otto pulsanti verificati a 48 px.
 Codex — 177 pronta, otto oggetti del 2026 in griglia 4×2.
 
 Codex — 178 pronto, intero dalla base alla punta. Lotto 30 completo.
+
+## Nuovo (29/12 pomeriggio): lotto 31, PRIORITA' MASSIMA
+179-199 in docs/prompt-asset.md. Ordine: 179, 180, 181, 187, 182, 183, 184, 185, 186, poi il resto. Siamo nel 2026: niente abiti d'epoca.
