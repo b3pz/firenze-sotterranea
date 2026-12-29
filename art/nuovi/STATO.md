@@ -263,3 +263,5 @@ Codex — 169_panni_stesi.png pronto.
 Codex — 170_lanterna_fiorentina.png pronto. Frontale spenta e laterale accesa.
 
 Codex — 171_gente_in_piazza.png pronto. Otto gruppi in griglia 4x2.
+
+Codex — 172_bus_coerente.png pronto. Ordine delle otto viste come nella 51.
