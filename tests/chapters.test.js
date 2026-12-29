@@ -45,6 +45,14 @@ test('capitolo III: nessuna posizione passa senza il vetro',()=>{
  const st=newRoomState(),p=PROPS[3];
  for(let k=0;k<81;k++){st.mirrors.forEach((m,i)=>m.turn=Math.floor(k/3**i)%3);assert.ok(!traceBeam(p.source,[1,0],st.mirrors,p.target).hit);}
 });
+test('capitolo III: il riflesso si può illuminare ma non apre la porta',()=>{
+ const p=PROPS[3],st=newRoomState();st.mirrors[2].glass=true;let fake=0;
+ for(let k=0;k<81;k++){st.mirrors.forEach((m,i)=>m.turn=Math.floor(k/3**i)%3);if(traceBeam(p.source,[1,0],st.mirrors,p.decoy).hit){fake++;assert.ok(!traceBeam(p.source,[1,0],st.mirrors,p.target).hit);}}
+ assert.ok(fake>0);
+});
+test('finale in tre tempi: porta, verbale, verità privata',()=>{
+ for(const kind of ['truth','open']){const e=ending(kind,()=>false,['x']);assert.equal(e.pages.length,3);}
+});
 test('capitolo IV: senza tutti i frammenti il mosaico non si apre',()=>{
  const P=player(),st=newRoomState(),cart=PROPS[4].cart;
  P.go(4,cart,st);assert.equal(P.panel,null);
@@ -75,7 +83,7 @@ test('capitolo VI: lanterna, ordine, fuga fra i ripari',()=>{
 });
 test('capitoli VII e VIII: ricalco, torcia, anelli, schedario',()=>{
  const P=player(),a=newRoomState(),b=newRoomState();
- P.take(7,a);P.go(7,PROPS[7].desk,a);nudge(a.sheet,-3,2,-1);assert.ok(!P.panel.check());a.sheet.rub=1;P.done();assert.ok(a.solved&&P.notes.has('altered'));
+ P.take(7,a);P.go(7,PROPS[7].desk,a);assert.equal(P.panel,null);P.pick('Il registro originale');assert.equal(P.panel,null);P.go(7,PROPS[7].desk,a);P.pick('Il verbale, copia B');nudge(a.sheet,-3,2,-1);assert.ok(!P.panel.check());a.sheet.rub=1;P.done();assert.ok(a.solved&&P.notes.has('altered'));
  P.notes.add('accused');
  const front=[PROPS[8].wall[0]-1.2,PROPS[8].wall[1]];
  P.go(8,front,b);assert.equal(P.panel,null);P.take(8,b);

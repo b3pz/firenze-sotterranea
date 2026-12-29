@@ -114,13 +114,14 @@ let guideBox=null;
 function guide(moved){
  let seen=false;try{seen=!!localStorage.getItem('sesta-guida');}catch{}
  const done=()=>{guideBox?.remove();guideBox=null;guideFrom=-1;try{localStorage.setItem('sesta-guida','1');}catch{}};
+ if(guideBox)guideBox.style.display=paused?'none':'';
  if(guideFrom===-1||seen)return;
  if(paused)return;
  if(!guideBox){
   const touch=matchMedia('(pointer:coarse)').matches;
-  guideBox=layer('guide','position:fixed;left:50%;top:24%;transform:translateX(-50%);width:min(88vw,360px);background:#25211eee;border:1px solid #917858;border-radius:12px;padding:14px 18px;font-size:14px;line-height:1.55;white-space:pre-line;z-index:3;cursor:pointer',fade);
+  guideBox=layer('guide','position:fixed;left:50%;top:max(8px,10%);transform:translateX(-50%);width:min(64vw,360px);max-height:64dvh;overflow:auto;background:#25211eee;border:1px solid #917858;border-radius:12px;padding:14px 18px;font-size:14px;line-height:1.55;white-space:pre-line;z-index:3;cursor:pointer',fade);
   guideBox.textContent=(touch?'Muoviti con la levetta a sinistra (fino in fondo corri)\nTrascina il dito per guardarti intorno\nIl tasto con la mano serve per agire':'Muoviti con W A S D (Maiusc per correre)\nTrascina il mouse o usa le frecce per guardare\nSpazio per agire')+'\nPer le distanze lunghe c’è l’autobus, alle paline\nApri la mappa e tocca un punto: la linea ti ci porta\n\nTocca qui per chiudere';
-  guideBox.onclick=done;guideFrom=0;
+  guideBox.onclick=done;guideFrom=0;setTimeout(()=>{if(guideBox)done();},12000);
  }
  if(moved<6&&(guideFrom+=moved)>14)done();
 }
@@ -142,7 +143,7 @@ function dialog(t,b,label,fn){
  portrait(speaker(t,b));
  illustrate(nextScene);nextScene=null;
  $('#next').textContent=label;$('#next').onclick=()=>{modal.hidden=true;paused=false;fn?.();};
- modal.hidden=false;$('#next').focus();
+ modal.hidden=false;$('#next').focus({preventScroll:true});$('#modal article').scrollTop=0;modal.scrollTop=0;
 }
 if(typeof UI2026!=='undefined')for(const [sel,n] of [['#mapBtn',0],['#notes',1],['#bag',2],['#act',3],['#sound',4],['#menu summary',5],['#hint',7]]){
  const el=$(sel);if(!el)continue;el.classList.add('art');el.style.backgroundImage='url('+UI2026.btn[n]+')';
@@ -295,12 +296,12 @@ function archiveInteract(){
 }
 // Perché si va avanti: la traccia che chiude ogni capitolo.
 const LEADS={
- 3:'La donna vera aveva in tasca uno scontrino di copisteria del 2006.',
- 6:'Nella sera ricostruita si vede un verbale: porta due date.',
+ 3:'Dove stava la donna, a terra resta uno scontrino di copisteria del 2006.',
+ 6:'Nella sera ricostruita si vede un verbale con due date. Virgilio: «Strano. Per me l’incendio era il 14 novembre».',
  4:'Sotto l’ultima copia c’è un’etichetta di consegna: «Originali in camera di custodia, Ponte Vecchio».',
- 5:'Nella cassa di Santi c’è un suo biglietto: «Per rifare quella sera, scendere dove bruciarono il frate».',
+ 5:'Nella cassa c’è un biglietto di Santi: «Per rifare quella sera, scendere dove bruciarono il frate». Vanni: «Il suo tesserino è tutto quello che abbiamo di lui, Rinaldi».',
  7:'Sulla copia B c’è un timbro di deposito. Virgilio: «È del chiostro della Santissima Annunziata. L’originale della denuncia potrebbe essere lì».',
- 8:'Sul retro della scheda, a matita fresca: «Ho Neri. Colonna della Giustizia. Porti la sua copia. L. V.». Vanni: «Scenda, ma non tratti. Mi serve solo la posizione».'
+ 8:'Il telefono vibra: numero sconosciuto. «Hai trovato quello che ti ha lasciato. Ho Neri. Colonna della Giustizia. Porta il disco». Vanni: «Scenda, ma non consegni niente. Mi serve solo la posizione».'
 };
 // Ordine della storia: il primo capitolo non ancora chiuso.
 const roman=n=>['','I','II','III','IV','V','VI','VII','VIII','IX'][n]||'IX';
@@ -309,7 +310,7 @@ const known=id=>caseNotes.has(id);
 const placeOf=name=>cityPlaces.find(q=>q.name===name)||cityExtras.find(q=>q.name===name);
 // Dopo il capitolo II: il passo d'indagine aperto in città, se c'è.
 const openStep=()=>stage===3&&caseNotes.has('chapter2')&&!underground(p.x)&&!insideShop?pendingStep(nextChapter(),known):null;
-let roomChapter=0;
+let roomChapter=0,rooms={};
 // Dove sta in piedi chi ti aspetta: il primo posto libero accanto al luogo.
 const spots={};
 function spotFor(s){
@@ -327,10 +328,12 @@ const atStep=s=>s&&cityDistance(stepTarget(s))<(s.who===undefined?4:3.2);
 const chapterHere=()=>p.x<1650?1:p.x<1750?2:Math.round((p.x-1800)/100)+3;
 const romanHere=()=>roman(chapterHere());
 const entryName=n=>CHAPTERS[n]?.entry||CHAPTERS[n-1]?.entry;
+// «a Santa Maria Maggiore», ma «al rogo», «sul ponte», «alla colonna».
+const atPlace=name=>({'Ponte Vecchio':'sul Ponte Vecchio','Rogo di Savonarola':'al disco del rogo di Savonarola, in Piazza della Signoria','Santissima Annunziata':'alla Santissima Annunziata','Colonna della Giustizia':'alla Colonna della Giustizia'})[name]||'a '+name;
 function whereNow(n){
  const s=pendingStep(n,known);
- if(s)return '«Prossima tappa: '+s.place+'. '+(s.who===undefined?'Sono io in cuffia: quando è lì la richiamo.':'La aspetta una persona: '+s.title+'.')+' Segua la linea oro sulla minimappa e, arrivato, usi il tasto con la mano.»';
- return '«Adesso si scende. La scala è a '+entryName(n)+': segua la linea oro, fermi davanti e usi il tasto con la mano. Comparirà “Scendi”.»';
+ if(s)return '«Prossima tappa: '+s.place+'. '+(s.who===undefined?'La richiamo quando è lì.':'La aspetta '+(/^Commissaria/.test(s.title)?'la ':'')+(s.title[0].toLowerCase()+s.title.slice(1))+'.')+(n<4?' Segua la linea oro.':'')+'»';
+ return '«Adesso si scende. La scala è '+atPlace(entryName(n))+'.'+(n<4?' Segua la linea oro e si fermi lì davanti.':'')+'»';
 }
 const nearFace=()=>underground(p.x)||insideShop?null:Object.keys(faces).find(k=>Math.hypot(p.x-faces[k].x,p.z-faces[k].z)<2.6)||null;
 // I due volti aiutano quando ci si blocca: uno dice dove andare, l'altro che cosa manca.
@@ -355,16 +358,55 @@ function atEntrance(){
 function save(){
  if(/[?&](zona|vista)=/.test(location.search))return;
  try{localStorage.setItem('firenze-sotterranea',JSON.stringify({notes:[...caseNotes],visited:[...visited],
-  pos:under.back||{x:p.x,z:p.z,yaw:p.yaw}}));}catch{}
+  pos:under.back||{x:p.x,z:p.z,yaw:p.yaw},stage,roomChapter,room,rooms,
+  here:underground(p.x)?{x:p.x,z:p.z,yaw:p.yaw}:null,under:{back:under.back,cart:under.cart,taken:under.taken}}));}catch{}
 }
+// Si riprende esattamente da dove si era: anche a metà prologo o dentro una stanza.
+function resume(kept){
+ caseNotes=new Set(kept.notes);visited=new Set(kept.visited);stage=kept.stage??3;
+ p={x:kept.pos.x,z:kept.pos.z,yaw:kept.pos.yaw||0,pitch:0};
+ rooms=kept.rooms||{};roomChapter=kept.roomChapter||0;room={...newRoomState(),...kept.room};
+ if(room.escape==='run')room.escape='idle';
+ under=newUnder();
+ if(kept.here){
+  Object.assign(under,kept.under);p={...kept.here,pitch:0};
+  if(p.x<1650){if(caseNotes.has('chapter1'))under.presence.phase='done';else p={x:COURT.spawn.x,z:COURT.spawn.z,yaw:COURT.spawn.yaw,pitch:0};}
+ }
+ modal.hidden=true;paused=false;
+}
+let savedAt=0;
+function autosave(t){if(t-savedAt<2000||titleEl||(!stage&&!caseNotes.size))return;savedAt=t;save();}
+addEventListener('pagehide',()=>{if(!titleEl&&(stage||caseNotes.size))save();});
 function loadSave(){try{return JSON.parse(localStorage.getItem('firenze-sotterranea'));}catch{return null;}}
+// Una stanza già chiusa, ricostruita risolta: serve a tornare per i fogli lasciati indietro.
+function solvedRoom(n){
+ const r=newRoomState();Object.assign(r,{solved:true,inv:PROPS[n].items.map(i=>i[0]),crank:true,lantern:true,torch:true,panel:true,escape:n===6?'safe':'idle',pageTaken:caseNotes.has('foglio-'+n)});
+ if(n===3)r.mirrors.forEach((m,i)=>{m.glass=true;m.turn=[2,0,1,1][i];});
+ return r;
+}
+// Le scale dei capitoli già chiusi che si trovano qui davanti.
+function doneHere(){
+ if(stage!==3||underground(p.x)||insideShop)return [];
+ return [3,4,5,6,7,8,9].filter(n=>{if(!caseNotes.has('chapter'+n))return false;const q=cityPlaces.find(q=>q.name===entryName(n));return q&&cityDistance(q)<(q.kind==='marker'?4:3.5);});
+}
+const backTo=list=>list.map(n=>['Torna al capitolo '+roman(n),()=>enterChapter(n)]);
 function enterChapter(n){
  const c=CHAPTERS[n];
  // risalendo e tornando giù la stanza resta come l'avevi lasciata
- if(roomChapter!==n){room=newRoomState();roomChapter=n;}else if(room.escape==='run')room.escape='idle';
+ if(roomChapter!==n){
+  if(roomChapter)rooms[roomChapter]=room;
+  room=rooms[n]||(caseNotes.has('chapter'+n)?solvedRoom(n):newRoomState());roomChapter=n;
+ }
+ if(room.escape==='run')room.escape='idle';
+ if(caseNotes.has('chapter'+n)&&!room.solved)room=solvedRoom(n);
  goUnder(chapterSpawn(n),'Capitolo '+c.roman+' · '+c.name,INTRO[n],'Entra');
 }
+let toastBox=null,toastTimer=0;
 const G={
+ toast(text){
+  if(!toastBox)toastBox=layer('toast','position:fixed;left:50%;top:max(72px,14%);transform:translateX(-50%);max-width:min(80vw,340px);background:#25211eee;border:1px solid #c9a24f;border-radius:10px;padding:8px 14px;font-size:14px;text-align:center;z-index:3;pointer-events:none',fade);
+  toastBox.textContent=text;toastBox.hidden=false;clearTimeout(toastTimer);toastTimer=setTimeout(()=>toastBox.hidden=true,2200);
+ },
  puzzle(cfg){
   keys.clear();paused=true;
   openPuzzle($('#puzzle'),cfg,()=>{paused=false;});
@@ -375,21 +417,25 @@ const G={
   choices(list.map(([label,fn])=>[label,box=>{box.remove();modal.hidden=true;paused=false;fn();}]));
  },
  finish(){
-  const n=chapterHere();caseNotes.add('chapter'+n);
+  const n=chapterHere();
+  if(caseNotes.has('chapter'+n)){surface();save();say('In strada','Sei di nuovo in città.','In cammino');return;}
+  caseNotes.add('chapter'+n);
   surface();save();
-  say('Fine del capitolo '+roman(n),(LEADS[n]||'')+' Virgilio, in cuffia: '+whereNow(n+1)+' Si può andare a piedi o in autobus, dalle fermate.','In cammino');
+  say('Fine del capitolo '+roman(n),(LEADS[n]||'')+' Virgilio, in cuffia: '+whereNow(n+1),'In cammino');
  },
  end(kind,missing){
   const e=ending(kind,id=>caseNotes.has(id),missing);caseNotes.add('chapter9');surface();save();
-  scene('sigillo');say(e.title,e.text,'Continua',()=>{
-   say('Fine','La Sesta Stanza. Hai chiuso il caso. Puoi restare in città o ricominciare.','Resto in città');
+  const last=()=>{
+   say('Fine','La Sesta Stanza. Hai chiuso il caso. Puoi restare in città, tornare nelle stanze a cercare i fogli, o ricominciare.','Resto in città');
    choices([['Ricomincia da capo',()=>{modal.hidden=true;paused=false;restart();}]]);
-  });
+  };
+  const show=i=>{const [title,text]=e.pages[i];scene(['sigillo','notte','scheda'][i]);say(title,text,'Continua',i+1<e.pages.length?()=>show(i+1):last);};
+  show(0);
  }
 };
 function restart(){
  try{localStorage.removeItem('firenze-sotterranea');localStorage.removeItem('sesta-guida-mappa');pins=[];track='main';hailed.clear();localStorage.removeItem('sesta-auto');driving=null;showCockpit(false);cars=[newCar(parkedSpots[2].x,parkedSpots[2].z,parkedSpots[2].yaw,'mia-0')];}catch{}
- visited.clear();caseNotes.clear();under=newUnder();room=newRoomState();roomChapter=0;stage=0;p={x:1,z:-9,yaw:0,pitch:0};intro();
+ visited.clear();caseNotes.clear();under=newUnder();room=newRoomState();rooms={};roomChapter=0;stage=0;p={x:1,z:-9,yaw:0,pitch:0};intro();
 }
 function notebook(){
  if(paused)return;
@@ -457,7 +503,7 @@ function underTick(dt,t){
   gameOver('cavallo','Il cavallo nero','Gli zoccoli ti passano addosso. Riapri gli occhi ai piedi della scala: torna al fascicolo, poi entra nella nicchia illuminata e non uscire finché non è passato.');
  }else if(s.phase==='done'&&!caseNotes.has('chapter1')){
   caseNotes.add('chapter1');visited.add('Palazzo Vecchietti');save();
-  say('Silenzio','Gli zoccoli si allontanano. In fondo alla corte una porta si è aperta. Comunichi a Vanni la posizione di Giulia Bellini: «Non tocchi altro, Rinaldi. La squadra cerca l’accesso dall’alto. Vada avanti solo se è sicuro». Virgilio, sottovoce: «Il telo l’ha steso un uomo. Il cavallo no. C’è una vecchia storia che non ho mai preso sul serio: la Confraternita della Soglia, che vuole aprire ai demoni, e i Custodi del Giglio, fondati da Dante per fermarla. Accanto al fascicolo c’era un foglio: lo tenga».','Alla porta');
+  say('Silenzio','Gli zoccoli si allontanano. In fondo alla corte una porta si è aperta. Torni accanto al telo. Giulia Bellini ha ancora al polso l’orologio: cammina.','Chiama Vanni',()=>say('Vanni','«Giulia Bellini… Mi aveva cercata giovedì, e l’ho richiamata troppo tardi. Non tocchi niente, Rinaldi: la squadra sta cercando un accesso dall’alto. Santi e Neri possono essere ancora vivi. Vada avanti solo se se la sente.»','Continua',()=>say('Virgilio · Auricolare','«Quel telo l’ha steso un uomo. Il cavallo no. C’è una vecchia storia che non ho mai preso sul serio: la Confraternita della Soglia, che vuole aprire ai demoni, e i Custodi del Giglio, fondati da Dante per fermarla. Accanto al fascicolo c’era un foglio: lo tenga.»','Alla porta')));
  }
 }
 function inspectVecchietti(){
@@ -475,22 +521,22 @@ function inspectVecchietti(){
  }
  if(!caseNotes.has('devil-observed')){
   caseNotes.add('devil-observed');
-  dialog('Il bronzo all’angolo','Osservi la piccola figura sporgente sotto il cornicione. Ha due corna e una posa piegata. Sul retro della stampa è segnato il palazzo. Ora confronta il dettaglio.','Confronta',inspectVecchietti);return;
+  dialog('Il bronzo all’angolo','Sotto il cornicione, all’angolo, sporge una piccola figura di bronzo. Guardala bene: la stampa parla di quella.','Confronta',inspectVecchietti);return;
  }
  dialog('Confronta la fotografia','Quale dettaglio della figura coincide con la stampa?','Chiudi');
  const box=document.createElement('div');box.id='caseChoices';
- for(const [label,correct] of [['Le corna e la posa piegata',true],['Una corona sulla testa',false],['Le ali aperte sopra il tetto',false]]){
+ for(const [label,correct] of [['Ha le corna ed è accovacciata, come per saltare',true],['Ha le corna ed è in piedi, a braccia conserte',false],['È un leone che regge uno scudo',false]]){
   const button=document.createElement('button');button.textContent=label;button.style.margin='4px';
   button.onclick=()=>{
    if(correct){
     caseNotes.add('devil-match');save();
     dialog('Riscontro confermato','Il Diavolino coincide con la stampa. Vanni riceve il riscontro. Nella vetrina accanto, per un istante, vedi il riflesso di una scala che alle tue spalle non c’è. Sul marciapiede ci sono due segni di gesso.','Cerca i segni');
-   }else $('#body').textContent='Il dettaglio non coincide. Osserva le corna e la postura della figura e riprova.';
+   }else $('#body').textContent='Non è quello che hai davanti. Guarda ancora la figura all’angolo.';
   };box.append(button);
  }
  $('#body').after(box);box.querySelector('button').focus();
 }
-function intro(){dialog('L’ultimo arrivo','Santa Maria Novella, 09:47. Sei Andrea Rinaldi, consulente della Questura. Cerca il giornale sulle panche nell’atrio, poi raggiungi la foto sul lampione. WASD per muoverti, frecce o trascina per guardare.','Scendi dal treno');}
+function intro(){dialog('L’ultimo arrivo','Santa Maria Novella, 09:47. Sei Andrea Rinaldi, consulente della Questura. Cerca il giornale sulle panche nell’atrio, poi raggiungi la foto sul lampione, fuori sul piazzale.','Scendi dal treno');}
 function canStand(x,z){return insideShop?shopRoomStand(x,z):underground(p.x)?(p.x>1750?chapterStand(x,z,room):dungeonStand(x,z,under)):stationStand(x,z)&&!(chase&&walled(chase.walls,x,z));}
 function move(dx,dz){
  if(canStand(p.x+dx,p.z))p.x+=dx;
@@ -537,8 +583,10 @@ function interact(){
   const {n}=entrance,c=CHAPTERS[n];
   if(!ready(n,known)){const s=pendingStep(n,known);say('Non ancora','La scala è qui, ma non sai ancora che cosa cercare. Prima: '+s.place+'.');return;}
   G.ask(entryName(n),'Qui, dove le piante non segnano niente, c’è una scala che scende. Capitolo '+c.roman+': '+c.title+'.',
-   [['Scendi',()=>enterChapter(n)],...(entrance.q.name==='Rogo di Savonarola'?[['Guarda la targa',inspectSavonarola]]:[])],'Non ancora');return;
+   [['Scendi',()=>enterChapter(n)],...backTo(doneHere()),...(entrance.q.name==='Rogo di Savonarola'?[['Guarda la targa',inspectSavonarola]]:[])],'Non ancora');return;
  }
+ const old=doneHere();
+ if(old.length){G.ask(entryName(old[0]),'La scala che hai già sceso è ancora qui.',backTo(old),'Resta in città');return;}
  if(stage===3&&onMark()>=0){lookInWindow(onMark());return;}
  // La storia viene prima: gente, polizia e auto rispondono solo se qui non c'è altro da fare.
  if(!storyHere()){
@@ -581,9 +629,9 @@ function interact(){
  }
  if(distance()>2.5){dialog('Troppo lontano','Avvicinati al punto indicato dalla freccia.','Continua');return;}
  if(stage===0){
- stage=1;dialog('Il giornale','Tre persone sono scomparse in nove giorni: gli archivisti Giulia Bellini e Marco Santi, poi lo storico Paolo Neri. Tutti studiavano l’incendio di un deposito di documenti, nel 2006: ci lavorava tua madre, Lucia. Sono passati vent’anni: lei poi si ammalò, e morì nel 2011 senza averne mai parlato. Sei cresciuto tra i suoi libri di storia, e a fare indagini hai cominciato per somigliarle. Vanni lo sa ed è agli atti. Un appunto rimanda al fascicolo della Questura. Vanni conferma l’incarico. Sul margine leggi «Non sto più seguendo la mappa. Seguo solo quello che manca.»','Esci sul piazzale');
+ stage=1;dialog('Il giornale','Tre persone sono scomparse in nove giorni: gli archivisti Giulia Bellini e Marco Santi, poi lo storico Paolo Neri. Tutti studiavano l’incendio di un deposito di documenti, nel 2006: ci lavorava tua madre, Lucia. Sono passati vent’anni: lei poi si ammalò, e morì nel 2011 senza averne mai parlato. Sei cresciuto tra i suoi libri di storia, e a fare indagini hai cominciato per somigliarle. La commissaria Vanni, della Questura, lo sa: ha voluto te lo stesso. Allegato al giornale c’è un foglio del suo fascicolo. Sul margine leggi «Non sto più seguendo la mappa. Seguo solo quello che manca.»','Esci sul piazzale');
  }else if(stage===1){
- stage=2;scene('foto');dialog('Una foto sul lampione','Una stampa è fissata al palo. In lontananza, davanti alla stazione, c’è qualcuno con il tuo cappotto. Sembri tu, appena arrivato. In alto, sull’angolo di un palazzo, una figura cornuta. Giri la foto: «Palazzo Vecchietti, 2006».','Comunica a Vanni',()=>{stage=3;save();dialog('Fine del prologo','Vanni ha ricevuto l’indirizzo. Segui la freccia fino a Palazzo Vecchietti.','Torna alla scena');});
+ stage=2;scene('foto');dialog('Una foto sul lampione','Una stampa è fissata al palo. Un palazzo di sera e, davanti, qualcuno di spalle con un cappotto uguale al tuo. Giri la foto. A penna: «Palazzo Vecchietti, 2006. Guarda in alto, all’angolo».','Comunica a Vanni',()=>{stage=3;save();dialog('Virgilio · Auricolare','«Buongiorno, Rinaldi. Sono Virgilio Sarti: ho insegnato storia per trent’anni, e sua madre era la mia allieva migliore. La commissaria Vanni mi ha chiesto di farle da guida. Parlo in cuffia, ma non scendo da nessuna parte. Palazzo Vecchietti: segua la linea oro.»','In cammino');});
  }else dialog('Prologo concluso','Hai comunicato l’indirizzo a Vanni. Puoi ancora esplorare la scena.','Esplora');
 }
 let mapOpen=false, lastMapDraw=0;
@@ -1131,7 +1179,7 @@ function titleMain(start){
  const audioLabel=()=>'Audio: '+($('#sound').classList.contains('off')?'no':'sì');
  let sure=false;
  titleButtons([
-  ...(start&&keptSave?[['Continua',()=>{const kept=keptSave;closeTitle();caseNotes=new Set(kept.notes);visited=new Set(kept.visited);stage=3;p={x:kept.pos.x,z:kept.pos.z,yaw:kept.pos.yaw||0,pitch:0};modal.hidden=true;paused=false;}]]:[]),
+  ...(start&&keptSave?[['Continua',()=>{const kept=keptSave;closeTitle();resume(kept);}]]:[]),
   ...(start?[]:[['Riprendi',closeTitle]]),
   ['Nuova partita',b=>{
    if(start&&!keptSave){closeTitle();return;}
@@ -1692,10 +1740,10 @@ artTexture(5,'propArt','props',typeof PROP_ART!=='undefined'?PROP_ART:null,'prop
    const extraActors=stage>=1&&!underground(p.x)&&Math.hypot(p.x-VANNI.x,p.z-VANNI.z)<30?
     [{x:VANNI.x,z:VANNI.z,type:11,heading:Math.atan2(p.x-VANNI.x,p.z-VANNI.z),step:0,walking:false}]:[];
    const who=openStep();
-   if(who?.who==='vanni'){const s=spotFor(who);extraActors.push({x:s.x,z:s.z,type:11,heading:s.heading,step:0,walking:false});}
+   if(who?.who==='vanni'||who?.who==='vieri'){const s=spotFor(who);extraActors.push({x:s.x,z:s.z,type:who.who==='vanni'?11:13,heading:s.heading,step:0,walking:false});}
    if(underground(p.x)&&p.x>2350){
     const stand=(x,z,type)=>({x,z,type,heading:Math.atan2(p.x-x,p.z-z),step:0,walking:false}),x0=CHAPTERS[9].x;
-    extraActors.push(stand(x0+PROPS[9].neri[0],PROPS[9].neri[1],12),stand(x0+PROPS[9].vieri[0],PROPS[9].vieri[1],13));
+    if(!caseNotes.has('chapter9'))extraActors.push(stand(x0+PROPS[9].neri[0],PROPS[9].neri[1],12));if(room.stage>=1)extraActors.push(stand(x0+PROPS[9].vieri[0],PROPS[9].vieri[1],13));
    }
    if(stage===3&&!underground(p.x))for(const q of PEOPLE){const s=personSpot(q);if(Math.hypot(p.x-s.x,p.z-s.z)<60)extraActors.push({x:s.x,z:s.z,type:q.who,heading:Math.atan2(p.x-s.x,p.z-s.z),step:0,walking:false});}
    if(!underground(p.x)){
@@ -1793,6 +1841,7 @@ try{
  function frame(t){
   let dt=Math.min(.04,(t-last)/1000||0);last=t;
   underTick(dt,t);
+  autosave(t);
   atmosphere(t);
   hail(t);
   driveTick(dt,t);
@@ -1837,6 +1886,7 @@ try{
   }else if(onMark()>=0)goal.textContent='Spazio · Guarda nella vetrina';
   else if(atStep(openStep()))goal.textContent='Spazio · Indaga: '+openStep().title;
   else if(atEntrance()&&ready(nextChapter(),known))goal.textContent='Spazio · Scendi nei sotterranei';
+  else if(!atStep(openStep())&&doneHere().length)goal.textContent='Spazio · Torna nei sotterranei';
   else if(!storyHere()&&nearErrand())goal.textContent='Spazio · '+nearErrand().steps[personStep(nearErrand(),known)].title;
   else if(!storyHere()&&nearPerson())goal.textContent='Spazio · Parla con '+nearPerson().name;
   else if(!storyHere()&&nearAgent())goal.textContent='Spazio · Parla con la polizia';

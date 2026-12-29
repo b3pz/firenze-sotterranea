@@ -14,11 +14,11 @@ export const NOTES={
  'mirror':'Sotto Santa Maria Maggiore: uno specchio inverte il lato. Non tutto ciò che somiglia è un riflesso.',
  'revisions':'Il verbale ha tre revisioni originali: 2002, 2004, 2006. Le altre sono copie.',
  'receipt':'Ricevuta A e registro del deposito B coincidono sul numero 14. La firma è di Leone Vieri.',
- 'santi':'Marco Santi, archivista, seconda vittima: la regola della sua cassetta l’ha lasciata a una vicina, in Piazzetta del Giglio.',
+ 'santi':'Marco Santi, archivista scomparso: la regola della sua cassetta l’ha lasciata a una vicina, in Piazzetta del Giglio.',
  'transfers':'Registro originale dei trasferimenti (deposito B, 2006).',
- 'sequence':'12 novembre 2006: ingresso 16:10, trasferimento 16:25, allarme 16:40. L’incendio seguì il trasferimento.',
+ 'sequence':'La sera dell’incendio: un carrello entra vuoto, i faldoni escono, poi suona l’allarme. Le carte furono portate via prima del fuoco.',
  'altered':'Verbale, copia B: data spostata al 14. L’originale dice 12 novembre 2006.',
- 'report':'Segnalazione di Lucia Rinaldi: denunciava il trasferimento prima dell’incendio. In fondo: «allego fotografia, catalogo n. 0614».',
+ 'report':'Segnalazione di Lucia Rinaldi: denunciava il trasferimento prima dell’incendio. In fondo: «Nel catalogo la foto è sotto l’anno e il numero dell’uscita».',
  'photo-lucia':'Catalogo 0614: nella foto col cappotto c’è Lucia, nel 2006. Non sei tu.',
  'accused':'Hai messo a verbale un sospetto su Lucia.',
  'retraction':'Rettifica: l’accusa a Lucia è ritirata.',
@@ -280,7 +280,7 @@ export function chapterDynamic(b,eye,st,time){
    b.box(x+(ax+bx)/2,1.32,(az+bz)/2,w+.07+pulse,.07+pulse,d+.07+pulse,[1,.93,.55],98);
    b.box(x+(ax+bx)/2,.025,(az+bz)/2,w+.22,.01,d+.22,[.82,.62,.22],98);
   }
-  sprite(b,eye,x+p.target[0],0,p.target[1],1.9,1.9,vUV(3072,3072,512,512));
+  if(!st.solved)sprite(b,eye,x+p.target[0],0,p.target[1],1.9,1.9,vUV(3072,3072,512,512));
   if(!st.solved)sprite(b,eye,x+p.decoy[0],0,p.decoy[1],1.9,1.9,vUV(3584,3072,512,512));
   if(beam.hit)b.oval(x+p.target[0],2.15,p.target[1],.14,.14,.14,[1,.95,.55]);
  }else if(n===4){
@@ -336,14 +336,18 @@ const pieces=(st,n)=>PROPS[n].items.map(i=>i[0]).filter(id=>got(st,id));
 // Dopo ogni specchio girato: il raggio arriva alla donna vera?
 function light(G,st){
  const p=PROPS[3];
+ if(!st.solved&&!st.fooled&&traceBeam(p.source,[1,0],st.mirrors,p.decoy).hit){st.fooled=true;G.chime();G.say('La luce passa oltre','Il raggio attraversa la donna e a terra non resta nessuna ombra. È il riflesso. Virgilio: «Quella vera la luce la ferma».');return;}
  if(st.solved||!traceBeam(p.source,[1,0],st.mirrors,p.target).hit)return;
  st.solved=true;G.note('mirror');G.chime();
- G.say('La luce la trova','Il raggio si ferma sulla donna col nastro a destra: getta un’ombra, è vera. L’altra, senza luce, si spegne. Virgilio: «Un riflesso non ha ombra. Io mi sarei fidato degli occhi». La porta si apre.','Vai alla porta');
+ G.say('La luce la trova','La donna getta un’ombra. Si volta a metà, senza mostrare il viso, e svanisce: era una sera del 2006 che si ripeteva. A terra resta uno scontrino. La porta si apre.','Vai alla porta');
 }
 
+function vieriSpeech(G,st){
+   if(!st.solved)G.scene?.('evocazione');G.say('Leone Vieri',st.solved?'Si siede e non dice più nulla. Aspetta.':'«Ci siamo già parlati, in Piazza della Repubblica. Vent’anni fa portai fuori dal deposito le carte con le porte, poi chiamai quello che sta sotto: il fuoco fu suo. Sua madre e i Custodi del Giglio lo ricacciarono giù con un disco di bronzo. Finché quel disco esiste, ogni porta che apro si può richiudere. Lei lo nascose, e poteva trovarlo solo suo figlio: per questo la foto sul lampione, per questo i cerchi. Me lo dia, lo fonderò. E agli atti risulterà che ha fatto tutto sua madre.»','Non rispondere',st.solved?undefined:()=>{G.scene?.('notte');G.say('Virgilio · Auricolare','«Non glielo dia. Sua madre ha taciuto fino all’ultimo per tenerlo lontano da quell’uomo.»','Continua');});
+}
 const USE={
  3(G,st,c){
-  const m=st.mirrors.find(m=>near(G,c,[m.x,m.z],1.4));
+  const p=PROPS[3],m=st.mirrors.find(m=>near(G,c,[m.x,m.z],1.4));
   if(m){
    if(!m.glass){
     if(!got(st,'vetro')){G.say('La cornice vuota','A questo specchio manca il vetro: il raggio si perde qui. Dev’essere in giro per la sala.');return;}
@@ -351,8 +355,10 @@ const USE={
    }
    if(!st.solved){m.turn=(m.turn+1)%3;G.chime();light(G,st);return;}
   }
-  if(atDoor(G,c)){if(st.solved)G.finish();else G.say('La porta','È chiusa. Due donne uguali ti guardano le spalle: la luce deve arrivare a quella vera.');return;}
-  G.say('Gli specchi','La lanterna manda un raggio dritto. Gli specchi sulle pedane si girano: porta la luce sulla donna con il nastro al polso destro.');
+  if(near(G,c,p.target,1.7)&&!st.solved){G.say('La donna a sinistra','È di spalle, immobile. Il nastro è al polso destro, dalla parte della tua mano destra.');return;}
+  if(near(G,c,p.decoy,1.7)&&!st.solved){G.say('La donna a destra','È di spalle, immobile. Il nastro è al polso sinistro, dalla parte della tua mano sinistra.');return;}
+  if(atDoor(G,c)){if(st.solved)G.finish();else G.say('La porta','È chiusa. La luce deve fermarsi sulla donna vera.');return;}
+  G.say('Gli specchi','La lanterna manda un raggio dritto e gli specchi sulle pedane si girano. Sulla cornice è inciso: «La donna porta il nastro al polso destro. Il riflesso no». Guardale da vicino prima di scegliere.');
  },
  4(G,st,c){
   const p=PROPS[4];
@@ -360,19 +366,19 @@ const USE={
    if(count(st,4)<6){G.say('Il tavolo di ricomposizione','Sul carrello c’è l’impronta di un foglio strappato. Hai '+count(st,4)+' frammenti su 6.');return;}
    puzzle(G,{type:'jigsaw',title:'Il verbale strappato',text:'Tocca un pezzo e poi una casella. Toccalo di nuovo per girarlo.',art:'verbale',state:st.torn,pieces:pieces(st,4),holes:[]},
     ()=>jigsawSolved(st.torn),()=>{st.solved=true;G.note('revisions');G.chime();
-     G.say('Il foglio è intero','È la revisione originale, con timbro e firma del 2006. Le copie non servono più: la montagna di carta si apre.','Passa');});return;
+     G.say('Il foglio è intero','È la revisione originale, con stemma e sigillo di ceralacca. Le copie non servono più: la montagna di carta si apre.','Passa');});return;
   }
   if(atDoor(G,c)&&st.solved){G.finish();return;}
   G.say('Carta ovunque','Copie di copie fino al soffitto. L’originale è stato strappato: i frammenti brillano sul pavimento.');
  },
  5(G,st,c){
   const p=PROPS[5];
-  if(near(G,c,p.a)){G.say('Ricevuta A','Deposito documentale. Ingresso n. 14 · uscita n. 18 · 2006. Firma per autorizzazione: L. Vieri.');return;}
-  if(near(G,c,p.b)){G.say('Registro del deposito B','Trasferimento n. 14 ricevuto dal deposito principale, 2006. Nessun protocollo in uscita.');return;}
-  if(near(G,c,p.c)){G.say('Fascicolo C','Ingresso n. 14 · anno 2009. Forniture per le pulizie.');return;}
+  if(near(G,c,p.a)){G.say('Ricevuta A','Deposito documentale, 2006. Uscita n. 14 verso il deposito B. Ingresso n. 18. Firma per autorizzazione: L. Vieri.');return;}
+  if(near(G,c,p.b)){G.say('Registro del deposito B','2006: ricevuto dal deposito principale il trasferimento n. 14. Nessun protocollo registrato.');return;}
+  if(near(G,c,p.c)){G.say('Fascicolo C','Ingresso n. 18 · anno 2009. Forniture per le pulizie.');return;}
   if(near(G,c,p.santi)){
    G.note('santi');if(!got(st,'manovella'))st.inv.push('manovella');
-   G.say('Marco Santi','Il tesserino di Marco Santi, la seconda vittima. Sul retro: «Cassetta in fondo. La regola l’ho lasciata alla mia vicina, in Piazzetta del Giglio». È sporco di sangue. Accanto c’è una manovella: la prendi.');return;
+   G.say('Marco Santi','Il tesserino di Marco Santi, l’archivista scomparso. Sul retro: «Cassetta in fondo. La regola l’ho lasciata alla mia vicina, in Piazzetta del Giglio». È sporco di sangue. Accanto c’è una manovella: la prendi.');return;
   }
   if(near(G,c,p.desk,1.8)&&!st.solved){
    if(!st.crank){
@@ -390,12 +396,12 @@ const USE={
  6(G,st,c){
   const p=PROPS[6];
   if(st.escape==='run')return;
-  const finds=[['lanterna','Una porta aperta. Qualcuno entra con un carrello vuoto. A terra resta il corpo di una lanterna: lo prendi.'],
-   ['olio','Due uomini caricano faldoni e li portano via. Uno lascia cadere olio e stoppino: li prendi.'],
-   ['vetro','Una campanella d’allarme, gente nel corridoio, fumo. Raccogli un vetro verde.']];
+  const finds=[['lanterna','Un uomo spinge dentro un carrello vuoto; gli scaffali sono pieni di faldoni. A terra resta il corpo di una lanterna: lo prendi.'],
+   ['olio','Due uomini caricano sul carrello i faldoni e li spingono fuori. L’aria è limpida. Uno lascia cadere olio e stoppino: li prendi.'],
+   ['vetro','Una campanella, gente che corre, fumo. Gli scaffali in fondo sono già vuoti e il carrello non c’è più. Raccogli un vetro verde.']];
   const v=p.views.findIndex(q=>near(G,c,q,1.3));
   if(v>=0){const [id,text]=finds[v];if(!st.view.includes(v))st.view.push(v);if(!got(st,id))st.inv.push(id);G.say('Punto di vista '+(v+1),text);return;}
-  if(near(G,c,p.register)){G.say('Registro di custodia','12 novembre 2006. Ore 16:10 ingresso. Ore 16:25 trasferimento. Ore 16:40 allarme.');return;}
+  if(near(G,c,p.register)){G.say('Registro di custodia','La pagina di quella sera è bruciata a metà. Si legge solo: «…chi ha visto, rimetta in ordine quello che ha visto».');return;}
   if(near(G,c,p.desk,1.7)&&!st.solved){
    if(!st.lantern){
     if(['lanterna','olio','vetro'].some(id=>!got(st,id))){G.say('Il leggio degli eventi','È troppo buio per leggere. Servono i pezzi di una lanterna: sono nei tre punti segnati a terra.');return;}
@@ -403,10 +409,10 @@ const USE={
       parts:[['vetro','Vetro verde'],['lanterna','Corpo della lanterna'],['olio','Olio e stoppino']],recipe:['lanterna','olio','vetro']},
      ()=>crafted(st.lamp,['lanterna','olio','vetro']),()=>{st.lantern=true;G.chime();G.say('La luce verde','La lanterna si accende. Sul leggio compaiono tre riquadri: la sera del 2006 va rimessa in ordine.','Continua');});return;
    }
-   puzzle(G,{type:'assemble',title:'La sera del 12 novembre',text:'Metti le tre scene nell’ordine in cui accaddero.',state:st.events,
-     parts:[['allarme','L’allarme'],['ingresso','L’ingresso'],['trasferimento','Il trasferimento']],recipe:['ingresso','trasferimento','allarme']},
+   puzzle(G,{type:'assemble',title:'La sera dell’incendio',text:'Metti le tre scene nell’ordine in cui accaddero.',state:st.events,
+     parts:[['allarme','La campanella e il fumo'],['ingresso','Il carrello vuoto'],['trasferimento','I faldoni portati via']],recipe:['ingresso','trasferimento','allarme']},
     ()=>crafted(st.events,['ingresso','trasferimento','allarme']),()=>{st.solved=true;G.note('sequence');G.chime();
-     G.say('Le ombre si voltano','Prima il trasferimento, poi l’incendio. Le figure si girano tutte verso di te. In fondo si accende una luce verde: corri, e usa i cerchi verdi per lasciarle passare. Correre consuma il fiato.','Via',()=>{st.escape='run';st.threat=-5;st.stamina=1;st.t=0;});});return;
+     G.say('Le ombre si voltano','Prima portarono via le carte, poi scoppiò l’incendio. Le figure si girano tutte verso di te. In fondo si accende una luce verde: corri, e usa i cerchi verdi per lasciarle passare. Correre consuma il fiato.','Via',()=>{st.escape='run';st.threat=-5;st.stamina=1;st.t=0;});});return;
   }
   if(atDoor(G,c)&&st.escape==='safe'){G.finish();return;}
   G.say('La camera della folla','Ombre che ripetono sempre gli stessi gesti. Tre punti a terra sono più chiari.');
@@ -419,9 +425,12 @@ const USE={
   if(i>=0){G.say(docs[i][0],docs[i][1]);return;}
   if(near(G,c,p.desk,1.8)&&!st.solved){
    if(count(st,7)<2){G.say('Il tavolo da ricalco','Per scoprire che cosa c’è sotto una correzione servono carta velina e una matita grassa. Sono in questa sala.');return;}
-   puzzle(G,{type:'trace',title:'Il ricalco',text:'Sovrapponi la velina alla copia B con le frecce. Quando combacia, sfregaci sopra la matita.',state:st.sheet},
+   const trace=()=>puzzle(G,{type:'trace',title:'Il ricalco',text:'Sovrapponi la velina alla copia B con le frecce. Quando combacia, sfregaci sopra la matita.',state:st.sheet},
     ()=>aligned(st.sheet)&&st.sheet.rub>=1,()=>{st.solved=true;G.note('altered');G.chime();
-     G.say('Sotto il 4 c’è un 2','Il ricalco fa affiorare il solco della prima scrittura: 12 novembre, poi corretto in 14. Virgilio: «Avevo preso il 14 da una trascrizione. Ho sbagliato». La porta si apre.','Vai alla porta');});return;
+     G.say('Sotto il 4 c’è un 2','Il ricalco fa affiorare il solco della prima scrittura: 12 novembre, poi corretto in 14. Virgilio: «Il 14 lo avevo preso da questa copia. Ho sbagliato». La porta si apre.','Vai alla porta');});
+   const no=why=>()=>G.say('Niente solco',why);
+   G.ask('Il tavolo da ricalco','Velina e matita ci sono. Ma quale carta è stata ritoccata? Si ricalca una volta sola con cura: scegli dopo aver confrontato le date sui leggii.',
+    [['Il registro originale',no('La scrittura è pulita: qui nessuno ha corretto niente.')],['La ricevuta d’archivio',no('La data è intatta. La ricevuta conferma, non nasconde.')],['Il verbale, copia A',no('Sotto non affiora nulla: questa copia dice quello che ha sempre detto.')],['Il verbale, copia B',trace]],'Ci penso');return;
   }
   if(atDoor(G,c)){if(st.solved)G.finish();else G.say('La porta','Chiusa. Il tavolo in fondo aspetta una prova, non un’opinione.');return;}
   G.say('La biblioteca','Scaffali di versioni ufficiali. Quattro leggii sono illuminati.');
@@ -438,10 +447,10 @@ const USE={
    if(!st.torch){G.say('Il corridoio','Sembra proseguire per metri, ma i passi non fanno eco. Virgilio: «Verifichi la profondità. Di lato, con una luce».');return;}
    puzzle(G,{type:'rings',title:'La serratura dipinta',text:'Gira i tre anelli finché il corridoio torna in prospettiva.',state:st.rings},
     ()=>wheelsMatch(st.rings,'000'),()=>{st.panel=true;G.note('report');G.chime();
-     G.say('Dietro il pannello','Una cartella: la segnalazione di Lucia Rinaldi, 9 novembre 2006. Denunciava il trasferimento tre giorni prima dell’incendio. In fondo: «allego fotografia, catalogo n. 0614».','Cerca il catalogo');});return;
+     G.say('Dietro il pannello','Una cartella: la segnalazione di Lucia Rinaldi, 9 novembre 2006. Denunciava un trasferimento di carte non autorizzato, l’uscita n. 14, tre giorni prima dell’incendio. In fondo: «Allego la fotografia. Nel catalogo la trovate con le due cifre dell’anno, poi il numero dell’uscita che contesto».','Cerca il catalogo');});return;
   }
   if(near(G,c,p.catalog,1.7)&&!st.solved){
-   if(st.panel&&!G.has('up-8c')){G.note('need-8');G.say('La scheda che manca','Tra la 0613 e la 0615 c’è un vuoto. Qualcuno l’ha portata via: chiedi al Chiostrino dei Voti, qui sopra.');return;}
+   if(st.panel&&!G.has('up-8c')){G.note('need-8');G.say('La scheda che manca','Dove dovrebbe stare quella scheda c’è un vuoto. Qualcuno l’ha portata via: chiedi al Chiostrino dei Voti, qui sopra.');return;}
    if(!st.panel){G.say('Il catalogo fotografico','Migliaia di schede. Senza un numero non sai che cosa cercare.');return;}
    puzzle(G,{type:'dials',title:'Lo schedario',text:'Componi il numero di catalogo per estrarre la scheda.',state:st.catalog},
     ()=>wheelsMatch(st.catalog,'0614'),()=>{st.solved=true;G.note('photo-lucia');G.chime();
@@ -453,11 +462,12 @@ const USE={
  },
  9(G,st,c){
   const p=PROPS[9];
+  if(G.has('chapter9')){if(atDoor(G,c))G.finish();else G.say('La sala del giudizio','La sala è vuota. La bilancia è ferma e il muro è di nuovo un muro.');return;}
   if(near(G,c,p.neri,1.8)){
-   G.say('Paolo Neri',st.solved?'«La squadra sta arrivando. Ce la faccio.»':'«Rinaldi? È il maestro della Confraternita della Soglia. Ha ucciso Giulia e Marco: le loro carte dicono dove sono le porte. Io sono vivo perché non ha ancora la mia. La pianta del deposito l’ho strappata in cinque pezzi: la rimetta insieme e troverà il posto che manca.»');return;
+   G.say('Paolo Neri',st.solved?'«La squadra sta arrivando. Ce la faccio.»':'«Rinaldi? Sono Neri. È di là, torna subito. È il maestro della Confraternita della Soglia: ha ucciso Giulia e Marco per le loro carte, quelle con le porte. La pianta del deposito l’ho strappata e buttata qui intorno perché non se la portasse via. La rimetta insieme: è la prova di dove siamo.»');return;
   }
-  if(near(G,c,p.vieri,2)){
-   if(!st.solved)G.scene?.('evocazione');G.say('Leone Vieri',st.solved?'Si siede e non dice più nulla. Aspetta.':'«Vent’anni fa ci sono riuscito, Rinaldi. L’ho evocato, ed è salito: il fuoco del deposito era il suo. Sua madre e gli altri Custodi del Giglio, la compagnia di Dante, lo ricacciarono giù. I due che chiamate custodi del deposito morirono lì. Lei ne uscì malata, e nel 2011 si è portata il segreto nella tomba. Lei scriverà che il deposito era di Lucia, e il sigillo me lo porterà: per questo la foto, e le scene dei cerchi.»','Non rispondere',st.solved?undefined:()=>{G.scene?.('notte');G.say('Quella notte','Virgilio, piano: «E lì c’era tua madre. Con quel disco ricacciò giù ciò che lui aveva chiamato.»','Continua');});return;
+  if(st.stage>=1&&near(G,c,p.vieri,2)){
+   vieriSpeech(G,st);return;
   }
   if(st.door&&!st.solved){
    puzzle(G,{type:'rings',art:'sigillo',title:'Il sigillo di Lucia',text:'Gira i tre anelli finché il giglio torna intero.',state:st.seal},()=>wheelsMatch(st.seal,'000'),()=>{st.door=false;st.solved=true;G.end(verdictKind(G.has,st.proof),['report','transfers','altered'].filter(k=>!G.has(k)).map(k=>NOTES[k]));});return;
@@ -467,7 +477,7 @@ const USE={
     if(count(st,9)<5){G.say('Il tavolo del giudizio','La pianta va ricomposta: hai '+count(st,9)+' pezzi su 5.');return;}
     puzzle(G,{type:'jigsaw',title:'La pianta del deposito',text:'Sei posti, cinque pezzi. Le stanze hanno un numero: lascia vuoto il posto di quella che manca.',art:'pianta',state:st.plan,pieces:pieces(st,9),holes:[5]},
      ()=>jigsawSolved(st.plan,[5]),()=>{st.stage=1;G.note('position');G.chime();
-      G.say('La sesta stanza','La casella che resta vuota è la sesta: non è in nessuna pianta perché è quella in cui sei. Vanni riceve la posizione.','Continua');});return;
+      G.say('La sesta stanza','La casella che resta vuota è la sesta: non è in nessuna pianta perché è quella in cui sei. Vanni riceve la posizione. Alle tue spalle, passi: Leone Vieri è tornato.','Voltati',()=>vieriSpeech(G,st));});return;
    }
    const good=['report','transfers','altered'];
    const have=[['report','Segnalazione di Lucia'],['transfers','Registro dei trasferimenti'],['altered','Verbale alterato'],['mirror','La sala degli specchi'],['santi','Il tesserino di Santi'],['neri-page','La pagina di Neri']].filter(([k])=>G.has(k));
@@ -494,7 +504,7 @@ function verdict(G,st){
  // prima di chiudere il caso va chiusa la porta
  const close=kind=>{
   st.door=true;
-  G.say('La porta si apre','Vieri posa la mano sul muro dietro la bilancia. La pietra diventa rossa e si spalanca: zoccoli, voci, e dietro, i demoni che salgono. «La Soglia aspetta i suoi demoni da settecento anni, Rinaldi.» Nella tasca del cappotto di tua madre senti il peso di un disco di bronzo.','Usa il sigillo',()=>{
+  G.say('La porta si apre','Vieri posa la mano sul muro dietro la bilancia. La pietra diventa rossa e si spalanca: zoccoli, voci, e dietro, i demoni che salgono. «Allora me lo prendo dopo. La Soglia aspetta da settecento anni, Rinaldi.» Nella tasca del cappotto di tua madre senti il peso di un disco di bronzo.','Usa il sigillo',()=>{
    puzzle(G,{type:'rings',art:'sigillo',title:'Il sigillo di Lucia',text:'Gira i tre anelli finché il giglio torna intero. Virgilio: «Da dentro. Adesso».',state:st.seal},
     ()=>wheelsMatch(st.seal,'000'),()=>{st.door=false;st.solved=true;G.end(kind,missing);});
   });
@@ -504,13 +514,20 @@ function verdict(G,st){
   ['Chiedo altre verifiche prima di accusare',()=>close('open')]],'Ci penso');
 }
 export function ending(kind,has,missing){
- let text=kind==='truth'?'La squadra raggiunge la sesta stanza. Neri viene portato su. Vieri viene fermato. Segnalazione, registro e verbale mostrano che nel 2006 trasferì i documenti e falsificò gli atti. Bellini e Santi avevano ritrovato quelle prove: li ha uccisi per non farle uscire, ha sequestrato Neri per avere la sua copia e ha messo in scena i cerchi, con la foto al piazzale, per far ricadere tutto su Lucia. Il nome di Lucia torna dov’era: tra chi aveva denunciato. Che l’incendio lo abbia provocato lui, nessuno può dirlo.':
-  'La squadra raggiunge la sesta stanza e Neri viene soccorso. Vieri viene fermato per il sequestro, ma senza prove complete non si può dire perché abbia ucciso Bellini e Santi: il fascicolo è ancora aperto.'+(missing.length?' Manca: '+missing.join(' '):' Le verifiche richieste sono in corso.');
+ const truth=kind==='truth';
+ const door='Gli anelli si fermano: il giglio è intero. La pietra si richiude su zoccoli e voci, e il rosso si spegne. Vieri resta di qua, con la mano su un muro che non gli risponde più.';
+ let record=truth?'La squadra raggiunge la sesta stanza e Neri viene portato su. Vieri è arrestato. Segnalazione, registro e verbale mostrano che nel 2006 fece uscire i documenti e falsificò gli atti. Bellini e Santi avevano ritrovato quelle prove: li ha uccisi, ha sequestrato Neri e ha messo in scena i cerchi per far ricadere tutto su Lucia. Marco Santi viene trovato due giorni dopo, sotto il Ponte Vecchio. Il nome di Lucia torna dov’era: tra chi aveva denunciato.':
+  'La squadra raggiunge la sesta stanza e Neri viene soccorso. Vieri è fermato per il sequestro, ma senza prove complete non si può dire perché abbia ucciso: il fascicolo resta aperto.'+(missing.length?' Manca: '+missing.join(' '):' Le verifiche richieste sono in corso.');
+ record+=' Se l’incendio fu doloso, a verbale nessuno può provarlo. Della porta non c’è una riga.';
+ if(has('q:tassista:done'))record+=' Il tassista riconosce il direttore che quella notte accompagnò al deposito.';
+ if(has('retraction'))record+=' Agli atti resta anche la tua rettifica su Lucia.';
+ else if(has('accused'))record+=' Il sospetto che avevi messo a verbale su tua madre viene archiviato senza una tua parola.';
  const pages=Object.keys(PAGES).filter(n=>has('foglio-'+n)).length;
- text+=' Vent’anni fa Vieri aveva evocato il demonio, e tua madre lo aveva ricacciato insieme a compagni che non tornarono. Si ammalò, e tacque fino alla morte perché tu non dovessi scendere qui. Ci sei sceso lo stesso, facendo il mestiere che hai scelto per somigliarle. I demoni restano di sotto. Della porta, a verbale, non c’è una riga: la pietra è di nuovo pietra. Da stasera il Custode del Giglio sei tu.';
- text+=pages===9?' Con i nove fogli sai anche che Dante non aveva inventato nulla, e che a Firenze di porte ne restano altre.':' Hai '+pages+' fogli di Dante su 9: il resto della sua testimonianza è ancora là sotto.';
- if(has('retraction'))text+=' Agli atti resta anche la tua rettifica su Lucia.';
- return {title:kind==='truth'?'La verità agli atti':'Il fascicolo aperto',text};
+ let own='Quello che non va agli atti lo sai tu. Vent’anni fa Vieri evocò ciò che sta sotto, e tua madre lo ricacciò giù insieme a compagni che non tornarono. Si ammalò, e tacque fino alla fine perché tu non dovessi scendere qui. Ci sei sceso lo stesso, facendo il mestiere che hai scelto per somigliarle. Da stasera il Custode del Giglio sei tu.';
+ if(has('q:suora:done'))own+=' Passi da Santa Croce e accendi tre ceri, come faceva lei.';
+ own+=pages===9?' Con i nove fogli sai anche che Dante non aveva inventato nulla, e che a Firenze di porte ne restano altre.':' Hai '+pages+' fogli di Dante su 9: le scale sono ancora aperte, puoi tornare a cercarli.';
+ const list=[['La porta si richiude',door],[truth?'La verità agli atti':'Il fascicolo aperto',record],['Quello che sai tu',own]];
+ return {title:list[1][0],text:list.map(q=>q[1]).join(' '),pages:list};
 }
 
 export function chapterInteract(G,st){
@@ -518,17 +535,21 @@ export function chapterInteract(G,st){
  const c=CHAPTERS[n],item=PROPS[n].items.find(([id,x,z])=>!got(st,id)&&near(G,c,[x,z],1.3));
 const page=PAGE_AT[n];
  if(page&&!G.has('foglio-'+n)&&near(G,c,page,1.2)){G.note('foglio-'+n);st.pageTaken=true;G.chime();G.say('Un foglio antico',PAGES[n]+' La grafia è di sette secoli fa.','Nel taccuino');return;}
- if(item){st.inv.push(item[0]);G.chime();G.say('Raccolto',item[3]+'. '+(PROPS[n].items.length>1?count(st,n)+' di '+PROPS[n].items.length+'.':'Lo metti in tasca.'),'Prendi');return;}
+ if(item){
+  st.inv.push(item[0]);G.chime();const many=PROPS[n].items.length>1,text=item[3]+'. '+(many?count(st,n)+' di '+PROPS[n].items.length+'.':'Lo metti in tasca.');
+  // i pezzi in serie non fermano il gioco: si avvisa, e si continua a camminare
+  if(many&&G.toast&&count(st,n)<PROPS[n].items.length)G.toast(text);else G.say('Raccolto',text,'Prendi');return;
+ }
  USE[n](G,st,c);
 }
 export const INTRO={
- 3:'Sale di specchi sotto Santa Maria Maggiore. Al centro una cornice che gira. Accanto, una donna di spalle con un nastro al polso.',
- 4:'Un deposito soffocato dalle copie. La carta si muove da sola e chiude il passaggio.',
- 5:'Un ponte di pietra tra pareti di cassette blindate. Qui sono rimaste le ricevute.',
- 6:'Buio, voci sovrapposte, ombre che rifanno una scena del 2006. Tre punti a terra sono chiari.',
- 7:'La biblioteca delle versioni ufficiali. Ogni leggio racconta lo stesso fatto in modo diverso.',
- 8:'Un chiostro che non torna con la pianta. In fondo a destra, un corridoio troppo perfetto.',
- 9:'Gelo. Questa stanza non è in nessuna pianta. Una bilancia, Neri seduto in fondo, e Leone Vieri in piedi che ti aspettava.'
+ 3:'Sale di specchi sotto Santa Maria Maggiore. In fondo, ai due angoli, due donne identiche di spalle: una è il riflesso dell’altra. Sullo stipite è graffiata una porta socchiusa, il segno della Soglia. Sulla cornice al centro è inciso: «La donna porta il nastro al polso destro. Il riflesso no».',
+ 4:'Un deposito soffocato dalle copie. La carta si muove da sola e chiude il passaggio. Sullo stipite, di nuovo la porta socchiusa.',
+ 5:'Un ponte di pietra tra pareti di cassette blindate. Qui sono rimaste le ricevute. Su una cassetta qualcuno ha graffiato la porta socchiusa.',
+ 6:'Buio, voci sovrapposte, ombre che rifanno una scena del 2006. Tre punti a terra sono chiari. La porta socchiusa è tracciata sul muro col nerofumo.',
+ 7:'La biblioteca delle versioni ufficiali. Ogni leggio racconta lo stesso fatto in modo diverso. Sul dorso di un registro, la porta socchiusa.',
+ 8:'Un chiostro che non torna con la pianta. In fondo a destra, un corridoio troppo perfetto. Qui accanto alla porta socchiusa qualcuno ha inciso un giglio.',
+ 9:'Gelo. Questa stanza non è in nessuna pianta. Una bilancia, un tavolo, e in fondo Neri seduto a terra. Di Vieri nessuna traccia.'
 };
 export function chapterGoal(n,st){
  const have=(what)=>what+' ('+count(st,n)+'/'+PROPS[n].items.length+')';
@@ -543,10 +564,10 @@ export function chapterGoal(n,st){
 }
 export function chapterHint(n,st){
  if(n===3)return !st.mirrors[2].glass?'Uno specchio ha la cornice vuota. Cerchi il vetro, poi lo monti.':'Segua il raggio: dove finisce, lì c’è lo specchio da girare. Uno va messo di taglio per lasciarlo passare.';
- if(n===4)return 'Raccolga tutti i frammenti. Sul tavolo, il titolo va in alto e la firma in basso a destra.';
+ if(n===4)return 'Raccolga tutti i frammenti. Sul tavolo, lo stemma va in testa al foglio e il sigillo di ceralacca in fondo.';
  if(n===5)return 'Ricevuta A e registro B hanno un numero in comune. Il tesserino di Santi dice come usarlo.';
- if(n===6)return st.escape==='run'?'Il verde è riparo. Ci resti finché passano.':!st.lantern?'Prima il corpo, poi quello che brucia, infine il vetro.':'Gli orari sono sul registro di custodia.';
- if(n===7)return 'La velina va diritta e centrata prima di sfregare.';
- if(n===8)return !st.torch?'Legno, stoffa, olio, poi la fiamma.':!st.panel?'Parta dall’anello grande: le linee devono arrivare tutte allo stesso punto.':'Il numero di catalogo è scritto nella segnalazione.';
+ if(n===6)return st.escape==='run'?'Il verde è riparo. Ci resti finché passano.':!st.lantern?'Prima il corpo, poi quello che brucia, infine il vetro.':'Guardi che cosa c’è sugli scaffali in ognuna delle tre scene.';
+ if(n===7)return 'Confronti le date sui leggii: tre dicono la stessa cosa, una no. Poi la velina va diritta e centrata.';
+ if(n===8)return !st.torch?'Legno, stoffa, olio, poi la fiamma.':!st.panel?'Parta dall’anello grande: le linee devono arrivare tutte allo stesso punto.':'La segnalazione dice come si compone: anno, poi numero dell’uscita contestata.';
  return st.stage===0?'Ogni stanza ha il suo numero: in ordine da sinistra, tre per fila.':st.stage===1?'Servono la denuncia, il registro e il verbale falso.':'La data è quella del registro originale.';
 }
