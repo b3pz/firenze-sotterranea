@@ -253,3 +253,5 @@ Prima di segnare un file come pronto: aprilo su sfondo magenta e controlla che s
 Codex — 161 rifatta con vista più laterale, anatomia equina e zampe posteriori visibili. Verificata su magenta, pronta per il controllo di Claude.
 
 Codex — 166 pronta, PNG 1024×1024. Controllata su magenta e in ripetizione 2×2.
+
+Codex — 167_cabina_telefonica_italiana.png pronto. 
