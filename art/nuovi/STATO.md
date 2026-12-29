@@ -336,3 +336,5 @@ Codex — 195_coppi.png pronto, 1024x1024.
 Codex — 196_tettoia_stazione.png pronto, 1024x1024.
 
 Codex — 197_cordolo.png pronto, 1024x256.
+
+Codex — 198_vernice_strada.png pronto, 1024x1024.
