@@ -267,3 +267,5 @@ Codex — 171_gente_in_piazza.png pronto. Otto gruppi in griglia 4x2.
 Codex — 172_bus_coerente.png pronto. Ordine delle otto viste come nella 51.
 
 Codex — 173_treno_viste.png pronto. Fiancata ripetibile verificata. Lotto 28 completo.
+
+Codex — 171 aggiornata con abiti del 2026. Segue foglio 171b per la vista da dietro.
