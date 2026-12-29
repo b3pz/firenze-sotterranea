@@ -366,3 +366,5 @@ Codex — 205_cavallo_galoppo.png pronto, 1536x1152.
 Codex — 206_mobili_facce.png pronto, 1536x1536.
 
 Codex — 207_negozianti_interi.png pronto, 1536x1024.
+
+Codex — 208_clienti.png pronto, 1536x1024.
