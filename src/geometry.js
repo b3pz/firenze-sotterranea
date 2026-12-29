@@ -940,6 +940,7 @@ export function streetAt(x,z){
  return cityStreets.reduce((best,r)=>onRoad(x,z,r,2)&&(!best||lineDist(x,z,r.points)<lineDist(x,z,best.points))?r:best,null)?.name||'Centro storico';
 }
 const marketStalls=[];
+const solidiInPiazza=[];
 const signoriaPalace=cityPlaces.find(p=>p.name==='Palazzo Vecchio');
 const signoriaProps=[
  {dx:-7,dz:-17,type:0,r:1.05},
@@ -990,6 +991,7 @@ export function cityStand(x,z){
 
  if(gasSolids?.some(p=>Math.hypot(x-p.x,z-p.z)<p.r+.3))return false;
  if(marketStalls.some(p=>Math.abs(x-p.x)<p.w/2+.24&&Math.abs(z-p.z)<p.d/2+.24))return false;
+ if(solidiInPiazza.some(p=>Math.hypot(x-p.x,z-p.z)<p.r))return false;
  if(signoriaStatues.some(p=>Math.hypot(x-p.x,z-p.z)<p.r+.35))return false;
  if(cityBlocks.some(p=>near(x,z,p,.72)))return false;
  if(streetFronts.some(q=>{
@@ -1328,22 +1330,34 @@ export function cityLifeMesh(time,eye={x:0,z:0},carViews=new Map(),night=false,e
  pigeons(b,time,eye);
  cityMonuments(b,eye,close);
  // Palina e pensilina disegnate: stanno sul bordo esterno, parallele alla strada.
+ for(const g of crowds){
+  if(!close(g.x,g.z))continue;
+  const [ux,uz]=across(Math.atan2(eye.x-g.x,eye.z-g.z)),q=(u,y)=>[g.x+ux*u,y,g.z+uz*u],n=g.tipo;
+  const u0=(1536+(n%2)*256+1)/2048,v0=(2048+Math.floor(n/2)*384+1)/4096;
+  b.oval(g.x,.09,g.z,1.1,.004,1.1,[0,0,0],97);
+  b.picture(q(-1.3,3),q(1.3,3),q(1.3,.09),q(-1.3,.09),[u0,v0,u0+254/2048,v0+382/4096],93);
+ }
+ for(const c of booths){
+  if(!close(c.x,c.z))continue;
+  b.oval(c.x,.09,c.z,.7,.004,.7,[0,0,0],97);
+  b.picture([c.x-.6,2.45,c.z],[c.x+.6,2.45,c.z],[c.x+.6,.06,c.z],[c.x-.6,.06,c.z],vitaUV(3584,1024,256,512),91);
+ }
  for(const s of busStops()){
   if(!close(s.x,s.z))continue;
   const at=(u,v,y)=>[s.x+s.dirx*u+s.out.x*v,y,s.z+s.dirz*u+s.out.z*v];
   const wall=(u0,v0,u1,v1,f)=>b.picture(at(u0,v0,2.6),at(u1,v1,2.6),at(u1,v1,.08),at(u0,v0,.08),face(f),70+12);
   wall(-1.25,.72,1.25,.72,0);wall(1.25,.75,-1.25,.75,2);wall(1.25,.74,1.25,-.1,1);
  }
- function bus(x,z,heading){
-  const fx=Math.sin(heading),fz=Math.cos(heading),sx=fz,sz=-fx;
-  const at=(u,v,y)=>[x+sx*u+fx*v,y,z+sz*u+fz*v],w=.95,l=2.4,top=2.55,low=.1;
-  const wall=(u0,v0,u1,v1,f)=>b.picture(at(u0,v0,top),at(u1,v1,top),at(u1,v1,low),at(u0,v0,low),face(f),70+11);
-  wall(-w,l,w,l,0);wall(w,-l,-w,-l,2);wall(w,l,w,-l,3);wall(-w,-l,-w,l,1);
-  b.quad(at(-w,-l,top-.12),at(w,-l,top-.12),at(w,l,top-.12),at(-w,l,top-.12),[.86,.43,.10]);
+ function bus(x,z,heading,id){
+  const view=carView(Math.atan2(eye.x-x,eye.z-z)-heading,carViews.get('bus'+id));carViews.set('bus'+id,view);
+  const [ux,uz]=across(heading+view*Math.PI/4),q=(u,y)=>[x+ux*u,y,z+uz*u],n=view;
+  const fx=Math.sin(heading),fz=Math.cos(heading),pt=(u,v)=>[x+fz*u+fx*v,.10,z-fx*u+fz*v];
+  b.quad(pt(-1,-2.5),pt(1,-2.5),pt(1,2.5),pt(-1,2.5),[.19,.18,.16],97);
+  b.picture(q(-2.7,2.78),q(2.7,2.78),q(2.7,.08),q(-2.7,.08),vitaUV(n<4?1536:3584,2048+(n%4)*256,512,256),91);
  }
  function car(id,x,z,heading){
   if(!close(x,z))return;
-  if(typeof id==='number'&&id%12===0&&id<10000){bus(x,z,heading);return;}
+  if(typeof id==='number'&&id%12===0&&id<10000){bus(x,z,heading,id);return;}
   const fx=Math.sin(heading),fz=Math.cos(heading),sx=fz,sz=-fx;
   const pt=(u,v)=>[x+sx*u+fx*v,.10,z+sz*u+fz*v];
   b.quad(pt(-.5,-1.75),pt(.5,-1.75),pt(.8,-1.25),pt(-.8,-1.25),[.19,.18,.16],97);b.quad(pt(-.8,-1.25),pt(.8,-1.25),pt(.8,1.25),pt(-.8,1.25),[.19,.18,.16],97);b.quad(pt(-.8,1.25),pt(.8,1.25),pt(.5,1.75),pt(-.5,1.75),[.19,.18,.16],97);
@@ -1562,6 +1576,7 @@ function cityBoundaries(b){
  let last=[];
  for(const q of cityEdges()){
   const {x,z,tx,tz}=q,nx=-tz,nz=tx;
+  if(solidiInPiazza.some(p=>Math.hypot(x-p.x,z-p.z)<p.r+1))continue; // intorno alle persone non servono barriere
   if(last.some(o=>Math.hypot(o.x-x,o.z-z)<1.25))continue;last.push(q);
   const kind=onCarriage(x,z,3.5)?2:Math.hypot(x-market.x,z-market.z)<34?3:openPlazas.some(pl=>pl.points.some(([a,c])=>Math.hypot(x-a,z-c)<16))?1:0;
   const {w,h,d,top}=kinds[kind],at=(u,v,y)=>[x+tx*u+nx*v,y,z+tz*u+nz*v];
@@ -1892,7 +1907,7 @@ function streetFurnishings(b){
    for(let t=5;t<len-4;t+=9){
     const x=ax+(bx-ax)*t/len,z=az+(bz-az)*t/len,dl=Math.hypot(cx-x,cz-z)||1;
     const px=x+(cx-x)/dl*2.2,pz=z+(cz-z)/dl*2.2;
-    if(!cityStand(px,pz)||busStops().some(q=>Math.hypot(q.x-px,q.z-pz)<4)||keep.some(([x,z])=>Math.hypot(x-px,z-pz)<8))continue;
+    if(!cityStand(px,pz)||busStops().some(q=>Math.hypot(q.x-px,q.z-pz)<4)||[...crowds,...booths].some(q=>Math.hypot(q.x-px,q.z-pz)<4)||keep.some(([x,z])=>Math.hypot(x-px,z-pz)<8))continue;
     const [i,w,h]=kinds[n++%kinds.length];
     deco(b,i,px,pz,(bx-ax)/len,(bz-az)/len,w,h,0,[10,11,6,111,115,112,110,109,114,107,108,102].includes(i));
    }
@@ -2032,7 +2047,15 @@ function continuousFronts(b){
   // Vita alle finestre: lanterne, panni stesi e qualche bandiera.
   if(q.seed%2===0){
    const x=-q.w*.42;
-   deco(m,1,x,zz+.34,0,-1,.66,.82,2.75);
+   m.picture([x-.24,3.7,zz+.2],[x+.24,3.7,zz+.2],[x+.24,2.7,zz+.2],[x-.24,2.7,zz+.2],vitaUV(3584,1536,128,256),91);
+  }
+  // Panni stesi sotto le finestre e, di rado, uno stendardo di quartiere.
+  if(q.seed%7===2&&q.h>7){
+   const half=Math.min(q.w*.38,1.9),n=q.seed%4;
+   m.picture([-half,5.35,zz+.34],[half,5.35,zz+.34],[half,5.35-half,zz+.34],[-half,5.35-half,zz+.34],vitaUV(3584+(n%2)*256,1792+Math.floor(n/2)*128,256,128),91);
+  }else if(q.seed%11===4&&q.h>7){
+   const x=q.w*.30,n=Math.floor(q.seed/11)%4;
+   m.picture([x-.45,5.2,zz+.32],[x+.45,5.2,zz+.32],[x+.45,3.4,zz+.32],[x-.45,3.4,zz+.32],vitaUV(3840+(n%2)*128,1024+Math.floor(n/2)*256,128,256),91);
   }
   placeFront(b,m,q);
  }
@@ -2048,6 +2071,8 @@ function buildCity(b,only=null){
  if(!only){
   posti.length=0;
   for(const q of marketStalls)posti.push({x:q.x,z:q.z,half:1.3});
+  for(const q of crowds)posti.push({x:q.x,z:q.z,half:2.4});
+  for(const q of booths)posti.push({x:q.x,z:q.z,half:1.6});
   cityBoundaries(b);citySigns(b);squareDetails(b);streetFurnishings(b);fixedCityArt(b);continuousFronts(b);marketScene(b);riverLife(b);
   for(const q of shopEntrances){
    const ax=q.axis==='x',xx=q.x-(ax?q.sign*.80:0),zz=q.z-(!ax?q.sign*.80:0);
@@ -2510,6 +2535,24 @@ for(const name of ['Piazza della Repubblica','Santissima Annunziata','Piazzetta 
  }
 }
 export {marketStalls};
+// Gente ferma in piazza e cabine del telefono: nei punti larghi, fuori dai passaggi.
+export const crowds=[],booths=[];
+{
+ const occupa=()=>solidiInPiazza.push(...crowds.map(p=>({x:p.x,z:p.z,r:1.2})),...booths.map(p=>({x:p.x,z:p.z,r:.8})));
+ const fisse=[...marketStalls,...busStops(),...signoriaStatues,...shopEntrances];
+ for(const pl of openPlazas){
+  const xs=pl.points.map(p=>p[0]),zs=pl.points.map(p=>p[1]);let n=0,cab=false;
+  for(let x=Math.min(...xs)+2.5;x<Math.max(...xs)-2;x+=3.5)for(let z=Math.min(...zs)+2.5;z<Math.max(...zs)-2;z+=3.5){
+   if(!inPlaza(x,z,pl)||intralcia(x,z,1.4))continue;
+   if([[0,0],[1.9,0],[-1.9,0],[0,1.9],[0,-1.9]].some(([u,v])=>!cityStand(x+u,z+v)))continue;
+   if([...fisse,...crowds,...booths].some(p=>Math.hypot(p.x-x,p.z-z)<8))continue;
+   if([...cityPlaces,...cityExtras].some(p=>p.kind!=='square'&&near(x,z,p,3.5)))continue;
+   if(!cab&&booths.length<4){booths.push({x,z});cab=true;}
+   else if(n<5&&crowds.length<30){crowds.push({x,z,tipo:(crowds.length*3)%8});n++;}
+  }
+ }
+ occupa();
+}
 // Casella dell'atlante vita (64 e 66), materiale 91.
 const vitaUV=(x,y,w,h)=>[(x+1)/4096,(y+1)/4096,(x+w-1)/4096,(y+h-1)/4096];
 function marketScene(b){

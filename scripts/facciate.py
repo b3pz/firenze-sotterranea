@@ -40,6 +40,17 @@ for i,(name,boxes) in enumerate(SHEETS):
     if c[3] and min(c[:3])>232: ImageDraw.floodfill(p,s,(0,0,0,0),thresh=40)
    if i==1: p=p.crop(p.getbbox())
   atlas.paste(p.resize((512,512),Image.LANCZOS),((i%4)*1024+(f%2)*512,(i//4)*1024+(f//2)*512))
+# lotto 28: celle di disegni a fondo trasparente, ritagliate sul disegno
+def disegni(name,cols,rows):
+ im=Image.open('art/nuovi/'+name).convert('RGBA');w,h=im.width/cols,im.height/rows
+ for r in range(rows):
+  for c in range(cols):
+   p=im.crop((round(c*w),round(r*h),round((c+1)*w),round((r+1)*h)))
+   yield p.crop(p.getchannel('A').point(lambda v:255 if v>60 else 0).getbbox())
+def metti(dest,p,x,y,w,h,k=None):
+ k=k or min((w-4)/p.width,(h-3)/p.height)
+ p=p.resize((max(1,round(p.width*k)),max(1,round(p.height*k))),Image.LANCZOS)
+ dest.paste(p,(x+(w-p.width)//2,y+h-1-p.height))
 def clear(p,seeds,white=232):
  for s in seeds:
   c=p.getpixel(s)
@@ -212,6 +223,8 @@ for r in range(4):
    if p.getpixel(s)[3] and min(p.getpixel(s)[:3])>232: ImageDraw.floodfill(p,s,(0,0,0,0),thresh=30)
   p=p.crop(p.getchannel('A').point(lambda v:255 if v>20 else 0).getbbox())
   signs.paste(p.resize((252,252),Image.LANCZOS),(1024+(r*2+c)*256+2,1794))
+# lastrico pedonale (166) al posto della sezione di muro
+signs.paste(Image.open('art/nuovi/166_lastrico_pedonale.png').convert('RGBA').resize((512,512),Image.LANCZOS),(2048,512))
 b2=io.BytesIO();signs.save(b2,'WEBP',quality=88)
 open('public/facade-sheets/segni.b64','w').write(base64.b64encode(b2.getvalue()).decode())
 signs.save('/tmp/fsqa/segni.png')
@@ -308,6 +321,13 @@ bordo=(cv2.dilate((a[...,3]<40).astype(np.uint8),np.ones((5,5),np.uint8))>0)&(a[
 a[bordo,3]=0;vita.paste(Image.fromarray(a),(0,0))
 alte=Image.open('art/nuovi/141_botteghe_ponte_vecchio_alte.png').convert('RGBA');m=alte.width//2
 for i in range(4): vita.paste(alte.crop(((i%2)*m,(i//2)*m,(i%2+1)*m,(i//2+1)*m)).resize((512,512),Image.LANCZOS),(2048+i*512,3584))
+# bus (172), otto viste come le auto: caselle 512x256, scala unica
+bus=list(disegni('172_bus_coerente.png',4,2));kb=min(508/max(p.width for p in bus),252/max(p.height for p in bus))
+for n,p in enumerate(bus): metti(vita,p,1536 if n<4 else 3584,2048+(n%4)*256,512,256,kb)
+metti(vita,next(disegni('167_cabina_telefonica_italiana.png',1,1)),3584,1024,256,512)
+for n,p in enumerate(disegni('168_bandiere_fiorentine.png',4,1)): metti(vita,p,3840+(n%2)*128,1024+(n//2)*256,128,256)
+for n,p in enumerate(disegni('169_panni_stesi.png',2,2)): metti(vita,p,3584+(n%2)*256,1792+(n//2)*128,256,128)
+metti(vita,next(disegni('170_lanterna_fiorentina.png',2,1)),3584,1536,128,256)
 out=io.BytesIO();vita.save(out,'WEBP',quality=84)
 open('public/facade-sheets/vita.b64','w').write(base64.b64encode(out.getvalue()).decode())
 vita.save('/tmp/fsqa/vita.png')
@@ -458,6 +478,9 @@ for box in ((1800,0,2048,256),(1346,1685,1442,1834),(1479,1458,1526,1526),(0,358
  buca(arredi,box,240,12)
 buca(arredi,(0,1150,1024,1820));buca(arredi,(1820,1535,1890,1575))  # demoni di fumo e manico della lanterna
 for box in ((512,3584,768,4096),(1536,3584,1792,4096)): buca(arredi,box,256,12)  # solo la frangia chiara di edicola e fontana
+# gente in piazza (171): otto gruppi 256x384 nel riquadro libero, scala unica
+gente=list(disegni('171_gente_in_piazza.png',4,2));kg=min(254/max(p.width for p in gente),381/max(p.height for p in gente))
+for n,p in enumerate(gente): metti(arredi,p,1536+(n%2)*256,2048+(n//2)*384,256,384,kg)
 out=io.BytesIO();arredi.save(out,'WEBP',quality=86)
 open('public/facade-sheets/arredi.b64','w').write(base64.b64encode(out.getvalue()).decode())
 arredi.save('/tmp/fsqa/arredi.png')
