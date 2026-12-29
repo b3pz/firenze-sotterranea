@@ -275,3 +275,5 @@ Codex — 171b pronta. Per Claude, alternare 171 e 171b secondo il lato osservat
 Codex — 167b retro della cabina, da abbinare alla 167.
 
 Codex — 169 aggiornata al 2026 con jeans, felpa e abbigliamento sportivo.
+
+Codex — 169b retro dei panni, stessa griglia della 169.
