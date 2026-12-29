@@ -135,6 +135,7 @@ ui['velina']=png(v.crop((768,167,1536,602)).resize((600,340),Image.LANCZOS))
 m=apri('106_parti_lanterna_torcia')
 ui['banco']=[pezzo(m,((i%4)*384,(i//4)*512,(i%4+1)*384,(i//4+1)*512),220) for i in range(8)]
 ui['pianta']=png(apri('193_pianta_stanze').resize((600,400),Image.LANCZOS),86)
+ui['vetrina']=png(apri('200_vetrina_scala').resize((512,512),Image.LANCZOS),86)
 open('src/ui-art.js','a').write('export const PUZZLE_ART='+json.dumps(ui)+';\n')
 
 # Scene della storia (127, 128, 129, 131) mostrate nei dialoghi. La 132 sostituisce la 130.

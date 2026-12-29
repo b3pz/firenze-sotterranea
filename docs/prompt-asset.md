@@ -346,3 +346,12 @@ Griglia PERSONE = 4 colonne (fronte, destra, retro, sinistra), celle 384x512, og
 ## Lotto 32
 
 - **200_vetrina_scala.png** (1024x1024, scena piena, di fronte): la vetrina di un negozio fiorentino di oggi vista da fuori, cornice di legno scuro; nel vetro il riflesso di una scala di pietra che scende nel buio, con una luce calda in fondo. Nessuna scritta, nessuna persona. Stesso stile dipinto.
+
+## Lotto 33 — stazione e interni dei negozi
+
+Stesso stile dipinto delle botteghe delle strade, Firenze di oggi, nessuna persona se non richiesta.
+
+- **201_muro_stazione.png** (1024x1024, texture ripetibile senza giunte): intonaco chiaro color crema con zoccolo di travertino in basso, come in una stazione italiana. Poco contrasto, niente macchie arancioni.
+- **202_fronti_stazione.png** (1536x1024, griglia 3x1, di fronte, sfondo bianco): 1 edicola con giornali, 2 bar della stazione con bancone, 3 biglietteria con sportelli. Ognuna con la sua insegna: EDICOLA, BAR, BIGLIETTERIA.
+- **203_interni_a.png** (1536x1024, griglia 2x2, scena piena vista di fronte): parete di fondo di 1 libreria, 2 caffè, 3 pelletteria, 4 antiquario, con il banco e il negoziante dietro (persone del 2026).
+- **204_interni_b.png** (1536x1024, griglia 2x1): parete di fondo di 1 edicola, 2 bar della stazione, con banco e persona dietro.

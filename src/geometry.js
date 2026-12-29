@@ -80,7 +80,7 @@ export function buildStation(){
   // The lateral station wing closes the platform view toward the city.
   // Glazed bays sit within a continuous horizontal travertine elevation.
   const facade=[.69,.64,.53],wingFrame=[.26,.28,.25];
-  b.box(6.1,2.2,-30,.42,4.4,84,facade,3);
+  b.box(6.1,2.2,-30,.42,4.4,84,facade,66);
   b.box(5.83,.38,-30,.22,.76,84,[.46,.43,.36],3);
   b.box(5.83,4.20,-30,.25,.32,84,facade,3);
   for(let z=-70;z<12;z+=3.4){
@@ -135,7 +135,7 @@ export function buildStation(){
    b.box(x+1.35,4.54,13.6,2.56,.07,3.24,[.38,.47,.49],64);
    b.box(x,4.32,13.6,.10,.15,3.4,metal);
   }
-  b.box(-22.7,2.15,-29,.32,4.3,87,facade,16);
+  b.box(-22.7,2.15,-29,.32,4.3,87,facade,66);
   b.box(-22.46,.36,-29,.19,.72,87,[.43,.41,.35],16);
   for(let z=-70;z<13;z+=3.5){
    b.box(-22.48,2.45,z,.12,2.65,3.12,wingFrame);
@@ -144,7 +144,7 @@ export function buildStation(){
   }
   // Close the rear of the transverse platform where it meets the hall.
   // The opening at x=-8..3 remains the unobstructed passenger connection.
-  b.box(-15.35,2.2,15.10,14.4,4.4,.28,facade,16);
+  b.box(-15.35,2.2,15.10,14.4,4.4,.28,facade,66);
   b.box(-15.35,.35,14.92,14.4,.70,.18,[.45,.42,.35],16);
   b.box(-15.35,4.30,14.94,14.4,.18,.20,wingFrame);
   for(let x=-21.8;x< -8.7;x+=2.65){
@@ -154,14 +154,14 @@ export function buildStation(){
   }
   // Main hall, alternating stone floor bands
   b.box(0,-.15,25,16,.3,26,[.68,.59,.48],6);
-  b.box(-8.1,2.8,26.5,.3,5.6,23,facade,16);
-  b.box(8.1,2.8,25,.3,5.6,26,facade,16);
+  b.box(-8.1,2.8,26.5,.3,5.6,23,facade,66);
+  b.box(8.1,2.8,25,.3,5.6,26,facade,66);
   b.box(0,5.6,25,16.3,.24,26,[.38,.47,.49],64);
   // Portal from platform, with clear central passage
   for(let z of [12,38]){
-    if(z===38)b.box(-5.5,2.7,z,5,5.4,.34,facade,16);
-    b.box(5.5,2.7,z,5,5.4,.34,facade,16);
-    b.box(0,4.65,z,6,1.5,.36,facade,16);
+    if(z===38)b.box(-5.5,2.7,z,5,5.4,.34,facade,66);
+    b.box(5.5,2.7,z,5,5.4,.34,facade,66);
+    b.box(0,4.65,z,6,1.5,.36,facade,66);
     b.box(0,3.93,z,6,.12,.4,trim);
   }
   for(let z=14;z<37;z+=3.5){
@@ -173,17 +173,8 @@ export function buildStation(){
      b.box(x,4.967,z,1.69,.035,.16,[1,.87,.63],4);
     }
   }
-  // The opposite side of the concourse is a continuous shop gallery.
-  // Its painted frontage covers the wall without covering the platform portal.
-  b.box(-7.74,2.38,24,.24,4.76,13.2,trim);
-  b.picture([-7.55,4.76,17.4],[-7.55,4.76,30.6],
-   [-7.55,0,30.6],[-7.55,0,17.4],[0,0,1,1],38);
-  for(const z of [17.42,21.8,26.2,30.58]){
-   b.box(-7.43,2.38,z,.18,4.76,.10,[.36,.24,.14]);
-   b.box(-7.38,.22,z,.23,.44,.17,facade,16);
-  }
-  b.box(-7.43,4.84,24,.25,.16,13.6,facade,16);
-  b.box(-7.44,.07,24,.24,.14,13.3,trim);
+  // Di fronte, le stesse botteghe delle strade.
+  for(const [n,zc] of [[0,19.6],[3,24],[5,28.4]])stationFront(b,-7.9,zc,1,n);
   // Waiting room seats and the folded newspaper, on the right of the passage.
   for(const z of [18,20,22]){
     bench(b,2.8,z);
@@ -230,18 +221,10 @@ export function buildStation(){
   b.box(4,1.62,45.89,.48,.60,.025,[.76,.68,.53],3);
   b.box(4,1.67,45.87,.36,.40,.018,[.33,.29,.24]);
   b.box(4,1.91,45.85,.22,.055,.02,[.62,.53,.35]);
-  // Illustrated shop elevation set into the east wall of the concourse.
-  b.box(7.72,2.38,24, .24,4.76,13.2,trim);
-  // The full painted elevation is attached to the wall, with frames only
-  // at the edges of each shop so signs and displays remain unobstructed.
-  b.picture([7.54,4.76,30.6],[7.54,4.76,17.4],
-   [7.54,0,17.4],[7.54,0,30.6],[0,0,1,1],38);
-  for(const z of [17.42,21.8,26.2,30.58]){
-   b.box(7.43,2.38,z,.18,4.76,.10,[.36,.24,.14]);
-   b.box(7.38,.22,z,.23,.44,.17,facade,16);
-  }
-  b.box(7.43,4.84,24,.25,.16,13.6,facade,16);
-  b.box(7.44,.07,24,.24,.14,13.3,trim);
+  // Edicola e caffè come in città; la biglietteria tiene il suo sportello dipinto.
+  stationFront(b,7.9,28.4,-1,2);
+  stationFront(b,7.9,24,-1,1);
+  b.picture([7.9,4.0,21.8],[7.9,4.0,17.4],[7.9,0,17.4],[7.9,0,21.8],[.667,0,1,1],38);
   // Hang the clock and compact departure board in front of the glazing.
   // Faces look toward the platforms and remain clear of the exit canopy.
   for(const x of [-3.1,0])b.box(x,4.91,33.2,.045,.88,.045,metal);
@@ -1962,11 +1945,17 @@ function districtIndex(x,z){
  if(z>520)return 3;
  return 0;
 }
+function stationFront(b,x,zc,side,n){
+ const m=new Mesh();shopDetails(m,{x:0,z:200,w:4.9,seed:0,n},0);
+ for(let i=0;i<m.v.length;i+=10){
+  const v=m.v;b.v.push(x+side*v[i+2],v[i+1],zc+side*v[i],side*v[i+5],v[i+4],side*v[i+3],v[i+6],v[i+7],v[i+8],v[i+9]);
+ }
+}
 function shopDetails(b,q,zz){
   const colors=[[.22,.31,.24],[.42,.19,.15],[.29,.24,.17],[.24,.29,.34],[.39,.27,.15],[.31,.19,.19]];
  const district=districtIndex(q.x||0,q.z||0);
  const orders=[[0,1,2,3,4,5],[2,1,4,2,1,0],[4,5,0,3,5,1],[5,4,1,3,0,5]];
- const n=orders[district][Math.abs(q.seed)%6],col=colors[n];
+ const n=q.n??orders[district][Math.abs(q.seed)%6],col=colors[n];
  const w=Math.min(q.w*.88,5.6),top=2.95;
  b.box(0,1.51,zz,w,2.96,.14,col,16);
  b.box(0,1.28,zz+.09,w-.24,2.10,.08,[.21,.17,.12],16);
@@ -2079,8 +2068,14 @@ function buildCity(b,only=null){
   for(const q of booths)posti.push({x:q.x,z:q.z,half:1.6});
   cityBoundaries(b);citySigns(b);squareDetails(b);streetFurnishings(b);fixedCityArt(b);continuousFronts(b);marketScene(b);riverLife(b);
   for(const q of shopEntrances){
-   const ax=q.axis==='x',xx=q.x-(ax?q.sign*.80:0),zz=q.z-(!ax?q.sign*.80:0);
-   b.box(xx,2.9,zz,ax?.95:2.7,.18,ax?2.7:.95,[.35,.29,.19],16);
+   const n={'Libreria':0,'Caffè':1,'Bottega del cuoio':3,'Antiquario':4}[q.name];
+   if(q.axis==='x')stationFront(b,q.x-q.sign*.74,q.z,q.sign,n);
+   else{
+    const m=new Mesh();shopDetails(m,{x:0,z:200,w:4.9,seed:0,n},0);
+    for(let i=0;i<m.v.length;i+=10){
+     const v=m.v,s=q.sign;b.v.push(q.x+s*v[i],v[i+1],q.z-s*.74+s*v[i+2],s*v[i+3],v[i+4],s*v[i+5],v[i+6],v[i+7],v[i+8],v[i+9]);
+    }
+   }
   }
  }
  // The river is below the embankments. Split the ground at both banks.
