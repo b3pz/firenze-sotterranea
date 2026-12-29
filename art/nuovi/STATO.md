@@ -227,3 +227,4 @@ Corretto: Bargello e Badia erano irraggiungibili a piedi (aggiunta Via Dante Ali
 - Da ora: nessun nuovo primo piano o personaggio se non è richiesto in docs/prompt-asset.md con la sua fonte nella storia; niente disegni che mostrino disco, sigillo o colpevole prima del capitolo in cui si scoprono.
 
 - 29/12 01:55: NUOVA RICHIESTA, lotto 26 (160-165) in docs/prompt-asset.md: sbarramenti della fuga, tre schermate "sei stato preso", nicchia e riparo verde. Falli subito.
+- 160_sbarramento_notte.png disponibile, 2048x1024, sfondo trasparente.
