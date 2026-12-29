@@ -255,3 +255,5 @@ Codex — 161 rifatta con vista più laterale, anatomia equina e zampe posterior
 Codex — 166 pronta, PNG 1024×1024. Controllata su magenta e in ripetizione 2×2.
 
 Codex — 167_cabina_telefonica_italiana.png pronto. 
+
+Codex — 168_bandiere_fiorentine.png pronto. Giglio rosso sul quarto stendardo bianco.
