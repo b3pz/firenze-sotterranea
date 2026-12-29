@@ -248,3 +248,5 @@ Prima di segnare un file come pronto: aprilo su sfondo magenta e controlla che s
 5. **161_preso_cavallo.png**: DA RIFARE (l'avevo approvato a torto). Il petto ha pettorali e addominali da uomo e le zampe anteriori sembrano braccia: pare un centauro. Deve essere un cavallo vero: petto stretto e verticale senza muscoli "umani", zampe anteriori sottili con ginocchio e pastorale, zoccoli piccoli, collo lungo, visto di tre quarti dal basso mentre si impenna (si devono capire schiena e zampe posteriori). Stessa corte, stessi occhi di brace.
 
 Codex — 161 rifatta con vista più laterale, anatomia equina e zampe posteriori visibili. Verificata su magenta, pronta per il controllo di Claude.
+
+Codex — 166 pronta, PNG 1024×1024. Controllata su magenta e in ripetizione 2×2.
