@@ -306,6 +306,8 @@ import numpy as np,cv2
 a=np.array(vita.crop((0,0,384,400)).convert('RGBA'));v=a[...,:3].astype(int)
 bordo=(cv2.dilate((a[...,3]<40).astype(np.uint8),np.ones((5,5),np.uint8))>0)&(a[...,3]>0)&(v.min(2)>=130)&(v.max(2)-v.min(2)<=70)
 a[bordo,3]=0;vita.paste(Image.fromarray(a),(0,0))
+alte=Image.open('art/nuovi/141_botteghe_ponte_vecchio_alte.png').convert('RGBA');m=alte.width//2
+for i in range(4): vita.paste(alte.crop(((i%2)*m,(i//2)*m,(i%2+1)*m,(i//2+1)*m)).resize((512,512),Image.LANCZOS),(2048+i*512,3584))
 out=io.BytesIO();vita.save(out,'WEBP',quality=84)
 open('public/facade-sheets/vita.b64','w').write(base64.b64encode(out.getvalue()).decode())
 vita.save('/tmp/fsqa/vita.png')

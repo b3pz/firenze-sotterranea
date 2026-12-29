@@ -2236,6 +2236,12 @@ function buildCity(b,only=null){
     const x=bridge.x+sign*(edge+w/2),h=[5.6,6.6,6,6.3][idx%4];
     b.box(x,-.38,z,w,.45,3.5,stone,3);
     heroBox(b,x,z,w,h,3.3,hero[(idx+(side>0?1:0))%2?'Bottega A':'Bottega B'],0,side<0);
+    // facciate a due piani (disegno 141) sul passaggio e sul fiume
+    const front=vitaUV(2048+((idx+(sign>0?1:0)+(side>0?2:0))%4)*512+2,3586,508,508);
+    for(const face of [-1,1]){
+     const fz=z+face*1.68,l=x+face*w/2,r=x-face*w/2;
+     b.picture([l,h,fz],[r,h,fz],[r,0,fz],[l,0,fz],front,91);
+    }
     roof(b,x,h+.04,z,w+.14,3.6,.65);
     for(const dx of [-.32,.32])
      b.box(x+dx*w,-.85,z+side*.9,.18,1.3,1.3,[.30,.23,.16],16);

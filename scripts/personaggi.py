@@ -15,7 +15,7 @@ def save(im,path):
  open(path,'w').write(base64.b64encode(b.getvalue()).decode())
 f='src/actor-bounds.js';s=open(f).read()
 head='export const bounds=';i=s.index(head)+len(head);d,n=json.JSONDecoder().raw_decode(s[i:])
-for key,name in (('addetto','29_addetto_alle_pulizie'),('pendolare','30_pendolare'),('studentessa','31_studentessa'),('anziano','32_anziano'),('turista','33_turista'),('commerciante','34_commerciante'),('vigile','35_vigile'),('vanni','26_elena_vanni'),('neri','27_paolo_neri'),('vieri','28_leone_vieri')):
+for key,name in (('addetto','29_addetto_alle_pulizie'),('pendolare','30_pendolare'),('studentessa','31_studentessa'),('anziano','32_anziano'),('turista','33_turista'),('commerciante','34_commerciante'),('vigile','35_vigile'),('vanni','26_elena_vanni'),('neri','27_paolo_neri'),('vieri','28_leone_vieri'),('poliziotto','150_poliziotto'),('scientifica','151_scientifica')):
  im=clear(Image.open(f'art/nuovi/{name}.png').convert('RGBA'),4,5).resize((512,768),Image.LANCZOS)
  cells=[]
  for r in range(5):

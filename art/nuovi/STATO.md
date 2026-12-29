@@ -218,3 +218,5 @@ Corretto: Bargello e Badia erano irraggiungibili a piedi (aggiunta Via Dante Ali
 - 28/12 23:50: NUOVA RICHIESTA, lotto 24 (137-149) in docs/prompt-asset.md: spalletta, limiti a 4 viste, botteghe alte, benzinaio, abitacolo e volante. Chat, parti pure.
 
 - 29/12 00:40: montate 137 e 138. NUOVA RICHIESTA, lotto 25 (150-159): polizia, uomo della Soglia, scena del delitto, luci notturne e spaventi.
+
+- 29/12 01:00: montati 137, 138, 141, 144, 145, 146, 149, 150, 151. DA RIFARE 143: il logo sull’insegna del distributore imita un marchio vero (cerchio rosso e blu): usare solo un giglio e nessun cerchio tricolore. Restano da montare 139, 140, 142, 147, 148; in attesa 152-159 (il 152 per primo).
