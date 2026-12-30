@@ -425,6 +425,7 @@ function spotFor(s){
  if(!spots[s.id]){
   const q=placeOf(s.place);
   const at=[[-q.w/2-1.5,0],[q.w/2+1.5,0],[0,-q.d/2-1.5],[0,q.d/2+1.5]].map(([a,b])=>safeSpawn(q.x+a,q.z+b)).find(Boolean);
+  if(at){const c=raggiungibile(at.x,at.z);at.x=c.x;at.z=c.z;}
   spots[s.id]={x:at.x,z:at.z,w:0,d:0,name:s.place,heading:Math.atan2(at.x-q.x,at.z-q.z)};
  }
  return spots[s.id];
@@ -452,7 +453,7 @@ function askHelp(){
  if(level===1)return '«'+riddleFor(n)+'» Se non le basta, mi richiami.';
  if(level===2){
   const nord=p.x-q.x,est=q.z-p.z,a=Math.round(Math.atan2(est,nord)/(Math.PI/4)),via=['nord','nord-est','est','sud-est','sud','sud-ovest','ovest','nord-ovest'][(a+8)%8];
-  return 'Vada verso '+via+', sono circa '+Math.round(Math.hypot(nord,est)/10)*10+' metri in linea d’aria. «'+riddleFor(n)+'»';
+  return 'Vada verso '+via+', sono circa '+Math.round(Math.hypot(nord,est)/10)*10+' metri in linea d’aria. «'+riddleFor(n)+'» Se mi richiama, le segno il posto sulla mappa.';
  }
  shown.add(k);routeKey='';try{localStorage.setItem('sesta-svelate',JSON.stringify([...shown]));}catch{}
  return 'Va bene: è '+atPlace(q.name)+'. Gliela segno sulla mappa.';
@@ -922,6 +923,10 @@ function interact(){
  if(atStep(open)){
   say(open.title,open.text,'Nel taccuino',()=>{caseNotes.add(open.id);save();say('Virgilio · Auricolare',whereNow(nextChapter()),'In cammino');});return;
  }
+ if(stage===3){
+  const chore=nearErrand();if(chore){errand(chore);return;}
+  const back=nearReturn();if(back){meet(back);return;}
+ }
  const entrance=atEntrance();
  if(entrance){
   const {n}=entrance,c=CHAPTERS[n];
@@ -1043,6 +1048,22 @@ function rideBus(q){
 }
 // Percorso a piedi: A* su una griglia di due metri, con le stesse collisioni di chi cammina.
 const stepCache=new Map();
+// Dove si arriva davvero a piedi partendo dalla stazione: nessuno deve aspettare oltre un muro.
+let celle=null;
+const spazio=(x,z)=>[0,1,2,3,4,5,6,7].every(i=>stationStand(x+2.2*Math.cos(i*Math.PI/4),z+2.2*Math.sin(i*Math.PI/4)));
+function raggiungibile(x,z){
+ if(!celle){
+  celle=[[0,106]];const viste=new Set(['0,106']);
+  for(let i=0;i<celle.length;i++){const [a,b]=celle[i];
+   for(const [u,v] of [[a+2,b],[a-2,b],[a,b+2],[a,b-2]]){const k=u+','+v;
+    if(viste.has(k)||v<104||Math.abs(u)>900||v>1100)continue;viste.add(k);
+    if(walkable(u,v)&&walkable((u+a)/2,(v+b)/2))celle.push([u,v]);}}
+ }
+ // si preferisce un punto con spazio intorno: niente persone o consegne infilate in una fessura
+ if(spazio(x,z)&&celle.some(c=>Math.hypot(c[0]-x,c[1]-z)<1.6))return{x,z};
+ let q=null,min=Infinity;for(const c of celle){const d=(c[0]-x)**2+(c[1]-z)**2;if(d<min&&spazio(c[0],c[1])){min=d;q=c;}}
+ return q?{x:q[0],z:q[1]}:{x,z};
+}
 function comodo(x,z){const r=z>=104?.65:0;return stationStand(x,z)&&(!r||(stationStand(x+r,z)&&stationStand(x-r,z)&&stationStand(x,z+r)&&stationStand(x,z-r)));}
 function walkable(x,z){const k=x*4096+z;let v=stepCache.get(k);if(v===undefined){v=comodo(x,z);stepCache.set(k,v);}return v;}
 const rectGap=(x,z,q)=>Math.hypot(Math.max(0,Math.abs(x-q.x)-(q.w||0)/2),Math.max(0,Math.abs(z-q.z)-(q.d||0)/2));
@@ -1065,10 +1086,10 @@ function findRoute(from,to){
  const path=[];for(let n=near;n;n=n.up)path.push({x:n.x,z:n.z});
  path.reverse();
  // si tirano dritti i gradini della griglia, poi si rimettono punti ogni due metri
- const clear=(a,b)=>{const n=Math.ceil(Math.hypot(b.x-a.x,b.z-a.z)/.5);for(let i=1;i<n;i++){const x=a.x+(b.x-a.x)*i/n,z=a.z+(b.z-a.z)*i/n;if(!comodo(x,z))return false;}return true;};
+ const clear=(a,b)=>{const n=Math.ceil(Math.hypot(b.x-a.x,b.z-a.z)/.5);for(let i=1;i<n;i++){const x=a.x+(b.x-a.x)*i/n,z=a.z+(b.z-a.z)*i/n;if(!walkable(Math.round(x*2)/2,Math.round(z*2)/2))return false;}return true;};
  const out=[path[0]];
  for(let i=0;i<path.length-1;){
-  let j=i+1;while(j+1<path.length&&j-i<40&&clear(path[i],path[j+1]))j++;
+  let j=i+1;while(j+1<path.length&&j-i<20&&clear(path[i],path[j+1]))j++;
   const a=path[i],b=path[j],n=Math.ceil(Math.hypot(b.x-a.x,b.z-a.z)/2);
   for(let k=1;k<=n;k++)out.push({x:a.x+(b.x-a.x)*k/n,z:a.z+(b.z-a.z)*k/n});
   i=j;
@@ -1248,6 +1269,7 @@ function besidePlace(name,side=0){
    if(c&&!onCarriage(c.x,c.z,.6))at=c;
   }
   at=at||safeSpawn(q.x,q.z,cityStand);
+  at=raggiungibile(at.x,at.z);
   corners[k]={x:at.x,z:at.z,w:0,d:0,name,heading:Math.atan2(q.x-at.x,q.z-at.z)+Math.PI};
  }
  return corners[k];
@@ -1255,7 +1277,8 @@ function besidePlace(name,side=0){
 const personSpot=q=>besidePlace(q.place,1);
 const questSpot=q=>questState(q,known)==='return'?personSpot(q):besidePlace(questPlace(q,known),0);
 const nearPerson=()=>stage===3&&!underground(p.x)&&!insideShop?PEOPLE.find(q=>cityDistance(personSpot(q))<3)||null:null;
-const nearErrand=()=>underground(p.x)||insideShop?null:activeQuests().find(q=>questState(q,known)==='active'&&cityDistance(questSpot(q))<3.5)||null;
+const nearErrand=()=>underground(p.x)||insideShop?null:activeQuests().find(q=>questState(q,known)==='active'&&cityDistance(questSpot(q))<4.5)||null;
+const nearReturn=()=>underground(p.x)||insideShop?null:activeQuests().find(q=>questState(q,known)==='return'&&cityDistance(personSpot(q))<3)||null;
 function meet(q){
  const state=questState(q,known);
  if(state==='new'){
@@ -1284,10 +1307,25 @@ function hail(t){
   hailBox.textContent=q.name+': «'+q.hail+'»';hailBox.hidden=false;hailUntil=t+3500;hailNext=t+90000;
  }else if(hailBox&&(t>hailUntil||paused))hailBox.hidden=true;
 }
+let approdoK='',approdoQ=null;
+function approdo(q){
+ if(!q||!q.name||!(q.w>0))return q;
+ if(approdoK!==q.name){
+  approdoK=q.name;
+  raggiungibile(0,106);
+  // abbastanza vicino perché compaia l'invito, con un po' di spazio intorno, dalla parte da cui si arriva
+  const vicine=celle.map(([x,z])=>({x,z})).filter(c=>{const g=rectGap(c.x,c.z,q);return g>.6&&g<2.6;});
+  const libere=vicine.filter(c=>[[1.4,0],[-1.4,0],[0,1.4],[0,-1.4]].every(([u,v])=>stationStand(c.x+u,c.z+v)));
+  const scelte=libere.length?libere:vicine;
+  const meglio=scelte.reduce((m,c)=>!m||Math.hypot(c.x-p.x,c.z-p.z)<Math.hypot(m.x-p.x,m.z-p.z)?c:m,null);
+  approdoQ=meglio?{x:meglio.x,z:meglio.z,nome:q.name}:null;
+ }
+ return approdoQ||q;
+}
 function mapGoal(){
  return stage===3?(hiddenGoal()?null:cityTarget()):stage===0?{x:2.65,z:20}:{x:4,z:46};
 }
-const navTarget=()=>track==='safe'&&chase?chase.safe:track==='gas'?gasStation:trackedPin()||(trackedQuest()?questSpot(trackedQuest()):vecchiettiSpot()||mapGoal());
+const navTarget=()=>track==='safe'&&chase?chase.safe:track==='gas'?gasStation:trackedPin()||(trackedQuest()?questSpot(trackedQuest()):vecchiettiSpot()||approdo(mapGoal()));
 const guideColor=()=>track==='safe'?'#ff3b30':track==='gas'?'#ff7a5c':trackedPin()?'#56c3ff':trackedQuest()?'#8fe07a':'#ffc04d';
 function updateRoute(now){
  if(insideShop||underground(p.x))return;
@@ -2113,6 +2151,8 @@ artTexture(5,'propArt','props',typeof PROP_ART!=='undefined'?PROP_ART:null,'prop
    for(const walker of [...sceneWalkers(time,p),...extraActors,...vigili]){
     const {x,z,heading,step}=walker;
     if(walker.type!==type)continue;
+    // un passante praticamente addosso alla telecamera coprirebbe tutto lo schermo
+    if(walker.walking!==false&&walker.type!==16&&Math.hypot(x-p.x,z-p.z)<1.25)continue;
     const angle=Math.atan2(p.x-x,p.z-z)-heading;
     const oct=((Math.round(angle/(Math.PI/4))%8)+8)%8,row=oct<=4?oct:8-oct,mirror=oct>4;
     const frame=walker.walking===false?1:Math.floor(step*2/Math.PI)%4,cell=atlas.cells[row*4+frame];
@@ -2293,6 +2333,8 @@ try{
    goal.textContent=court?(under.presence.phase==='done'?'Raggiungi la porta':under.presence.phase==='idle'?'Guarda il fascicolo sulla sedia':'Riparati'):under.taken?'Risali dalla scala in fondo':'Trova il faldone mancante';
   }else if(onMark()>=0)goal.textContent='Spazio · Guarda nella vetrina';
   else if(atStep(openStep()))goal.textContent='Spazio · Indaga: '+openStep().title;
+  else if(stage===3&&nearErrand())goal.textContent='Spazio · '+nearErrand().steps[personStep(nearErrand(),known)].title;
+  else if(stage===3&&nearReturn())goal.textContent='Spazio · Parla con '+nearReturn().name;
   else if(atEntrance()&&ready(nextChapter(),known))goal.textContent='Spazio · Scendi nei sotterranei';
   else if(!atStep(openStep())&&doneHere().length)goal.textContent='Spazio · Torna nei sotterranei';
   else if(!storyHere()&&nearErrand())goal.textContent='Spazio · '+nearErrand().steps[personStep(nearErrand(),known)].title;
