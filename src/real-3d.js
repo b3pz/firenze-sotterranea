@@ -1571,7 +1571,7 @@ canvas.addEventListener('webglcontextlost',e=>{
 });
 function init(){
  if(!gl){
- document.body.innerHTML='<main style="max-width:30em;margin:18vh auto;padding:24px;font:17px/1.5 system-ui"><h1>Il gioco in 3D non può partire</h1><p>Il browser in questo momento non concede la grafica 3D. Chiudi le altre schede del gioco e riprova; se non basta, chiudi e riapri il browser.</p><p><button onclick="location.reload()" style="font:inherit;padding:10px 22px;border-radius:8px;cursor:pointer">Riprova</button></p><p>Oppure gioca il <a style="color:#ffd98a" href="./demo.html">Capitolo Zero in versione semplice</a>.</p></main>';
+ document.body.innerHTML='<main style="max-width:30em;margin:18vh auto;padding:24px;font:17px/1.5 system-ui"><h1>Il gioco in 3D non può partire</h1><p>Il browser in questo momento non concede la grafica 3D. Chiudi le altre schede del gioco e riprova; se non basta, chiudi e riapri il browser.</p><p><button onclick="location.reload()" style="font:inherit;padding:10px 22px;border-radius:8px;cursor:pointer">Riprova</button></p><p>Serve un computer o un telefono con la scheda grafica attiva: nei browser remoti, senza, il gioco non può funzionare.</p></main>';
  throw Error('WebGL non disponibile');
 }
  let prog=gl.createProgram();
@@ -2254,4 +2254,5 @@ try{
   openTitle(true);
  }
  requestAnimationFrame(frame);
-}catch(e){dialog('Visualizzazione non disponibile',String(e),'Riprova',()=>location.reload());}
+ $('#carico')?.remove();
+}catch(e){$('#carico')?.remove();dialog('Visualizzazione non disponibile',String(e),'Riprova',()=>location.reload());}
