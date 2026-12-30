@@ -1477,9 +1477,16 @@ pad3.onpointerup=pad3.onpointercancel=pad3.onlostpointercapture=e=>{if(e.pointer
 document.addEventListener('contextmenu',e=>e.preventDefault());
 document.addEventListener('visibilitychange',()=>{keys.clear();stickReset();drag=null;});
 function shader(type,src){let s=gl.createShader(type);gl.shaderSource(s,src);gl.compileShader(s);if(!gl.getShaderParameter(s,gl.COMPILE_STATUS))throw Error(gl.getShaderInfoLog(s));return s;}
+// Se il browser toglie la grafica a partita aperta, lo si dice invece di restare sul nero.
+canvas.addEventListener('webglcontextlost',e=>{
+ e.preventDefault();paused=true;
+ const d=document.createElement('div');d.id='persa';d.style.cssText='position:fixed;inset:0;z-index:99;display:grid;place-content:center;gap:14px;padding:24px;text-align:center;background:#171719;color:#f1e4ce';
+ d.innerHTML='<p>La grafica 3D si è interrotta.</p><button onclick="location.reload()" style="font:inherit;padding:10px 22px;border-radius:8px;cursor:pointer">Ricarica il gioco</button>';
+ document.body.append(d);
+});
 function init(){
  if(!gl){
- document.body.innerHTML='<main style="max-width:30em;margin:18vh auto;padding:24px;font:17px/1.5 system-ui"><h1>Il gioco in 3D non può partire</h1><p>Questo dispositivo o browser non offre WebGL. Prova con un altro browser, oppure gioca il <a style="color:#ffd98a" href="./demo.html">Capitolo Zero in versione semplice</a>.</p></main>';
+ document.body.innerHTML='<main style="max-width:30em;margin:18vh auto;padding:24px;font:17px/1.5 system-ui"><h1>Il gioco in 3D non può partire</h1><p>Il browser in questo momento non concede la grafica 3D. Chiudi le altre schede del gioco e riprova; se non basta, chiudi e riapri il browser.</p><p><button onclick="location.reload()" style="font:inherit;padding:10px 22px;border-radius:8px;cursor:pointer">Riprova</button></p><p>Oppure gioca il <a style="color:#ffd98a" href="./demo.html">Capitolo Zero in versione semplice</a>.</p></main>';
  throw Error('WebGL non disponibile');
 }
  let prog=gl.createProgram();
