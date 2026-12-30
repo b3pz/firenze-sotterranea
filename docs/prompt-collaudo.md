@@ -3,7 +3,7 @@
 ```
 Sei un collaudatore di videogiochi. Giocherai dal browser a un gioco investigativo ambientato a Firenze di cui non sai niente. Devi restare così: non aprire il repository, non cercare il codice, la soluzione o il copione, non usare la console del browser. Se qualcosa si capisce solo leggendo il codice, per un giocatore non si capisce.
 
-Gioco: https://b3pz.github.io/firenze-sotterranea/real-3d.html?v=194
+Gioco: https://b3pz.github.io/firenze-sotterranea/real-3d.html?v=195
 Serve il browser di un computer vero, con la grafica 3D: nei browser remoti senza scheda video il gioco non parte. La pagina è pesante: aspetta fino a due minuti che sparisca «Sto caricando Firenze».
 
 COMANDI (usa solo quelli che il gioco ti insegna; se non li insegna, segnalalo)

@@ -292,6 +292,12 @@ function choices(list,extra){
 }
 const say=(t,b,label='Continua',fn)=>dialog(t,b,label,fn);
 const devilCorner=()=>{const q=cityPlaces[0];return {x:q.x+q.w/2+.3,z:q.z-q.d/2+.85};};
+// Finché il capitolo I è da aprire, la freccia porta al punto preciso: prima sotto il diavolo, poi tra le due croci.
+function vecchiettiSpot(){
+ if(stage!==3||caseNotes.has('chapter1')||caseNotes.has('chapter2'))return null;
+ const [a,b]=marks();
+ return caseNotes.has('devil-match')?{x:(a.x+b.x)/2,z:(a.z+b.z)/2,nome:'Croci di gesso'}:{x:a.x,z:a.z,nome:'Diavolino'};
+}
 // Due segni a terra davanti alla vetrina: solo dal secondo il riflesso combacia.
 let markCache=null;
 function marks(){
@@ -314,7 +320,7 @@ function reflection(i){
  return cv;
 }
 function lookInWindow(i){
- say('La vetrina',i===1?'Da qui le due scale nel vetro diventano una sola: il riflesso combacia. Accanto a te la pietra si apre su gradini che scendono.':'Nel vetro vedi una scala che alle tue spalle non c’è, ma la vedi doppia. Da questo segno non combacia: prova dall’altro.',i===1?'Resto qui':'Continua');
+ say('La vetrina',i===1?'Da qui le due scale nel vetro diventano una sola: il riflesso combacia. Accanto a te la pietra si apre su gradini che scendono.':'Nel vetro vedi una scala che alle tue spalle non c’è, ma la vedi doppia. Da questa croce non combacia: fai due passi e mettiti sopra l’altra, poi guarda di nuovo.',i===1?'Resto qui':'Continua');
  choices(i===1?[['Scendi nella corte',()=>{modal.hidden=true;paused=false;enterCourt();}]]:[],reflection(i));
 }
 function goUnder(spawn,title,text,label){
@@ -635,9 +641,9 @@ function underTick(dt,t){
  }
 }
 function inspectVecchietti(){
- const q=cityPlaces[0], bx=q.x+q.w/2+.3,bz=q.z-q.d/2+.85;
- if(Math.hypot(p.x-bx,p.z-bz)>3.2){
-  dialog('Palazzo Vecchietti','Gira intorno al palazzo fino all’angolo con la figura di bronzo. Avvicinati per osservarla.','Continua');return;
+ const c=devilCorner(),lontano=Math.hypot(p.x-c.x,p.z-c.z);
+ if(lontano>5){
+  dialog('Palazzo Vecchietti','La figura di bronzo è su un altro angolo del palazzo, a '+Math.round(lontano)+' metri. Segui la freccia gialla.','Continua');return;
  }
  if(caseNotes.has('devil-match')){
   if(caseNotes.has('chapter1')){
@@ -645,7 +651,7 @@ function inspectVecchietti(){
    if(!caseNotes.has('chapter2'))choices([['Scendi di nuovo',()=>{modal.hidden=true;paused=false;enterArchive();under.back=devilCorner();}]]);
    return;
   }
-  say('Il riflesso','Nella vetrina accanto al Diavolino si vede una scala. Sul marciapiede ci sono due segni di gesso: mettiti sopra uno e guarda nel vetro.');return;
+  say('Il riflesso','Nella vetrina accanto al Diavolino si vede una scala. Sul marciapiede ci sono due croci di gesso: mettiti sopra una finché compare «Guarda nella vetrina». Se non combacia, prova sull’altra.');return;
  }
  caseNotes.add('devil-observed');caseNotes.add('devil-match');save();
  dialog('Il Diavolino','All’angolo, sopra la tua testa, c’è il diavolo di bronzo. Non guarda la strada: guarda in basso, dentro la vetrina accanto. Nel vetro, per un istante, vedi una scala che alle tue spalle non c’è. Sul marciapiede ci sono due croci di gesso'+(caseNotes.has('pro-gesso')?', uguali a quella nella borsa di Giulia.':'.'),'Cerca le croci');
@@ -816,13 +822,33 @@ function leaveBag(){
  dialog('Virgilio · Auricolare','La scientifica sigilla la borsa. In cuffia, una voce: «Buonasera, ispettore. Sono Virgilio Sarti: ho insegnato storia per trent’anni e conoscevo sua madre. Via de’ Vecchietti, all’angolo, c’è un diavolo di bronzo. Alzi gli occhi quando ci arriva: segua la linea oro.»','In cammino');
 }
 function canStand(x,z){return insideShop?shopRoomStand(x,z):underground(p.x)?(p.x>1750?chapterStand(x,z,room):dungeonStand(x,z,under)):stationStand(x,z)&&!(chase&&walled(chase.walls,x,z));}
-const SPALLA=.28;
-const largo=(x,z)=>canStand(x,z)&&canStand(x+SPALLA,z)&&canStand(x-SPALLA,z)&&canStand(x,z+SPALLA)&&canStand(x,z-SPALLA);
+const SPALLA=.28,SPALLA_FUORI=.6;
+const distante=(x,z,r)=>canStand(x,z)&&canStand(x+r,z)&&canStand(x-r,z)&&canStand(x,z+r)&&canStand(x,z-r);
+const largo=(x,z)=>distante(x,z,z>=104&&x<1550&&!insideShop?SPALLA_FUORI:SPALLA);
 function move(dx,dz){
- // chi è già a ridosso di qualcosa deve potersene staccare
- const si=largo(p.x,p.z)?largo:canStand;
- if(si(p.x+dx,p.z))p.x+=dx;
- if(si(p.x,p.z+dz))p.z+=dz;
+ // Si tiene la distanza comoda dai muri; se lì non si passa (un varco, uno spigolo) ci si stringe,
+ // e chi è già a ridosso di qualcosa deve potersene staccare.
+ for(const si of [largo,(x,z)=>distante(x,z,SPALLA),canStand]){
+  if(!si(p.x,p.z))continue;
+  const x=p.x,z=p.z;
+  if(si(p.x+dx,p.z))p.x+=dx;
+  if(si(p.x,p.z+dz))p.z+=dz;
+  if(Math.hypot(p.x-x,p.z-z)>Math.hypot(dx,dz)*.5)return;
+ }
+}
+function libero(q){
+ const d=Math.hypot(q.x-p.x,q.z-p.z),n=Math.ceil(d/.4);
+ for(let i=1;i<=n;i++)if(!distante(p.x+(q.x-p.x)*i/n,p.z+(q.z-p.z)*i/n,SPALLA))return false;
+ return true;
+}
+function puntoDritto(meta){
+ // route[0] è il punto più vicino, spesso già alle spalle: si guarda da quello dopo.
+ let wp=null;
+ for(const q of route.slice(1)){const d=Math.hypot(q.x-p.x,q.z-p.z);if(d>16)break;if(d>.6&&libero(q))wp=q;}
+ if(wp)return wp;
+ const primo=route[0];
+ if(primo&&Math.hypot(primo.x-p.x,primo.z-p.z)>.6&&libero(primo))return primo;
+ return route[1]||meta;
 }
 // La freccia sullo schermo: sta sopra l'obiettivo, o sul bordo dalla parte in cui girarsi.
 let bussolaEl=null;
@@ -835,10 +861,10 @@ function bussola(){
  const fuga=underground(p.x)&&p.x<1650&&['warning','hunt'].includes(under.presence.phase);
  const meta=treno||paused||mapOpen?null:fuga?COURT.shelter:underground(p.x)||insideShop||driving||chase?null:navTarget();
  bussolaEl.hidden=!meta;if(!meta)return;
- let wp=meta,nome=fuga?(Math.hypot(p.x-meta.x,p.z-meta.z)<meta.r?'Resta qui':'Nicchia'):stage===0?'Giornale':stage<3?'Borsa di Giulia':'';
+ let wp=meta,nome=fuga?(Math.hypot(p.x-meta.x,p.z-meta.z)<meta.r?'Resta qui':'Nicchia'):stage===0?'Giornale':stage<3?'Borsa di Giulia':meta.nome||'';
  // dall'atrio si passa dalla porta; in città si segue la strada segnata sulla mappa
  if(!fuga&&stage<3&&p.z<37.6&&meta.z>38.6){wp={x:0,z:39};nome='Uscita';}
- else if(stage===3&&route.length>1)wp=route.find(q=>Math.hypot(q.x-p.x,q.z-p.z)>6)||meta;
+ else if(stage===3&&route.length>1&&!(meta.nome&&Math.hypot(meta.x-p.x,meta.z-p.z)<5))wp=puntoDritto(meta);
  const metri=Math.round(Math.hypot(meta.x-p.x,meta.z-p.z));
  const dx=wp.x-p.x,dz=wp.z-p.z,dy=1.5-1.65,sy=Math.sin(p.yaw),cy=Math.cos(p.yaw),sp=Math.sin(p.pitch),cp=Math.cos(p.pitch);
  const W=canvas.clientWidth,H=canvas.clientHeight,prof=dx*sy*cp+dy*sp+dz*cy*cp,lato=dx*cy-dz*sy;
@@ -906,6 +932,7 @@ function interact(){
  const old=doneHere();
  if(old.length){G.ask(entryName(old[0]),'La scala che hai già sceso è ancora qui.',backTo(old),'Resta in città');return;}
  if(stage===3&&onMark()>=0){lookInWindow(onMark());return;}
+ if(vecchiettiSpot()&&Math.hypot(p.x-devilCorner().x,p.z-devilCorner().z)<=5){inspectVecchietti();return;}
  // La borsa viene prima di Vanni e di chiunque passi.
  if(stage>=1&&stage<3&&Math.hypot(p.x-4,p.z-45.3)<2.8){openBag();return;}
  // La storia viene prima: gente, polizia e auto rispondono solo se qui non c'è altro da fare.
@@ -1016,7 +1043,8 @@ function rideBus(q){
 }
 // Percorso a piedi: A* su una griglia di due metri, con le stesse collisioni di chi cammina.
 const stepCache=new Map();
-function walkable(x,z){const k=x*4096+z;let v=stepCache.get(k);if(v===undefined){v=stationStand(x,z);stepCache.set(k,v);}return v;}
+function comodo(x,z){const r=z>=104?.65:0;return stationStand(x,z)&&(!r||(stationStand(x+r,z)&&stationStand(x-r,z)&&stationStand(x,z+r)&&stationStand(x,z-r)));}
+function walkable(x,z){const k=x*4096+z;let v=stepCache.get(k);if(v===undefined){v=comodo(x,z);stepCache.set(k,v);}return v;}
 const rectGap=(x,z,q)=>Math.hypot(Math.max(0,Math.abs(x-q.x)-(q.w||0)/2),Math.max(0,Math.abs(z-q.z)-(q.d||0)/2));
 function findRoute(from,to){
  const S=2,sx=Math.round(from.x),sz=Math.round(from.z),key=(x,z)=>x*4096+z,heap=[];
@@ -1037,7 +1065,7 @@ function findRoute(from,to){
  const path=[];for(let n=near;n;n=n.up)path.push({x:n.x,z:n.z});
  path.reverse();
  // si tirano dritti i gradini della griglia, poi si rimettono punti ogni due metri
- const clear=(a,b)=>{const n=Math.ceil(Math.hypot(b.x-a.x,b.z-a.z));for(let i=1;i<n;i++)if(!walkable(Math.round(a.x+(b.x-a.x)*i/n),Math.round(a.z+(b.z-a.z)*i/n)))return false;return true;};
+ const clear=(a,b)=>{const n=Math.ceil(Math.hypot(b.x-a.x,b.z-a.z)/.5);for(let i=1;i<n;i++){const x=a.x+(b.x-a.x)*i/n,z=a.z+(b.z-a.z)*i/n;if(!comodo(x,z))return false;}return true;};
  const out=[path[0]];
  for(let i=0;i<path.length-1;){
   let j=i+1;while(j+1<path.length&&j-i<40&&clear(path[i],path[j+1]))j++;
@@ -1259,7 +1287,7 @@ function hail(t){
 function mapGoal(){
  return stage===3?(hiddenGoal()?null:cityTarget()):stage===0?{x:2.65,z:20}:{x:4,z:46};
 }
-const navTarget=()=>track==='safe'&&chase?chase.safe:track==='gas'?gasStation:trackedPin()||(trackedQuest()?questSpot(trackedQuest()):mapGoal());
+const navTarget=()=>track==='safe'&&chase?chase.safe:track==='gas'?gasStation:trackedPin()||(trackedQuest()?questSpot(trackedQuest()):vecchiettiSpot()||mapGoal());
 const guideColor=()=>track==='safe'?'#ff3b30':track==='gas'?'#ff7a5c':trackedPin()?'#56c3ff':trackedQuest()?'#8fe07a':'#ffc04d';
 function updateRoute(now){
  if(insideShop||underground(p.x))return;
@@ -1468,18 +1496,14 @@ $('#nightBtn').onclick=toggleNight;
 
 const underHint=()=>p.x>1750?chapterHint(chapterHere(),room):p.x<1650?(under.presence.phase==='done'?'La porta in fondo alla corte è aperta.':under.presence.phase==='idle'?'C’è un fascicolo sulla sedia, accanto al telo. Guardi prima dov’è la nicchia illuminata, a destra.':'La nicchia a destra, quella con la luce. Cammini, e ci resti.'):
  under.taken?'Ha la pagina. La scala è in fondo al corridoio.':!caseNotes.has('register-2')?'Confronti i tre registri sui leggii. Uno elenca un numero che gli altri saltano.':'Il 06 sta tra il 05 e il 07, in alto. Spinga il carrello fin lì.';
-$('#hint').onclick=()=>underground(p.x)?dialog('Virgilio · Auricolare',underHint(),'Ho capito'):hiddenGoal()?dialog('Virgilio · Auricolare',askHelp(),'Ho capito'):dialog('Virgilio · Auricolare',stage===0?'Il giornale è su una panca dentro la sala, a destra del passaggio. Segui la freccia: quando ci sei sopra compare «Leggi il giornale».':stage<3?'La borsa di Giulia è sul piazzale, sotto il lampione, subito fuori dall’uscita. La commissaria è lì accanto.':caseNotes.has('rogo-date')?'Il confronto sulla targa di Savonarola è registrato. Puoi proseguire verso '+cityTarget().name+'.':'Segui il rombo dorato sulla mappa verso '+cityTarget().name+'. Per il Diavolino cerca la figura all’angolo del palazzo e premi Spazio.','Continua');
+$('#hint').onclick=()=>underground(p.x)?dialog('Virgilio · Auricolare',underHint(),'Ho capito'):hiddenGoal()?dialog('Virgilio · Auricolare',askHelp(),'Ho capito'):dialog('Virgilio · Auricolare',stage===0?'Il giornale è su una panca dentro la sala, a destra del passaggio. Segui la freccia: quando ci sei sopra compare «Leggi il giornale».':stage<3?'La borsa di Giulia è sul piazzale, sotto il lampione, subito fuori dall’uscita. La commissaria è lì accanto.':vecchiettiSpot()?(caseNotes.has('devil-match')?'Le croci di gesso sono sul marciapiede all’angolo del diavolo. Ci salga sopra, una per volta, e guardi nella vetrina.':'Segua la freccia «Diavolino»: la porta sotto la figura di bronzo, all’angolo di Palazzo Vecchietti.'):caseNotes.has('rogo-date')?'Il confronto sulla targa di Savonarola è registrato. Puoi proseguire verso '+cityTarget().name+'.':'Segui il rombo dorato sulla mappa verso '+cityTarget().name+'. Per il Diavolino cerca la figura all’angolo del palazzo e premi Spazio.','Continua');
 $('#shareView').onclick=async()=>{
  $('#menu').open=false;
  if(insideShop||underground(p.x)){dialog('Condividi vista','Esci dal locale per condividere una vista della città.','Continua');return;}
  const url=new URL(location.href);
  url.search='';url.searchParams.set('vista',[p.x,p.z,p.yaw,p.pitch].map(n=>n.toFixed(3)).join(','));
- try{
-  await navigator.clipboard.writeText(url.href);
-  dialog('Vista copiata','Il collegamento è negli appunti, incollalo nella chat: '+url.href,'Continua');
- }catch{
-  dialog('Copia il collegamento',url.href,'Continua');
- }
+ dialog('Copia il collegamento',url.href,'Continua');
+ navigator.clipboard?.writeText(url.href).then(()=>{if($('#title').textContent==='Copia il collegamento')$('#title').textContent='Collegamento copiato';}).catch(()=>{});
 };
 $('#arrowBtn').onclick=()=>{$('#menu').open=false;toggleArrow();};
 $('#arrowBtn').textContent=guided?'Freccia guida: sì':'Freccia guida: no';
