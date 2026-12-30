@@ -423,3 +423,12 @@ Ritagli e vetri su **magenta pieno #FF00FF**. Nessuna scritta.
 - `223_vagone_porta.png` (1024x1536): la porta di fondo vista di fronte, due ante, vetri magenta.
 - `224_paesaggio_scorrimento.png` (3072x768, scena intera): campagna toscana che diventa periferia e poi
   Firenze con la cupola, al tramonto, vista di lato dal treno; orizzonte alla stessa altezza ovunque.
+
+### Lotto 36 · aggiunta (scena decisa da Giuseppe, vale su quanto sopra)
+Si è **seduti al proprio posto**: davanti il tavolino del treno con le cose sparse, di fronte il sedile con il
+cappotto, accanto il finestrino. Quando lo speaker annuncia Firenze si raccoglie tutto e si scende.
+- `225_tavolino_dall_alto.png` (1536x1024, scena intera): il piano del tavolino visto dall'alto, **vuoto**,
+  con un po' di bordo del sedile e della parete; sopra ci mettiamo gli oggetti uno per uno.
+- `226_sedile_di_fronte.png` (1024x1536, fondo magenta): la coppia di sedili vista di fronte con il cappotto
+  di 214 buttato sopra.
+- In `221_vagone_cose.png` gli oggetti vanno **visti dall'alto**, come appoggiati sul tavolino.
