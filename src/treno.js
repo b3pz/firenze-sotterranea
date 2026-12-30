@@ -17,51 +17,100 @@ export function creaVagone(gl,art){
    gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR);pronte.add(k);};
   img.src=src;
  }
- const L=6.4,W=1.6,H=2.4;
+ const L=9.6,W=1.6,H=2.4;
  // Le cose sul tavolino: centro, larghezza, profondità.
  const cose={fascicolo:[-1.27,.09,.25,.33],nota:[-.98,.13,.19,.26],telefono:[-.77,-.02,.1,.19],cartolina:[-1.0,-.17,.24,.16]};
- const punti={...Object.fromEntries(Object.entries(cose).map(([k,[x,z]])=>[k,[x,.775,z]])),cappotto:[-.86,.82,.66]};
+ const punti={...Object.fromEntries(Object.entries(cose).map(([k,[x,z]])=>[k,[x,.775,z]])),cappotto:[-.84,.84,.9]};
  let quads=[];
  // a,b,c,d: in alto a sinistra, in alto a destra, in basso a destra, in basso a sinistra, per chi guarda
  const q=(k,a,b,c,d,uv=[0,0,1,1],luce=1)=>quads.push({k,pts:[a,b,c,d],uv,luce});
- const sedile=(x0,x1,z,verso)=>{
-  // verso: +1 guarda a +z, -1 a -z. Davanti, schiena e il fianco sul corridoio.
-  const h=1.18,f=z+verso*.2,r=z-verso*.22,aisle=Math.abs(x0)<Math.abs(x1)?x0:x1;
-  const piano=(k,zz,dir,luce)=>{const a=dir>0?x1:x0,b=dir>0?x0:x1;q(k,[a,h,zz],[b,h,zz],[b,0,zz],[a,0,zz],[0,0,1,1],luce);};
-  piano('davanti',f,verso,1);piano('dietro',r,-verso,.92);
-  const za=z-.34,zb=z+.34;
-  // visto dal corridoio; il disegno "fianco" guarda a sinistra di chi osserva o a destra secondo il verso
-  const sinistra=aisle>0?zb:za,destra=aisle>0?za:zb; // lato corridoio
-  const guardaDestra=(verso>0)===(destra>sinistra);
-  q(guardaDestra?'fianco2':'fianco',[aisle,h,sinistra],[aisle,h,destra],[aisle,0,destra],[aisle,0,sinistra],guardaDestra?[1,0,0,1]:[0,0,1,1],.9);
+ // I sedili sono solidi veri: i profili (righe di [y, dietro, davanti]) sono in pixel del disegno 220.
+ const SCHIENA=[[458,634,660],[468,622,678],[480,615,687],[492,612,690],[520,612,695],[548,614,696],[566,614,669],[600,615,682],[650,620,698],[690,627,714],[722,633,726],[800,652,726],[897,655,726]];
+ const SEDUTA=[[797,655,900],[806,652,918],[820,650,925],[856,650,926],[878,650,919],[892,654,898]];
+ const BRACCIOLO=[[720,642,804],[730,632,830],[744,631,840],[766,636,842],[850,653,842],[880,661,836],[896,669,828],[906,694,814]];
+ const px=(x,y)=>[x/2048,(y-440)/584],patch=(x0,y0,x1,y1)=>[px(x0,y0),px(x1,y0),px(x1,y1),px(x0,y1)];
+ const BEIGE=patch(690,765,790,845),STOFFA=patch(90,600,200,720),FODERA=patch(112,476,208,536);
+ const Y=py=>(1003-py)/465;
+ function scatola(x0,x1,y0,y1,z0,z1,uv,luce=1){
+  q('sedili',[x0,y1,z1],[x1,y1,z1],[x1,y0,z1],[x0,y0,z1],uv,luce);
+  q('sedili',[x1,y1,z0],[x0,y1,z0],[x0,y0,z0],[x1,y0,z0],uv,luce*.85);
+  q('sedili',[x0,y1,z0],[x0,y1,z1],[x0,y0,z1],[x0,y0,z0],uv,luce*.78);
+  q('sedili',[x1,y1,z1],[x1,y1,z0],[x1,y0,z0],[x1,y0,z1],uv,luce*.78);
+  q('sedili',[x0,y1,z0],[x1,y1,z0],[x1,y1,z1],[x0,y1,z1],uv,luce*1.06);
+ }
+ // Un solido estruso lungo x a partire dal suo profilo di fianco.
+ function estruso(xa,xb,righe,Z,davanti,dietro,fianco,sopra){
+  for(let i=0;i<righe.length-1;i++){
+   const [y0,b0,f0]=righe[i],[y1,b1,f1]=righe[i+1];
+   q('sedili',[xa,Y(y0),Z(f0)],[xb,Y(y0),Z(f0)],[xb,Y(y1),Z(f1)],[xa,Y(y1),Z(f1)],davanti(y0,y1),1);
+   q('sedili',[xb,Y(y0),Z(b0)],[xa,Y(y0),Z(b0)],[xa,Y(y1),Z(b1)],[xb,Y(y1),Z(b1)],dietro(y0,y1),.9);
+   for(const x of [xa,xb])q('sedili',[x,Y(y0),Z(b0)],[x,Y(y0),Z(f0)],[x,Y(y1),Z(f1)],[x,Y(y1),Z(b1)],fianco(b0,f0,y0,b1,f1,y1),.8);
+  }
+  const [y,b,f]=righe[0];
+  q('sedili',[xa,Y(y),Z(b)],[xb,Y(y),Z(b)],[xb,Y(y),Z(f)],[xa,Y(y),Z(f)],sopra,1.06);
+ }
+ const sedile=(x0,x1,zc,verso)=>{
+  const w=x1-x0,X=fx=>x0+(fx-18)/475*w,Z=sx=>zc+verso*(sx-757)/465;
+  const taglia=(v,a,b)=>Math.max(a,Math.min(b,v));
+  const dis=(u0,u1,a,b)=>(y0,y1)=>patch(u0,taglia(y0,a,b),u1,taglia(y1,a,b));
+  const profilo=(b0,f0,y0,b1,f1,y1)=>[px(b0+3,y0),px(f0-3,y0),px(f1-3,y1),px(b1+3,y1)];
+  // l'ombra sotto: senza, la panca sembra sospesa
+  q('sedili',[X(40),.004,zc-.3],[X(470),.004,zc-.3],[X(470),.004,zc+.3],[X(40),.004,zc+.3],STOFFA,.26);
+  estruso(X(57),X(453),SCHIENA,Z,dis(57,453,466,893),dis(1074,1488,466,893),profilo,FODERA);
+  estruso(X(49),X(463),SEDUTA,Z,dis(52,460,806,892),dis(90,200,806,892),()=>STOFFA,patch(52,815,460,888));
+  for(const x of [x0,x1-.06]){
+   estruso(x,x+.06,BRACCIOLO,Z,()=>BEIGE,()=>BEIGE,profilo,BEIGE);
+  }
+  const z=(a,b)=>[Math.min(Z(a),Z(b)),Math.max(Z(a),Z(b))];
+  scatola(X(60),X(452),Y(924),Y(892),...z(668,846),BEIGE,.82);
+  for(const [a,b] of [[86,122],[392,428]]){
+   scatola(X(a),X(b),.015,Y(920),...z(726,790),BEIGE,.9);
+   scatola(X(a-7),X(b+7),0,.018,...z(712,804),BEIGE,.8);
+  }
  };
+ // Il cappotto appoggiato sul sedile: sale sullo schienale, passa sulla seduta e ricade davanti.
+ function giacca(x0,x1,zc){
+  const X=cx=>x0+(cx-33)/957*(x1-x0);
+  const righe=[[340,1.085,-.09],[420,1.0,-.13],[520,.9,-.14],[650,.75,-.09],[780,.6,-.03],[880,.5,.09],[960,.475,.3],[1015,.46,.405],[1260,.08,.42]];
+  for(let i=0;i<righe.length-1;i++){
+   const [a,ya,da]=righe[i],[b,yb,db]=righe[i+1],va=(a-340)/920,vb=(b-340)/920;
+   q('giacca',[X(330),ya,zc-da],[X(960),ya,zc-da],[X(960),yb,zc-db],[X(330),yb,zc-db],[0,va,1,vb],1);
+  }
+ }
  function scena(t,prog01,fermo,presi){
   quads=[];
-  // fuori: il paesaggio lontano scorre piano verso Firenze, la massicciata corre
-  const c=.16+.66*prog01,corsa=fermo?0:t*1.7;
+  // fuori: il paesaggio scorre piano verso Firenze, i pali della linea sfrecciano
+  const c=.2+.42*prog01,lungo=16.8; // metri coperti dal disegno, alle sue proporzioni
   for(const s of [-1,1]){
-   const x=s*3.1,u0=c-11/14,u1=c+11/14,a=s<0?-11:11,b=-a;
-   q('paesaggio',[x,3.1,a],[x,3.1,b],[x,-.7,b],[x,-.7,a],[u0,0,u1,1],1.04);
-   const xx=s*2.7,v=fermo?0:corsa%2;
-   q('paesaggio',[xx,.38,a],[xx,.38,b],[xx,-.7,b],[xx,-.7,a],[v,.86,v+6,1],.95);
-   // le pareti: tre finestrini per lato, quello di mezzo è il nostro
-   for(const m of [-1.5,-.5,.5]){const z0=m*L/1.5,z1=z0+L/1.5,za=s<0?z0:z1,zb=s<0?z1:z0;q('parete',[s*W,H,za],[s*W,H,zb],[s*W,0,zb],[s*W,0,za]);}
+   const x=s*3.1,u0=c-22/lungo,u1=c+22/lungo,a=s<0?-22:22,b=-a;
+   q('paesaggio',[x,3.5,a],[x,3.5,b],[x,-.7,b],[x,-.7,a],[u0,0,u1,1],1.04);
+   if(!fermo)for(let i=0;i<3;i++){
+    const z=((i*11-t*15)%33+33)%33-16.5,xx=s*2.5;
+    q('paesaggio',[xx,3,z-.06],[xx,3,z+.06],[xx,-.7,z+.06],[xx,-.7,z-.06],[.5,.93,.502,.99],.32);
+   }
+   // le pareti: un finestrino ogni 6,4 m, alle proporzioni del disegno; quello di mezzo è il nostro
+   for(const z0 of [-L,-3.2,L-6.4]){const z1=z0+6.4,za=s<0?z0:z1,zb=s<0?z1:z0;q('parete',[s*W,H,za],[s*W,H,zb],[s*W,0,zb],[s*W,0,za]);}
   }
+  // dietro i vetri delle porte
+  for(const s of [-1,1]){const z=s*(L+.8),a=s>0?-3:3;q('paesaggio',[a,3.5,z],[-a,3.5,z],[-a,-.7,z],[a,-.7,z],[c-3/lungo,0,c+3/lungo,1],.8);}
   for(let z=-L;z<L-.1;z+=W*2){
    q('pavimento',[-W,0,z+W*2],[W,0,z+W*2],[W,0,z],[-W,0,z],[0,0,1,1],.9);
    q('soffitto',[-W,H,z],[W,H,z],[W,H,z+W*2],[-W,H,z+W*2]);
   }
   for(const s of [-1,1]){const z=s*L,a=s>0?-W:W;q('porta',[a,H,z],[-a,H,z],[-a,0,z],[a,0,z]);}
   // gli altri posti
-  for(const z of [-5,-3.4,3.4,5])for(const s of [-1,1])sedile(s<0?-1.56:.52,s<0?-.52:1.56,z,z<0?1:-1);
-  for(const z of [-1.7,1.7]){sedile(.52,1.56,z<0?-1.05:1.05,z<0?1:-1);}
-  // il nostro scompartimento: tavolino, posto di fronte col cappotto, schienale del nostro
-  sedile(-1.56,-.52,-1.02,1);
-  const h=1.28;
-  q(presi.has('cappotto')?'davanti':'fronte',[-1.58,h,.82],[-.5,h,.82],[-.5,0,.82],[-1.58,0,.82]);
-  q('dietro',[-.5,1.18,1.08],[-1.56,1.18,1.08],[-1.56,0,1.08],[-.5,0,1.08]);
-  q('tavolo',[-1.6,.76,.36],[-.55,.76,.36],[-.55,.76,-.34],[-1.6,.76,-.34]);
-  q('tavolo',[-1.6,.76,-.34],[-.55,.76,-.34],[-.55,.71,-.34],[-1.6,.71,-.34],[.1,.9,.9,1],.6);
+  for(const z of [-8.2,-6.6,-5,-3.4,3.4,5,6.6,8.2])for(const s of [-1,1])sedile(s<0?-1.56:.52,s<0?-.52:1.56,z,z<0?1:-1);
+  for(const z of [-1.55,1.55])sedile(.52,1.56,z<0?-1.05:1.05,z<0?1:-1);
+  // il nostro scompartimento: il nostro posto, quello di fronte col cappotto, il tavolino
+  sedile(-1.56,-.52,-1.04,1);
+  sedile(-1.56,-.52,.87,-1);
+  if(!presi.has('cappotto'))giacca(-1.56,-.52,.87);
+  const piano=[[-1.6,.76,.36],[-.6,.76,.36],[-.6,.76,-.34],[-1.6,.76,-.34]];
+  q('tavolo',...piano);
+  const bordo=[.1,.9,.9,1];
+  for(const [a,b] of [[piano[3],piano[2]],[piano[1],piano[0]],[piano[2],piano[1]]])
+   q('tavolo',a,b,[b[0],.725,b[2]],[a[0],.725,a[2]],bordo,.62);
+  scatola(-1.2,-1.08,.02,.74,-.05,.07,BEIGE,.85);scatola(-1.3,-.98,0,.025,-.13,.15,BEIGE,.75);
   for(const [k,[x,z,w,d]] of Object.entries(cose))if(!presi.has(k))
    q(k,[x-w/2,.772,z+d/2],[x+w/2,.772,z+d/2],[x+w/2,.772,z-d/2],[x-w/2,.772,z-d/2],[0,0,1,1],1.05);
  }
@@ -76,12 +125,14 @@ export function creaVagone(gl,art){
   const attivi=gl.getParameter(gl.MAX_VERTEX_ATTRIBS),accesi=[];
   for(let i=0;i<attivi;i++)if(gl.getVertexAttrib(i,gl.VERTEX_ATTRIB_ARRAY_ENABLED)){accesi.push(i);gl.disableVertexAttribArray(i);}
   A.forEach((a,i)=>{gl.enableVertexAttribArray(a);gl.vertexAttribPointer(a,[3,2,1][i],gl.FLOAT,false,24,[0,12,20][i]);});
+  const gruppi=new Map();
   for(const r of quads){
    if(!pronte.has(r.k))continue;
-   const [a,b,c,d]=r.uv,uv=[[a,b],[c,b],[c,d],[a,d]],v=[];
+   let uv=r.uv;if(typeof uv[0]==='number'){const [a,b,c,d]=uv;uv=[[a,b],[c,b],[c,d],[a,d]];}
+   let v=gruppi.get(r.k);if(!v)gruppi.set(r.k,v=[]);
    for(const i of [0,1,2,0,2,3])v.push(...r.pts[i],...uv[i],r.luce);
-   gl.bindTexture(gl.TEXTURE_2D,tex[r.k]);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(v),gl.DYNAMIC_DRAW);gl.drawArrays(gl.TRIANGLES,0,6);
   }
+  for(const [k,v] of gruppi){gl.bindTexture(gl.TEXTURE_2D,tex[k]);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(v),gl.DYNAMIC_DRAW);gl.drawArrays(gl.TRIANGLES,0,v.length/6);}
   A.forEach(a=>gl.disableVertexAttribArray(a));accesi.forEach(i=>gl.enableVertexAttribArray(i));
  }
  // Dove cade sullo schermo un punto del vagone: frazioni da 0 a 1, null se è alle spalle.
