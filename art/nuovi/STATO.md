@@ -403,3 +403,6 @@ Montati 205 (galoppo), 207, 208, 209 (botteghe con persone). 206 (facce dei mobi
 
 ## Richiesta lotto 37 (passeggeri seduti)
 Nuova richiesta in `docs/prompt-asset.md`: cinque passeggeri seduti (227-231) per il vagone del prologo. Puoi iniziare.
+
+## Lotto 37 montato
+I cinque passeggeri (227-231) sono seduti nel vagone. Grazie, per ora non serve altro.

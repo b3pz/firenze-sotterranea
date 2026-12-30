@@ -77,7 +77,23 @@ export function creaVagone(gl,art){
    q('giacca',[X(330),ya,zc-da],[X(960),ya,zc-da],[X(960),yb,zc-db],[X(330),yb,zc-db],[0,va,1,vb],1);
   }
  }
- function scena(t,prog01,fermo,presi){
+ // Gli altri viaggiatori: [disegno, centro della panca x, z, verso, posto verso il finestrino]
+ const GENTE=[['signora',1.04,1.05,-1,.27],['studente',1.04,-3.4,1,.27],['pendolare',-1.04,3.4,-1,.73],['ragazza',-1.04,-5,1,.27],['turista',1.04,5,-1,.73]];
+ // Un disegno per volta, fermo al suo posto: quale dipende da dove lo si guarda.
+ function passeggero([k,xc,zc,verso,posto],cam){
+  const x=xc-.52+posto*1.04,dx=cam.x-x,dz=(cam.z-zc)*verso,mezzo=.4715,alto=752/543,basso=-16/543;
+  if(Math.abs(dz)>Math.abs(dx)){
+   const davanti=dz>0,i=davanti?0:2,uv0=i/4,uv1=(i+1)/4,s=(davanti?verso:-verso);
+   // una superficie sola piegata: busto allo schienale, grembo sulla seduta, gambe oltre il bordo
+   const V=y=>(752-y*543)/768,fetta=(y0,d0,v0,y1,d1,v1)=>{const z0=zc+verso*d0,z1=zc+verso*d1;q(k,[x+s*mezzo,y0,z0],[x-s*mezzo,y0,z0],[x-s*mezzo,y1,z1],[x+s*mezzo,y1,z1],[uv0,v0,uv1,v1]);};
+   if(davanti){fetta(alto,.03,0,.64,.03,V(.64));fetta(.64,.03,V(.64),.5,.39,V(.42));fetta(.5,.39,V(.42),basso,.39,1);}
+   else fetta(alto,-.03,0,basso,-.03,1);
+  }else{
+   const i=dx*verso>0?1:3,destra=dx>0?1:-1,z=zc+verso*.19;
+   q(k,[x,alto,z-destra*mezzo],[x,alto,z+destra*mezzo],[x,basso,z+destra*mezzo],[x,basso,z-destra*mezzo],[i/4,0,(i+1)/4,1]);
+  }
+ }
+ function scena(t,prog01,fermo,presi,cam){
   quads=[];
   // fuori: il paesaggio scorre piano verso Firenze, i pali della linea sfrecciano
   const c=.2+.42*prog01,lungo=16.8; // metri coperti dal disegno, alle sue proporzioni
@@ -101,6 +117,7 @@ export function creaVagone(gl,art){
   // gli altri posti
   for(const z of [-8.2,-6.6,-5,-3.4,3.4,5,6.6,8.2])for(const s of [-1,1])sedile(s<0?-1.56:.52,s<0?-.52:1.56,z,z<0?1:-1);
   for(const z of [-1.55,1.55])sedile(.52,1.56,z<0?-1.05:1.05,z<0?1:-1);
+  for(const g of GENTE)passeggero(g,cam);
   // il nostro scompartimento: il nostro posto, quello di fronte col cappotto, il tavolino
   sedile(-1.56,-.52,-1.04,1);
   sedile(-1.56,-.52,.87,-1);
@@ -116,7 +133,7 @@ export function creaVagone(gl,art){
  }
  function draw(cam,w,h,t,prog01,fermo,presi){
   const sy=Math.sin(cam.yaw),cy=Math.cos(cam.yaw),sp=Math.sin(cam.pitch),cp=Math.cos(cam.pitch);
-  scena(t,prog01,fermo,presi);
+  scena(t,prog01,fermo,presi,cam);
   gl.useProgram(prog);gl.bindBuffer(gl.ARRAY_BUFFER,buf);gl.activeTexture(gl.TEXTURE0);gl.enable(gl.DEPTH_TEST);
   gl.viewport(0,0,w,h);gl.clearColor(.08,.06,.05,1);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
   const scossa=fermo?0:Math.sin(t*13)*.0035+Math.sin(t*7.3)*.0025;

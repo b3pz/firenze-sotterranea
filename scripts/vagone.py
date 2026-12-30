@@ -42,11 +42,18 @@ def giacca():
  bg=np.zeros((1,65));fg=np.zeros((1,65));cv2.grabCut(rgb,m,None,bg,fg,4,cv2.GC_INIT_WITH_MASK)
  im[...,3]=np.where((m==cv2.GC_FGD)|(m==cv2.GC_PR_FGD),im[...,3],0)
  return url(Image.fromarray(im).crop((330,340,960,1260)),(420,613))
+def seduto(n):
+ # quattro viste in fila; i piedi vanno alla stessa riga (752 di 768)
+ im=smagra(buca(arte(n)));b=im.getchannel('A').point(lambda v:255 if v>60 else 0).getbbox()
+ t=Image.new('RGBA',im.size,(0,0,0,0));t.paste(im,(0,752-b[3]),im)
+ return url(t,(1024,384))
 out={'parete':url(buca(arte('219_vagone_parete')),(1024,384)),'porta':url(buca(arte('223_vagone_porta')),(512,768)),
  'pavimento':url(ps.crop((0,0,w,ps.height)),(512,512)),'soffitto':url(ps.crop((w,0,2*w,ps.height)),(512,512)),
  'paesaggio':url(arte('224_paesaggio_scorrimento'),(2048,512)),'tavolo':url(tavolo,(512,320)),
  # il foglio dei sedili intero: il gioco ne ritaglia le facce dei sedili veri
  'sedili':url(smagra(buca(arte('220_vagone_sedili'))).crop((0,440,2048,1024))),'giacca':giacca(),
+ 'signora':seduto('227_seduta_signora'),'studente':seduto('228_seduto_studente'),'pendolare':seduto('229_seduto_pendolare'),
+ 'ragazza':seduto('230_seduta_ragazza'),'turista':seduto('231_seduto_turista'),
  'cappotto':taglio(cose[0],256),'fascicolo':taglio(cose[1],256),'telefono':taglio(cose[2],256),'cartolina':taglio(cose[3],256),'nota':taglio(cose[4],256)}
 open('public/facade-sheets/vagone.json','w').write(json.dumps(out,separators=(',',':')))
 print({k:len(v)//1024 for k,v in out.items()})
