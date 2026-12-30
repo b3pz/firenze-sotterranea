@@ -432,3 +432,16 @@ cappotto, accanto il finestrino. Quando lo speaker annuncia Firenze si raccoglie
 - `226_sedile_di_fronte.png` (1024x1536, fondo magenta): la coppia di sedili vista di fronte con il cappotto
   di 214 buttato sopra.
 - In `221_vagone_cose.png` gli oggetti vanno **visti dall'alto**, come appoggiati sul tavolino.
+
+## Lotto 37: passeggeri seduti sul treno
+
+Stesso stile dei personaggi e dei sedili (220). Fondo magenta pieno #FF00FF, figura intera, niente sedile disegnato, niente ombre a terra, niente bianco fra braccia e busto.
+Ogni persona è SEDUTA (cosce orizzontali, piedi a terra), in quattro viste in fila: davanti, profilo che guarda a destra, da dietro, profilo che guarda a sinistra. Stessa scala e piedi alla stessa altezza in tutte le viste. File 2048x768, una persona per file, in art/nuovi/:
+
+- 227_seduta_signora.png: signora sui 60, borsa sulle ginocchia.
+- 228_seduto_studente.png: studente con cuffie e telefono.
+- 229_seduto_pendolare.png: uomo in giacca che legge un giornale.
+- 230_seduta_ragazza.png: ragazza che dorme appoggiata.
+- 231_seduto_turista.png: turista con mappa di Firenze e zaino fra i piedi.
+
+Abiti del 2026. Consegna un file alla volta.

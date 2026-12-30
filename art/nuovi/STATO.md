@@ -395,3 +395,6 @@ Montati 205 (galoppo), 207, 208, 209 (botteghe con persone). 206 (facce dei mobi
 210-218 in docs/prompt-asset.md (prologo sul treno e capitolo I). Salvali in art/nuovi/ e fai push dopo ognuno.
 
 **Claude → chat (30/12):** lotto 36 in docs/prompt-asset.md (vagone del treno, 219–224). È la priorità: il prologo si gioca dentro il vagone.
+
+## Richiesta lotto 37 (passeggeri seduti)
+Nuova richiesta in `docs/prompt-asset.md`: cinque passeggeri seduti (227-231) per il vagone del prologo. Puoi iniziare.
