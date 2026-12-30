@@ -217,10 +217,11 @@ export function buildStation(){
   // Expansion joints and a border distinguish the square from the road.
   for(const x of [-15,15])b.box(x,.01,45,.18,.025,13,joint,42);
   streetLamp(b,4,46);
-  // Printed sheet fixed to the pole
-  b.box(4,1.62,45.89,.48,.60,.025,[.76,.68,.53],3);
-  b.box(4,1.67,45.87,.36,.40,.018,[.33,.29,.24]);
-  b.box(4,1.91,45.85,.22,.055,.02,[.62,.53,.35]);
+  // La borsa di Giulia, per terra ai piedi del lampione (215)
+  b.oval(4,.03,45.3,.55,.004,.4,[0,0,0],97);
+  const u=3840/4096,v=3840/2048;
+  // appoggiata al palo e inclinata verso chi arriva, così si vede da lontano
+  b.picture([3.4,.78,45.55],[4.6,.78,45.55],[4.6,.03,45.1],[3.4,.03,45.1],[u,v,1,4096/2048],95);
   // Edicola, bar e biglietteria della stazione (disegno 202).
   [28.4,24,19.6].forEach((zc,i)=>{
    const u=(1+i)/4;

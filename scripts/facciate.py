@@ -626,6 +626,17 @@ for r in range(4):
     if R>100 and B>100 and R>G*1.3 and B>G*1.3: px[i,j]=(R,G,B,0)
   t=t.crop(t.getchannel('A').point(lambda v:255 if v>60 else 0).getbbox())
   monu.paste(t.resize((256,256),Image.LANCZOS),(r*1024+c*256,3328))
+# la borsa di Giulia (215), ritagliata dal selciato, per posarla sul piazzale
+def borsa():
+ import numpy as np,cv2
+ a=np.array(Image.open('art/nuovi/215_borsa_giulia.png').convert('RGB').resize((768,512),Image.LANCZOS))
+ m=np.zeros(a.shape[:2],np.uint8)
+ cv2.grabCut(a[...,::-1].copy(),m,(8,6,752,500),np.zeros((1,65)),np.zeros((1,65)),8,cv2.GC_INIT_WITH_RECT)
+ p=Image.fromarray(np.dstack([a,np.where((m==1)|(m==3),255,0).astype(np.uint8)]))
+ p=p.crop(p.getbbox());p.thumbnail((250,250),Image.LANCZOS)
+ monu.paste(p,(3840+(256-p.width)//2,3840+(256-p.height)//2))
+ p.save('/tmp/fsqa/borsa.png')
+borsa()
 out=io.BytesIO();monu.save(out,'WEBP',quality=88)
 open('public/facade-sheets/monumenti.b64','w').write(base64.b64encode(out.getvalue()).decode())
 monu.save('/tmp/fsqa/monumenti.png')

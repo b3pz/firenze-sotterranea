@@ -65,7 +65,7 @@ const layer=(id,css,after=canvas)=>{const el=document.createElement('div');el.id
 const full='position:fixed;inset:0;pointer-events:none;';
 const tint=layer('tint',full+'mix-blend-mode:multiply;transition:background 2s');
 const fade=layer('fade',full+'background:#0b0a0a;opacity:0',tint);
-const dayPhase=()=>{const n=stage<3?1:nextChapter();return n<=2?'mattina':n<=4?'pomeriggio':n<=6?'tramonto':n<=9?'notte':'alba';};
+const dayPhase=()=>{const n=stage<3?5:nextChapter();return n<=2?'mattina':n<=4?'pomeriggio':n<=6?'tramonto':n<=9?'notte':'alba';};
 function noiseBurst(freq,type,gain,dur,delay=0){
  const t=audio.currentTime+delay,n=Math.ceil(audio.sampleRate*dur),buf=audio.createBuffer(1,n,audio.sampleRate),d=buf.getChannelData(0);
  for(let i=0;i<n;i++)d[i]=(Math.random()*2-1)*(1-i/n)**3;
@@ -516,7 +516,7 @@ const G={
 };
 function restart(){
  try{localStorage.removeItem('firenze-sotterranea');localStorage.removeItem('sesta-guida-mappa');pins=[];track='main';hailed.clear();localStorage.removeItem('sesta-auto');driving=null;showCockpit(false);cars=[newCar(parkedSpots[2].x,parkedSpots[2].z,parkedSpots[2].yaw,'mia-0')];}catch{}
- visited.clear();caseNotes.clear();shown.clear();helped={};try{localStorage.removeItem('sesta-svelate');}catch{}under=newUnder();room=newRoomState();rooms={};roomChapter=0;stage=0;p={x:1,z:-9,yaw:0,pitch:0};intro();
+ bagSeen.clear();visited.clear();caseNotes.clear();shown.clear();helped={};try{localStorage.removeItem('sesta-svelate');}catch{}under=newUnder();room=newRoomState();rooms={};roomChapter=0;stage=0;p={x:1,z:-9,yaw:0,pitch:0};intro();
 }
 function notebook(){
  if(paused)return;
@@ -617,7 +617,80 @@ function inspectVecchietti(){
  }
  $('#body').after(box);box.querySelector('button').focus();
 }
-function intro(){dialog('L’ultimo arrivo','Santa Maria Novella, 09:47. Sei Andrea Rinaldi, consulente della Questura. Ieri sera ti ha chiamato la commissaria Vanni: «Venga con il primo treno. C’è un nome in un vecchio fascicolo, ed è quello di sua madre. L’aspetto fuori, sul piazzale». Prima di uscire vuoi sapere che cosa se ne dice: nell’atrio, su una panca, c’è il giornale di oggi.','Scendi dal treno');}
+// Prologo: sul treno si guarda quello che si ha, poi l'arrivo alle 18:47.
+const PRO=typeof PROLOGO_ART!=='undefined'?PROLOGO_ART:{};
+for(const k of ['treno','firenze','ricordo','borsa','foto'])if(PRO[k])SCENES['pro-'+k]=PRO[k];
+const CARTE=[
+ ['fascicolo','Il fascicolo','Bellini Giulia, 34 anni, archivista all’Archivio di Stato. Scomparsa da quattro giorni. Stava ricostruendo l’incendio che nel 2006 distrusse un deposito di documenti.'],
+ ['nota','La nota di servizio','«L’ispettore Rinaldi è aggregato alla Questura di Firenze. Gli sarà affiancato un consulente esterno, il professor Virgilio Sarti.»'],
+ ['telefono','Il messaggio','Commissaria Vanni, ore 14:12: «Prima di sparire la Bellini è venuta in Questura. Ha chiesto di lei, per nome. Venga.»'],
+ ['cartolina','La cartolina','Firenze dai colli, gli angoli consumati. Dietro, la grafia di sua madre: «Non tornare per me. Torna solo se qualcuno ha bisogno.»'],
+ ['cappotto','Il cappotto','']];
+const lette=new Set();
+function immagini(list){
+ const box=document.createElement('div');box.id='caseChoices';box.className='bag';
+ for(const [icona,nome,fn,fatto] of list){
+  const bt=document.createElement('button'),i=document.createElement('img');bt.type='button';i.src=PRO[icona]||'';i.alt='';
+  bt.append(i,(fatto?'✓ ':'')+nome);bt.onclick=fn;box.append(bt);
+ }
+ $('#body').after(box);
+}
+function train(nota){
+ scene('pro-treno');
+ dialog('Sul treno per Firenze',nota||'Sei Andrea Rinaldi, ispettore della Questura di Roma. A Firenze sei nato, e non ci torni da quando avevi quindici anni. Guarda quello che hai con te.','Arrivo a Firenze',()=>{
+  if(lette.size<CARTE.length){train('Manca ancora qualcosa: '+CARTE.filter(c=>!lette.has(c[0])).map(c=>c[1].toLowerCase()).join(', ')+'.');return;}
+  arrive();
+ });
+ immagini(CARTE.map(([k,t,x])=>[k,t,()=>{
+  lette.add(k);
+  if(k==='cappotto'){coat();return;}
+  dialog(t,x,'Rimetti a posto',()=>train());
+  const big=document.createElement('img');big.src=PRO[k]||'';big.alt='';big.style.cssText='display:block;margin:0 auto 10px;max-height:200px';$('#title').before(big);big.id='scene';
+ },lette.has(k)]));
+}
+function coat(){
+ scene('pro-ricordo');
+ dialog('Il cappotto','Ti andava grande fino alle ginocchia. L’ultima sera lei ci cuciva un bottone mentre la guardavi: «Questo non staccarlo mai. Se si allenta, lo ricuci tu.» È ancora lì, diverso dagli altri.','Torna al treno',()=>train());
+}
+function arrive(){
+ scene('pro-firenze');
+ dialog('Santa Maria Novella, 18:47','Il treno rallenta. La cupola è arancione, come in un ricordo che non sapevi di avere. La commissaria Vanni ti aspetta sul piazzale. Nell’atrio, su una panca, c’è il giornale della sera.','Scendi dal treno');
+}
+function intro(){lette.clear();train();}
+// La borsa di Giulia: tre indizi. Il telefono va a verbale, la foto si consegna o si tiene,
+// il segno di gesso lo trova solo chi guarda bene la fodera.
+const bagSeen=new Set();
+const indizi=()=>['pro-telefono','pro-foto','pro-gesso'].filter(k=>bagSeen.has(k)).length;
+function openBag(nota){
+ scene(null);
+ dialog('La borsa di Giulia · Indizi '+indizi()+'/3',nota||'«La scientifica arriva fra poco», dice Vanni in cuffia. Tocca quello che c’è dentro. Guarda bene.','Chiudi la borsa',()=>{
+  if(!bagSeen.has('pro-telefono')||!bagSeen.has('pro-foto')){openBag('Non puoi andartene così: ci sono cose in vista che non hai ancora guardato.');return;}
+  leaveBag();
+ });
+ const box=document.createElement('div');box.id='caseChoices';box.style.cssText='position:relative;margin:0 0 10px';
+ const img=document.createElement('img');img.src=PRO.borsa||'';img.alt='La borsa aperta';img.style.cssText='display:block;width:100%';box.append(img);
+ const spot=(id,label,x,y,w,h,fn)=>{
+  const bt=document.createElement('button');bt.type='button';bt.dataset.spot=id;bt.setAttribute('aria-label',label);
+  bt.style.cssText=`position:absolute;left:${x}%;top:${y}%;width:${w}%;height:${h}%;background:${bagSeen.has(id)?'#f4dfb433':'transparent'};border:${bagSeen.has(id)?'2px solid #f4dfb4':'0'};border-radius:10px;padding:0;margin:0`;
+  bt.onclick=fn;box.append(bt);
+ };
+ spot('pro-telefono','Il telefono',23,37,19,41,()=>{bagSeen.add('pro-telefono');openBag('Il telefono si accende. Ultima posizione: via de’ Vecchietti, all’angolo con via Strozzi, ieri alle 23:10. Questo va a verbale: non si discute.');});
+ spot('pro-foto','La fotografia',43,37,23,32,()=>{if(bagSeen.has('pro-foto')){openBag('La foto l’hai già decisa.');return;}photo();});
+ spot('pro-chiavi','Le chiavi',67,40,11,27,()=>openBag('Due chiavi di casa. Niente di strano.'));
+ spot('pro-gesso','La fodera',46,19,11,12,()=>{bagSeen.add('pro-gesso');openBag('Nella fodera, un segno di gesso: una piccola croce. Qualcuno l’ha fatto di proposito, dove nessuno guarda.');});
+ $('#body').after(box);
+}
+function photo(){
+ scene('pro-foto');
+ dialog('La fotografia','Una cartolina del Ponte Vecchio. La giri: dietro è incollata una tua foto, con due piccole corna disegnate a matita. A Firenze nessuno dovrebbe averla.','Indietro',()=>openBag());
+ const keep=held=>{bagSeen.add('pro-foto');bagSeen.add(held?'foto-tenuta':'foto-verbale');openBag(held?'La foto finisce nella tasca del cappotto. Nel verbale non c’è.':'La foto va a verbale. Vanni la guarda a lungo, e non dice niente.');};
+ choices([['La metto a verbale',()=>keep(false)],['La tengo nel cappotto',()=>keep(true)]]);
+}
+function leaveBag(){
+ for(const k of bagSeen)if(k!=='pro-chiavi')caseNotes.add(k);
+ stage=3;save();
+ dialog('Virgilio · Auricolare','«Buonasera, ispettore. Sono Virgilio Sarti: ho insegnato storia per trent’anni e conoscevo sua madre. Via de’ Vecchietti, all’angolo, c’è un diavolo di bronzo. Alzi gli occhi quando ci arriva: segua la linea oro.»','In cammino');
+}
 function canStand(x,z){return insideShop?shopRoomStand(x,z):underground(p.x)?(p.x>1750?chapterStand(x,z,room):dungeonStand(x,z,under)):stationStand(x,z)&&!(chase&&walled(chase.walls,x,z));}
 function move(dx,dz){
  if(canStand(p.x+dx,p.z))p.x+=dx;
@@ -641,7 +714,7 @@ const storyHere=()=>stage===3&&(onMark()>=0||!!atStep(openStep())||!!atEntrance(
 function shopWord(name){
  const out=' Per uscire torna alla porta.';
  if(name==='Edicola')return '«Il giornale è sulla panca, nell’atrio: l’hanno appena lasciato. Parla di quegli archivisti scomparsi.»'+out;
- if(name==='Bar della stazione')return '«Una signora della Questura ha chiesto due volte del treno delle 9:47. Aspetta fuori, sul piazzale.»'+out;
+ if(name==='Bar della stazione')return '«Una signora della Questura ha chiesto due volte del treno delle 18:47. Aspetta fuori, sul piazzale.»'+out;
  if(name==='Caffè')return '«Si siede? Qui si sente di tutto.» '+whereNow(nextChapter())+out;
  if(name==='Libreria')return '«Dante? Certi vecchi fiorentini dicono che la porta dell’Inferno non era un modo di dire. E che qualcuno la tiene chiusa.»'+out;
  if(name==='Antiquario')return '«I gigli di bronzo non li compro e non li vendo. Chi ne ha uno in famiglia, se lo tiene.»'+out;
@@ -678,6 +751,8 @@ function interact(){
  const old=doneHere();
  if(old.length){G.ask(entryName(old[0]),'La scala che hai già sceso è ancora qui.',backTo(old),'Resta in città');return;}
  if(stage===3&&onMark()>=0){lookInWindow(onMark());return;}
+ // La borsa viene prima di Vanni e di chiunque passi.
+ if(stage>=1&&stage<3&&Math.hypot(p.x-4,p.z-45.3)<1.7){openBag();return;}
  // La storia viene prima: gente, polizia e auto rispondono solo se qui non c'è altro da fare.
  if(!storyHere()){
   if(stage===3&&nearFace()){faceHelp(nearFace());return;}
@@ -687,7 +762,7 @@ function interact(){
   const ride=nearCar();if(ride){takeCar(ride);return;}
  }
  if(stage>=1&&stage<3&&Math.hypot(p.x-VANNI.x,p.z-VANNI.z)<2.2){
-  say('Commissaria Vanni',stage===1?'«Rinaldi, la aspettavo. In auricolare avrà Virgilio, il nostro storico: conosce Firenze e conosceva Neri. Il telefono di Neri è stato repertato. Guardi quel lampione: c’è una stampa che non abbiamo messo noi.»':'«Palazzo Vecchietti, 2006. Me la mandi: ne conservo una copia. Poi vada, e mi dica tutto quello che vede.»');return;
+  say('Commissaria Vanni',stage===1?'«Rinaldi. La borsa della Bellini è laggiù, ai piedi del lampione. Guardi lei, ma il telefono me lo porta.»':'«Cominci dal giornale, è nell’atrio. Poi venga a vedere una cosa.»');return;
  }
  if(stage===0){
   const shop=stationShopEntrances.find(q=>Math.hypot(q.x-p.x,q.z-p.z)<1.9);
@@ -719,10 +794,8 @@ function interact(){
  }
  if(distance()>2.5){dialog('Troppo lontano','Avvicinati al punto indicato dalla freccia.','Continua');return;}
  if(stage===0){
- stage=1;say('Il giornale','TRE SCOMPARSI IN NOVE GIORNI\n\nFirenze. Non si hanno notizie degli archivisti Giulia Bellini e Marco Santi, né dello storico Paolo Neri. Secondo chi li conosce, tutti e tre stavano studiando l’incendio che nel 2006 distrusse un deposito di documenti. La Questura non commenta. Il caso è affidato alla commissaria Vanni.','Piega il giornale',()=>say('Quello che il giornale non dice','Il deposito del 2006. Ci lavorava tua madre. Si ammalò poco dopo e morì nel 2011, senza averne mai parlato. Sei cresciuto fra i suoi libri di storia, e a fare indagini hai cominciato per somigliarle.\n\nIl telefono vibra. Vanni: «Le mando una riga degli appunti di Neri: “Non sto più seguendo la mappa. Seguo solo quello che manca”. Sono sul piazzale».','Esci sul piazzale'));
- }else if(stage===1){
- stage=2;scene('foto');dialog('Una foto sul lampione','Una stampa è fissata al palo. Un palazzo di sera e, davanti, una donna di spalle con un cappotto uguale al tuo. Giri la foto. A penna, in una grafia che non conosci: «Palazzo Vecchietti, 2006. Guarda in alto, all’angolo».','Comunica a Vanni',()=>{stage=3;save();dialog('Virgilio · Auricolare','«Buongiorno, Rinaldi. Sono Virgilio Sarti: ho insegnato storia per trent’anni, e sua madre era la mia allieva migliore. La commissaria Vanni mi ha chiesto di farle da guida. Parlo in cuffia, ma non scendo da nessuna parte. Palazzo Vecchietti: segua la linea oro.»','In cammino');});
- }else dialog('Prologo concluso','Hai comunicato l’indirizzo a Vanni. Puoi ancora esplorare la scena.','Esplora');
+  stage=1;save();say('Il giornale','ARCHIVISTA SCOMPARSA\n\nFirenze. Da quattro giorni non si hanno notizie di Giulia Bellini, 34 anni, dell’Archivio di Stato. È la terza persona legata a certe vecchie carte che sparisce in nove giorni, dopo Marco Santi e il professor Paolo Neri. La Questura non commenta.','Posa il giornale');
+ }else openBag();
 }
 let mapOpen=false, lastMapDraw=0;
 const VANNI={x:2.4,z:42.6};
@@ -2005,7 +2078,7 @@ try{
    trainGain.gain.setTargetAtTime(.05+.22/(1+Math.abs(trainZ-p.z)*.12),audio.currentTime,.5);
    if(!paused&&soundOn&&t-lastChime>45000){lastChime=t;chime();}
   }
-  goal.textContent=stage===0?'Il giornale, nell’atrio':stage===1?'Il lampione sul piazzale':stage===3?(hiddenGoal()?riddleFor(nextChapter()):cityTarget().name):'Prologo concluso';
+  goal.textContent=stage===0?'Il giornale, nell’atrio':stage<3?'La borsa di Giulia, sul piazzale':stage===3?(hiddenGoal()?riddleFor(nextChapter()):cityTarget().name):'Prologo concluso';
   const objective=goal.textContent;
   const nearbyShop=insideShop?null:(stage===0?stationShopEntrances:stage===3?shopEntrances:[]).find(q=>Math.hypot(q.x-p.x,q.z-p.z)<1.9);
   const stopNear=nearStop(6);
@@ -2013,7 +2086,7 @@ try{
   if(insideShop)goal.textContent='Spazio · Alla porta si esce';
   else if(nearStop())goal.textContent='Spazio · Prendi l’autobus';
   else if(nearbyShop)goal.textContent='Spazio · Entra in '+nearbyShop.name;
-  $('#zone').textContent=p.z<12?'Banchina · 09:47':p.z<38?'Atrio · 09:49':p.z<52?'Piazzale · 09:51':p.z<104?'Strade di Firenze':streetAt(p.x,p.z);
+  $('#zone').textContent=p.z<12?'Banchina · 18:47':p.z<38?'Atrio · 18:49':p.z<52?'Piazzale · 18:52':p.z<104?'Strade di Firenze':streetAt(p.x,p.z);
   if(p.z>=130&&cityStreets.some(r=>r.name===$('#zone').textContent&&roadMode(r)==='pedestrian'))$('#zone').textContent+=' · zona pedonale';
   if(insideShop)$('#zone').textContent=insideShop.name;
   $('#radarWrap').hidden=underground(p.x)||!!insideShop;
