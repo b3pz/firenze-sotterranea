@@ -12,7 +12,30 @@ import {NOTES,CHAPTERS,PROPS,newRoomState,chapterSpawn,chapterStand,chapterDynam
 import {openPuzzle} from './puzzle-ui.js';
 import {creaVagone} from './treno.js';
 const $=s=>document.querySelector(s), canvas=$('#view');
-const gl=canvas.getContext('webgl',{antialias:true});
+let motivo3d='';
+canvas.addEventListener('webglcontextcreationerror',e=>{motivo3d=e.statusMessage||'';});
+const gl=canvas.getContext('webgl',{antialias:true})||canvas.getContext('webgl');
+// Se la scheda video si arrende durante la partita lo diciamo, invece di lasciare lo schermo fermo.
+canvas.addEventListener('webglcontextlost',e=>{e.preventDefault();
+ const d=document.createElement('div');d.id='persa';
+ d.style.cssText='position:fixed;inset:0;z-index:999;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:24px;background:#14110d;color:#f2e6d0;font:17px/1.5 system-ui;text-align:center';
+ d.innerHTML='<p style="max-width:28em">La scheda video si è fermata. La partita salvata resta: ricarica la pagina. Se non riparte, chiudi del tutto il browser e riaprilo.</p><button style="font:inherit;padding:10px 24px">Ricarica</button>';
+ d.querySelector('button').onclick=()=>location.reload();document.body.appendChild(d);});
+// Memoria video: coi disegni a grandezza piena il gioco ne chiedeva 600 MB e faceva saltare la grafica.
+// Nessun foglio sale sulla scheda con un lato oltre 2048 (le coordinate sono relative: non cambia altro).
+if(gl){
+ const carica=gl.texImage2D.bind(gl);
+ gl.texImage2D=(...a)=>{
+  const s=a.length===6?a[5]:null;
+  if(s&&Math.max(s.width,s.height)>2048){
+   let w=s.width,h=s.height;while(Math.max(w,h)>2048){w>>=1;h>>=1;}
+   const c=document.createElement('canvas');c.width=w;c.height=h;
+   const g=c.getContext('2d');g.imageSmoothingQuality='high';g.drawImage(s,0,0,w,h);
+   a[5]=c;carica(...a);c.width=c.height=0;return;
+  }
+  carica(...a);
+ };
+}
 const modal=$('#modal'),goal=$('#goal');
 let visited=new Set(),caseNotes=new Set();
 let stage=0,p={x:1,z:-9,yaw:0,pitch:0},keys=new Set(),drag=null,paused=true;
@@ -165,8 +188,8 @@ function guide(moved){
  if(!guideBox){
   const touch=matchMedia('(pointer:coarse)').matches;
   guideBox=layer('guide','position:fixed;left:50%;top:max(8px,10%);transform:translateX(-50%);width:min(64vw,360px);max-height:64dvh;overflow:auto;background:#25211eee;border:1px solid #917858;border-radius:12px;padding:14px 18px;font-size:14px;line-height:1.55;white-space:pre-line;z-index:3;cursor:pointer',fade);
-  guideBox.textContent=(touch?'Muoviti con la levetta a sinistra (fino in fondo corri)\nTrascina il dito per guardarti intorno\nIl tasto con la mano serve per agire':'Muoviti con W A S D (Maiusc per correre)\nClicca e muovi il mouse per guardare (Esc lo libera)\nSpazio per agire')+'\nPer le distanze lunghe c’è l’autobus, alle paline\nApri la mappa e tocca un punto: la linea ti ci porta\n\nTocca qui per chiudere';
-  guideBox.onclick=done;guideFrom=0;setTimeout(()=>{if(guideBox)done();},12000);
+  guideBox.textContent=(touch?'Muoviti con la levetta a sinistra (fino in fondo corri)\nTrascina il dito per guardarti intorno\nIl tasto con la mano serve per agire':'Muoviti con W A S D (Maiusc per correre)\nGuarda con le frecce o trascinando il mouse\nSpazio per agire · I zaino · M mappa · Esc menu')+'\nPer le distanze lunghe c’è l’autobus, alle paline\nApri la mappa e tocca un punto: la linea ti ci porta\n\nTocca qui per chiudere';
+  guideBox.onclick=done;guideFrom=0;setTimeout(()=>{if(guideBox)done();},45000);
  }
  if(moved<6&&(guideFrom+=moved)>14)done();
 }
@@ -640,7 +663,7 @@ function train(){
  }
  ui.querySelector('#trPosa').onclick=()=>{treno.in_piedi=!treno.in_piedi;treno.x=0;treno.z=-.2;p.pitch=treno.in_piedi?-.2:-.46;p.yaw=0;document.body.classList.toggle('seduto',!treno.in_piedi);};
  ui.querySelector('#trScendi').onclick=()=>scendi(false);
- dialog('Sul treno per Firenze','Sei Andrea Rinaldi, ispettore della Questura di Roma. A Firenze sei nato. L’hai lasciata a quindici anni, quando è morta tua madre: adesso ne hai trenta. Le tue carte sono sul tavolino, il cappotto sul sedile di fronte. Guarda e metti via: a Firenze il treno non aspetta.','Guarda le tue cose',()=>{treno.partito=true;treno.prima=performance.now();});
+ dialog('Sul treno per Firenze','Sei Andrea Rinaldi, ispettore della Questura di Roma. A Firenze sei nato. L’hai lasciata a quindici anni, quando è morta tua madre: adesso ne hai trenta. Le tue carte sono sul tavolino, il cappotto sul sedile di fronte. Trascina per guardarti intorno, tocca un cartellino per guardare e metti via: a Firenze il treno non aspetta.','Guarda le tue cose',()=>{treno.partito=true;treno.prima=performance.now();});
 }
 function trenoVia(){$('#trenoUI')?.remove();document.body.classList.remove('in-treno','seduto');try{speechSynthesis.cancel();}catch{}treno=null;}
 const trenoFermo=()=>!!treno&&treno.t>=VIAGGIO;
@@ -775,9 +798,38 @@ function leaveBag(){
  dialog('Virgilio · Auricolare','La scientifica sigilla la borsa. In cuffia, una voce: «Buonasera, ispettore. Sono Virgilio Sarti: ho insegnato storia per trent’anni e conoscevo sua madre. Via de’ Vecchietti, all’angolo, c’è un diavolo di bronzo. Alzi gli occhi quando ci arriva: segua la linea oro.»','In cammino');
 }
 function canStand(x,z){return insideShop?shopRoomStand(x,z):underground(p.x)?(p.x>1750?chapterStand(x,z,room):dungeonStand(x,z,under)):stationStand(x,z)&&!(chase&&walled(chase.walls,x,z));}
+const SPALLA=.28;
+const largo=(x,z)=>canStand(x,z)&&canStand(x+SPALLA,z)&&canStand(x-SPALLA,z)&&canStand(x,z+SPALLA)&&canStand(x,z-SPALLA);
 function move(dx,dz){
- if(canStand(p.x+dx,p.z))p.x+=dx;
- if(canStand(p.x,p.z+dz))p.z+=dz;
+ // chi è già a ridosso di qualcosa deve potersene staccare
+ const si=largo(p.x,p.z)?largo:canStand;
+ if(si(p.x+dx,p.z))p.x+=dx;
+ if(si(p.x,p.z+dz))p.z+=dz;
+}
+// La freccia sullo schermo: sta sopra l'obiettivo, o sul bordo dalla parte in cui girarsi.
+let bussolaEl=null;
+function bussola(){
+ if(!bussolaEl){
+  bussolaEl=document.createElement('div');bussolaEl.id='bussola';
+  bussolaEl.style.cssText='position:fixed;z-index:1;transform:translate(-50%,-100%);pointer-events:none;text-align:center;white-space:nowrap;font:700 14px system-ui;color:#ffd46b;text-shadow:0 1px 4px #000,0 0 6px #000';
+  document.body.append(bussolaEl);
+ }
+ const meta=underground(p.x)||insideShop||driving||treno||paused||mapOpen||chase?null:navTarget();
+ bussolaEl.hidden=!meta;if(!meta)return;
+ let wp=meta,nome=stage===0?'Giornale':stage<3?'Borsa di Giulia':'';
+ // dall'atrio si passa dalla porta; in città si segue la strada segnata sulla mappa
+ if(stage<3&&p.z<37.6&&meta.z>38.6){wp={x:0,z:39};nome='Uscita';}
+ else if(stage===3&&route.length>1)wp=route.find(q=>Math.hypot(q.x-p.x,q.z-p.z)>6)||meta;
+ const metri=Math.round(Math.hypot(meta.x-p.x,meta.z-p.z));
+ const dx=wp.x-p.x,dz=wp.z-p.z,dy=1.5-1.65,sy=Math.sin(p.yaw),cy=Math.cos(p.yaw),sp=Math.sin(p.pitch),cp=Math.cos(p.pitch);
+ const W=canvas.clientWidth,H=canvas.clientHeight,prof=dx*sy*cp+dy*sp+dz*cy*cp,lato=dx*cy-dz*sy;
+ let x=.5+lato*1.25/(W/H)/Math.max(prof,.01)/2,y=.5-(-dx*sy*sp+dy*cp-dz*cy*sp)*1.25/Math.max(prof,.01)/2;
+ let segno='▼';
+ if(prof<.3||x<.08||x>.92){segno=lato<0?'◀':'▶';x=lato<0?.1:.9;y=.5;}
+ bussolaEl.textContent=(segno==='◀'?'◀ ':'')+(nome?nome+' · ':'')+metri+' m'+(segno==='▶'?' ▶':segno==='▼'?' ▼':'');
+ // la scritta resta tutta dentro lo schermo, anche su un telefono; sul telefono lascia libera la colonna dei pulsanti
+ const mezzo=bussolaEl.offsetWidth/2+8,destra=W<600?64:0;
+ bussolaEl.style.left=Math.max(mezzo,Math.min(W-destra-mezzo,x*W))+'px';bussolaEl.style.top=Math.max(.2,Math.min(.72,y))*H+'px';
 }
 function cityTarget(){
  // Ordine della storia: prima il Diavolino, dopo la pagina di Neri Santa Maria Maggiore.
@@ -836,7 +888,7 @@ function interact(){
  if(old.length){G.ask(entryName(old[0]),'La scala che hai già sceso è ancora qui.',backTo(old),'Resta in città');return;}
  if(stage===3&&onMark()>=0){lookInWindow(onMark());return;}
  // La borsa viene prima di Vanni e di chiunque passi.
- if(stage>=1&&stage<3&&Math.hypot(p.x-4,p.z-45.3)<1.7){openBag();return;}
+ if(stage>=1&&stage<3&&Math.hypot(p.x-4,p.z-45.3)<2.8){openBag();return;}
  // La storia viene prima: gente, polizia e auto rispondono solo se qui non c'è altro da fare.
  if(!storyHere()){
   if(stage===3&&nearFace()){faceHelp(nearFace());return;}
@@ -876,7 +928,7 @@ function interact(){
   dialog(nearby.name,SIGHTS[nearby.name]||'Nulla che riguardi il caso, per ora.','Continua');
   return;
  }
- if(distance()>2.5){dialog('Troppo lontano','Avvicinati al punto indicato dalla freccia.','Continua');return;}
+ if(distance()>3.3){dialog('Troppo lontano','Avvicinati al punto indicato dalla freccia.','Continua');return;}
  if(stage===0){
   stage=1;save();say('Il giornale','ARCHIVISTA SCOMPARSA\n\nFirenze. Da quattro giorni non si hanno notizie di Giulia Bellini, 34 anni, dell’Archivio di Stato. È la terza persona legata a certe vecchie carte che sparisce in nove giorni, dopo Marco Santi e il professor Paolo Neri. La Questura non commenta.','Posa il giornale');
  }else openBag();
@@ -1397,7 +1449,7 @@ $('#nightBtn').onclick=toggleNight;
 
 const underHint=()=>p.x>1750?chapterHint(chapterHere(),room):p.x<1650?(under.presence.phase==='done'?'La porta in fondo alla corte è aperta.':under.presence.phase==='idle'?'C’è un fascicolo sulla sedia, accanto al telo. Guardi prima dov’è la nicchia illuminata, a destra.':'La nicchia a destra, quella con la luce. Cammini, e ci resti.'):
  under.taken?'Ha la pagina. La scala è in fondo al corridoio.':!caseNotes.has('register-2')?'Confronti i tre registri sui leggii. Uno elenca un numero che gli altri saltano.':'Il 06 sta tra il 05 e il 07, in alto. Spinga il carrello fin lì.';
-$('#hint').onclick=()=>underground(p.x)?dialog('Virgilio · Auricolare',underHint(),'Ho capito'):hiddenGoal()?dialog('Virgilio · Auricolare',askHelp(),'Ho capito'):dialog('Virgilio · Auricolare',stage===0?'Il giornale è sulla panca a destra, dentro la sala. Segui il passaggio centrale.':stage<3?'Il lampione è sul piazzale oltre l’uscita, sulla destra.':caseNotes.has('rogo-date')?'Il confronto sulla targa di Savonarola è registrato. Puoi proseguire verso '+cityTarget().name+'.':'Segui il rombo dorato sulla mappa verso '+cityTarget().name+'. Per il Diavolino cerca la figura all’angolo del palazzo e premi E.','Continua');
+$('#hint').onclick=()=>underground(p.x)?dialog('Virgilio · Auricolare',underHint(),'Ho capito'):hiddenGoal()?dialog('Virgilio · Auricolare',askHelp(),'Ho capito'):dialog('Virgilio · Auricolare',stage===0?'Il giornale è su una panca dentro la sala, a destra del passaggio. Segui la freccia: quando ci sei sopra compare «Leggi il giornale».':stage<3?'La borsa di Giulia è sul piazzale, sotto il lampione, subito fuori dall’uscita. La commissaria è lì accanto.':caseNotes.has('rogo-date')?'Il confronto sulla targa di Savonarola è registrato. Puoi proseguire verso '+cityTarget().name+'.':'Segui il rombo dorato sulla mappa verso '+cityTarget().name+'. Per il Diavolino cerca la figura all’angolo del palazzo e premi E.','Continua');
 $('#shareView').onclick=async()=>{
  if(insideShop||underground(p.x)){dialog('Condividi vista','Esci dal locale per condividere una vista della città.','Continua');return;}
  const url=new URL(location.href);
@@ -1448,7 +1500,7 @@ function titleMain(start){
 }
 function titleControls(start){
  const pad=[...(navigator.getGamepads?.()||[])].find(Boolean);
- titleEl.querySelector('#titleHelp').textContent=pad?'Joystick collegato: '+pad.id.split('(')[0].trim():'Joystick: collegalo e premi un tasto. Tastiera: WASD cammina, frecce guardano, Spazio agisce, M mappa, Esc menu.';
+ titleEl.querySelector('#titleHelp').textContent=pad?'Joystick collegato: '+pad.id.split('(')[0].trim():'Tastiera: WASD cammina (Maiusc corre), frecce o mouse trascinato guardano, Spazio agisce, I zaino, Tab taccuino, M mappa, Esc menu. Telefono: levetta per camminare, dito per guardare, la mano per agire. Joystick: collegalo e premi un tasto.';
  titleButtons([
   ...(pad?[['Riassegna i tasti del joystick',()=>learnJoy(start)],['Tasti di partenza',()=>{try{localStorage.removeItem('sesta-joy');}catch{}joySaved=null;titleEl.querySelector('#titleHelp').textContent='Ripristinati.';}]]:[]),
   ['Indietro',()=>{titleEl.querySelector('#titleHelp').textContent='';titleMain(start);}]
@@ -1540,7 +1592,7 @@ document.addEventListener('keydown',e=>{
 document.addEventListener('keyup',e=>keys.delete(e.key.toLowerCase()));
 window.addEventListener('blur',()=>{keys.clear();stickReset();drag=null;});
 canvas.onpointerdown=e=>{if(drag)return;drag={id:e.pointerId,x:e.clientX,y:e.clientY};canvas.setPointerCapture(e.pointerId);};
-canvas.onpointermove=e=>{if(!drag||drag.id!==e.pointerId||paused)return;p.yaw+=(e.clientX-drag.x)*.004;p.pitch=Math.max(-1.35,Math.min(1.35,p.pitch-(e.clientY-drag.y)*.004));drag={id:e.pointerId,x:e.clientX,y:e.clientY};};
+canvas.onpointermove=e=>{if(!drag||drag.id!==e.pointerId||paused)return;p.yaw+=(e.clientX-drag.x)*.004;p.pitch=Math.max(-.85,Math.min(.75,p.pitch-(e.clientY-drag.y)*.0025));drag={id:e.pointerId,x:e.clientX,y:e.clientY};};
 canvas.onpointerup=canvas.onpointercancel=canvas.onlostpointercapture=e=>{if(drag&&drag.id===e.pointerId)drag=null;};
 // Levetta: avanti/indietro cammina, ai lati fa il passo laterale, spinta fino in fondo si corre.
 // Lo sguardo si sposta trascinando lo schermo con l'altro dito.
@@ -1571,7 +1623,7 @@ canvas.addEventListener('webglcontextlost',e=>{
 });
 function init(){
  if(!gl){
- document.body.innerHTML='<main style="max-width:30em;margin:18vh auto;padding:24px;font:17px/1.5 system-ui"><h1>Il gioco in 3D non può partire</h1><p>Il browser in questo momento non concede la grafica 3D. Chiudi le altre schede del gioco e riprova; se non basta, chiudi e riapri il browser.</p><p><button onclick="location.reload()" style="font:inherit;padding:10px 22px;border-radius:8px;cursor:pointer">Riprova</button></p><p>Serve un computer o un telefono con la scheda grafica attiva: nei browser remoti, senza, il gioco non può funzionare.</p></main>';
+ document.body.innerHTML='<main style="max-width:30em;margin:18vh auto;padding:24px;font:17px/1.5 system-ui"><h1>Il gioco in 3D non può partire</h1><p>'+(/context loss|blocked/i.test(motivo3d)?'Il browser ha bloccato la grafica 3D di questo sito dopo un blocco della scheda video. Chiudi del tutto il browser (sul Mac: Cmd+Q) e riaprilo.':'Il browser in questo momento non concede la grafica 3D. Chiudi le altre schede del gioco e riprova; se non basta, chiudi e riapri il browser.')+'</p><p><button onclick="location.reload()" style="font:inherit;padding:10px 22px;border-radius:8px;cursor:pointer">Riprova</button></p><p>Serve un computer o un telefono con la scheda grafica attiva: nei browser remoti, senza, il gioco non può funzionare.</p></main>';
  throw Error('WebGL non disponibile');
 }
  let prog=gl.createProgram();
@@ -2163,7 +2215,7 @@ try{
   if(!paused&&!mapOpen&&!driving){
    let down=k=>keys.has(k)?1:0;
    p.yaw+=(down('arrowright')-down('arrowleft'))*dt*1.7;
-   p.pitch=Math.max(-1.35,Math.min(1.35,p.pitch+(down('arrowup')-down('arrowdown'))*dt*1.4));
+   p.pitch=Math.max(-.85,Math.min(.75,p.pitch+(down('arrowup')-down('arrowdown'))*dt*1.1));
    let f=down('w')-down('s')||stick.f,r=down('d')-down('a')||stick.r,l=Math.max(1,Math.hypot(f,r)),v=dt*((keys.has('shift')||Math.hypot(stick.f,stick.r)>.96||(chase&&matchMedia('(pointer:coarse)').matches))&&!(room.escape==='run'&&room.stamina<=0&&underground(p.x))?(chase?5.2:5):2.7)/l;
    move((Math.sin(p.yaw)*f+Math.cos(p.yaw)*r)*v,(Math.cos(p.yaw)*f-Math.sin(p.yaw)*r)*v);
   }
@@ -2204,6 +2256,11 @@ try{
   else if(!storyHere()&&nearAgent())goal.textContent='Spazio · Parla con la polizia';
   else if(!storyHere()&&nearCar())goal.textContent='Spazio · Sali in auto';
   if(driving)goal.textContent=Math.abs(driving.speed)<1?(atPump()?'Spazio · Benzinaio':'Spazio · Scendi'):objective;
+  if(!underground(p.x)&&!insideShop){
+   if(stage===0&&distance()<=3.3)goal.textContent='Spazio · Leggi il giornale';
+   else if((stage===1||stage===2)&&Math.hypot(p.x-4,p.z-45.3)<2.8)goal.textContent='Spazio · Apri la borsa';
+  }
+  bussola();
   // Il suggerimento d'azione sta in basso, l'obiettivo resta in alto.
   const action=/^Spazio/.test(goal.textContent)?goal.textContent.replace(/^Spazio( · | )/,''):'';
   if(action)goal.textContent=objective;
