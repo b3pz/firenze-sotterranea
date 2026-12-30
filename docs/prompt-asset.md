@@ -403,3 +403,23 @@ I ritagli vanno su fondo **magenta pieno #FF00FF**; le scene intere no.
 - `217_anziana_diavolino.png` (1024x1536, fondo magenta): signora anziana fiorentina, figura intera di fronte.
 - `218_libro_cavallo.png` (1536x1024, scena intera): libro antico aperto con un'incisione: un frate fa il segno
   della croce davanti a un cavallo nero che carica la folla.
+
+## Lotto 36 · il vagone del treno, da abitare in 3D (PRIORITÀ)
+
+Il prologo si gioca **dentro** il vagone: il giocatore cammina nel corridoio, guarda i sedili da vicino,
+vede Firenze scorrere dai finestrini e scende dalla porta. Servono superfici piatte e pezzi ritagliati,
+NON vedute in prospettiva. Treno italiano del 2026 (tipo Frecciarossa/regionale nuovo), stesso stile di 210.
+Ritagli e vetri su **magenta pieno #FF00FF**. Nessuna scritta.
+
+- `219_vagone_parete.png` (2048x768): parete laterale vista esattamente di fronte, un solo modulo
+  ripetibile (i bordi sinistro e destro devono combaciare): un finestrino largo col vetro magenta,
+  sopra la cappelliera con la luce, sotto il rivestimento fino al pavimento.
+- `220_vagone_sedili.png` (2048x1024, griglia 4x1, fondo magenta): la coppia di sedili blu di 210,
+  vista 1 di fronte, 2 di fianco destro, 3 di schiena, 4 di fianco sinistro. Stessa scala, piedi allineati in basso.
+- `221_vagone_cose.png` (1536x1024, griglia 3x2, fondo magenta): 1 cappotto di 214 piegato sul sedile,
+  2 fascicolo chiuso sul tavolino, 3 telefono, 4 cartolina, 5 foglio di servizio, 6 tavolino ribaltabile visto di fronte.
+- `222_vagone_pavimento_soffitto.png` (2048x1024, due metà quadrate ripetibili, viste dall'alto):
+  sinistra la moquette del corridoio, destra il soffitto con la striscia di luce.
+- `223_vagone_porta.png` (1024x1536): la porta di fondo vista di fronte, due ante, vetri magenta.
+- `224_paesaggio_scorrimento.png` (3072x768, scena intera): campagna toscana che diventa periferia e poi
+  Firenze con la cupola, al tramonto, vista di lato dal treno; orizzonte alla stessa altezza ovunque.

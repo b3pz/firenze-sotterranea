@@ -5,7 +5,7 @@ import {cuv,auv,ART,billboard,decal,smooth,panels,figure,furniture,shelfPanel,vU
 // La logica parla con il gioco solo attraverso G (say, ask, note, has, chime, finish, end).
 
 export const NOTES={
- 'devil-match':'Il Diavolino di Palazzo Vecchietti coincide con la foto del fascicolo.',
+ 'devil-match':'Il Diavolino di Palazzo Vecchietti guarda in una vetrina: nel vetro c’è una scala che in strada non esiste.',
  'bellini':'Giulia Bellini, archivista. Il suo fascicolo: deposito 2006, movimentazione non autorizzata.',
  'register-0':'Inventario 2005: 03, 04, 05, 07, 08.',
  'register-1':'Verbale dopo l’incendio: nel totale manca un faldone.',

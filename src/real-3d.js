@@ -177,6 +177,8 @@ function illustrate(id){
  $('#scene')?.remove();$('#modal article').classList.toggle('illustrated',!!id);
  if(!id)return;
  const img=document.createElement('img');img.id='scene';img.src=SCENES[id];img.alt='';
+ // un ricordo non è una fotografia: si vede sfocato e sbiadito
+ if(id==='pro-ricordo')img.style.cssText='filter:blur(2.5px) sepia(.45) brightness(1.08);-webkit-mask-image:radial-gradient(ellipse at center,#000 45%,transparent 76%);mask-image:radial-gradient(ellipse at center,#000 45%,transparent 76%)';
  $('#title').before(img);
 }
 // Da computer: un clic sulla scena aggancia il mouse per guardarsi intorno, Esc lo libera.
@@ -600,22 +602,8 @@ function inspectVecchietti(){
   }
   say('Il riflesso','Nella vetrina accanto al Diavolino si vede una scala. Sul marciapiede ci sono due segni di gesso: mettiti sopra uno e guarda nel vetro.');return;
  }
- if(!caseNotes.has('devil-observed')){
-  caseNotes.add('devil-observed');
-  dialog('Il bronzo all’angolo','Sotto il cornicione, all’angolo, sporge una piccola figura di bronzo. Guardala bene: la stampa parla di quella.','Confronta',inspectVecchietti);return;
- }
- dialog('Confronta la fotografia','Quale dettaglio della figura coincide con la stampa?','Chiudi');
- const box=document.createElement('div');box.id='caseChoices';
- for(const [label,correct] of [['Ha le corna ed è accovacciata, come per saltare',true],['Ha le corna ed è in piedi, a braccia conserte',false],['È un leone che regge uno scudo',false]]){
-  const button=document.createElement('button');button.textContent=label;button.style.margin='4px';
-  button.onclick=()=>{
-   if(correct){
-    caseNotes.add('devil-match');save();
-    dialog('Riscontro confermato','Il Diavolino coincide con la stampa. Vanni riceve il riscontro. Nella vetrina accanto, per un istante, vedi il riflesso di una scala che alle tue spalle non c’è. Sul marciapiede ci sono due segni di gesso.','Cerca i segni');
-   }else $('#body').textContent='Non è quello che hai davanti. Guarda ancora la figura all’angolo.';
-  };box.append(button);
- }
- $('#body').after(box);box.querySelector('button').focus();
+ caseNotes.add('devil-observed');caseNotes.add('devil-match');save();
+ dialog('Il Diavolino','All’angolo, sopra la tua testa, c’è il diavolo di bronzo. Non guarda la strada: guarda in basso, dentro la vetrina accanto. Nel vetro, per un istante, vedi una scala che alle tue spalle non c’è. Sul marciapiede ci sono due croci di gesso'+(caseNotes.has('pro-gesso')?', uguali a quella nella borsa di Giulia.':'.'),'Cerca le croci');
 }
 // Prologo: sul treno si guarda quello che si ha, poi l'arrivo alle 18:47.
 const PRO=typeof PROLOGO_ART!=='undefined'?PROLOGO_ART:{};
@@ -637,7 +625,7 @@ function immagini(list){
 }
 function train(nota){
  scene('pro-treno');
- dialog('Sul treno per Firenze',nota||'Sei Andrea Rinaldi, ispettore della Questura di Roma. A Firenze sei nato, e non ci torni da quando avevi quindici anni. Guarda quello che hai con te.','Arrivo a Firenze',()=>{
+ dialog('Sul treno per Firenze',nota||'Sei Andrea Rinaldi, ispettore della Questura di Roma. A Firenze sei nato. L’hai lasciata a quindici anni, quando è morta tua madre: adesso ne hai trenta. Guarda quello che hai con te.','Arrivo a Firenze',()=>{
   if(lette.size<CARTE.length){train('Manca ancora qualcosa: '+CARTE.filter(c=>!lette.has(c[0])).map(c=>c[1].toLowerCase()).join(', ')+'.');return;}
   arrive();
  });
@@ -650,7 +638,7 @@ function train(nota){
 }
 function coat(){
  scene('pro-ricordo');
- dialog('Il cappotto','Ti andava grande fino alle ginocchia. L’ultima sera lei ci cuciva un bottone mentre la guardavi: «Questo non staccarlo mai. Se si allenta, lo ricuci tu.» È ancora lì, diverso dagli altri.','Torna al treno',()=>train());
+ dialog('Un ricordo','La cucina, la luce della sera. Lei cuce con il tuo cappotto sulle ginocchia, senza alzare gli occhi: «Ti sta grande. Ci crescerai dentro.» Il resto della frase non te lo ricordi.','Torna al treno',()=>train());
 }
 function arrive(){
  scene('pro-firenze');
@@ -663,7 +651,7 @@ const bagSeen=new Set();
 const indizi=()=>['pro-telefono','pro-foto','pro-gesso'].filter(k=>bagSeen.has(k)).length;
 function openBag(nota){
  scene(null);
- dialog('La borsa di Giulia · Indizi '+indizi()+'/3',nota||'«La scientifica arriva fra poco», dice Vanni in cuffia. Tocca quello che c’è dentro. Guarda bene.','Chiudi la borsa',()=>{
+ dialog('La borsa di Giulia · Indizi '+indizi()+'/3',nota||'L’agente della scientifica ti passa i guanti. «L’hanno lasciata qui stasera, poco prima del suo treno. La apra lei: poi la sigillo.»','Consegna la borsa',()=>{
   if(!bagSeen.has('pro-telefono')||!bagSeen.has('pro-foto')){openBag('Non puoi andartene così: ci sono cose in vista che non hai ancora guardato.');return;}
   leaveBag();
  });
@@ -682,14 +670,14 @@ function openBag(nota){
 }
 function photo(){
  scene('pro-foto');
- dialog('La fotografia','Una cartolina del Ponte Vecchio. La giri: dietro è incollata una tua foto, con due piccole corna disegnate a matita. A Firenze nessuno dovrebbe averla.','Indietro',()=>openBag());
- const keep=held=>{bagSeen.add('pro-foto');bagSeen.add(held?'foto-tenuta':'foto-verbale');openBag(held?'La foto finisce nella tasca del cappotto. Nel verbale non c’è.':'La foto va a verbale. Vanni la guarda a lungo, e non dice niente.');};
+ dialog('La fotografia','Sul davanti, il Ponte Vecchio. La giri: dietro è incollata la foto del tuo tesserino, con due corna disegnate a matita. Quella foto ce l’hanno solo in Questura.','Indietro',()=>openBag());
+ const keep=held=>{bagSeen.add('pro-foto');bagSeen.add(held?'foto-tenuta':'foto-verbale');openBag(held?'Mentre l’agente guarda altrove, la foto finisce nella tasca del cappotto. Non è regolare, e lo sai.':'La foto va a verbale. Vanni la guarda a lungo, e non dice niente.');};
  choices([['La metto a verbale',()=>keep(false)],['La tengo nel cappotto',()=>keep(true)]]);
 }
 function leaveBag(){
  for(const k of bagSeen)if(k!=='pro-chiavi')caseNotes.add(k);
  stage=3;save();
- dialog('Virgilio · Auricolare','«Buonasera, ispettore. Sono Virgilio Sarti: ho insegnato storia per trent’anni e conoscevo sua madre. Via de’ Vecchietti, all’angolo, c’è un diavolo di bronzo. Alzi gli occhi quando ci arriva: segua la linea oro.»','In cammino');
+ dialog('Virgilio · Auricolare','La scientifica sigilla la borsa. In cuffia, una voce: «Buonasera, ispettore. Sono Virgilio Sarti: ho insegnato storia per trent’anni e conoscevo sua madre. Via de’ Vecchietti, all’angolo, c’è un diavolo di bronzo. Alzi gli occhi quando ci arriva: segua la linea oro.»','In cammino');
 }
 function canStand(x,z){return insideShop?shopRoomStand(x,z):underground(p.x)?(p.x>1750?chapterStand(x,z,room):dungeonStand(x,z,under)):stationStand(x,z)&&!(chase&&walled(chase.walls,x,z));}
 function move(dx,dz){
@@ -762,7 +750,7 @@ function interact(){
   const ride=nearCar();if(ride){takeCar(ride);return;}
  }
  if(stage>=1&&stage<3&&Math.hypot(p.x-VANNI.x,p.z-VANNI.z)<2.2){
-  say('Commissaria Vanni',stage===1?'«Rinaldi. La borsa della Bellini è laggiù, ai piedi del lampione. Guardi lei, ma il telefono me lo porta.»':'«Cominci dal giornale, è nell’atrio. Poi venga a vedere una cosa.»');return;
+  say('Commissaria Vanni',stage===1?'«Rinaldi. Quella è la borsa della Bellini: l’hanno posata lì venti minuti prima che arrivasse il suo treno. Non l’abbiamo aperta del tutto, l’aspettavamo. Prenda i guanti.»':'«Cominci dal giornale, è nell’atrio. Poi venga a vedere una cosa.»');return;
  }
  if(stage===0){
   const shop=stationShopEntrances.find(q=>Math.hypot(q.x-p.x,q.z-p.z)<1.9);
@@ -1918,7 +1906,7 @@ artTexture(5,'propArt','props',typeof PROP_ART!=='undefined'?PROP_ART:null,'prop
    gl.bindTexture(gl.TEXTURE_2D,entry.texture);
    const verts=[];
    const extraActors=stage>=1&&!underground(p.x)&&Math.hypot(p.x-VANNI.x,p.z-VANNI.z)<30?
-    [{x:VANNI.x,z:VANNI.z,type:11,heading:Math.atan2(p.x-VANNI.x,p.z-VANNI.z),step:0,walking:false}]:[];
+    [{x:VANNI.x,z:VANNI.z,type:11,heading:Math.atan2(p.x-VANNI.x,p.z-VANNI.z),step:0,walking:false},{x:5.3,z:45.7,type:15,heading:Math.atan2(p.x-5.3,p.z-45.7),step:0,walking:false}]:[];
    const who=openStep();
    if(who?.who==='vanni'){const s=spotFor(who);extraActors.push({x:s.x,z:s.z,type:11,heading:s.heading,step:0,walking:false});}
    if(underground(p.x)&&p.x>2350){
@@ -1998,7 +1986,7 @@ artTexture(5,'propArt','props',typeof PROP_ART!=='undefined'?PROP_ART:null,'prop
   const feet=[...standing,...vigili,...sceneWalkers(performance.now()/1000,p)];
   if(!underground(p.x)){
    feet.push(...officers());if(chase)feet.push(chase);
-   if(stage>=1)feet.push(VANNI);const who=openStep();if(who?.who==='vanni')feet.push(spotFor(who));
+   if(stage>=1)feet.push(VANNI,{x:5.3,z:45.7});const who=openStep();if(who?.who==='vanni')feet.push(spotFor(who));
   }
   const verts=[];
   for(const q of feet){
