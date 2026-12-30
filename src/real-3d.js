@@ -10,6 +10,7 @@ import {activeScenes,SCARES,remember,raiseWalls,stepHunt,walled,bearing} from '.
 import {PORTRAITS,ICONS,UI_ART,INFORMANTS_ART,PEOPLE_ART,SCENES,PUZZLE_ART} from './ui-art.js';
 import {NOTES,CHAPTERS,PROPS,newRoomState,chapterSpawn,chapterStand,chapterDynamic,chapterInteract,stepChase,ending,INTRO,chapterGoal,chapterHint} from './chapters.js';
 import {openPuzzle} from './puzzle-ui.js';
+import {creaVagone} from './treno.js';
 const $=s=>document.querySelector(s), canvas=$('#view');
 const gl=canvas.getContext('webgl',{antialias:true});
 const modal=$('#modal'),goal=$('#goal');
@@ -214,6 +215,7 @@ function portrait(who){
  const tag=document.createElement('span');tag.textContent=who.name;face.append(pic,tag);
 }
 function backpack(){
+ if(treno)return;
  if(paused)return;
  const list=inventory(chapterHere(),room,PROPS,NOTES,id=>caseNotes.has(id));
  say('Zaino','Tocca un oggetto per guardarlo.','Chiudi');
@@ -446,6 +448,7 @@ function save(){
 }
 // Si riprende esattamente da dove si era: anche a metà prologo o dentro una stanza.
 function resume(kept){
+ trenoVia();
  caseNotes=new Set(kept.notes);visited=new Set(kept.visited);stage=kept.stage??3;
  p={x:kept.pos.x,z:kept.pos.z,yaw:kept.pos.yaw||0,pitch:0};
  rooms=kept.rooms||{};roomChapter=kept.roomChapter||0;room={...newRoomState(),...kept.room};
@@ -521,6 +524,7 @@ function restart(){
  bagSeen.clear();visited.clear();caseNotes.clear();shown.clear();helped={};try{localStorage.removeItem('sesta-svelate');}catch{}under=newUnder();room=newRoomState();rooms={};roomChapter=0;stage=0;p={x:1,z:-9,yaw:0,pitch:0};intro();
 }
 function notebook(){
+ if(treno)return;
  if(paused)return;
  const done=[1,2,3,4,5,6,7,8,9].filter(n=>caseNotes.has('chapter'+n)).length;
  const side=activeQuests().map(q=>'• '+q.title+': '+questPlace(q,known));
@@ -605,9 +609,10 @@ function inspectVecchietti(){
  caseNotes.add('devil-observed');caseNotes.add('devil-match');save();
  dialog('Il Diavolino','All’angolo, sopra la tua testa, c’è il diavolo di bronzo. Non guarda la strada: guarda in basso, dentro la vetrina accanto. Nel vetro, per un istante, vedi una scala che alle tue spalle non c’è. Sul marciapiede ci sono due croci di gesso'+(caseNotes.has('pro-gesso')?', uguali a quella nella borsa di Giulia.':'.'),'Cerca le croci');
 }
-// Prologo: sul treno si guarda quello che si ha, poi l'arrivo alle 18:47.
+// Prologo: si è seduti sul treno, le proprie cose sul tavolino, il cappotto di fronte.
+// Il viaggio dura il suo tempo, anche mentre si legge; alla fermata restano pochi secondi.
 const PRO=typeof PROLOGO_ART!=='undefined'?PROLOGO_ART:{};
-for(const k of ['treno','firenze','ricordo','borsa','foto'])if(PRO[k])SCENES['pro-'+k]=PRO[k];
+for(const k of ['firenze','ricordo','borsa','foto'])if(PRO[k])SCENES['pro-'+k]=PRO[k];
 const CARTE=[
  ['fascicolo','Il fascicolo','Bellini Giulia, 34 anni, archivista all’Archivio di Stato. Scomparsa da quattro giorni. Stava ricostruendo l’incendio che nel 2006 distrusse un deposito di documenti.'],
  ['nota','La nota di servizio','«L’ispettore Rinaldi è aggregato alla Questura di Firenze. Gli sarà affiancato un consulente esterno, il professor Virgilio Sarti.»'],
@@ -615,34 +620,124 @@ const CARTE=[
  ['cartolina','La cartolina','Firenze dai colli, gli angoli consumati. Dietro, la grafia di sua madre: «Non tornare per me. Torna solo se qualcuno ha bisogno.»'],
  ['cappotto','Il cappotto','']];
 const lette=new Set();
-function immagini(list){
- const box=document.createElement('div');box.id='caseChoices';box.className='bag';
- for(const [icona,nome,fn,fatto] of list){
-  const bt=document.createElement('button'),i=document.createElement('img');bt.type='button';i.src=PRO[icona]||'';i.alt='';
-  bt.append(i,(fatto?'✓ ':'')+nome);bt.onclick=fn;box.append(bt);
+const VIAGGIO=80,ANNUNCIO=54,SOSTA=20;
+let treno=null,vagoneGL=null;
+function train(){
+ trenoVia();
+ const ui=document.createElement('div');ui.id='trenoUI';
+ ui.innerHTML='<style>#trenoUI{position:fixed;inset:0;z-index:3;pointer-events:none;font-family:inherit}#trenoUI button{pointer-events:auto;font:inherit;color:#f6e7c8;background:#241d17e6;border:1px solid #c9a86a;border-radius:10px;box-shadow:0 3px 14px #0009}'+
+  '.tr-cosa{position:absolute;transform:translate(-50%,-130%);padding:7px 11px;font-size:14px;white-space:nowrap}.tr-cosa::after{content:"";position:absolute;left:50%;top:100%;width:1px;height:12px;background:#c9a86a}'+
+  '#trAvviso{position:absolute;left:50%;top:74px;transform:translateX(-50%);width:min(92vw,520px);text-align:center;background:#10233ae8;color:#fff;border-radius:10px;padding:10px 14px;font-size:15px;line-height:1.35}#trAvviso[hidden]{display:none}'+
+  '#trComandi{position:absolute;right:14px;bottom:18px;display:flex;flex-direction:column;gap:10px;align-items:flex-end}#trComandi button{padding:12px 18px;font-size:16px}#trComandi button[hidden]{display:none}'+
+  'body.in-treno aside,body.in-treno #bar,body.in-treno #radarWrap,body.in-treno #act,body.in-treno #prompt,body.in-treno #ret{display:none!important}body.in-treno.seduto #touch{display:none!important}body.in-treno #tint{display:none}body.in-treno #caseChoices button{display:block;width:100%;margin:0 0 8px!important}body.in-treno #next{width:100%}</style>'+
+  '<div id="trAvviso" role="status" hidden></div><div id="trCose"></div><div id="trComandi"><button type="button" id="trScendi" hidden>Scendi dal treno</button><button type="button" id="trPosa">Alzati</button></div>';
+ document.body.append(ui);document.body.classList.add('in-treno','seduto');
+ treno={t:0,sosta:SOSTA,presi:new Set(),in_piedi:false,annunci:0,prima:performance.now(),ritorno:{yaw:p.yaw,pitch:p.pitch},bottoni:{}};
+ p.yaw=0;p.pitch=-.46;
+ for(const [k,nome] of CARTE){
+  const bt=document.createElement('button');bt.type='button';bt.className='tr-cosa';bt.textContent=nome;bt.hidden=true;bt.onclick=()=>guarda(k);
+  ui.querySelector('#trCose').append(bt);treno.bottoni[k]=bt;
  }
- $('#body').after(box);
+ ui.querySelector('#trPosa').onclick=()=>{treno.in_piedi=!treno.in_piedi;treno.x=0;treno.z=-.2;p.pitch=treno.in_piedi?-.2:-.46;p.yaw=0;document.body.classList.toggle('seduto',!treno.in_piedi);};
+ ui.querySelector('#trScendi').onclick=()=>scendi(false);
+ dialog('Sul treno per Firenze','Sei Andrea Rinaldi, ispettore della Questura di Roma. A Firenze sei nato. L’hai lasciata a quindici anni, quando è morta tua madre: adesso ne hai trenta. Le tue carte sono sul tavolino, il cappotto sul sedile di fronte. Guarda e metti via: a Firenze il treno non aspetta.','Guarda le tue cose',()=>{treno.partito=true;treno.prima=performance.now();});
 }
-function train(nota){
- scene('pro-treno');
- dialog('Sul treno per Firenze',nota||'Sei Andrea Rinaldi, ispettore della Questura di Roma. A Firenze sei nato. L’hai lasciata a quindici anni, quando è morta tua madre: adesso ne hai trenta. Guarda quello che hai con te.','Arrivo a Firenze',()=>{
-  if(lette.size<CARTE.length){train('Manca ancora qualcosa: '+CARTE.filter(c=>!lette.has(c[0])).map(c=>c[1].toLowerCase()).join(', ')+'.');return;}
-  arrive();
- });
- immagini(CARTE.map(([k,t,x])=>[k,t,()=>{
-  lette.add(k);
-  if(k==='cappotto'){coat();return;}
-  dialog(t,x,'Rimetti a posto',()=>train());
-  const big=document.createElement('img');big.src=PRO[k]||'';big.alt='';big.style.cssText='display:block;margin:0 auto 10px;max-height:200px';$('#title').before(big);big.id='scene';
- },lette.has(k)]));
+function trenoVia(){$('#trenoUI')?.remove();document.body.classList.remove('in-treno','seduto');try{speechSynthesis.cancel();}catch{}treno=null;}
+const trenoFermo=()=>!!treno&&treno.t>=VIAGGIO;
+function avviso(testo,voce){
+ const box=$('#trAvviso');if(!box)return;box.textContent=testo;box.hidden=!testo;
+ if(voce&&soundOn){chime();try{const u=new SpeechSynthesisUtterance(voce);u.lang='it-IT';u.rate=.95;speechSynthesis.speak(u);}catch{}}
 }
-function coat(){
- scene('pro-ricordo');
- dialog('Un ricordo','La cucina, la luce della sera. Lei cuce con il tuo cappotto sulle ginocchia, senza alzare gli occhi: «Ti sta grande. Ci crescerai dentro.» Il resto della frase non te lo ricordi.','Torna al treno',()=>train());
+function prendi(k){
+ if(!treno||treno.presi.has(k))return;
+ treno.presi.add(k);lette.add(k);treno.bottoni[k].hidden=true;
+ // tutto raccolto: non c'è motivo di far aspettare
+ if(treno.presi.size===CARTE.length&&treno.t<ANNUNCIO-3)treno.t=ANNUNCIO-3;
 }
-function arrive(){
+function guarda(k){
+ if(!treno||paused||treno.presi.has(k))return;
+ // col treno fermo non c'è tempo di leggere: si afferra e basta
+ if(trenoFermo()){prendi(k);return;}
+ const [,nome,testo]=CARTE.find(c=>c[0]===k);
+ if(k==='cappotto'){
+  scene('pro-ricordo');
+  dialog('Un ricordo','La cucina, la luce della sera. Lei cuce con il tuo cappotto sulle ginocchia, senza alzare gli occhi: «Ti sta grande. Ci crescerai dentro.» Il resto della frase non te lo ricordi.','Prendi il cappotto',()=>prendi(k));
+  return;
+ }
+ dialog(nome,testo,'Mettilo via',()=>prendi(k));
+ choices([['Lascialo sul tavolino',box=>{box.remove();modal.hidden=true;paused=false;}]]);
+ const big=document.createElement('img');big.src=PRO[k]||'';big.alt='';big.id='scene';big.style.cssText='display:block;margin:0 auto 10px;max-height:200px';$('#title').before(big);
+}
+const vicinoPorta=()=>treno?.in_piedi&&Math.abs(treno.z)>vagoneGL.fine-1.7;
+function scendi(diCorsa){
+ if(!treno)return;
+ const presi=new Set(treno.presi),ritorno=treno.ritorno;
+ const persi=CARTE.filter(([k])=>k!=='cappotto'&&!presi.has(k));
+ // il cappotto si prende comunque: non si scende senza
+ for(const k of presi)if(k!=='cappotto')caseNotes.add('treno-'+k);
+ trenoVia();p.yaw=ritorno.yaw;p.pitch=ritorno.pitch;modal.hidden=true;paused=false;document.querySelector('#caseChoices')?.remove();
+ arrive((diCorsa?'Le porte stanno per chiudersi: afferri il cappotto e salti giù. ':'')+(persi.length?'Il treno si porta via quello che hai lasciato sul tavolino: '+persi.map(c=>c[1].toLowerCase()).join(', ')+'. ':''));
+}
+function arrive(prima){
  scene('pro-firenze');
- dialog('Santa Maria Novella, 18:47','Il treno rallenta. La cupola è arancione, come in un ricordo che non sapevi di avere. La commissaria Vanni ti aspetta sul piazzale. Nell’atrio, su una panca, c’è il giornale della sera.','Scendi dal treno');
+ dialog('Santa Maria Novella, 18:47',(prima||'')+'La cupola è arancione, come in un ricordo che non sapevi di avere. La commissaria Vanni ti aspetta sul piazzale. Nell’atrio, su una panca, c’è il giornale della sera.','Vai');
+}
+// Chiamata a ogni fotogramma finché si è sul treno.
+function trenoTick(w,h){
+ const ora=performance.now(),dt=Math.min(.25,(ora-treno.prima)/1000);treno.prima=ora;
+ if(treno.partito&&!titleEl&&!document.hidden){
+  treno.t+=dt;
+  if(treno.annunci<1&&treno.t>=ANNUNCIO){treno.annunci=1;avviso('🔊 «Prossima fermata: Firenze Santa Maria Novella. Controllate di non lasciare nulla a bordo.»','Prossima fermata, Firenze Santa Maria Novella. Controllate di non lasciare nulla a bordo.');}
+  if(treno.annunci<2&&treno.t>=ANNUNCIO+12){treno.annunci=2;avviso('');}
+  if(treno.annunci<3&&trenoFermo()){treno.annunci=3;avviso('','Firenze Santa Maria Novella. Firenze Santa Maria Novella.');if(!paused&&!treno.in_piedi)p.pitch=Math.max(p.pitch,-.46);}
+  if(trenoFermo()){
+   treno.sosta-=dt;
+   avviso('Firenze Santa Maria Novella. Prendi le tue cose e scendi: le porte si chiudono tra '+Math.max(0,Math.ceil(treno.sosta))+' secondi.');
+   if(treno.sosta<=0){scendi(true);return false;}
+  }
+ }
+ if(treno.in_piedi&&!paused){
+  const down=k=>keys.has(k)?1:0;
+  p.yaw+=(down('arrowright')-down('arrowleft'))*dt*1.7;
+  const f=down('w')-down('s')||stick.f,r=down('d')-down('a')||stick.r,v=2.4*dt/Math.max(1,Math.hypot(f,r));
+  treno.x=Math.max(-.36,Math.min(.36,treno.x+(Math.sin(p.yaw)*f+Math.cos(p.yaw)*r)*v));
+  treno.z=Math.max(-vagoneGL.fine+.5,Math.min(vagoneGL.fine-.5,treno.z+(Math.cos(p.yaw)*f-Math.sin(p.yaw)*r)*v));
+ }else if(!paused){
+  const down=k=>keys.has(k)?1:0;
+  p.yaw+=(down('arrowright')-down('arrowleft'))*dt*1.7;
+ }
+ const cam=treno.in_piedi?{x:treno.x,y:1.62,z:treno.z,yaw:p.yaw,pitch:p.pitch}:{x:-1.02,y:1.3,z:-.74,yaw:p.yaw,pitch:p.pitch};
+ treno.cam=cam;
+ const k=Math.min(1,treno.t/VIAGGIO);
+ vagoneGL.draw(cam,w,h,treno.t||ora/1000,k*k*(3-2*k),trenoFermo(),treno.presi);
+ const minuto=40+Math.floor(k*7);$('#zone').textContent='Treno per Firenze · 18:'+minuto;
+ $('#trPosa').textContent=treno.in_piedi?'Siediti':'Alzati';
+ $('#trScendi').hidden=!(trenoFermo()&&vicinoPorta());
+ if(trenoFermo()&&!treno.in_piedi)$('#trPosa').textContent='Alzati e vai alla porta';
+ const box=canvas.getBoundingClientRect(),messi=[];
+ for(const [nome,bt] of Object.entries(treno.bottoni)){
+  const s=treno.presi.has(nome)||paused?null:vagoneGL.schermo(cam,w/h,vagoneGL.punti[nome]);
+  const vicino=s&&Math.hypot(vagoneGL.punti[nome][0]-cam.x,vagoneGL.punti[nome][2]-cam.z)<2.1;
+  bt.hidden=!(vicino&&s[0]>0&&s[0]<1&&s[1]>0&&s[1]<1);
+  if(bt.hidden)continue;
+  const x=Math.max(bt.offsetWidth/2+4,Math.min(box.width-bt.offsetWidth/2-4,s[0]*box.width));
+  let y=box.top+s[1]*box.height;
+  // due cartellini non si coprono
+  for(const m of messi)if(Math.abs(m[0]-x)<(m[2]+bt.offsetWidth)/2&&Math.abs(m[1]-y)<40)y=m[1]-40;
+  messi.push([x,y,bt.offsetWidth]);bt.style.left=box.left+x+'px';bt.style.top=y+'px';
+ }
+ return true;
+}
+// Spazio o il tasto del joystick: la cosa al centro dello sguardo, oppure la porta.
+function trenoAct(){
+ if(trenoFermo()&&vicinoPorta()){scendi(false);return;}
+ let scelta=null,meglio=.3;
+ for(const [nome,bt] of Object.entries(treno.bottoni)){
+  if(bt.hidden)continue;
+  const s=vagoneGL.schermo(treno.cam,canvas.width/canvas.height,vagoneGL.punti[nome]),d=Math.hypot(s[0]-.5,s[1]-.5);
+  if(d<meglio){meglio=d;scelta=nome;}
+ }
+ if(scelta)guarda(scelta);
 }
 function intro(){lette.clear();train();}
 // La borsa di Giulia: tre indizi. Il telefono va a verbale, la foto si consegna o si tiene,
@@ -710,6 +805,7 @@ function shopWord(name){
 }
 function interact(){
  if(paused)return;
+ if(treno){trenoAct();return;}
  if(driving){carInteract();return;}
  if(insideShop){
   if(p.z< -3.2){
@@ -1253,6 +1349,7 @@ function zoomMap(f,sx,sy){
  redrawMap();
 }
 function toggleMap(){
+ if(treno)return;
  if(document.pointerLockElement)document.exitPointerLock();
  if(!mapOpen&&paused)return;
  mapOpen=!mapOpen;$('#mapPanel').hidden=!mapOpen;keys.clear();
@@ -2046,6 +2143,7 @@ artTexture(5,'propArt','props',typeof PROP_ART!=='undefined'?PROP_ART:null,'prop
 }
 try{
  let render=init(),last=0;
+ vagoneGL=creaVagone(gl,typeof VAGONE_ART!=='undefined'?VAGONE_ART:{});
  function frame(t){
   let dt=Math.min(.04,(t-last)/1000||0);last=t;
   underTick(dt,t);
@@ -2057,6 +2155,11 @@ try{
   giveKeys();
   joyTick();
   if((paused||mapOpen)&&stick.id!==null)stickReset();
+  if(treno&&vagoneGL){
+   const d=Math.min(devicePixelRatio||1,1.5),w=Math.round(canvas.clientWidth*d),h=Math.round(canvas.clientHeight*d);
+   if(canvas.width!==w||canvas.height!==h){canvas.width=w;canvas.height=h;}
+   if(trenoTick(w,h)){requestAnimationFrame(frame);return;}
+  }
   if(!paused&&!mapOpen&&!driving){
    let down=k=>keys.has(k)?1:0;
    p.yaw+=(down('arrowright')-down('arrowleft'))*dt*1.7;

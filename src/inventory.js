@@ -12,7 +12,7 @@ export function iconFor(chapter,id){
  return chapter===6&&id==='vetro'?'lente':id;
 }
 // Carte che diventano prove.
-const EVIDENCE=[['report','lettera','La segnalazione di Lucia'],['photo-lucia','foto','La foto col cappotto'],['transfers','registro','Il registro dei trasferimenti'],['altered','verbale','Il verbale alterato']];
+const EVIDENCE=[['treno-fascicolo','verbale','Il fascicolo Bellini'],['treno-nota','lettera','La nota di servizio'],['treno-telefono','lettera','Il messaggio di Vanni'],['treno-cartolina','foto','La cartolina di mia madre'],['report','lettera','La segnalazione di Lucia'],['photo-lucia','foto','La foto col cappotto'],['transfers','registro','Il registro dei trasferimenti'],['altered','verbale','Il verbale alterato']];
 export function inventory(chapter,room,items,notes,has){
  const list=[];
  for(const id of room.inv){

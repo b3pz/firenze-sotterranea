@@ -5,6 +5,10 @@ import {cuv,auv,ART,billboard,decal,smooth,panels,figure,furniture,shelfPanel,vU
 // La logica parla con il gioco solo attraverso G (say, ask, note, has, chime, finish, end).
 
 export const NOTES={
+ 'treno-fascicolo':'Bellini Giulia, 34 anni, archivista all’Archivio di Stato. Stava ricostruendo l’incendio del 2006 in un deposito di documenti.',
+ 'treno-nota':'Sono aggregato alla Questura di Firenze. Mi affiancherà un consulente, il professor Virgilio Sarti.',
+ 'treno-telefono':'Vanni: prima di sparire la Bellini è venuta in Questura e ha chiesto di me, per nome.',
+ 'treno-cartolina':'La grafia di mia madre: «Non tornare per me. Torna solo se qualcuno ha bisogno.»',
  'devil-match':'Il Diavolino di Palazzo Vecchietti guarda in una vetrina: nel vetro c’è una scala che in strada non esiste.',
  'bellini':'Giulia Bellini, archivista. Il suo fascicolo: deposito 2006, movimentazione non autorizzata.',
  'register-0':'Inventario 2005: 03, 04, 05, 07, 08.',
